@@ -25,7 +25,7 @@ function detectQuality() {
   const mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && innerWidth < 1100);
   return mobile ? 'med' : 'high';
 }
-function appMode() { return typeof APP !== 'undefined' && APP.standalone; }
+function appMode() { return typeof APP !== 'undefined' && (APP.standalone || APP.mobil); }   // móbil ou app instalada
 function boot() {
   Q = $('optQuality').value = (() => { try { return localStorage.getItem(QUALITY_KEY) || detectQuality(); } catch (e) { return detectQuality(); } })();
   QS = QUALITY[Q];
@@ -68,8 +68,13 @@ function boot() {
 }
 function setLoad(f, msg) { $('loadBar').style.transform = `scaleX(${f})`; $('loadMsg').textContent = trad(msg); }
 // tamaño real do visor: na app instalada o xiro e a pantalla completa non sempre avisan con «resize»
-let _vw = 0, _vh = 0, _vpr = 0;
-function onResize() {
+// Cambiar o tamaño borra o lenzo: se se fai despois de debuxar, vese un cadro en negro. Por iso aquí só se apunta
+// e axustarVisor() faino xusto antes do seguinte debuxo.
+let _vw = 0, _vh = 0, _vpr = 0, _axustar = true, _prNova = 0;
+function onResize() { _axustar = true; }
+function porResolucion(pr) { _prNova = pr; _axustar = true; }
+function axustarVisor() {
+  if (!_axustar) return; _axustar = false; if (_prNova) { renderer.setPixelRatio(_prNova); _prNova = 0; }
   const v = $('view'), w = Math.round(v.clientWidth || innerWidth), h = Math.round(v.clientHeight || innerHeight), pr = renderer.getPixelRatio();
   if (!w || !h || (w === _vw && h === _vh && pr === _vpr)) return;   // non refacer o búfer se non cambiou nada (cada vez parpadea en negro)
   _vw = w; _vh = h; _vpr = pr;
@@ -138,7 +143,7 @@ function buildSkyAndLights() {
   G.rainMesh = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xaab8c8, transparent: true, opacity: 0.35 })); G.rainMesh.frustumCulled = false; G.rainMesh.visible = false; scene.add(G.rainMesh);
 }
 const _sunDir = new THREE.Vector3(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
-let envTimer = 0, lastEnvHour = -99;
+let envVello = null, envTimer = 0, lastEnvHour = -99;
 function updateSky(dt, focus) {
   G.hour = (G.hour + dt * G.timeScale) % 24; G.absHour = (G.absHour || G.hour) + dt * G.timeScale;
   const h = G.hour, ang = (h - 7.6) / 12 * Math.PI, el = Math.sin(ang) * 0.95, az = -(h - 13.6) / 12 * Math.PI;
@@ -166,9 +171,10 @@ function updateSky(dt, focus) {
   const wet = rain; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
   // mapa de contorno (reflexos) cada certo tempo
   envTimer -= dt;
-  if (envTimer <= 0 && Math.abs(h - lastEnvHour) > 0.08) {
+  if (envTimer <= 0 && Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08)) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
     envTimer = 2.5; lastEnvHour = h;
-    const nt = pmrem.fromScene(skyScene, 0.02); if (envRT) envRT.dispose(); envRT = nt; scene.environment = nt.texture;
+    const nt = pmrem.fromScene(skyScene, 0.02); if (envVello) envVello.dispose(); envVello = envRT; envRT = nt;   // o anterior aínda pode estar en uso na GPU: libérase na seguinte volta
+    scene.environment = nt.texture;
   }
   sky.position.copy(camera.position);
   if (G.drawClock && Math.floor(G.t) % 2 === 0 && G._lastClockMin !== Math.floor(h * 60)) { G._lastClockMin = Math.floor(h * 60); G.drawClock(Math.floor(h), Math.floor((h % 1) * 60)); }
@@ -650,7 +656,7 @@ function togglePause(force) {
    ========================================================== */
 let lastT = 0, fpsAcc = 0, fpsN = 0, lightT = 0;
 const _cc = [];
-function draw() { relevoBegin(scene, camera); renderer.render(scene, camera); relevoEnd(); }
+function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); relevoEnd(); }
 function loop(now) {
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
@@ -667,7 +673,7 @@ function loop(now) {
   G.sfx.update(dt);
   draw();
   // resolución dinámica: baixa a densidade de píxeles se o equipo non chega a ~35 fps
-  if (dt > 0 && !window.__test && !appMode()) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const avg = fpsAcc / fpsN; const pr = renderer.getPixelRatio(); if (avg > 0.029 && pr > 0.6) { renderer.setPixelRatio(Math.max(0.6, pr - 0.15)); onResize(); } else if (avg < 0.017 && pr < Math.min(devicePixelRatio, QS.pr) - 0.01) { renderer.setPixelRatio(Math.min(Math.min(devicePixelRatio, QS.pr), pr + 0.1)); onResize(); } fpsAcc = 0; fpsN = 0; } }
+  if (dt > 0 && !window.__test && !appMode()) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const avg = fpsAcc / fpsN; const pr = renderer.getPixelRatio(); if (avg > 0.029 && pr > 0.6) { porResolucion(Math.max(0.6, pr - 0.15)); } else if (avg < 0.017 && pr < Math.min(devicePixelRatio, QS.pr) - 0.01) { porResolucion(Math.min(Math.min(devicePixelRatio, QS.pr), pr + 0.1)); } fpsAcc = 0; fpsN = 0; } }
 }
 function simulate(dt, menu) {
   const pl = G.player;

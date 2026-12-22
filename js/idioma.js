@@ -21,6 +21,8 @@ const CASTELAN = {
   'Seguir a historia': 'Seguir la historia', 'Nadar en liberdade': 'Nadar en libertad', 'Perderás o progreso. Seguro?': 'Perderás el progreso. ¿Seguro?',
   'Unha historia en {0} capítulos': 'Una historia en {0} capítulos', 'Historia rematada': 'Historia terminada', 'Capítulo {0} de {1}': 'Capítulo {0} de {1}',
   'Instalar no móbil': 'Instalar en el móvil', 'como app, a pantalla completa': 'como app, a pantalla completa',
+  'Abre esta páxina en Chrome, toca o menú ⋮ e escolle «Instalar aplicación» ou «Engadir á pantalla de inicio». Se xa a instalaches, ábrea dende a súa icona.':
+    'Abre esta página en Chrome, toca el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si ya la instalaste, ábrela desde su icono.',
   'Tempo': 'Tiempo', 'Calidade': 'Calidad', 'Mañá · 10:00': 'Mañana · 10:00', 'Solpor · 18:36': 'Atardecer · 18:36', 'Noite · 22:30': 'Noche · 22:30',
   'Claro': 'Despejado', 'Chuvia galega': 'Lluvia gallega', 'Baixa': 'Baja',
   'A calidade aplícase ao recargar a páxina.': 'La calidad se aplica al recargar la página.',
@@ -129,11 +131,7 @@ const CASTELAN = {
 };
 
 const LANG_KEY = 'xaciacabe_lang';
-let LANG = (() => { // na ligazón, ?lang=es ou ?lang=gl manda (na app instalada, manda o último escollido); se non hai nada, galego
-  const u = (/[?&]lang=(gl|es)\b/.exec(location.search) || [])[1]; let g = null; try { g = localStorage.getItem(LANG_KEY); } catch (e) { }
-  if (!/^(gl|es)$/.test(g || '')) g = null;
-  return (/[?&]app=1/.test(location.search) ? g || u : u || g) || 'gl';
-})();
+let LANG = window.__lang || 'gl';   // decídese na cabeceira de index.html
 /* texto no idioma escollido: trad('Alcanza a {0}', nome) */
 function trad(t, ...v) {
   const s = LANG === 'es' && Object.prototype.hasOwnProperty.call(CASTELAN, t) ? CASTELAN[t] : t;
@@ -148,7 +146,7 @@ function lerFixos() {
 }
 function aplicarIdioma() {
   document.documentElement.lang = LANG; document.title = trad('A lenda da Xacia do Cabe');
-  document.querySelector('link[rel=manifest]').href = LANG === 'es' ? 'manifest.es.json' : 'manifest.json';
+  const m = document.querySelector('link[rel=manifest]'), f = LANG === 'es' ? 'manifest.es.json' : 'manifest.json'; if (m.getAttribute('href') !== f) m.setAttribute('href', f);
   for (const [k, pon] of FIXOS) pon(trad(k));
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
 }

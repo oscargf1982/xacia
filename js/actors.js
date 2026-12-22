@@ -376,7 +376,7 @@ class Smoke {
       if (p.life <= 0) continue; p.life -= dt;
       if (p.life <= 0) { p.s.visible = false; continue; }
       const k = 1 - p.life / p.max; p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt;
-      p.s.scale.setScalar(p.size * (0.6 + k * 2)); p.s.material.opacity = p.op * (1 - k);
+      p.s.scale.setScalar(p.size * (0.6 + k * 2)); p.s.material.opacity = p.op * (1 - k) * clamp((p.s.position.distanceTo(camera.position) - 1) / 3, 0, 1);   // pegada á cámara taparía a pantalla enteira
     }
   }
 }

@@ -16,5 +16,10 @@
     { "src": "img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "img/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "img/app/captura-1.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "O Colexio da Compañía" },
+    { "src": "img/app/captura-2.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "A Xacia no río Cabe" },
+    { "src": "img/app/captura-3.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "Balanceándose sobre os tellados" }
   ]
 }

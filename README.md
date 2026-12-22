@@ -22,6 +22,12 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 | Mapa · viaje rápido | M · Y | botón ⌖ |
 | Cámara · pausa | C · Esc | botones superiores |
 
+## Instalarlo en Android
+
+Abre la web del juego en Chrome y toca «Instalar en el móvil» en el menú. Si Chrome no ofrece la instalación en ese momento, el botón explica cómo hacerla desde el menú ⋮. Después se abre desde su icono, a pantalla completa y en horizontal, y funciona sin conexión.
+
+Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, capturas), `sw.js` (copia sin conexión) y `js/app.js` (botón). Al publicar cambios, sube también el número de `CACHE` en `sw.js`.
+
 ## Dónde cambiar cada cosa
 
 - **Personajes** (nombre, ropa, colores, retrato): la tabla `ELENCO`, al principio de `js/personaxes.js`. Cambiar `nome` lo cambia también en los objetivos y en el cuadro de diálogo; los nombres escritos dentro de una frase se cambian en `js/xaciahistoria.js`.

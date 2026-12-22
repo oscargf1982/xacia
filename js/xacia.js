@@ -223,11 +223,13 @@ function xaAnchor(p) {
   XA.fwd = { x: dx, z: dz };
   let best = null, bs = -1e9;
   // ideal: unha cornixa ALTA a un lado (4-14 m) e un pouco por diante (6-14 m); nada de enganchar de fronte
+  // se o agarre queda case de fronte (menos de 30°) só vale cando non hai outro; e alterna de lado en cada balanceo
   const score = (x, y, z) => {
-    const ox = x - p.x, oz = z - p.z, fa = ox * dx + oz * dz, fs = Math.abs(ox * dz - oz * dx);
-    if (fa < 1.5 || fa > 30 || fs > 22) return;
+    const ox = x - p.x, oz = z - p.z, fa = ox * dx + oz * dz, ls = ox * dz - oz * dx, fs = Math.abs(ls);
+    if (fa < 1.5 || fa > 30 || fs > 30) return;
     const up = y - p.y; if (up < 3 || y - groundH(x, z) < 5.5) return;
-    const s = -Math.abs(fa - 10) * 0.15 - Math.max(0, 3.5 - fs) * 1.2 - Math.max(0, fs - 12) * 0.25 + Math.min(up, 22) * 0.14 + Math.min(fs, 8) * 0.05;
+    const s = -Math.abs(fa - 10) * 0.15 - Math.max(0, 3.5 - fs) * 1.2 - Math.max(0, fs - 12) * 0.25 + Math.min(up, 22) * 0.14 + Math.min(fs, 8) * 0.05
+      - Math.max(0, 0.52 - Math.atan2(fs, fa)) * 9 - (ls * (XA.lado || 0) > 0 ? 1.2 : 0);
     if (s > bs) { bs = s; best = { x, y, z }; }
   };
   for (const q of xaPointsNear(p.x + dx * 10, p.z + dz * 10, 26)) score(q.x, q.y, q.z);
@@ -258,7 +260,7 @@ function xaAttach(p, fromGround) {
   if (fromGround) om = Math.max(om, 1.6 / Math.sqrt(L));                 // dende o chan: arrinque cara adiante
   om = Math.max(om, 0.4);
   const vA = { x: vx, y: a.y, z: vz };
-  XA.anchor = a; XA.vanchor = vA;
+  XA.anchor = a; XA.vanchor = vA; XA.lado = lat < 0 ? 1 : -1; XA.ropeT = XA.t;
   XA.sw = { th, om, L, ux, uz, ox: p.x - (vA.x + ux * L * Math.sin(th)), oy: p.y - (vA.y - L * Math.cos(th) - 1.7), oz: p.z - (vA.z + uz * L * Math.sin(th)) };
   XA.st = 'swing';
   if (G.sfx && G.sfx.whoosh) G.sfx.whoosh();
@@ -273,22 +275,39 @@ function xaRelease() {
   XA.vx *= 1.1; XA.vz *= 1.1;
   const s3 = Math.hypot(XA.vx, XA.vy, XA.vz); if (s3 > XA_MAX) { const k = XA_MAX / s3; XA.vx *= k; XA.vy *= k; XA.vz *= k; }
 }
-/* ---------- corda de auga ---------- */
+/* ---------- corda de auga ----------
+   Sae da man como un chorro que serpentea ata o agarre e vai tensando; tensa, segue un pouco viva. */
+const XR_N = 22, XR_S = 5, XR_LANZA = 0.13, XR_TENSA = 0.45;   // tramos, lados, segundos en chegar e en tensar
 function xaRope() {
   if (XA.rope) return XA.rope;
-  const g = new THREE.CylinderGeometry(0.045, 0.045, 1, 6, 1, true); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2);
-  const m = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.85, depthWrite: false });
+  const g = new THREE.BufferGeometry(), ix = [];
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((XR_N + 1) * XR_S * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  for (let i = 0; i < XR_N; i++) for (let k = 0; k < XR_S; k++) { const a = i * XR_S + k, b = i * XR_S + (k + 1) % XR_S; ix.push(a, a + XR_S, b, b, a + XR_S, b + XR_S); }
+  g.setIndex(ix);
+  const m = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
   XA.rope = new THREE.Mesh(g, m); XA.rope.visible = false; XA.rope.frustumCulled = false; G.scene.add(XA.rope); return XA.rope;
 }
-const _xa1 = new THREE.Vector3(), _xa2 = new THREE.Vector3();
+const _xa1 = new THREE.Vector3(), _xa2 = new THREE.Vector3(), _xaD = new THREE.Vector3(), _xaU = new THREE.Vector3(), _xaV = new THREE.Vector3();
 function xaDrawRope(p) {
   const r = xaRope();
   if (XA.st !== 'swing' || !XA.anchor) { r.visible = false; return; }
   const hx = p.x + Math.cos(p.yaw) * 0.25, hz = p.z - Math.sin(p.yaw) * 0.25;
   if (typeof xamActive === 'function' && xamActive()) _xa1.copy(XAM.hand); else _xa1.set(hx, p.y + 1.75, hz); _xa2.set(XA.anchor.x, XA.anchor.y, XA.anchor.z);
-  const L = _xa1.distanceTo(_xa2); r.position.copy(_xa1); r.lookAt(_xa2); r.scale.set(1 + Math.sin(XA.t * 30) * 0.25, 1, L); r.visible = true;
-  r.material.opacity = 0.7 + Math.sin(XA.t * 18) * 0.15;
-  if (Math.random() < 0.35) { const k = Math.random(); world.smoke.emit(_xa1.x + (_xa2.x - _xa1.x) * k, _xa1.y + (_xa2.y - _xa1.y) * k, _xa1.z + (_xa2.z - _xa1.z) * k, 0, -1.5, 0, 0.18, 0.5, 0x9be8ff, 0.5); }
+  const t = XA.t - (XA.ropeT || 0), chega = Math.min(1, (t + 0.03) / XR_LANZA), solta = 1 - sstep(0, XR_TENSA, t);
+  _xaD.subVectors(_xa2, _xa1); const L = _xaD.length() || 1; _xaD.divideScalar(L);
+  _xaU.set(-_xaD.z, 0, _xaD.x); if (_xaU.lengthSq() < 1e-4) _xaU.set(1, 0, 0); _xaU.normalize(); _xaV.crossVectors(_xaU, _xaD);
+  const amp = Math.min(1.5, L * 0.09) * solta + 0.05, arco = Math.min(2.2, L * 0.13) * solta, pos = r.geometry.attributes.position, P = pos.array;
+  for (let i = 0, o = 0; i <= XR_N; i++) {
+    const f = i / XR_N, s = f * chega * L, env = Math.sin(Math.PI * f), w = f * 11 - XA.t * 16;
+    const u = Math.sin(w) * amp * env, v = Math.cos(w * 0.8) * amp * 0.6 * env + arco * env, gr = (0.075 - 0.035 * f) * (1 + Math.sin(f * 26 - XA.t * 30) * 0.3);
+    for (let k = 0; k < XR_S; k++) {
+      const a = k / XR_S * Math.PI * 2, cu = u + Math.cos(a) * gr, cv = v + Math.sin(a) * gr;
+      P[o++] = _xa1.x + _xaD.x * s + _xaU.x * cu + _xaV.x * cv; P[o++] = _xa1.y + _xaD.y * s + _xaU.y * cu + _xaV.y * cv; P[o++] = _xa1.z + _xaD.z * s + _xaU.z * cu + _xaV.z * cv;
+    }
+  }
+  pos.needsUpdate = true; r.visible = true;
+  r.material.opacity = 0.75 + Math.sin(XA.t * 18) * 0.12;
+  if (Math.random() < 0.35) { const k = Math.random() * chega; world.smoke.emit(_xa1.x + (_xa2.x - _xa1.x) * k, _xa1.y + (_xa2.y - _xa1.y) * k, _xa1.z + (_xa2.z - _xa1.z) * k, 0, -1.5, 0, 0.18, 0.5, 0x9be8ff, 0.5); }
 }
 
 /* ---------- movemento (substitúe a updatePlayerFoot no modo Xacia) ---------- */
@@ -486,7 +505,7 @@ function updateMenuStats() {
 }
 /* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */
 function idiomaCambiado() {
-  updateMenuStats(); $('btnNew').textContent = trad('Comezar de novo'); delete $('btnNew').dataset.ok; if (APP.prompt) appInstallBtn();
+  updateMenuStats(); $('btnNew').textContent = trad('Comezar de novo'); delete $('btnNew').dataset.ok; appInstallBtn();
   lastZone = null; $('toast').classList.remove('show'); $('big').classList.remove('show'); if ($('navCard')) $('navCard')._k = null; if (!$('travel').hidden) openTravel();
   for (const n of NPCS) nomeNoLetreiro(n);
   const X = XA.mission, D = G.dialog; if (X) X.def = xaMissions()[X.i];     // os obxectivos levan nomes dentro
