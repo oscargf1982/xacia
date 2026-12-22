@@ -1,0 +1,20 @@
+{
+  "id": "/xacia/",
+  "name": "A lenda da Xacia do Cabe",
+  "short_name": "Xacia do Cabe",
+  "description": "Videoxogo de aventura en Monforte de Lemos: unha xacia defende o río Cabe balanceándose con cordas de auga.",
+  "lang": "gl",
+  "start_url": "./index.html?app=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b1e24",
+  "theme_color": "#0b1e24",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "img/app/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/app/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
