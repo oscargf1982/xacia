@@ -136,7 +136,7 @@ function rioPunto(s) { const C = RIO.cum; s = clamp(s, 0, C[C.length - 1] - 0.01
 function rioS(x, z) { let bd = 1e12, bs = 0; for (let i = 1; i < RIVER.length; i++) { const a = RIVER[i - 1], b = RIVER[i], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = (a[0] + dx * t - x) ** 2 + (a[1] + dz * t - z) ** 2; if (d < bd) { bd = d; bs = RIO.cum[i - 1] + t * (RIO.cum[i] - RIO.cum[i - 1]); } } return bs; }
 
 function updateRio(dt) {
-  const U = RIO.U, me = G.player.ped, F = RIO.peixes; U.uT.value = G.t % 3600; U.uNoite.value = G.night; U.uChuvia.value = lerp(U.uChuvia.value, G.rain ? 1 : 0, Math.min(1, dt * 0.6));
+  const U = RIO.U, me = G.player.ped, F = RIO.peixes; U.uT.value = G.t % 3600; U.uNoite.value = G.night; U.uChuvia.value = TEMPO.chu;
   const molla = G.started && (XA.st === 'dive' ? me.y > -2.2 : XA.st === 'ground' && XA.agua); U.uXac.value.set(me.x, me.z, lerp(U.uXac.value.z, molla ? 0.35 + Math.min(1, (me.speed || 0) / 8) * 0.9 : 0, Math.min(1, dt * 4)), 0);
   if (RIO.trozos) for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - camera.position.x, t.z - camera.position.z) - t.r < (CAM.baixo ? 70 : 90);
   if (!F) return;

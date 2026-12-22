@@ -133,6 +133,7 @@ function buildWorld(scene, Q) {
   buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage);
   buildStreetProps(B, scene, Q);
   buildTrees(scene, Q); lap('trees ' + G.nTrees);
+  buildChemineas(scene);
   buildGlows(scene);
   for (const k in B) B[k].build(scene);
   F.forEach(b => b.build(scene));

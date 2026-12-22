@@ -50,13 +50,13 @@ function boot() {
     setTimeout(() => {
       buildSkyAndLights();
       buildWorld(scene, Q);
-      rioVida(scene, Q);
+      rioVida(scene, Q); initNatureza(scene);
       buildGraph();
       initPlaces();
       setLoad(0.75, 'Chamando aos veciños e ao tráfico…');
       setTimeout(() => {
         vehicleMats();
-        spawnActors();
+        spawnActors(); initVida(scene);
         buildMinimapBase();
         setupInput();
         setLoad(1, 'Listo');
@@ -96,7 +96,7 @@ function watchScreen() {
 /* ---------- Ceo, sol, néboa ---------- */
 const SKY_VS = `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }`;
 const SKY_FS = `
-uniform vec3 sunDir; uniform float night; uniform float time; uniform float rain; varying vec3 vDir;
+uniform vec3 sunDir; uniform float night; uniform float time; uniform float rain; uniform float neb; uniform vec3 corNeb; varying vec3 vDir;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
@@ -122,12 +122,13 @@ void main(){
     vec3 cc = mix(vec3(1.), vec3(.52, .55, .6), rain); cc = mix(cc, vec3(1., .62, .42), sunset * .7); cc *= mix(1., .06, night);
     float lit = .75 + .25 * pow(sd, 4.); col = mix(col, cc * lit, c * smoothstep(0., .12, d.y) * .92); }
   col = mix(col, vec3(.48, .5, .54) * mix(1., .09, night), rain * .5);
+  col = mix(col, corNeb, max(smoothstep(.09, -.02, d.y) * .55, neb * (.35 + .65 * smoothstep(.75, .05, d.y))));
   gl_FragColor = vec4(col, 1.);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }`;
 function buildSkyAndLights() {
-  const skyMat = new THREE.ShaderMaterial({ uniforms: { sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, time: { value: 0 }, rain: { value: 0 } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false });
+  const skyMat = new THREE.ShaderMaterial({ uniforms: { sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, time: { value: 0 }, rain: { value: 0 }, neb: { value: 0 }, corNeb: { value: new THREE.Color(0xa8b8c4) } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false });
   sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
   skyScene = new THREE.Scene(); skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat));
   pmrem = new THREE.PMREMGenerator(renderer);
@@ -137,11 +138,7 @@ function buildSkyAndLights() {
   moon = new THREE.DirectionalLight(0x8fa6d8, 0); moon.position.set(-140, 220, -240); scene.add(moon);
   hemi = new THREE.HemisphereLight(0xbcd2ec, 0x5b5040, 0.6); scene.add(hemi);
   G.pointLights = []; for (let i = 0; i < QS.lights; i++) { const l = new THREE.PointLight(0xffb866, 0, 26, 2); scene.add(l); G.pointLights.push(l); }
-    // choiva
-  const n = QS.rain, pos = new Float32Array(n * 6);
-  for (let i = 0; i < n; i++) { const x = RR(-40, 40), y = RR(0, 30), z = RR(-40, 40); pos.set([x, y, z, x + 0.03, y - 0.7, z + 0.02], i * 6); }
-  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  G.rainMesh = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xaab8c8, transparent: true, opacity: 0.35 })); G.rainMesh.frustumCulled = false; G.rainMesh.visible = false; scene.add(G.rainMesh);
+  initChuvia(scene);
 }
 const _sunDir = new THREE.Vector3(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
 let envVello = null, envTimer = 0, lastEnvHour = -99;
@@ -150,12 +147,12 @@ function updateSky(dt, focus) {
   const h = G.hour, ang = (h - 7.6) / 12 * Math.PI, el = Math.sin(ang) * 0.95, az = -(h - 13.6) / 12 * Math.PI;
   _sunDir.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az) * 0.8 + 0.25).normalize();
   const night = 1 - sstep(-0.14, 0.1, _sunDir.y); G.night = night;
-  const u = sky.material.uniforms; u.sunDir.value.copy(_sunDir); u.night.value = night; u.time.value = G.t; u.rain.value = lerp(u.rain.value, G.rain ? 1 : 0, Math.min(1, dt * 0.5));
-  const rain = u.rain.value;
+  const u = sky.material.uniforms; u.sunDir.value.copy(_sunDir); u.night.value = night; u.time.value = G.t; updateTempo(dt); u.rain.value = TEMPO.nub; u.neb.value = TEMPO.neb;
+  const rain = TEMPO.nub, neb = TEMPO.neb;
   // luz solar
   const low = 1 - sstep(0.05, 0.4, _sunDir.y);
   sun.color.setRGB(1, lerp(0.95, 0.62, low), lerp(0.88, 0.42, low));
-  sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * sstep(-0.05, 0.08, _sunDir.y);
+  sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * lerp(1, 0.55, neb) * sstep(-0.05, 0.08, _sunDir.y);
   sun.position.set(focus.x + _sunDir.x * 160, focus.y + _sunDir.y * 160, focus.z + _sunDir.z * 160); sun.target.position.set(focus.x, focus.y, focus.z);
   moon.intensity = night * 0.62; moon.position.set(focus.x - 140, 220, focus.z - 240);
   hemi.intensity = lerp(0.42, 0.34, night) * lerp(1, 0.9, rain);
@@ -164,16 +161,16 @@ function updateSky(dt, focus) {
   renderer.toneMappingExposure = lerp(0.92, 1.45, night);
   // néboa da cor do horizonte
   const sunset = sstep(0.35, -0.02, _sunDir.y) * (1 - sstep(-0.02, -0.22, _sunDir.y));
-  _c1.setRGB(0.66, 0.75, 0.84).lerp(_c2.setRGB(0.1, 0.12, 0.18), night).lerp(_c2.setRGB(0.95, 0.6, 0.42), sunset * 0.45).lerp(_c2.setRGB(0.48, 0.5, 0.54).multiplyScalar(lerp(1, 0.12, night)), rain * 0.6);
-  scene.fog.color.copy(_c1); scene.fog.density = lerp(0.0016, 0.0046, rain) + night * 0.0004;
+  _c1.setRGB(0.66, 0.75, 0.84).lerp(_c2.setRGB(0.1, 0.12, 0.18), night).lerp(_c2.setRGB(0.95, 0.6, 0.42), sunset * 0.45).lerp(_c2.setRGB(0.48, 0.5, 0.54).multiplyScalar(lerp(1, 0.12, night)), rain * 0.6).lerp(_c2.setRGB(0.62, 0.66, 0.68).multiplyScalar(lerp(1, 0.16, night)), neb * 0.75);
+  scene.fog.color.copy(_c1); scene.fog.density = 0.0016 + rain * 0.0007 + TEMPO.chu * 0.0024 + neb * 0.0085 + night * 0.0004; u.corNeb.value.copy(_c1);
   // materiais nocturnos
   for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + night * n.k;
   // estrada mollada
-  const wet = rain; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
+  const wet = TEMPO.mollado; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
   // mapa de contorno (reflexos) cada certo tempo
   envTimer -= dt;
-  if (envTimer <= 0 && Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08)) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
-    envTimer = 2.5; lastEnvHour = h;
+  if (envTimer <= 0 && (Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08) || Math.abs(rain + neb - TEMPO.cambio) > 0.35)) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
+    envTimer = 2.5; lastEnvHour = h; TEMPO.cambio = rain + neb;
     const nt = pmrem.fromScene(skyScene, 0.02); if (envVello) envVello.dispose(); envVello = envRT; envRT = nt;   // o anterior aínda pode estar en uso na GPU: libérase na seguinte volta
     scene.environment = nt.texture;
   }
@@ -309,7 +306,7 @@ function setupInput() {
   $('dialog').addEventListener('click', () => dialogAdvance()); $('btnResume').onclick = () => togglePause(false);
   $('optQuality').onchange = e => { try { localStorage.setItem(QUALITY_KEY, e.target.value); } catch (er) { } $('qNote').hidden = false; };
   $('optTime').onchange = e => { G.hour = +e.target.value; envTimer = 0; lastEnvHour = -99; };
-  $('optRain').onchange = e => { G.rain = e.target.value === 'rain'; };
+  $('optRain').value = TEMPO.modo; $('optRain').onchange = e => tempoModo(e.target.value);
   $('btnMapClose').onclick = () => toggleMap(false);
   $('btnTravel').onclick = () => openTravel();
   $('hbMap').onclick = () => toggleMap(true);
@@ -581,8 +578,10 @@ G.sfx = (() => {
     const loopNoise = (type, f, q, g) => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const gn = ac.createGain(); gn.gain.value = g; s.connect(fl); fl.connect(gn); gn.connect(comp); s.start(); return gn; };
     amb.city = loopNoise('lowpass', 260, 0.5, 0.05); amb.river = loopNoise('bandpass', 900, 0.6, 0);
     amb.wind = loopNoise('highpass', 900, 0.5, 0); amb.rain = loopNoise('highpass', 2500, 0.3, 0);
+    // grilos: un ton agudo que vibra a golpes
+    { const o = ac.createOscillator(), a = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), r = ac.createOscillator(), rg = ac.createGain(), rm = ac.createGain(); amb.grilos = ac.createGain(); o.frequency.value = 4250; a.gain.value = 0.5; l.type = 'square'; l.frequency.value = 27; lg.gain.value = 0.5; l.connect(lg); lg.connect(a.gain); rm.gain.value = 0.5; r.type = 'square'; r.frequency.value = 1.35; rg.gain.value = 0.5; r.connect(rg); rg.connect(rm.gain); o.connect(a); a.connect(rm); rm.connect(amb.grilos); amb.grilos.gain.value = 0; amb.grilos.connect(comp); o.start(); l.start(); r.start(); }
     api.ac = ac;
-    Object.assign(api, { crash, thud, splash, horn, scream, trainHorn, ding, win, whoosh, step, jump, land, tail });
+    Object.assign(api, { crash, thud, splash, horn, scream, trainHorn, ding, win, whoosh, step, jump, land, tail, voz });
   }
   const atten = o => { if (!o) return 1; const d = Math.hypot(camera.position.x - (o.x || 0), camera.position.z - (o.z || 0)); return clamp(1 - d / 120, 0, 1) ** 1.6; };
   function burst(dur, f, vol, type = 'lowpass') { if (vol < 0.002) return; const s = ac.createBufferSource(); s.buffer = noiseBuf; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + dur); }
@@ -602,19 +601,33 @@ G.sfx = (() => {
   function jump() { burst(0.16, 700, 0.12, 'bandpass'); tone(240, 0.14, 'sine', 0.03, 420); }
   function land(k) { burst(0.12 + k * 0.1, 260, 0.35 * k); }
   function tail() { burst(0.4, 750, 0.3, 'bandpass'); tone(180, 0.25, 'sine', 0.06, 520); }           // impulso da cola
+  // voces dos bichos
+  function voz(k, o, v = 1) {
+    const a = atten(o) * v; if (a < 0.03) return;
+    if (k === 'cua') for (let i = 0; i < 3; i++) { tone(330 - i * 25, 0.11, 'sawtooth', 0.045 * a, 230, i * 0.17); tone(990, 0.08, 'square', 0.008 * a, 700, i * 0.17); }
+    else if (k === 'miau') { tone(520, 0.22, 'triangle', 0.05 * a, 860); tone(860, 0.32, 'triangle', 0.045 * a, 470, 0.2); }
+    else if (k === 'ronron') for (let i = 0; i < 16; i++) tone(i % 8 < 4 ? 52 : 46, 0.055, 'sawtooth', 0.05 * a, null, i * 0.07);
+    else if (k === 'pinga') { const f = 700 + Math.random() * 500; tone(f, 0.09, 'sine', 0.06 * a, f * 1.9); tone(f * 1.5, 0.08, 'sine', 0.035 * a, f * 2.6, 0.09); }
+    else if (k === 'aleteo') for (let i = 0; i < 9; i++) { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + i * 0.055 + Math.random() * 0.02; s.buffer = noiseBuf; fl.type = 'bandpass'; fl.frequency.value = 700 + Math.random() * 500; g.gain.setValueAtTime(0.13 * a * (1 - i / 10), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + 0.06); }
+  }
+  let zonaT = 0; const Z = { verde: 0, urbe: 1 };
   function update(dt) {
     if (!ac) return;
     if (ac.state === 'suspended') ac.resume();
     const me = G.player.ped, now = ac.currentTime;
     master.gain.setTargetAtTime(G.paused ? 0.0 : 0.8 * VOLUME, now, 0.1);
     amb.river.gain.setTargetAtTime(clamp(1 - (riverDist(me.x, me.z) - 10) / 40, 0, 1) * 0.06, now, 0.3);
-    amb.wind.gain.setTargetAtTime(XA.st === 'ground' || XA.st === 'dive' ? 0 : clamp((me.speed || 0) / 30, 0, 1) * 0.07, now, 0.2);
+    amb.wind.gain.setTargetAtTime(XA.st === 'ground' || XA.st === 'dive' ? 0 : clamp((me.speed || 0) / 30, 0, 1) * 0.07 + clamp((me.y - groundH(me.x, me.z) - 4) / 24, 0, 1) * 0.022, now, 0.2);
     // baixo a auga todo soa apagado
     if (api.filtro) api.filtro.frequency.setTargetAtTime(CAM.baixo ? 480 : 20000, now, 0.08);
-    amb.rain.gain.setTargetAtTime(G.rain ? 0.05 : 0, now, 1);
-    // paxaros no parque de día
-    const pk = G.parkCenter;
-    if (pk && !G.night && dt > 0 && R() < dt * 0.6 && Math.hypot(me.x - pk.x, me.z - pk.z) < 90) { const f = RR(2400, 3600); tone(f, 0.08, 'sine', 0.02, f * 1.3); tone(f * 1.1, 0.07, 'sine', 0.015, f * 1.5, 0.1); }
+    amb.rain.gain.setTargetAtTime(TEMPO.chu * 0.05, now, 1);
+    // cada zona soa ao seu: rúa, verde, tellado
+    if ((zonaT -= dt) < 0) { zonaT = 0.7; const pq = G.parkCenter ? Math.hypot(me.x - G.parkCenter.x, me.z - G.parkCenter.z) : 1e9; Z.urbe = isUrban(me.x, me.z) && pq > 90 ? 1 : 0.35; Z.verde = pq < 90 || !isUrban(me.x, me.z) ? 1 : riverDist(me.x, me.z) < 45 ? 0.6 : 0.15; }
+    const alto = clamp((me.y - groundH(me.x, me.z)) / 25, 0, 1);
+    amb.city.gain.setTargetAtTime(0.05 * Z.urbe * (1 - alto * 0.6) * (1 - G.night * 0.45), now, 0.6);
+    amb.grilos.gain.setTargetAtTime(CAM.baixo ? 0 : clamp((G.night - 0.5) * 2, 0, 1) * Z.verde * (1 - TEMPO.chu) * 0.011, now, 0.8);
+    // paxaros de día onde hai verde
+    if (G.night < 0.3 && !CAM.baixo && TEMPO.chu < 0.3 && dt > 0 && Math.random() < dt * 0.65 * Z.verde) { const f = RR(2400, 3600); tone(f, 0.08, 'sine', 0.02, f * 1.3); tone(f * 1.1, 0.07, 'sine', 0.015, f * 1.5, 0.1); }
   }
   return api;
 })();
@@ -625,7 +638,7 @@ G.sfx = (() => {
 function startGame() {
   G.sfx.init();
   G.started = true; G.paused = false; document.body.classList.add('playing'); $('menu').classList.add('ingame'); $('menu').hidden = true; $('hud').hidden = false; if (isTouch) $('touch').hidden = false;
-  G.hour = +$('optTime').value; G.rain = $('optRain').value === 'rain';
+  G.hour = +$('optTime').value; if (TEMPO.modo !== 'cambia') tempoPon(TEMPO.modo, true);
   camYaw = G.startPos.yaw + Math.PI; camPitch = 0.22; camera._init = 0; touch.id = touch.camId = null;
 }
 function togglePause(force) {
@@ -755,7 +768,7 @@ function simulate(dt, menu) {
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }
   for (const a of G.anims) a(G.t);
   updateRio(dt);
-  if (G.rainMesh) { G.rainMesh.visible = G.rain; if (G.rain) { G.rainMesh.position.set(camera.position.x, camera.position.y - 12 - ((G.t * 18) % 12), camera.position.z); } }
+  updateNatureza(dt); updateChuvia(dt); updateVida(dt);
 }
 
 boot();

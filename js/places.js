@@ -550,6 +550,7 @@ function initPlaces() {
   const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
   const compP = (([x, z]) => ({ x, z }))(co(35, 100)), pkP = { x: pc.x + 0, z: pc.z }, pkStand = (() => { const d = Math.hypot(park.x - pc.x, park.z - pc.z) || 1; return { x: pc.x + (park.x - pc.x) / d * 28, z: pc.z + (park.z - pc.z) / d * 28 }; })();
   const malP = (() => { const q = M.path.at(M.path.len * 0.5); return { x: q.x - q.uz * M.side * 5.5, z: q.z + q.ux * M.side * 5.5 }; })();
+  const stationView = (([x, z]) => ({ x, z }))(LM.station.pt(303, 34)), stationDoor = (([x, z]) => ({ x, z }))(LM.station.pt(326, 0));   // chégase vendo a fachada enteira
   FT_DESTS.length = 0;
   FT_DESTS.push(
     F('Praza da Compañía', 'Colexio dos Escolapios', compP, LM.comp.yaw(0)),
@@ -559,6 +560,6 @@ function initPlaces() {
     F('Paseo do Malecón', 'Plataneiros e varanda sobre o Cabe', malP, yawTo(malP, M.path.at(M.path.len * 0.5))),
     F('Parque dos Condes', 'A gran fonte', pkStand, yawTo(pkStand, pkP)),
     F('Campo da Pinguela', 'Campo de fútbol', pinguela, yawTo(pinguela, G.pinguela)),
-    F('Estación de Monforte', 'Andéns e Museo do Ferrocarril', stationFront, LM.station.yaw(Math.PI / 2)),
+    F('Estación de Monforte', 'Andéns e Museo do Ferrocarril', stationView, yawTo(stationView, stationDoor)),
   );
 }

@@ -122,7 +122,7 @@ function xaPoints() {
   const crowdMeshes = new Set(world.crowd && world.crowd.meshes ? Object.values(world.crowd.meshes) : []);
   const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
   G.scene.traverse(o => {
-    if (!o.isInstancedMesh || crowdMeshes.has(o) || o === (typeof GUIA !== 'undefined' && GUIA.mesh) || o.count > 30000) return;
+    if (!o.isInstancedMesh || o.userData.vivo || crowdMeshes.has(o) || o === (typeof GUIA !== 'undefined' && GUIA.mesh) || o.count > 30000) return;
     if (o.instanceMatrix.usage === THREE.DynamicDrawUsage) return;
     const geo = o.geometry; if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox;
     if (bb.max.y < 2.2 || bb.max.y - bb.min.y < 1.5) return;              // só obxectos que se levantan do chan
