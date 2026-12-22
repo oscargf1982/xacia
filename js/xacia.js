@@ -369,7 +369,7 @@ function xaCola(p) {
   if (XA.colaCd > 0) return;
   const st = XA.st, fx = XV.mag ? XV.x : Math.sin(p.yaw), fz = XV.mag ? XV.z : Math.cos(p.yaw), hs = Math.hypot(XA.vx, XA.vz);
   if (st === 'air') {
-    if (XA.colaGasta) return; XA.colaGasta = true; XA.glide = false;
+    if (XA.colaGasta >= (segPremio('lax') ? 2 : 1)) return; XA.colaGasta = (+XA.colaGasta || 0) + 1; XA.glide = false;   // coas catro laxes lidas, dous impulsos
     if (XV.mag) { const v = clamp(hs + 5, 15, 24); XA.vx = fx * v; XA.vz = fz * v; XA.vy = Math.max(XA.vy, 3.4); p.yaw += angDiff(p.yaw, Math.atan2(fx, fz)) * 0.7; }
     else XA.vy = Math.max(XA.vy, 0) * 0.35 + 9.8;
   } else if (st === 'swing') { XA.sw.om += (XA.sw.om < 0 ? -1 : 1) * 5 / XA.sw.L; }

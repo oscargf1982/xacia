@@ -56,7 +56,7 @@ function boot() {
       setLoad(0.75, 'Chamando aos veciños e ao tráfico…');
       setTimeout(() => {
         vehicleMats();
-        spawnActors(); initVida(scene);
+        spawnActors(); initVida(scene); initSegredos(scene);
         buildMinimapBase();
         setupInput();
         setLoad(1, 'Listo');
@@ -257,6 +257,7 @@ function setupInput() {
     if (e.repeat) { keys[e.code] = true; return; }
     keys[e.code] = true;
     if (!G.started) return;
+    if (!$('caderno').hidden) { if (['Escape', 'KeyB'].includes(e.code)) { pechaCaderno(); e.preventDefault(); } return; }
     if (G.paused) { if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(false); e.preventDefault(); } return; }
     if (G.cine) return;
     if (FOTO.on) { if (['Escape', 'KeyV'].includes(e.code)) pechaFoto(); else if (e.code === 'KeyF' || e.code === 'Enter') gardaFoto(); else if (e.code === 'KeyG') $('fotoPose').click(); e.preventDefault(); return; }
@@ -268,6 +269,7 @@ function setupInput() {
     if (e.code === 'KeyM') toggleMap();
     if (e.code === 'KeyY') quickTravel();
     if (e.code === 'KeyV') abreFoto();
+    if (e.code === 'KeyB') { abreCaderno(true); e.preventDefault(); }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
@@ -605,6 +607,8 @@ G.sfx = (() => {
   function voz(k, o, v = 1) {
     const a = atten(o) * v; if (a < 0.03) return;
     if (k === 'cua') for (let i = 0; i < 3; i++) { tone(330 - i * 25, 0.11, 'sawtooth', 0.045 * a, 230, i * 0.17); tone(990, 0.08, 'square', 0.008 * a, 700, i * 0.17); }
+    else if (k === 'achado') { [659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.5, 'sine', 0.09 * a, null, i * 0.09)); burst(0.5, 3200, 0.05 * a, 'bandpass'); }
+    else if (k === 'brillo') { tone(1760, 0.35, 'sine', 0.022 * a); tone(2637, 0.3, 'sine', 0.012 * a, null, 0.07); }
     else if (k === 'miau') { tone(520, 0.22, 'triangle', 0.05 * a, 860); tone(860, 0.32, 'triangle', 0.045 * a, 470, 0.2); }
     else if (k === 'ronron') for (let i = 0; i < 16; i++) tone(i % 8 < 4 ? 52 : 46, 0.055, 'sawtooth', 0.05 * a, null, i * 0.07);
     else if (k === 'pinga') { const f = 700 + Math.random() * 500; tone(f, 0.09, 'sine', 0.06 * a, f * 1.9); tone(f * 1.5, 0.08, 'sine', 0.035 * a, f * 2.6, 0.09); }
@@ -644,7 +648,7 @@ function startGame() {
 function togglePause(force) {
   if (!G.started) return;
   G.paused = force !== undefined ? force : !G.paused;
-  $('menu').hidden = !G.paused; $('btnPlay').hidden = $('btnNew').hidden = true; $('btnResume').hidden = $('btnReset').hidden = $('btnFoto').hidden = false;
+  $('menu').hidden = !G.paused; $('btnPlay').hidden = $('btnNew').hidden = true; $('btnResume').hidden = $('btnReset').hidden = $('btnFoto').hidden = $('btnCaderno').hidden = false;
   if (G.paused && document.exitPointerLock) document.exitPointerLock();
   updateMenuStats();
 }
@@ -768,7 +772,7 @@ function simulate(dt, menu) {
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }
   for (const a of G.anims) a(G.t);
   updateRio(dt);
-  updateNatureza(dt); updateChuvia(dt); updateVida(dt);
+  updateNatureza(dt); updateChuvia(dt); updateVida(dt); if (!menu) updateSegredos(dt);
 }
 
 boot();

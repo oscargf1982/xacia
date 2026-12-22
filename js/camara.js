@@ -142,7 +142,7 @@ function abreFoto() {
   if (document.exitPointerLock) document.exitPointerLock();
   document.body.classList.add('foto'); $('foto').hidden = false;
 }
-function pechaFoto() { if (!FOTO.on) return; FOTO.on = false; XAM.pose = null; document.body.classList.remove('foto'); $('foto').hidden = true; camIdle = 0; camera._init = 0; camYaw = FOTO.yaw; camPitch = clamp(FOTO.pit, -0.3, 1); }
+function pechaFoto() { if (!FOTO.on) return; FOTO.on = false; XAM.pose = null; document.body.classList.remove('foto'); $('foto').hidden = true; $('marco').hidden = true; FOTO.marco = false; $('fotoMarco').setAttribute('aria-pressed', false); camIdle = 0; camera._init = 0; camYaw = FOTO.yaw; camPitch = clamp(FOTO.pit, -0.3, 1); }
 function updateFoto(dt) {
   readInput(); const p = G.player.ped, v = 3 * dt, s = Math.sin(FOTO.yaw), c = Math.cos(FOTO.yaw);
   FOTO.x = clamp(FOTO.x + (c * IN.mx - s * IN.my) * v, -6, 6); FOTO.z = clamp(FOTO.z + (-s * IN.mx - c * IN.my) * v, -6, 6);
@@ -157,7 +157,7 @@ function updateFoto(dt) {
 }
 function gardaFoto() {
   draw();   // no mesmo instante en que se debuxa, o lenzo aínda ten a imaxe
-  renderer.domElement.toBlob(b => {
+  (FOTO.marco && segPremio('obx') ? segMarco(renderer.domElement) : renderer.domElement).toBlob(b => {
     if (!b) { toast('Non se puido gardar a foto'); return; }
     const a = document.createElement('a'), d = new Date(), n = v => String(v).padStart(2, '0'); a.href = URL.createObjectURL(b); a.download = `xacia-do-cabe-${d.getFullYear()}${n(d.getMonth() + 1)}${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.png`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);

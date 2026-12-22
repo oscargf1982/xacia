@@ -150,6 +150,7 @@ function updateRio(dt) {
     const B = F.B[p.b], q = B.q, tx = B.x + q.tx * p.ox - q.tz * p.oz, tz = B.z + q.tz * p.ox + q.tx * p.oz; if (p.novo || B.novo) { p.x = tx; p.z = tz; p.novo = false; p.y = -3; p.hy = Math.atan2(q.tx, q.tz); }
     const fondo = rioFondo(p.x, p.z) + 0.35, ty = clamp(lerp(fondo, XA_AUGA - 0.5, p.oy * 0.75), fondo, XA_AUGA - 0.3);
     let vx = (tx - p.x) * 0.9 + q.tx * B.dir, vz = (tz - p.z) * 0.9 + q.tz * B.dir, vy = ty - p.y; const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz, p.y - me.y), v = me.speed || 0, R = 1.6 + v * 0.35;
+    if (d < 2.2 && XA.st === 'dive') segCriatura('peixe');
     if (d < R && d > 0.01) { const k = (1 - d / R) * 9; vx += dx / d * k; vz += dz / d * k; }
     p.vx = lerp(p.vx, vx, amb); p.vz = lerp(p.vz, vz, amb); p.vy = lerp(p.vy, vy, amb);
     let nx = p.x + p.vx * dt, nz = p.z + p.vz * dt; if (riverDist(nx, nz) > RIVER_HW - 2.5) { const r = riverNear(nx, nz), ex = r.px - nx, ez = r.pz - nz, l = Math.hypot(ex, ez) || 1; nx += ex / l * dt * 6; nz += ez / l * dt * 6; }
@@ -164,5 +165,5 @@ function rioAtmosfera(dt) {
   const b = CAM.baixo; if (b !== RIO.estaba) { RIO.estaba = b; sky.visible = !b; RIO.baixo = b ? 0.6 : 0; scene.background = null; }
   if (!b) return;
   RIO.baixo = lerp(RIO.baixo, 1, Math.min(1, dt * 3)); const dia = 1 - G.night * 0.8, f = clamp((-camera.position.y - 1) / 5, 0, 1);
-  _rc.setRGB(0.05 * dia, lerp(0.27, 0.15, f) * dia, lerp(0.25, 0.17, f) * dia); scene.fog.color.copy(_rc); scene.fog.density = lerp(0.03, 0.062, RIO.baixo); scene.background = scene.fog.color;
+  _rc.setRGB(0.05 * dia, lerp(0.27, 0.15, f) * dia, lerp(0.25, 0.17, f) * dia); scene.fog.color.copy(_rc); scene.fog.density = lerp(0.03, 0.062, RIO.baixo) * (segPremio('mar') ? 0.5 : 1); scene.background = scene.fog.color;
 }

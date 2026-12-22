@@ -25,6 +25,7 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 | Girar la cámara | ratón | arrastrar el dedo |
 | Distancia de la cámara | C o rueda | botón de cámara |
 | Mapa · viaje rápido | M · Y | botón ⌖ |
+| Descubrimientos | B o desde la pausa | desde la pausa |
 | Modo foto | V o desde la pausa | desde la pausa |
 | Pausa | Esc | botón superior |
 
@@ -47,6 +48,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
+- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
 
 Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
@@ -56,6 +58,14 @@ Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara, `xaciacabe_tempo` tiempo atmosférico y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Descubrimientos y secretos
+
+- 27 descubrimientos en cinco colecciones: recuerdos en el fondo del río, objetos perdidos, escamas en los tejados, inscripciones en losas de piedra y criaturas que se hacen amigas. Son inventados para el juego, no historia real.
+- Un aviso discreto indica la distancia cuando hay algo cerca, y si queda más arriba o más abajo.
+- Cuaderno del Cabe, con lo encontrado, una pista de lo que falta y los tres fragmentos de la concha.
+- Completar una colección da una recompensa: ver más lejos bajo el agua, marco de postal en el modo foto, cuerda dorada, doble impulso de cola en el aire o pingotas que te acompañan por toda la villa.
+- Lo encontrado se conserva al empezar una partida nueva. La historia no depende de ello.
 
 ### Diciembre de 2026 · Mundo y ambientación
 
@@ -83,7 +93,7 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 - En callejones muy estrechos la cámara todavía se acerca mucho a la Xacia.
 - La partida guarda el capítulo, no el lugar exacto.
 - La Xacia no puede entrar en los edificios, así que no hay sonido de interiores.
-- Próximas fases: objetos para descubrir, presentación de la historia, música y optimización.
+- Próximas fases: presentación de la historia, música y optimización.
 
 ## Relieve en el móvil
 
