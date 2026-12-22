@@ -245,9 +245,9 @@ function spawnActors() {
 /* ==========================================================
    ENTRADA: teclado, rato, táctil, mando
    ========================================================== */
-const keys = {}; const IN = { mx: 0, my: 0, run: false, jump: false };
+const keys = {}; const IN = { mx: 0, my: 0, run: false, jump: false, tail: false, muda: false };
 const touch = { active: false, jx: 0, jy: 0, id: null, camId: null, lx: 0, ly: 0 };
-let camYaw = Math.PI, camPitch = 0.28, camIdle = 9, camMode = 0;
+let camYaw = Math.PI, camPitch = 0.28, camIdle = 9;
 function setupInput() {
   addEventListener('keydown', e => {
     if (e.repeat) { keys[e.code] = true; return; }
@@ -255,6 +255,7 @@ function setupInput() {
     if (!G.started) return;
     if (G.paused) { if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(false); e.preventDefault(); } return; }
     if (G.cine) return;
+    if (FOTO.on) { if (['Escape', 'KeyV'].includes(e.code)) pechaFoto(); else if (e.code === 'KeyF' || e.code === 'Enter') gardaFoto(); else if (e.code === 'KeyG') $('fotoPose').click(); e.preventDefault(); return; }
     if (!$('travel').hidden) { if (e.code === 'Escape') { closeTravel(); e.preventDefault(); } return; }
     if (G.mapOpen) { if (['Escape', 'KeyM'].includes(e.code)) { toggleMap(false); e.preventDefault(); } else if (e.code === 'KeyY') quickTravel(); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(true); e.preventDefault(); return; }
@@ -262,7 +263,7 @@ function setupInput() {
     if (e.code === 'KeyC') cycleCam();
     if (e.code === 'KeyM') toggleMap();
     if (e.code === 'KeyY') quickTravel();
-    if (e.code === 'KeyV') $('hud').classList.toggle('photo');
+    if (e.code === 'KeyV') abreFoto();
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   });
   addEventListener('keyup', e => { keys[e.code] = false; });
@@ -277,9 +278,9 @@ function setupInput() {
     let dx = 0, dy = 0;
     if (document.pointerLockElement === cv) { dx = e.movementX; dy = e.movementY; }
     else if (dragging) { dx = e.clientX - lx; dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; }
-    if (dx || dy) { camYaw -= dx * 0.0032; camPitch = clamp(camPitch + dy * 0.0026, -0.25, 1.2); camIdle = 0; }
+    if (dx || dy) { if (FOTO.on) { FOTO.yaw -= dx * 0.005; FOTO.pit = clamp(FOTO.pit + dy * 0.004, -0.6, 1.35); } else camXira(dx * 0.0032, dy * 0.0026); }
   });
-  addEventListener('wheel', e => { camDist = clamp(camDist + Math.sign(e.deltaY) * 0.8, 3, 14); }, { passive: true });
+  addEventListener('wheel', e => { if (!G.started || G.paused || G.mapOpen || !$('travel').hidden) return; const k = Math.sign(e.deltaY) * 0.8; if (FOTO.on) FOTO.d = clamp(FOTO.d + k, 1.2, 14); else { camDist = clamp(camDist + k, 3, 14); camGarda(); } }, { passive: true });
   // táctil
   const joy = $('joy'), knob = $('joyKnob');
   const joyStart = (t) => { const r = joy.getBoundingClientRect(); touch.cx = r.left + r.width / 2; touch.cy = r.top + r.height / 2; touch.id = t.identifier; joyMove(t); };
@@ -288,14 +289,14 @@ function setupInput() {
   addEventListener('touchmove', e => {
     for (const t of e.changedTouches) {
       if (t.identifier === touch.id) joyMove(t);
-      if (t.identifier === touch.camId) { camYaw -= (t.clientX - touch.lx) * 0.006; camPitch = clamp(camPitch + (t.clientY - touch.ly) * 0.004, -0.25, 1.2); touch.lx = t.clientX; touch.ly = t.clientY; camIdle = 0; }
+      if (t.identifier === touch.camId) { const dx = t.clientX - touch.lx, dy = t.clientY - touch.ly; if (FOTO.on) { FOTO.yaw -= dx * 0.006; FOTO.pit = clamp(FOTO.pit + dy * 0.004, -0.6, 1.35); } else camXira(dx * 0.006, dy * 0.004); touch.lx = t.clientX; touch.ly = t.clientY; }
     }
   }, { passive: true });
   const endT = e => { for (const t of e.changedTouches) { if (t.identifier === touch.id) { touch.id = null; touch.jx = touch.jy = 0; knob.style.transform = ''; } if (t.identifier === touch.camId) touch.camId = null; } };
   addEventListener('touchend', endT); addEventListener('touchcancel', endT);
   cv.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.4 && touch.camId === null) { touch.camId = t.identifier; touch.lx = t.clientX; touch.ly = t.clientY; } }, { passive: true });
-  const hold = (id, on, off) => { const b = $(id); b.addEventListener('touchstart', e => { e.preventDefault(); b.classList.add('on'); on(); }, { passive: false }); b.addEventListener('touchend', e => { e.preventDefault(); b.classList.remove('on'); off && off(); }, { passive: false }); };
-  hold('tbHand', () => { IN.tHand = true; }, () => { IN.tHand = false; });
+  const hold = (id, on, off) => { const b = $(id); b.addEventListener('touchstart', e => { e.preventDefault(); b.classList.add('on'); on(); }, { passive: false }); const solta = e => { e.preventDefault(); b.classList.remove('on'); off && off(); }; b.addEventListener('touchend', solta, { passive: false }); b.addEventListener('touchcancel', solta, { passive: false }); };
+  hold('tbHand', () => { IN.tHand = true; }, () => { IN.tHand = false; }); hold('tbTail', () => { IN.tTail = true; }, () => { IN.tTail = false; });
   hold('tbCam', () => cycleCam()); hold('tbMap', () => toggleMap()); hold('tbPause', () => togglePause());
   // botóns do menú
   $('dialog').addEventListener('click', () => dialogAdvance()); $('btnResume').onclick = () => togglePause(false);
@@ -310,20 +311,20 @@ function setupInput() {
   $('btnTravelClose').onclick = () => closeTravel();
   document.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => { const [x, z] = b.dataset.wp.split(',').map(Number); setWaypoint(x, z); toggleMap(false); });
   $('btnReset').onclick = () => { togglePause(false); toggleMap(false); viaxar({ n: 'Ponte Vella', ...G.startPos }); };
+  initFoto(); initOpcions();
   addEventListener('gamepadconnected', () => toast('Mando conectado'));
 }
 const isTouch = matchMedia('(pointer: coarse)').matches;
-let camDist = 5.2;
 function readInput() {
   IN.mx = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   IN.my = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  IN.run = !!(keys.ShiftLeft || keys.ShiftRight); IN.jump = !!keys.Space;
+  IN.run = !!(keys.ShiftLeft || keys.ShiftRight); IN.jump = !!keys.Space; IN.tail = !!keys.KeyE;
   if (touch.id !== null) {
     IN.mx = touch.jx; IN.my = -touch.jy;
     IN.run = Math.hypot(touch.jx, touch.jy) > 0.92;
   }
   if (IN.tHand) IN.jump = true;
-  if (G.dialog || G.cine) { IN.mx = IN.my = 0; IN.jump = IN.run = false; }
+  if (IN.tTail) IN.tail = true;
   // mando
   const gp = navigator.getGamepads ? [...navigator.getGamepads()].find(g => g && g.connected) : null;
   if (gp) {
@@ -331,45 +332,21 @@ function readInput() {
     if (dz(ax[0])) IN.mx = ax[0];
     if (dz(ax[1])) IN.my = -ax[1];
     if ((b[0] && b[0].pressed) || (b[2] && b[2].pressed)) IN.jump = true;
+    if (b[3] && b[3].pressed) IN.tail = true;
     if (b[10] && b[10].pressed) IN.run = true;
-    if (dz(ax[2]) || dz(ax[3])) { camYaw -= dz(ax[2]) * 0.05; camPitch = clamp(camPitch + dz(ax[3]) * 0.03, -0.25, 1.2); camIdle = 0; }
+    if (dz(ax[2]) || dz(ax[3])) { if (FOTO.on) { FOTO.yaw -= dz(ax[2]) * 0.04; FOTO.pit = clamp(FOTO.pit + dz(ax[3]) * 0.03, -0.6, 1.35); } else camXira(dz(ax[2]) * 0.05, dz(ax[3]) * 0.03); }
     const press = (i, fn) => { const p = b[i] && b[i].pressed; if (p && !IN['gp' + i]) fn(); IN['gp' + i] = p; };
-    press(9, () => togglePause()); press(5, cycleCam); press(8, () => toggleMap()); press(1, () => { if (G.dialog) dialogAdvance(); });
+    press(9, () => togglePause()); press(5, cycleCam); press(8, () => toggleMap()); press(1, () => { if (G.dialog) dialogAdvance(); else pechaFoto(); }); press(0, () => { if (G.dialog) dialogAdvance(); });
   }
+  // nos diálogos e na viaxe non se move; o botón que pechou o diálogo ten que soltarse antes de volver valer (se non, a Xacia saltaba soa)
+  if (G.dialog || G.cine) { IN.muda = true; IN.mx = IN.my = 0; IN.run = false; }
+  if (IN.muda) { if (!G.dialog && !G.cine && !IN.jump && !IN.tail) IN.muda = false; IN.jump = IN.tail = false; }
 }
-
-function cycleCam() { camMode = (camMode + 1) % 2; toast(['Cámara: preto', 'Cámara: lonxe'][camMode], 1.2); }
 
 /* ==========================================================
    CÁMARA
    ========================================================== */
-const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), _tv = new THREE.Vector3();
-function updateCamera(dt) {
-  const pl = G.player; camIdle += dt;
-  let tx, ty, tz, dist, height, fov = 62;
-  { const p = pl.ped, xc = xaciaCamera(dt); tx = p.x; ty = p.y + 1.55 + xc.lift; tz = p.z; dist = camMode === 1 ? xc.dist * 1.5 : xc.dist; fov = xc.fov;
-    if (camIdle > 3 && p.speed > 1.5) camYaw += angDiff(camYaw, p.yaw + Math.PI) * Math.min(1, dt * 0.8); }
-  let cp = Math.cos(camPitch), px = tx + Math.sin(camYaw) * cp * dist, pz = tz + Math.cos(camYaw) * cp * dist;
-  let py = ty + Math.sin(camPitch) * dist + 0.4;
-  // colisión da cámara
-  let t = segBlocked(tx, tz, ty, px, pz, py);
-  // coa Xacia: se algo tapa a cámara de preto (ao trepar xunto a outro edificio), buscar outro ángulo (dun lado ou desde arriba) antes que pegarse
-  if (t < 0.6) for (const [dy, a] of [[0, 0.7], [0.7, 0.35], [-0.7, 0.35], [0, 1.1], [1.25, 0.35], [-1.25, 0.35], [1.25, 0.9], [-1.25, 0.9]]) {
-    const c2 = Math.cos(a), yw = camYaw + dy, x2 = tx + Math.sin(yw) * c2 * dist, z2 = tz + Math.cos(yw) * c2 * dist, y2 = ty + Math.sin(a) * dist + 0.4, t2 = segBlocked(tx, tz, ty, x2, z2, y2);
-    if (t2 > t + 0.05) { t = t2; px = x2; pz = z2; py = y2; }
-    if (t >= 0.6) break;
-  }
-  let fxp = lerp(tx, px, t * 0.92), fzp = lerp(tz, pz, t * 0.92); py = lerp(ty, py, t * 0.92);
-  py = Math.max(py, groundH(fxp, fzp) + 0.4);
-  const k = 1 - Math.pow(0.00002, dt);
-  camPos.set(fxp, py, fzp);
-  if (!camera._init) { camera.position.copy(camPos); camera._init = 1; }
-  camera.position.lerp(camPos, k);
-  camLook.set(tx, ty, tz);
-  if (G.shake > 0.01) { camera.position.x += (R() - 0.5) * G.shake * 0.5; camera.position.y += (R() - 0.5) * G.shake * 0.4; G.shake *= Math.pow(0.02, dt); }
-  camera.lookAt(camLook);
-  camera.fov = lerp(camera.fov, fov, dt * 3); camera.updateProjectionMatrix();
-}
+const camLook = new THREE.Vector3();   // a cámara de xogo está en js/camara.js
 /* cámara do menú: voo cinematográfico polos monumentos */
 let TOUR = [];
 function updateMenuCam(dt) {
@@ -592,13 +569,13 @@ G.sfx = (() => {
   function init() {
     if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
-    const comp = ac.createDynamicsCompressor(); comp.connect(master); api.out = comp;
+    const comp = ac.createDynamicsCompressor(), filtro = ac.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 20000; comp.connect(filtro); filtro.connect(master); api.out = comp; api.filtro = filtro;
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = (b + 0.02 * w) / 1.02; d[i] = w * 0.5 + b * 3; }
     const loopNoise = (type, f, q, g) => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const gn = ac.createGain(); gn.gain.value = g; s.connect(fl); fl.connect(gn); gn.connect(comp); s.start(); return gn; };
     amb.city = loopNoise('lowpass', 260, 0.5, 0.05); amb.river = loopNoise('bandpass', 900, 0.6, 0);
     amb.wind = loopNoise('highpass', 900, 0.5, 0); amb.rain = loopNoise('highpass', 2500, 0.3, 0);
     api.ac = ac;
-    Object.assign(api, { crash, thud, splash, horn, scream, trainHorn, ding, win, whoosh });
+    Object.assign(api, { crash, thud, splash, horn, scream, trainHorn, ding, win, whoosh, step, jump, land, tail });
   }
   const atten = o => { if (!o) return 1; const d = Math.hypot(camera.position.x - (o.x || 0), camera.position.z - (o.z || 0)); return clamp(1 - d / 120, 0, 1) ** 1.6; };
   function burst(dur, f, vol, type = 'lowpass') { if (vol < 0.002) return; const s = ac.createBufferSource(); s.buffer = noiseBuf; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + dur); }
@@ -613,13 +590,20 @@ G.sfx = (() => {
   function ding() { arp([784, 1175], 0.08, 'sine', 0.14); }                                  // aro, anaco ou paso superado
   function win() { arp([587, 740, 880, 1175, 880, 1175], 0.12, 'triangle', 0.14); }          // capítulo superado
   function whoosh() { burst(0.35, 1100, 0.22, 'bandpass'); tone(320, 0.22, 'sine', 0.04, 720); }   // corda de auga
+  // pasos: seco na pedra, brando na herba, oco na tella
+  function step(chan, k) { const f = chan === 'herba' ? 420 : chan === 'tella' ? 900 : 1500; burst(chan === 'herba' ? 0.09 : 0.05, f * (0.85 + Math.random() * 0.3), 0.13 * k, chan === 'herba' ? 'lowpass' : 'bandpass'); if (chan === 'tella') tone(190 + Math.random() * 40, 0.05, 'triangle', 0.03 * k); }
+  function jump() { burst(0.16, 700, 0.12, 'bandpass'); tone(240, 0.14, 'sine', 0.03, 420); }
+  function land(k) { burst(0.12 + k * 0.1, 260, 0.35 * k); }
+  function tail() { burst(0.4, 750, 0.3, 'bandpass'); tone(180, 0.25, 'sine', 0.06, 520); }           // impulso da cola
   function update(dt) {
     if (!ac) return;
     if (ac.state === 'suspended') ac.resume();
     const me = G.player.ped, now = ac.currentTime;
-    master.gain.setTargetAtTime(G.paused ? 0.0 : 0.8, now, 0.1);
+    master.gain.setTargetAtTime(G.paused ? 0.0 : 0.8 * VOLUME, now, 0.1);
     amb.river.gain.setTargetAtTime(clamp(1 - (riverDist(me.x, me.z) - 10) / 40, 0, 1) * 0.06, now, 0.3);
-    amb.wind.gain.setTargetAtTime(XA.st === 'ground' ? 0 : clamp((me.speed || 0) / 30, 0, 1) * 0.06, now, 0.2);
+    amb.wind.gain.setTargetAtTime(XA.st === 'ground' || XA.st === 'dive' ? 0 : clamp((me.speed || 0) / 30, 0, 1) * 0.07, now, 0.2);
+    // baixo a auga todo soa apagado
+    if (api.filtro) api.filtro.frequency.setTargetAtTime(CAM.baixo ? 480 : 20000, now, 0.08);
     amb.rain.gain.setTargetAtTime(G.rain ? 0.05 : 0, now, 1);
     // paxaros no parque de día
     const pk = G.parkCenter;
@@ -635,12 +619,12 @@ function startGame() {
   G.sfx.init();
   G.started = true; G.paused = false; document.body.classList.add('playing'); $('menu').classList.add('ingame'); $('menu').hidden = true; $('hud').hidden = false; if (isTouch) $('touch').hidden = false;
   G.hour = +$('optTime').value; G.rain = $('optRain').value === 'rain';
-  camYaw = G.startPos.yaw + Math.PI; camPitch = 0.22; camera._init = 0;
+  camYaw = G.startPos.yaw + Math.PI; camPitch = 0.22; camera._init = 0; touch.id = touch.camId = null;
 }
 function togglePause(force) {
   if (!G.started) return;
   G.paused = force !== undefined ? force : !G.paused;
-  $('menu').hidden = !G.paused; $('btnPlay').hidden = $('btnNew').hidden = true; $('btnResume').hidden = $('btnReset').hidden = false;
+  $('menu').hidden = !G.paused; $('btnPlay').hidden = $('btnNew').hidden = true; $('btnResume').hidden = $('btnReset').hidden = $('btnFoto').hidden = false;
   if (G.paused && document.exitPointerLock) document.exitPointerLock();
   updateMenuStats();
 }
@@ -648,13 +632,22 @@ function togglePause(force) {
 /* ==========================================================
    BUCLE PRINCIPAL
    ========================================================== */
+/* opcións que se aplican ao momento */
+let VOLUME = (() => { try { const v = localStorage.getItem('xaciacabe_vol'); return v === null ? 1 : clamp(+v || 0, 0, 1); } catch (e) { return 1; } })();
+function initOpcions() {
+  const v = $('optVol'), s = $('optSens');
+  const pon = (el, val) => { let b = el.options[0]; for (const o of el.options) if (Math.abs(o.value - val) < Math.abs(b.value - val)) b = o; el.value = b.value; };
+  pon(v, VOLUME); pon(s, CAM.sens);
+  v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } };
+  s.onchange = () => { CAM.sens = +s.value; camGarda(); };
+}
 let lastT = 0, fpsAcc = 0, fpsN = 0, lightT = 0;
 const _cc = [];
 function draw() { relevoBegin(scene, camera); renderer.render(scene, camera); relevoEnd(); }
 function loop(now) {
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
-  if (G.paused || G.mapOpen) dt = G.started ? 0 : dt;
+  const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
   if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); draw(); return; }
   if (dt > 0) {
@@ -664,6 +657,7 @@ function loop(now) {
     updateSky(dt, G.player.ped);
     updatePersonaxes(dt); updateXaciaMission(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); drawMinimap();
   }
+  else if (FOTO.on) updateFoto(real);
   G.sfx.update(dt);
   draw();
   // resolución dinámica: baixa a densidade de píxeles se o equipo non chega a ~35 fps

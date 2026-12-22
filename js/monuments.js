@@ -365,19 +365,23 @@ function buildCompanhia2(B, scene) {
    PONTE VELLA · seis arcos de medio punto (dous cegados), arcos centrais
    máis amplos, tallamares augas arriba; Santa Clara diante do extremo norte
    ========================================================== */
+/* ollos abertos da Ponte Vella (tamén os usa a Xacia para pasar nadando): [distancia ao centro, luz] */
+function VELLA_VANS(half) { const KS = (half - 2.5) / RIVER_HW, k = Math.min(KS, 1.6); return [[3.1 * KS, 5.2 * k], [8.4 * KS, 3.8 * k]]; }
 function buildPonteVella(B, b) {
   const zc = b.c, width = b.hw * 2, half = b.half || RIVER_HW + 2.5, len = half * 2 + 2, KS = (half - 2.5) / RIVER_HW;
   const deck = u => 1.5 * Math.max(0, 1 - u * u);
   // vans: [centro (local), luz] — simétricos, máis amplos no centro; os extremos cegados
   const spans = [[-12.6, 2.6, true], [-8.4, 3.8], [-3.1, 5.2], [3.1, 5.2], [8.4, 3.8], [12.6, 2.6, true]].map(([c, sp, bl]) => [c * KS, sp * Math.min(KS, 1.6), bl]);
   const shape = new THREE.Shape(), N = 28;
-  shape.moveTo(-len / 2, -3.6); shape.lineTo(-len / 2, 0.05);
+  const FONDO = -7.2, SPR = -1.35;   // os piares chegan ao fondo do río; os arcos nacen á beira da auga
+  shape.moveTo(-len / 2, FONDO); shape.lineTo(-len / 2, 0.05);
   for (let i = 1; i <= N; i++) { const z = -len / 2 + len * i / N; shape.lineTo(z, deck(z / (half - 0.5)) - 0.06); }
-  shape.lineTo(len / 2, -3.6);
+  shape.lineTo(len / 2, FONDO);
+  const frecha = (c, sp) => Math.min(sp / 2, deck(Math.abs(c) / (half - 0.5)) - 0.75 - SPR);   // o arco nunca corta o taboleiro
   for (const [c, sp, blind] of spans) {
     if (blind) continue;
-    const r = sp / 2, spring = -1.9 + (sp - 3.8) * 0.25;
-    const h = new THREE.Path(); h.moveTo(c - r, -3.7); h.lineTo(c - r, spring); h.absarc(c, spring, r, Math.PI, 0, true); h.lineTo(c + r, -3.7); h.lineTo(c - r, -3.7);
+    const r = sp / 2, spring = SPR;
+    const h = new THREE.Path(); h.moveTo(c - r, FONDO + 0.1); h.lineTo(c - r, spring); h.absellipse(c, spring, r, frecha(c, sp), Math.PI, 0, true); h.lineTo(c + r, FONDO + 0.1); h.lineTo(c - r, FONDO + 0.1);
     shape.holes.push(h);
   }
   const g = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, curveSegments: 14 });
@@ -386,19 +390,19 @@ function buildPonteVella(B, b) {
   B.stone.add(g);
   // dovelas marcadas e arcos cegados (recheo rehundido)
   for (const [c, sp, blind] of spans) {
-    const r = sp / 2, spring = -1.9 + (sp - 3.8) * 0.25;
+    const r = sp / 2, spring = SPR;
     for (const s of [-1, 1]) {
-      const ring = new THREE.TorusGeometry(r + 0.3, 0.32, 6, 18, Math.PI); xform(ring, b.x + s * (b.hw + 0.12), spring, zc - c, Math.PI / 2);
+      const ring = new THREE.TorusGeometry(r + 0.25, 0.28, 6, 22, Math.PI); ring.scale(1, (frecha(c, sp) + 0.25) / (r + 0.25), 1); xform(ring, b.x + s * (b.hw + 0.06), spring, zc - c, Math.PI / 2);
       B.stone.add(ring);
-      if (blind) { const f = boxGeo(0.3, r + 1.8, sp); xform(f, b.x + s * (b.hw - 0.15), spring - 0.9 + r * 0.3, zc - c); B.concrete.add(f); }
+      if (blind) { const f = boxGeo(0.3, frecha(c, sp) + 1, sp); xform(f, b.x + s * (b.hw - 0.12), spring + frecha(c, sp) / 2 - 0.5, zc - c); B.concrete.add(f); }
     }
   }
   // tallamares triangulares augas arriba (oeste) e contrafortes augas abaixo
   const piers = [-10.6, -5.9, 0, 5.9, 10.6].map(v => v * KS);
   for (const pz of piers) {
-    const cut = new THREE.CylinderGeometry(1.5, 1.5, 4.2, 3, 1); xform(cut, b.x - b.hw - 0.6, -1.6, zc - pz, Math.PI / 2 * 3, 0, 0, 1, 1, 1.4); B.stone.add(cut);
+    const cut = new THREE.CylinderGeometry(1.5, 1.5, 7.7, 3, 1); xform(cut, b.x - b.hw - 0.6, -3.35, zc - pz, Math.PI / 2 * 3, 0, 0, 1, 1, 1.4); B.stone.add(cut);
     const cap = new THREE.ConeGeometry(1.5, 1.4, 3); xform(cap, b.x - b.hw - 0.6, 1.1, zc - pz, Math.PI / 2 * 3, 0, 0, 1, 1, 1.4); B.stone.add(cap);
-    const bt = boxGeo(1.6, 3.8, 2.2, [3, 3]); xform(bt, b.x + b.hw + 0.7, -1.8, zc - pz); B.stone.add(bt);
+    const bt = boxGeo(1.6, 7.3, 2.2, [3, 3]); xform(bt, b.x + b.hw + 0.7, -3.55, zc - pz); B.stone.add(bt);
   }
   // parapetos que seguen o lombo
   for (const s of [-1, 1]) {

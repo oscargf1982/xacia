@@ -169,6 +169,8 @@ function computeLandmarks() {
   }
   // --- Ponte Vella ---
   LM.vella = BRIDGES.find(b => b.type === 'vella');
+  if (LM.vella) POZAS.push({ x: LM.vella.x, z: LM.vella.z, r: 42, h: 6.5 });
+  for (const [x, z, h] of [[-135, 75, 5.8], [-213, 338, 5.6], [-300, 433, 5.4]]) POZAS.push({ x, z, r: 26, h });
   // --- Rúa do Cardeal (tramo peonil) ---
   LM.cardeal = pathOf(chainRoads(ROADS.filter(r => r.name === 'Rúa do Cardeal Rodrigo de Castro' && r.type === 'ped')));
   // --- Paseo do Malecón: tramo xunto ao río ata a Ponte Vella ---
@@ -198,7 +200,7 @@ function buildRoadBridge(B, b) {
     const k = boxGeo(0.5, 0.25, half * 2); xform(k, s2 * (hw - 0.2), 0.12, 0); B.concrete.add(k);
     addBoxCol(s2 * hw - 0.4, -half, s2 * hw + 0.4, half, 2, 'rail', -5);
   }
-  const pil = boxGeo(hw * 1.6, 3, 2, [3, 3]); xform(pil, 0, -2.4, 0); B.concrete.add(pil);
+  const pil = boxGeo(hw * 1.6, 6, 2, [3, 3]); xform(pil, 0, -3.9, 0); B.concrete.add(pil);
 }
 function buildBridgesOSM(B, scene) {
   for (const b of BRIDGES) {
