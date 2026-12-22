@@ -40,21 +40,20 @@ const FACHADAS = [];
       P.win(cx - 0.5, g + 0.3, 1.0, H - g - 1.3, { frame: '#d9d2bc', glass: '#9fb2bd', shutters: '#c8cfcc' });
       P.rail(cx - 0.75, cx + 0.75, g + 0.25, 0.85, '#2b2b2b', '#bdb19a'); }
   });
-  const pois = (t) => (typeof OSM !== 'undefined' ? OSM.pois.find(p => p.n === t) : null);
-  add('peluqueria', (pois('A. Internacional') || {}).p, P => { // catro plantas crema con marcos granate
+  add('peluqueria', [467.4, -523.8], P => { // catro plantas crema con marcos granate
     const { L, H } = P, g = 3.4, cr = '#ead9b8', mr = '#8a2a20', nf = Math.max(1, Math.round((H - g) / 2.9)), fh = (H - g) / nf;
     P.rect(0, 0, L, H, cr); P.rect(0, 0, L, 0.6, '#9a2b22');
     for (let i = 0; i < nf; i++) for (const k of [0.3, 0.72]) P.win(L * k - 0.65, g + i * fh + 0.6, 1.3, fh - 1.0, { frame: mr, glass: '#55646f', blind: '#eeeeea', fw: 0.14 });
     P.rect(L * 0.08, 0.6, L * 0.5, g - 1.1, '#e3c21c'); P.rect(L * 0.1, 0.65, L * 0.46, g - 1.25, '#5b6a73'); for (const k of [0.25, 0.4]) P.rect(L * k, 0.65, 0.06, g - 1.25, '#e3c21c');
-    P.awning(L * 0.06, L * 0.6, g - 0.5, '#efe7d2', '#7a7a70', 'A. INTERNACIONAL');
+    P.awning(L * 0.06, L * 0.6, g - 0.5, '#efe7d2', '#7a7a70', ROTULOS.perruqueria);
     P.door(L * 0.68, 0.6, 0.9, 2.3, '#f2f2ee', { glass: true });
   }, { r: 14 });
-  add('zapataria', (pois('Calza2 Kómodos') || {}).p, P => {
+  add('zapataria', [466.5, -516.7], P => {
     const { L, H } = P, g = 3.4, cr = '#e8cfa4', fr = '#b8642e', nf = Math.max(1, Math.round((H - g) / 2.9)), fh = (H - g) / nf;
     P.rect(0, 0, L, H, cr); P.rect(0, 0, L, 0.5, '#b8642e'); P.rect(0, H - 0.4, L, 0.4, '#c98a52');
     for (let i = 0; i < nf; i++) for (const k of [0.22, 0.5, 0.78]) P.win(L * k - 0.45, g + i * fh + 0.6, 0.9, fh - 1.0, { frame: fr, glass: '#55646f', blind: '#f0ece2', fw: 0.12 });
     P.rect(L * 0.1, 0.5, L * 0.55, g - 1.0, '#cfcfc8'); P.rect(L * 0.13, 0.55, L * 0.49, g - 1.2, '#3f4a50');
-    P.awning(L * 0.08, L * 0.67, g - 0.45, '#1f6b3a', '#0f3d20', 'CALZA2 KÓMODOS', '#f4f0e0');
+    P.awning(L * 0.08, L * 0.67, g - 0.45, '#1f6b3a', '#0f3d20', ROTULOS.zapataria, '#f4f0e0');
     P.door(L * 0.75, 0.5, 0.9, 2.3, '#c9c3b5', { glass: true });
   }, { r: 14 });
   add('casares245', ad(DC, '245'), P => { // casa verde oliva con galería en bow-window
@@ -70,7 +69,7 @@ const FACHADAS = [];
   add('casares188', ad(DC, '188'), P => { // concesionario: escaparates e persiana
     const { L, H } = P, g = Math.min(3.6, H * 0.55);
     P.rect(0, 0, L, H, '#b5aa98'); P.rect(0, g, L, H - g, '#a69b88');
-    P.rect(0, g - 0.75, L, 0.7, '#22357a'); P.txt(L * 0.5, g - 0.4, 0.38, 'ESPECIALIDAD EN DEPORTIVOS, TODOTERRENOS Y FURGONETAS', '#f0f0f0', L * 0.95);
+    P.rect(0, g - 0.75, L, 0.7, '#22357a'); P.txt(L * 0.5, g - 0.4, 0.38, 'COCHES, FURGONETAS E REMOLQUES', '#f0f0f0', L * 0.95);
     P.rect(L * 0.05, 0.2, L * 0.35, g - 1.1, '#34414a'); P.rect(L * 0.5, 0.1, L * 0.42, g - 1.0, '#8d8f8e'); for (let y = 0.3; y < g - 1; y += 0.12) P.rect(L * 0.5, y, L * 0.42, 0.03, 'rgba(0,0,0,.2)');
     for (const k of [0.3, 0.7]) P.win(L * k - 0.45, g + 0.5, 0.9, H - g - 1.0, { frame: '#9a8f7c', glass: '#3d4850' });
   });
@@ -100,13 +99,13 @@ const FACHADAS = [];
       P.rect(0, y, L, 0.28, '#f1f1ec');
       for (const [a, b] of [[0.02, 0.48], [0.52, 0.98]]) { P.rect(L * a, y + 0.28, L * (b - a), 0.35, '#55595e'); for (let k = 0; k < 4; k++) { const w = L * (b - a) / 4; P.win(L * a + k * w + 0.12, y + 0.75, w - 0.24, fh - 1.15, { frame: '#f4f4f0', glass: '#6c7a84', blind: '#f0f0ea', fw: 0.08 }); } }
     }
-    P.rect(L * 0.02, g - 1.05, L * 0.3, 0.75, '#f6f6f2'); P.txt(L * 0.17, g - 0.67, 0.42, 'MOTO-MECÁNICA CÉSAR', '#d0251f', L * 0.29);
+    P.rect(L * 0.02, g - 1.05, L * 0.3, 0.75, '#f6f6f2'); P.txt(L * 0.17, g - 0.67, 0.42, ROTULOS.motos, '#d0251f', L * 0.29);
     P.rect(L * 0.02, 0.1, L * 0.16, g - 1.3, '#3a68b8'); P.rect(L * 0.03, 0.15, L * 0.14, g - 1.4, '#2d3640');
     P.door(L * 0.2, 0.05, 1.0, g - 1.25, '#3a68b8', { grille: true });
     P.door(L * 0.42, 0.05, 0.95, g - 0.9, '#7a2430', { glass: true, panels: true });
     P.rect(L * 0.55, 0.3, L * 0.16, g - 1.2, '#2e3236'); P.rect(L * 0.75, 0.05, L * 0.22, g - 0.8, '#b8bcbf'); for (let y = 0.2; y < g - 0.8; y += 0.15) P.rect(L * 0.75, y, L * 0.22, 0.03, 'rgba(0,0,0,.18)');
   });
-  add('clinicaNos', [719, -614], P => { // esquina Coruña / Calvo Sotelo / Concepción Arenal: verde auga, balcóns de ferro, zócalo de granito
+  add('clinica', [719, -614], P => { // esquina Coruña / Calvo Sotelo / Concepción Arenal: verde auga, balcóns de ferro, zócalo de granito
     const { L, H } = P, g = Math.min(3.6, H * 0.32), nf = Math.max(1, Math.round((H - g) / 3.0)), fh = (H - g) / nf, vg = '#cfe3d2', cr = '#e9efe6';
     P.rect(0, 0, L, H, vg); P.blocks(0, 0, L, 1.0, '#a89a82', 0.9, 0.5); P.rect(0, g - 0.15, L, 0.22, cr); P.rect(0, H - 0.45, L, 0.45, cr);
     const n = Math.max(2, Math.round(L / 3.4)), sp = L / n;
@@ -114,31 +113,30 @@ const FACHADAS = [];
       P.win(cx - 0.55, y + 0.35, 1.1, fh - 0.9, { frame: cr, glass: '#55646f', blind: '#f0f0ea' });
       if ((k + i) % 2 === 0 || i === 0) P.rail(cx - 0.85, cx + 0.85, y + 0.2, 0.85, '#1c1c1c', '#dfe6dc'); }
     for (let k = 0; k < n; k++) { const cx = (k + 0.5) * sp; if (k % 3 === 1) P.door(cx - 0.6, 0.05, 1.2, g - 0.8, '#1d2226', { glass: true }); else P.win(cx - 0.6, 1.05, 1.2, g - 1.9, { frame: '#2a2f33', glass: '#3b4750', fw: 0.08 }); }
-    for (let k = 0; k < n; k += 2) { const cx = (k + 0.5) * sp; P.rect(cx - 0.9, g - 0.75, 1.8, 0.5, '#f4f4f0'); P.txt(cx, g - 0.5, 0.32, 'NÓS CLÍNICA', '#1d3e7a', 1.7); }
+    for (let k = 0; k < n; k += 2) { const cx = (k + 0.5) * sp; P.rect(cx - 0.9, g - 0.75, 1.8, 0.5, '#f4f4f0'); P.txt(cx, g - 0.5, 0.32, ROTULOS.clinica, '#1d3e7a', 1.7); }
   }, { multi: true, r: 14, force: true });
-  add('coruna62', ad('Rúa da Coruña', '62'), P => { // azulexo branco con panos de ladrillo; restaurante Currelos no baixo
+  add('coruna62', ad('Rúa da Coruña', '62'), P => { // azulexo branco con panos de ladrillo; restaurante no baixo
     const { L, H } = P, g = 3.4, nf = Math.max(1, Math.round((H - g) / 2.8)), fh = (H - g) / nf;
     P.rect(0, 0, L, H, '#ecebe6'); for (let y = 0; y < H; y += 0.2) P.rect(0, y, L, 0.015, 'rgba(0,0,0,.05)'); for (let xx = 0; xx < L; xx += 0.2) P.rect(xx, g, 0.015, H - g, 'rgba(0,0,0,.05)');
     for (const k of [0.3, 0.78]) { P.rect(L * k - 1.1, g, 2.2, H - g, '#b0654a'); for (let i = 0; i < nf; i++) P.win(L * k - 0.9, g + i * fh + fh * 0.42, 1.8, fh * 0.5, { frame: '#f4f4f0', glass: '#5d6c76', fw: 0.08 }); }
     P.rect(L * 0.3, g + 0.5, L * 0.5, 0.45, '#f4f4f0'); P.txt(L * 0.55, g + 0.72, 0.32, 'RESTAURANTE · CAFÉ BAR · RESTAURANTE', '#b0221c', L * 0.48);
     P.blocks(0, 0, L, g, '#9c958a', 0.8, 0.4);
     P.rect(0, 0.3, L * 0.68, g - 1.3, '#3b454d'); for (const k of [0.15, 0.35, 0.5]) P.rect(L * k, 0.3, 0.06, g - 1.3, '#c8c8c2');
-    P.awning(0, L * 0.7, g - 0.25, '#1d1f22', '#0d0d0d', 'Restaurante CURRELOS Café', '#f2f2ee');
+    P.awning(0, L * 0.7, g - 0.25, '#1d1f22', '#0d0d0d', ROTULOS.restaurante, '#f2f2ee');
     P.door(L * 0.78, 0.05, 1.1, g - 1.0, '#d8d8d2', { grille: true }); P.txt(L * 0.78 + 0.55, g - 0.75, 0.22, '62', '#222');
   });
-  const poiAt = n => { const q = pois(n); return q ? q.p : null; };
-  add('banco61', poiAt('Abanca'), P => { // oficina bancaria: cantería, rótulo branco e azul, baixo de pedra con arcos
+  add('banco61', [685.9, -602.1], P => { // oficina bancaria: cantería, rótulo branco e azul, baixo de pedra con arcos
     const { L, H } = P, g = 4.2, nf = Math.max(1, Math.round((H - g) / 3.0)), fh = (H - g) / nf;
     P.blocks(0, 0, L, H, '#bdb5a3', 1.0, 0.45);
     for (let i = 0; i < nf; i++) for (const k of [0.25, 0.75]) { const y = g + i * fh; P.win(L * k - 0.7, y + 0.4, 1.4, fh - 0.9, { frame: '#d8d2c2', glass: '#6a7884' }); P.rect(L * k - 1.1, y + 0.2, 2.2, 0.75, '#ece8de'); for (let b = L * k - 1.0; b < L * k + 1.0; b += 0.22) P.rect(b, y + 0.25, 0.1, 0.65, '#f4f2ea'); }
-    P.rect(0, g - 1.05, L, 0.9, '#f4f5f7'); P.rect(0, g - 1.05, L, 0.06, '#c9ccd2'); P.txt(L * 0.42, g - 0.6, 0.6, '//ABANCA', '#4766b8', L * 0.5);
+    P.rect(0, g - 1.05, L, 0.9, '#f4f5f7'); P.rect(0, g - 1.05, L, 0.06, '#c9ccd2'); P.txt(L * 0.42, g - 0.6, 0.6, ROTULOS.banco, '#4766b8', L * 0.5);
     const n = 4, sp = L / n;
     for (let k = 0; k < n; k++) { const cx = (k + 0.5) * sp; P.rect(cx - 0.75, 0.6, 1.5, g - 1.85, '#a49c8a');
       if (k === 0) P.door(cx - 0.6, 0.05, 1.2, g - 1.95, '#26282a', { grille: true });
       else if (k === n - 1) P.door(cx - 0.65, 0.05, 1.3, g - 1.95, '#6b4a2e', { glass: true });
       else { P.win(cx - 0.6, 0.75, 1.2, g - 2.1, { frame: '#3b6fd0', glass: '#2f3d48', fw: 0.06 }); P.rect(cx - 0.35, 1.0, 0.7, 1.2, '#f2f2f2'); P.txt(cx, 1.3, 0.26, '500€', '#c0392b'); } }
   }, { r: 16, force: true });
-  add('coruna57', poiAt('El Santo'), P => { // casa gris con balcóns de ferro; portalón tallado e estudio de tatuaxe verde
+  add('coruna57', [663.1, -595.8], P => { // casa gris con balcóns de ferro; portalón tallado e estudio de tatuaxe verde
     const { L, H } = P, g = Math.min(3.6, H * 0.45);
     P.rect(0, 0, L, H, '#d6d6d2'); P.rect(0, H - 0.4, L, 0.4, '#b9b9b4');
     for (const k of [0.15, 0.42, 0.68, 0.88]) { P.win(L * k - 0.5, g + 0.5, 1.0, H - g - 1.2, { frame: '#c9c9c4', glass: '#6f7a80' }); }
@@ -152,14 +150,14 @@ const FACHADAS = [];
     P.rect(L * 0.62, g - 0.75, L * 0.13, 0.55, '#7a1d1d'); P.txt(L * 0.685, g - 0.47, 0.32, 'TATTOO', '#f2e6c8');
     for (const k of [0.54, 0.885]) P.awning(L * k - L * 0.08, L * k + L * 0.08, g - 0.35, '#b98a8a', '#7b5050', '');
   }, { r: 14 });
-  add('coruna59', poiAt('El cortijo') || ad('Rúa da Coruña', '59'), P => { // crema con galería de marcos laranxa; antigo bar pechado
+  add('coruna59', [674.0, -599.9], P => { // crema con galería de marcos laranxa; antigo bar pechado
     const { L, H } = P, g = Math.min(3.4, H * 0.4), nf = Math.max(1, Math.round((H - g) / 2.9)), fh = (H - g) / nf;
     P.rect(0, 0, L, H, '#ecd8a8'); P.rect(0, 0, L, 0.7, '#9a5a34');
     for (let i = 0; i < nf; i++) { const y = g + i * fh; P.rect(L * 0.08, y + 0.1, L * 0.84, 0.2, '#e7dcc4'); const n = 6; for (let k = 0; k < n; k++) { const w = L * 0.84 / n; P.win(L * 0.08 + k * w + 0.1, y + 0.45, w - 0.2, fh - 0.8, { frame: '#c8692e', glass: '#a8b4ba', blind: '#f1ece2', fw: 0.08 }); } }
     P.rect(L * 0.08, 0.7, L * 0.55, g - 1.2, '#59646a'); P.rect(L * 0.08, 0.7, L * 0.55, 0.08, '#c8692e'); for (const k of [0.27, 0.45]) P.rect(L * k, 0.7, 0.05, g - 1.2, '#cfc6b0');
     P.door(L * 0.72, 0.05, 1.0, g - 0.6, '#d8d2c2', { glass: true }); P.rect(L * 0.08, g - 0.45, L * 0.55, 0.3, '#d9c99a'); P.txt(L * 0.355, g - 0.3, 0.2, 'BAR', '#8a7a5a');
   }, { r: 14 });
-  // Duquesa de Alba 13: nave branca con zócalo vermello, portalón granate e xanelos altos (aquí dá cabezazos o Melenas)
+  // Duquesa de Alba 13: nave branca con zócalo vermello, portalón granate e xanelos altos
   add('duquesa13', ad('Rúa da Duquesa de Alba', '13'), P => {
     const { L, H } = P, base = Math.min(1.1, H * 0.2);
     P.rect(0, 0, L, H, '#ecebe6'); for (let i = 0; i < 40; i++) P.rect(Math.random() * L, base + Math.random() * (H - base), 0.4, 0.25, 'rgba(120,110,100,.12)');
@@ -187,12 +185,12 @@ const FACHADAS = [];
     for (let i = 0; i < nf; i++) for (let k = 0; k < nw; k++) { const cx = (k + 0.5) * L / nw, y = g + i * fh + 0.5;
       P.win(cx - 0.55, y, 1.1, fh - 1.0, { frame: '#8a3a22', glass: '#3e4a52', fw: 0.12 }); P.rect(cx - 0.9, y - 0.25, 1.8, 0.25, '#b9b09a');
       P.x.save(); P.x.strokeStyle = '#2a2a2a'; P.x.lineWidth = 0.035; P.x.strokeRect(cx - 0.85, y, 1.7, 0.95); for (let q = 0; q < 4; q++) { P.x.beginPath(); P.x.arc(cx - 0.55 + q * 0.37, y + 0.48, 0.15, 0, 7); P.x.stroke(); } P.x.restore(); }
-    // o toldo raiado e a cruz verde van en 3D (melenas.js); aquí só a súa sombra na pedra
+    // o toldo raiado e a cruz verde van en 3D; aquí só a súa sombra na pedra
     P.rect(L * 0.05, g - 0.7, L * 0.85, 0.5, 'rgba(40,30,20,0.35)');
     // escaparates e porta de madeira
     P.rect(L * 0.06, 0.05, L * 0.18, g - 1.5, '#8a4a22'); P.rect(L * 0.08, 0.3, L * 0.14, g - 2.0, '#5a6a72'); for (let q = 0; q < 4; q++) P.rect(L * 0.09, 0.6 + q * 0.45, L * 0.12, 0.08, '#c9a874');
     P.rect(L * 0.27, 0.6, 0.6, 0.8, '#d8d8d2'); P.txt(L * 0.27 + 0.3, 1.25, 0.11, 'FARMACIA', '#2a2a2a');
-    P.rect(L * 0.38, 0.05, L * 0.16, g - 1.5, '#8a4a22'); P.rect(L * 0.4, 0.3, L * 0.12, g - 2.0, '#c0392b'); P.txt(L * 0.46, g - 2.2, 0.14, 'MegaRed', '#f4f4f0');
+    P.rect(L * 0.38, 0.05, L * 0.16, g - 1.5, '#8a4a22'); P.rect(L * 0.4, 0.3, L * 0.12, g - 2.0, '#c0392b'); P.txt(L * 0.46, g - 2.2, 0.14, 'HERBAS', '#f4f4f0');
     P.door(L * 0.68, 0.1, L * 0.18, g - 1.4, '#7a3a1c', { panels: true, transom: '#30383e' });
   }, { r: 8 });
   add('coruna12', ad('Rúa da Coruña', '12'), P => { // casa amarela con xanelas azuis e floreiras
@@ -203,12 +201,12 @@ const FACHADAS = [];
     P.door(L * 0.72 - 0.5, 0.05, 1.0, g - 0.7, '#4a2a22', { panels: true });
     P.rect(0, 0, L, 0.6, '#d9b244');
   });
-  add('coruna8', ad('Rúa da Coruña', '8'), P => { // galerías corridas en dúas plantas; perrucaría Julio no baixo
+  add('coruna8', ad('Rúa da Coruña', '8'), P => { // galerías corridas en dúas plantas; perruquería no baixo
     const { L, H } = P, g = Math.min(3.4, H * 0.36), nf = Math.max(1, Math.round((H - g) / 2.9)), fh = (H - g) / nf;
     P.rect(0, 0, L, H, '#d8c79a'); P.rect(0, 0, L, g, '#cfc3a6');
     for (let i = 0; i < nf; i++) { const y = g + i * fh; P.rect(0, y, L, 0.35, '#bfb08a'); const n = 7; for (let k = 0; k < n; k++) { const w = L * 0.9 / n; P.win(L * 0.05 + k * w + 0.08, y + 0.55, w - 0.16, fh - 0.95, { frame: '#e8e2d2', glass: '#b9c1c4', blind: '#ece9e0', fw: 0.08 }); } }
     P.door(L * 0.06, 0.05, L * 0.28, g - 0.8, '#9a6a3c', { panels: true }); P.rect(L * 0.06, g - 0.95, L * 0.28, 0.25, '#3b3a34');
-    P.door(L * 0.5 - 0.45, 0.05, 0.9, g - 0.9, '#d8d8d2', { grille: true }); P.awning(L * 0.5 - 0.7, L * 0.5 + 0.7, g - 0.45, '#efe7d2', '#5a5244', 'PELUQUERÍA Julio', '#3a3020');
+    P.door(L * 0.5 - 0.45, 0.05, 0.9, g - 0.9, '#d8d8d2', { grille: true }); P.awning(L * 0.5 - 0.7, L * 0.5 + 0.7, g - 0.45, '#efe7d2', '#5a5244', ROTULOS.perruqueriaRizos, '#3a3020');
     P.door(L * 0.8 - 0.5, 0.05, 1.0, g - 0.6, '#b4834a', { panels: true, transom: '#3a3a3a' });
   }, { r: 12, inside: true });
   add('zapardiel9', ad('Rúa de Juan Ramón Jiménez', '9'), P => { // ladrillo de plaqueta vermella, terrazas con varandas brancas, baixo de granito con portas de ferro
@@ -257,17 +255,17 @@ const FACHADAS = [];
     P.rect(L * 0.35, 0.05, L * 0.4, g - 0.6, '#2b3036'); P.win(L * 0.37, 0.3, L * 0.36, g - 1.2, { frame: '#2b3036', glass: '#50606a', fw: 0.05 });
     P.rect(L * 0.35, g - 0.95, L * 0.4, 0.55, '#1d2a22'); P.txt(L * 0.55, g - 0.67, 0.34, 'CORREDURÍA DE SEGUROS', '#9fd36a', L * 0.38);
   });
-  add('neka', ad('Rúa de San Pedro', '73'), P => { // ximnasio Neka: azul e amarelo, mirador no primeiro, rótulo de taekwondo
+  add('ximnasio', ad('Rúa de San Pedro', '73'), P => { // ximnasio: azul e amarelo, mirador no primeiro, rótulo de taekwondo
     const { L, H } = P, g = 3.4, bl = '#3a64b0', am = '#e8c23a';
     P.rect(0, 0, L, H, bl); P.rect(0, 0, 0.2, H, am); P.rect(L - 0.2, 0, 0.2, H, am); P.rect(0, g - 0.1, L, 0.25, am); P.rect(0, H - 0.3, L, 0.3, am);
     P.rect(L * 0.3, g + 0.4, L * 0.4, Math.min(2.4, H - g - 0.8), am); P.win(L * 0.31, g + 0.5, L * 0.38, Math.min(2.2, H - g - 1.0), { frame: am, glass: '#6f8494', blind: '#e8e8e2', fw: 0.08 }); P.txt(L * 0.5, g + 0.9, 0.28, 'BOXEO', '#f4f4f0');
     for (const k of [0.13, 0.87]) P.win(L * k - 0.5, g + 0.6, 1.0, Math.min(1.6, H - g - 1.2), { frame: am, glass: '#6f8494', fw: 0.12 });
-    P.txt(L * 0.5, g - 0.45, 0.55, 'NEKA', '#e6e9ee', L * 0.5);
+    P.txt(L * 0.5, g - 0.45, 0.55, ROTULOS.ximnasio, '#e6e9ee', L * 0.5);
     P.rect(L * 0.3, 0.3, L * 0.38, g - 1.1, '#1d2125'); P.txt(L * 0.49, g - 1.1, 0.28, 'TAEKWONDO', '#f2f2f0'); P.txt(L * 0.49, 1.7, 0.45, 'Spa', '#f2f2f0'); P.txt(L * 0.49, 1.0, 0.16, 'SAUNA · FITNESS · MUSCULACIÓN · BOXEO', '#d8d8d2', L * 0.36);
     P.rect(L * 0.17, 0.4, L * 0.1, g - 0.9, '#f4f4f0'); P.txt(L * 0.22, g - 1.2, 0.18, 'TAEKWONDO', '#b2201f'); P.txt(L * 0.22, 1.0, 0.13, 'CAMPEÓNS', '#1d3e7a');
     P.door(L * 0.05, 0.05, 1.1, g - 0.9, '#8a8f94', { grille: true }); P.door(L * 0.76, 0.05, 1.0, g - 0.9, '#c9ccd0', { grille: true }); P.txt(L * 0.76 + 0.5, g - 0.75, 0.2, '73', '#222');
   });
-  add('ford', ad('Rúa de Leopoldo Calvo Sotelo', '66'), P => { // bloque branco con terrazas vermellas; concesionario no baixo de pedra
+  add('concesionario', ad('Rúa de Leopoldo Calvo Sotelo', '66'), P => { // bloque branco con terrazas vermellas; concesionario no baixo de pedra
     const { L, H } = P, g = 3.8, nf = Math.max(1, Math.round((H - g) / 2.8)), fh = (H - g) / nf;
     P.rect(0, 0, L, H, '#ecebe6'); P.rect(L * 0.15, g, L * 0.7, H - g, '#9a2a22');
     for (let i = 0; i < nf; i++) { const y = g + i * fh; P.rect(L * 0.13, y, L * 0.74, 0.18, '#ecebe6'); P.rail(L * 0.15, L * 0.85, y + 0.18, 0.85, '#1d1d1f');
@@ -275,7 +273,7 @@ const FACHADAS = [];
       for (const xx of [0.03, 0.9]) P.win(L * xx, y + 0.6, L * 0.06, fh * 0.45, { frame: '#9a2a22', glass: '#55646f', fw: 0.1 }); }
     P.blocks(0, 0, L, g, '#a39684', 0.5, 0.35);
     for (let k = 0; k < 4; k++) { const x0 = L * (0.08 + k * 0.22); P.win(x0, 0.2, L * 0.16, g - 1.3, { frame: '#d8d4c8', glass: '#4b5a64', fw: 0.08 }); P.rect(x0 + L * 0.03, 0.6, L * 0.1, 0.6, '#f4f4f0'); }
-    for (const [k, t] of [[0.2, 'SEAT'], [0.45, 'Ford'], [0.65, 'Ford'], [0.88, 'AUTOS LEMOS']]) { P.rect(L * k - 0.9, g - 0.85, 1.8, 0.55, t === 'Ford' ? '#1f3f8f' : '#f2f2f0'); P.txt(L * k, g - 0.57, 0.3, t, t === 'Ford' ? '#f2f2f0' : '#222', 1.7); }
+    for (const [k, t] of [[0.2, 'OCASIÓN'], [0.45, ROTULOS.concesionario], [0.65, ROTULOS.concesionario], [0.88, 'TALLER']]) { P.rect(L * k - 0.9, g - 0.85, 1.8, 0.55, t === ROTULOS.concesionario ? '#1f3f8f' : '#f2f2f0'); P.txt(L * k, g - 0.57, 0.3, t, t === ROTULOS.concesionario ? '#f2f2f0' : '#222', 1.7); }
   }, { r: 12 });
   add('igrexaEstacion', [484, -461], P => { // igrexa do Sagrado Corazón: cantería, nicho coa imaxe e porta enreixada
     const { L, H } = P, st = '#cbbf9f';

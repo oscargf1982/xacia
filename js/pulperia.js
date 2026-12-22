@@ -1,31 +1,31 @@
 'use strict';
 /* ==========================================================
-   A lenda da Xacia do Cabe · Restaurante Pulpería UCELERS
+   A lenda da Xacia do Cabe · Pulpería
    (Rúa de Chantada, 48) e as dúas casas veciñas, segundo a foto
    ========================================================== */
-const UCEL = { A: [-612, 116], B: [-394, 226], s: 100 };
+const PULP = { A: [-612, 116], B: [-394, 226], s: 100 };
 
-function ucelersLandmarks() {
-  const [ax, az] = UCEL.A, [bx, bz] = UCEL.B, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
-  const F = LM.ucelers = makeFrame(ax, az, Math.atan2(-uz, ux)); // x ao longo da rúa; z<0 = lado norte
-  const [px, pz] = F.pt(UCEL.s, 0), nr = nearRoad(px, pz, r => r.name === 'Rúa de Chantada');
-  UCEL.hw = nr.r ? nr.r.hw : 4; UCEL.fl = UCEL.hw + (nr.r && nr.r.sw ? nr.r.sw : 2.4);
-  const P = frameRectPoly(F, UCEL.s - 15, -UCEL.fl - 18, UCEL.s + 15, -UCEL.fl + 0.4);
+function pulperiaLandmarks() {
+  const [ax, az] = PULP.A, [bx, bz] = PULP.B, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L;
+  const F = LM.pulperia = makeFrame(ax, az, Math.atan2(-uz, ux)); // x ao longo da rúa; z<0 = lado norte
+  const [px, pz] = F.pt(PULP.s, 0), nr = nearRoad(px, pz, r => r.name === 'Rúa de Chantada');
+  PULP.hw = nr.r ? nr.r.hw : 4; PULP.fl = PULP.hw + (nr.r && nr.r.sw ? nr.r.sw : 2.4);
+  const P = frameRectPoly(F, PULP.s - 15, -PULP.fl - 18, PULP.s + 15, -PULP.fl + 0.4);
   reserve(P); (G.noTrees = G.noTrees || []).push(P);
-  G.namedZones.push({ n: 'Restaurante Pulpería UCELERS', p: frameRectPoly(F, UCEL.s - 4.5, -UCEL.fl - 10, UCEL.s + 4.5, -UCEL.fl + 3) });
+  G.namedZones.push({ n: 'Pulpería ' + ROTULOS.pulperia, p: frameRectPoly(F, PULP.s - 4.5, -PULP.fl - 10, PULP.s + 4.5, -PULP.fl + 3) });
 }
 
-function ucelersLogo(P, u, y, w, h) {
-  // faixa negra co rótulo: logotipo de polbo estilizado + UCELERS
+function pulperiaLogo(P, u, y, w, h) {
+  // faixa negra co rótulo: logotipo de polbo estilizado + o rótulo
   P.rect(u, y, w, h, '#121214');
   const x = P.x, cx = P.X(u + h * 0.75), cy = P.Y(y + h / 2), r = P.S(h * 0.32);
   x.strokeStyle = '#f4f4f0'; x.lineWidth = Math.max(2, r * 0.18);
   x.beginPath(); x.arc(cx, cy - r * 0.2, r * 0.55, Math.PI, 0); x.stroke();
   for (let k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(cx + k * r * 0.25, cy); x.quadraticCurveTo(cx + k * r * 0.6, cy + r * 0.8, cx + k * r * 0.9, cy + r * 0.3); x.stroke(); }
   x.fillStyle = '#f4f4f0'; x.textAlign = 'left'; x.textBaseline = 'middle';
-  x.font = `700 ${P.S(h * 0.62)}px Georgia, "Times New Roman", serif`; x.fillText('UCELERS', P.X(u + h * 1.5), P.Y(y + h * 0.5));
+  x.font = `700 ${P.S(h * 0.62)}px Georgia, "Times New Roman", serif`; x.fillText(ROTULOS.pulperia, P.X(u + h * 1.5), P.Y(y + h * 0.5));
   x.font = `600 ${P.S(h * 0.2)}px Barlow, sans-serif`; x.textAlign = 'right'; x.fillText('Pulpería', P.X(u + w - 0.15), P.Y(y + h * 0.66)); x.fillText('Restaurante', P.X(u + w - 0.15), P.Y(y + h * 0.36));
-  P.ex.fillStyle = '#fff3d8'; P.ex.font = x.font; P.ex.textAlign = 'left'; P.ex.textBaseline = 'middle'; P.ex.font = `700 ${P.S(h * 0.62)}px Georgia, serif`; P.ex.fillText('UCELERS', P.X(u + h * 1.5), P.Y(y + h * 0.5));
+  P.ex.fillStyle = '#fff3d8'; P.ex.font = x.font; P.ex.textAlign = 'left'; P.ex.textBaseline = 'middle'; P.ex.font = `700 ${P.S(h * 0.62)}px Georgia, serif`; P.ex.fillText(ROTULOS.pulperia, P.X(u + h * 1.5), P.Y(y + h * 0.5));
 }
 function makeJeep() {
   const g = new THREE.Group(), blk = std({ color: 0x111113, roughness: 0.4, metalness: 0.4 }), wht = std({ color: 0xf2f0ea, roughness: 0.5 });
@@ -40,9 +40,9 @@ function makeJeep() {
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
-function buildUcelers(B, scene) {
-  const F = LM.ucelers; if (!F) return;
-  const s = UCEL.s, fl = UCEL.fl;
+function buildPulperia(B, scene) {
+  const F = LM.pulperia; if (!F) return;
+  const s = PULP.s, fl = PULP.fl;
   inFrame(B, scene, F.ox, F.oz, F.rot, (LB, g) => {
     const [wx, wz] = F.pt(s, -fl - 3), y0 = terrainH(wx, wz);
     // --- veciño da esquerda: bloque alto de formigón recuado, muro con balaústres e cocheira ---
@@ -61,7 +61,7 @@ function buildUcelers(B, scene) {
       const roof = new THREE.Mesh(new THREE.BoxGeometry(cw + 1.6, 0.18, 5.4), std({ color: 0x1d1f22, roughness: 0.6 })); roof.position.set(cc - 0.6, y0 + 2.75, -fl - 2.6); roof.rotation.x = -0.06; roof.castShadow = true; g.add(roof);
       const gate = new THREE.Mesh(new THREE.PlaneGeometry(cw, 2.3), std({ color: 0x121214, roughness: 0.5, metalness: 0.5 })); gate.position.set(cc, y0 + 1.15, -fl - 0.25); g.add(gate);
       addBoxCol(c0, -fl - 0.4, c1, -fl - 0.1, 2.4, 'portal'); }
-    // --- Restaurante Pulpería UCELERS (nº 48): dúas plantas brancas, persiana metálica e porta branca ---
+    // --- Pulpería (nº 48): dúas plantas brancas, persiana metálica e porta branca ---
     { const b = { s0: s - 4.3, s1: s + 4.3, H: 6.9, D: 14, wall: '#efede8', roof: 'flat', paint(P) {
       P.rect(0, 0, P.W, P.H, '#f0eee9'); P.noise(700, 0.05); P.stains(0.5);
       P.rect(0, P.H - 0.25, P.W, 0.25, '#e2ded6'); P.rect(0, 3.55, P.W, 0.12, '#dad6ce');
@@ -69,7 +69,7 @@ function buildUcelers(B, scene) {
       P.win(1.1, 4.2, 1.9, 1.5, { blind: 1, blindCol: '#e6dfcf', frame: '#e4e0d8', lit: 0 }); P.win(5.4, 4.2, 1.9, 1.5, { blind: 1, blindCol: '#e6dfcf', frame: '#e4e0d8', lit: 0 });
       P.rect(3.65, 4.85, 0.8, 0.45, '#fbfbf8');
       // baixo: faixa negra co rótulo, persiana metálica do comedor e porta da vivenda
-      P.rect(0.15, 0, 5.15, 3.5, '#121214'); ucelersLogo(P, 0.15, 2.95, 5.15, 0.6); P.shutter(0.35, 4.75, 2.85, '#a9adb2');
+      P.rect(0.15, 0, 5.15, 3.5, '#121214'); pulperiaLogo(P, 0.15, 2.95, 5.15, 0.6); P.shutter(0.35, 4.75, 2.85, '#a9adb2');
       P.rect(5.3, 0, 0.75, 1.0, '#2f62b8'); P.rect(7.55, 0, 0.75, 1.0, '#2f62b8');
       // porta branca con debuxo xeométrico negro
       P.rect(6.1, 0, 1.4, 2.65, '#f6f6f2'); const x = P.x; x.strokeStyle = '#121214'; x.lineWidth = 3;
@@ -103,8 +103,8 @@ function buildUcelers(B, scene) {
       for (const yy of [3.6, 7.1]) { const p = new THREE.CylinderGeometry(0.03, 0.03, W, 6); p.rotateZ(Math.PI / 2); xform(p, cx, y0 + yy, -fl + 0.5); LB.metal.add(p); }
     }
     // o todoterreo negro e branco aparcado diante
-    const jeep = makeJeep(); jeep.position.set(s - 1.2, terrainH(wx, wz), -UCEL.hw + 1.15); jeep.rotation.y = Math.PI / 2; g.add(jeep);
-    addBoxCol(s - 2.95, -UCEL.hw + 0.4, s + 0.55, -UCEL.hw + 1.9, 2, 'coche');
+    const jeep = makeJeep(); jeep.position.set(s - 1.2, terrainH(wx, wz), -PULP.hw + 1.15); jeep.rotation.y = Math.PI / 2; g.add(jeep);
+    addBoxCol(s - 2.95, -PULP.hw + 0.4, s + 0.55, -PULP.hw + 1.9, 2, 'coche');
   });
-  G.ucelersDoor = (([x, z]) => ({ x, z }))(F.pt(s - 1.5, -fl + 1.2));
+  G.pulperiaDoor = (([x, z]) => ({ x, z }))(F.pt(s - 1.5, -fl + 1.2));
 }

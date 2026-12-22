@@ -106,16 +106,16 @@ function navCard(P, T, total) {
   const el = $('navCard'); if (!el) return;
   if (!P || !T) { el.hidden = true; return; }
   el.hidden = false;
-  const title = zoneName(T.x, T.z) || 'Destino';
+  const title = trad(zoneName(T.x, T.z) || 'Destino');
   let icon = '↑', txt;
-  if (total < 18) { icon = '◎'; txt = 'Chegando ao destino'; }
+  if (total < 18) { icon = '◎'; txt = trad('Chegando ao destino'); }
   else {
     const m = nextManoeuvre(P);
     if (m && m.d < total - 15) {
       icon = { r: '↱', l: '↰', u: '⟲' }[m.dir];
       const verb = { r: 'Xira á dereita', l: 'Xira á esquerda', u: 'Dá a volta' }[m.dir];
-      txt = `${verb} en ${fmtDist(m.d)}` + (m.name ? ` · ${m.name}` : '');
-    } else txt = `Segue recto ${fmtDist(total)}`;
+      txt = `${trad(verb)} en ${fmtDist(m.d)}` + (m.name ? ` · ${m.name}` : '');
+    } else txt = `${trad('Segue recto')} ${fmtDist(total)}`;
   }
   const k = title + '|' + total.toFixed(0) + '|' + txt;
   if (el._k === k) return; el._k = k;

@@ -116,7 +116,7 @@ function buildWorld(scene, Q) {
   { const C = LM.cons; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildConservatorio(LB, g)); }
   buildClubFluvial(B, scene);
   buildArenal(B, scene);
-  buildUcelers(B, scene);
+  buildPulperia(B, scene);
   buildPlazaHotels(B, scene);
   if (typeof buildConcello === 'function') buildConcello(B, scene);
   if (typeof buildAbeledos === 'function') buildAbeledos(B, scene);
@@ -150,7 +150,6 @@ function bench(B, x, y, z, yaw) {
 /* ---------- Edificios ---------- */
 G.buildingsList = [];
 /* ---------- Rúa do Cardeal: bares, terrazas, galerías ---------- */
-const BAR_NAMES = ['Bar O Cardeal', 'Taberna A Ponte', 'Mesón do Cabe', 'Bar Os Condes', 'Tapería Remberde', 'Viños Mencía', 'O Recuncho', 'Café Lemos', 'Pulpería A Compañía', 'A Cunca', 'Bar O Muíño', 'Furancho da Rúa'];
 const BAR_COLORS = ['#ff4f6d', '#ffb347', '#62e0ff', '#9dff7a', '#ff7ae0', '#ffd75e', '#ff8a5c', '#7ab8ff', '#ff5e5e', '#5effc4', '#e0b0ff', '#ffe08a'];
 /* ---------- Estación de tren e Museo do Ferrocarril ---------- */
 function buildStation(B, scene) {

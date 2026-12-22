@@ -1,19 +1,19 @@
 'use strict';
 /* ==========================================================
-   A lenda da Xacia do Cabe · Praza da Estación: Hostal River (á esquerda,
-   mirando dende a estación) e Hotel Lemavos (á dereita).
+   A lenda da Xacia do Cabe · Praza da Estación: Hostal (á esquerda,
+   mirando dende a estación) e Hotel (á dereita).
    ========================================================== */
 const PH = {
-  river: { x0: 276, x1: 301, z0: -28, z1: -4, H: 19 }, // á beira da glorieta, ao outro lado da fonte fronte ao Lemavos
-  lemavos: { x0: 276, x1: 303, z0: -72, z1: -49, H: 19 },
+  hostal: { x0: 276, x1: 301, z0: -28, z1: -4, H: 19 }, // á beira da glorieta, ao outro lado da fonte fronte ao hotel
+  hotel: { x0: 276, x1: 303, z0: -72, z1: -49, H: 19 },
 };
 function plazaHotelsLandmarks() {
   const S = LM.station; if (!S) return;
-  for (const k in PH) { const b = PH[k], P = frameRectPoly(S, b.x0 - 1, b.z0 - 1, b.x1 + 0.5, b.z1 + 1); reserve(P, k === 'river' ? 'Hostal River' : 'Hotel Lemavos'); (G.noTrees = G.noTrees || []).push(P); }
+  for (const k in PH) { const b = PH[k], P = frameRectPoly(S, b.x0 - 1, b.z0 - 1, b.x1 + 0.5, b.z1 + 1); reserve(P, k === 'hostal' ? 'Hostal' : 'Hotel'); (G.noTrees = G.noTrees || []).push(P); }
 }
 
 /* ---------- fachadas ---------- */
-function riverFacade(W, H, plaza) {
+function hostalFacade(W, H, plaza) {
   const P = arCanvas(W, H);
   P.rect(0, 0, W, H, '#f4f2ee'); P.noise(900, 0.04);
   const pink = '#d99aa3';
@@ -30,11 +30,11 @@ function riverFacade(W, H, plaza) {
   P.rect(0, 0, W, 4, '#7a5a3a');
   if (plaza) {
     P.shop(0.4, W * 0.42, 3.4, '#5a3e26'); P.door(W * 0.48, 1.6, 2.8, '#4a3020', { frame: '#e6dccb' }); P.shop(W * 0.58, W * 0.38, 3.4, '#5a3e26');
-    P.sign(W * 0.46, 3.0, 2.4, 0.55, 'HOSTAL RIVER', '#1d2b3a', '#ffd27a', { glow: '#ffd27a' });
+    P.sign(W * 0.46, 3.0, 2.4, 0.55, ROTULOS.hostal, '#1d2b3a', '#ffd27a', { glow: '#ffd27a' });
   } else { P.shop(0.4, W - 0.8, 3.4, '#5a3e26'); }
   return arTex(P);
 }
-function lemavosFacade(W, H, plaza) {
+function hotelFacade(W, H, plaza) {
   const P = arCanvas(W, H);
   P.rect(0, 0, W, H, '#f2f2f0'); P.noise(600, 0.03);
   const grey = '#5f646d';
@@ -44,7 +44,7 @@ function lemavosFacade(W, H, plaza) {
   // faixa branca vertical co nome do hotel (na fachada da praza)
   if (plaza) {
     const u = cw + 0.35, w = cw - 0.7; P.rect(u, 4.2, w, H - 7.6, '#f7f7f5');
-    const x = P.x; x.fillStyle = '#4a4f58'; x.textAlign = 'center'; x.textBaseline = 'middle'; const L = 'HOTEL LEMAVOS'.split(''), step = (H - 8.4) / L.length;
+    const x = P.x; x.fillStyle = '#4a4f58'; x.textAlign = 'center'; x.textBaseline = 'middle'; const L = ROTULOS.hotel.split(''), step = (H - 8.4) / L.length;
     x.font = `800 ${P.S(Math.min(w * 0.8, step * 0.9))}px "Big Shoulders Display", sans-serif`;
     L.forEach((ch, i) => { x.fillText(ch, P.X(u + w / 2), P.Y(H - 4.2 - (i + 0.5) * step)); P.ex.fillStyle = '#9fd0ff'; P.ex.font = x.font; P.ex.textAlign = 'center'; P.ex.textBaseline = 'middle'; P.ex.fillText(ch, P.X(u + w / 2), P.Y(H - 4.2 - (i + 0.5) * step)); });
   }
@@ -65,14 +65,14 @@ function phFacadeMesh(g, tex, w, h, x, y, z, ry) {
 function buildPlazaHotels(B, scene) {
   const S = LM.station; if (!S) return;
   inFrame(B, scene, S.ox, S.oz, S.rot, (LB, g) => {
-    // ===== Hostal River =====
-    { const b = PH.river, [wx, wz] = S.pt(b.x1, (b.z0 + b.z1) / 2), y0 = terrainH(wx, wz), dx = b.x1 - b.x0, dz = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    // ===== Hostal =====
+    { const b = PH.hostal, [wx, wz] = S.pt(b.x1, (b.z0 + b.z1) / 2), y0 = terrainH(wx, wz), dx = b.x1 - b.x0, dz = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
       const box = boxGeo(dx, b.H + 2, dz, [6, 6]); xform(box, cx, y0 + b.H / 2 - 1, cz); LB.vcol.add(colorize(box, '#efece6'));
       addBoxCol(b.x0, b.z0, b.x1, b.z1, b.H + 2, 'hostal');
       const roof = boxGeo(dx + 0.3, 0.4, dz + 0.3); xform(roof, cx, y0 + b.H + 0.2, cz); LB.flat.add(roof);
       const att = boxGeo(dx - 5, 2.6, dz - 5); xform(att, cx - 1.5, y0 + b.H + 1.5, cz + 1.5); LB.vcol.add(colorize(att, '#f2efe8'));
-      phFacadeMesh(g, riverFacade(dz, b.H, true), dz, b.H, b.x1 + 0.02, y0 + b.H / 2, cz, Math.PI / 2);
-      phFacadeMesh(g, riverFacade(dx, b.H, false), dx, b.H, cx, y0 + b.H / 2, b.z0 - 0.02, Math.PI);
+      phFacadeMesh(g, hostalFacade(dz, b.H, true), dz, b.H, b.x1 + 0.02, y0 + b.H / 2, cz, Math.PI / 2);
+      phFacadeMesh(g, hostalFacade(dx, b.H, false), dx, b.H, cx, y0 + b.H / 2, b.z0 - 0.02, Math.PI);
       // esquina redondeada acristalada con bandas rosas
       const cx2 = b.x1 - 0.6, cz2 = b.z0 + 0.6, R = 3.4;
       const gt = (() => { const c = cnv(512, 128), x = c.getContext('2d'); x.fillStyle = '#f4f2ee'; x.fillRect(0, 0, 512, 128); for (let i = 0; i < 8; i++) { const gg = x.createLinearGradient(0, 10, 0, 90); gg.addColorStop(0, '#6f8698'); gg.addColorStop(1, '#2c3a46'); x.fillStyle = gg; x.fillRect(i * 64 + 4, 10, 56, 78); x.fillStyle = '#2f5fb8'; x.fillRect(i * 64 + 4, 92, 56, 22); } return toTex(c); })();
@@ -84,23 +84,23 @@ function buildPlazaHotels(B, scene) {
       }
       { const top = new THREE.CylinderGeometry(R + 0.2, R + 0.2, 0.5, 28); xform(top, cx2, y0 + b.H - 0.2, cz2); LB.vcol.add(colorize(top, '#e9e4dc')); }
       // toldos vermellos e terraza na rúa lateral
-      const awT = textTex('CAFETERÍA RIVER', { w: 512, h: 64, bg: '#b8222a', fg: '#ffffff', size: 40 });
+      const awT = textTex(ROTULOS.cafeteria, { w: 512, h: 64, bg: '#b8222a', fg: '#ffffff', size: 40 });
       for (const ax of [b.x0 + 6, b.x0 + 14.5]) {
         const aw = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.08, 2.4), std({ color: 0xc8262e, roughness: 0.8 })); aw.position.set(ax, y0 + 3.3, b.z0 - 1.15); aw.rotation.x = -0.28; aw.castShadow = true; g.add(aw);
         const fr = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 0.4), std({ map: awT, roughness: 0.8 })); fr.position.set(ax, y0 + 2.75, b.z0 - 2.36); fr.rotation.y = Math.PI; g.add(fr);
         for (let i = 0; i < 3; i++) { const tx = ax - 2.4 + i * 2.4, tz = b.z0 - 2.0; const t = new THREE.CylinderGeometry(0.35, 0.35, 0.05, 10); xform(t, tx, y0 + 0.75, tz); LB.metal.add(t); const l = new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6); xform(l, tx, y0 + 0.37, tz); LB.metal.add(l); for (const s of [-1, 1]) { const ch = boxGeo(0.42, 0.06, 0.42); xform(ch, tx + s * 0.6, y0 + 0.45, tz); LB.metal.add(ch); } }
       }
       // rótulo luminoso no alto da esquina
-      const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), nightMat(std({ map: textTex('HOSTAL RIVER', { w: 768, h: 140, bg: '#f4f2ee', fg: '#c8262e', size: 104 }), emissive: 0xffffff, emissiveMap: textTex('HOSTAL RIVER', { w: 768, h: 140, bg: '#000000', fg: '#ff5a5a', size: 104 }), side: THREE.DoubleSide }), 0.1, 1.3));
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.1), nightMat(std({ map: textTex(ROTULOS.hostal, { w: 768, h: 140, bg: '#f4f2ee', fg: '#c8262e', size: 104 }), emissive: 0xffffff, emissiveMap: textTex(ROTULOS.hostal, { w: 768, h: 140, bg: '#000000', fg: '#ff5a5a', size: 104 }), side: THREE.DoubleSide }), 0.1, 1.3));
       sg.position.set(b.x1 + 0.05, y0 + b.H + 0.9, cz); sg.rotation.y = Math.PI / 2; g.add(sg);
     }
-    // ===== Hotel Lemavos =====
-    { const b = PH.lemavos, [wx, wz] = S.pt(b.x1, (b.z0 + b.z1) / 2), y0 = terrainH(wx, wz), dx = b.x1 - b.x0, dz = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+    // ===== Hotel =====
+    { const b = PH.hotel, [wx, wz] = S.pt(b.x1, (b.z0 + b.z1) / 2), y0 = terrainH(wx, wz), dx = b.x1 - b.x0, dz = b.z1 - b.z0, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
       const box = boxGeo(dx, b.H + 2, dz, [6, 6]); xform(box, cx, y0 + b.H / 2 - 1, cz); LB.vcol.add(colorize(box, '#e9e9e6'));
       addBoxCol(b.x0, b.z0, b.x1, b.z1, b.H + 2, 'hotel');
       const roof = boxGeo(dx + 0.3, 0.4, dz + 0.3); xform(roof, cx, y0 + b.H + 0.2, cz); LB.flat.add(roof);
-      phFacadeMesh(g, lemavosFacade(dz, b.H, true), dz, b.H, b.x1 + 0.02, y0 + b.H / 2, cz, Math.PI / 2);
-      phFacadeMesh(g, lemavosFacade(dx, b.H, false), dx, b.H, cx, y0 + b.H / 2, b.z1 + 0.02, 0);
+      phFacadeMesh(g, hotelFacade(dz, b.H, true), dz, b.H, b.x1 + 0.02, y0 + b.H / 2, cz, Math.PI / 2);
+      phFacadeMesh(g, hotelFacade(dx, b.H, false), dx, b.H, cx, y0 + b.H / 2, b.z1 + 0.02, 0);
       // balcóns semicirculares apilados na esquina
       const glassM = new THREE.MeshStandardMaterial({ color: 0xcfe8f5, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0.3, side: THREE.DoubleSide });
       for (let f = 0; f < 5; f++) {

@@ -17,11 +17,11 @@ function appInstallBtn() {
   if (!b) {
     const play = document.getElementById('btnPlay'); if (!play) return;
     b = document.createElement('button'); b.className = 'btn ghost'; b.id = 'btnInstall';
-    b.innerHTML = 'Instalar no móbil<br><small>como app, a pantalla completa</small>'; b.style.lineHeight = '0.95';
+    b.style.lineHeight = '0.95';
     play.parentNode.insertBefore(b, document.getElementById('menuStats'));
     b.onclick = async () => { if (!APP.prompt) return; APP.prompt.prompt(); try { await APP.prompt.userChoice; } catch (e) { } APP.prompt = null; b.hidden = true; };
   }
-  b.hidden = !APP.prompt;
+  b.innerHTML = `${trad('Instalar no móbil')}<br><small>${trad('como app, a pantalla completa')}</small>`; b.hidden = !APP.prompt;
 }
 // pantalla completa e horizontal ao comezar a xogar nun móbil (se non está instalada)
 function appFullscreen() {

@@ -367,8 +367,8 @@ function buildOSMBuildings(B, F) {
   const plateUV = l => { const i = LBI.get(l), ox = (i % PCOLS) * 64, oy = Math.floor(i / PCOLS) * 32; return [ox / 1024, (ox + 64) / 1024, 1 - (oy + 32) / PH, 1 - oy / PH]; };
   const addrNear = (x0, z0, x1, z1) => { const out = []; for (let gx = Math.floor(x0 / 20); gx <= Math.floor(x1 / 20); gx++) for (let gz = Math.floor(z0 / 20); gz <= Math.floor(z1 / 20); gz++) for (const o of AG.get(gx + ',' + gz) || []) if (!o.used && o.x > x0 && o.x < x1 && o.z > z0 && o.z < z1) out.push(o); return out; };
   G.useStats_numeros = 0;
-  // todos os comercios de OpenStreetMap (comercios.js); se teñen rúa e número, vanse ao portal do Catastro
-  const shopPois = (typeof COMERCIOS !== 'undefined' ? COMERCIOS.map(([t, n, x, z, st, num]) => ({ t, n, p: [x, z], st, num })) : OSM.pois).filter(q => POI_LABEL[q.t]);
+  // todos os comercios (comercios.js); se teñen rúa e número, vanse ao portal do Catastro
+  const shopPois = COMERCIOS.map(([t, n, x, z, st, num]) => ({ t, n, p: [x, z], st, num })).filter(q => POI_LABEL[q.t]);
   if (typeof ENDEREZOS !== 'undefined') for (const q of shopPois) if (q.st && q.num) { const si = ENDEREZOS.r.indexOf(q.st); if (si < 0) continue; for (const [x, z, n, s2] of ENDEREZOS.a) if (s2 === si && n === q.num) { q.p = [x / 10, z / 10]; break; } }
   G.useStats_poisTot = shopPois.length;
   G.useStats = { shop: 0, bar: 0, poi: 0, nave: 0, alpendre: 0, oficina: 0, publico: 0 };
@@ -525,7 +525,7 @@ function buildOSMBuildings(B, F) {
     if (geo.door.idx.length) BD.add(toGeo(geo.door));
     if (geo.plate.idx.length) BP.add(toGeo(geo.plate));
     for (const [F, sg] of specG) { let map; if (F.img) { map = new THREE.TextureLoader().load(F.img); map.magFilter = THREE.NearestFilter; map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping; } else map = fachadaTex(F, sg.Lt, H); const m = new THREE.Mesh(toGeo(sg), std({ map, roughness: 0.8 })); m.castShadow = m.receiveShadow = true; G.scene.add(m); }
-    // rótulo co nome real (tendas de OSM)
+    // rótulo co nome do comercio (inventado, comercios.js)
     if (poi && signEdge) { const { a, c, ox, oz, L } = signEdge; const sx = (a[0] + c[0]) / 2 + ox * 0.08, sz = (a[1] + c[1]) / 2 + oz * 0.08; signs.push({ x: sx, z: sz, y: y0 + 3.35 + (typeof relW === 'function' ? relW(cx, cz) - relW(sx, sz) : 0), yaw: Math.atan2(ox, oz), w: Math.min(L - 0.4, 4.2), text: (poi.n || POI_LABEL[poi.t]).toUpperCase().slice(0, 26), bar: POI_BAR.has(poi.t), t: poi.t }); G.useStats.poi++; }
     // tellado
     const sh = new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)));

@@ -96,7 +96,7 @@ function computeLandmarks() {
     G.monumentZones.push(frameRectPoly(LM.ferro, -18, -5.5, 18, 17));
     G.namedZones.push({ n: 'Colexio Ferroviario', p: frameRectPoly(LM.ferro, -18, -5.5, 18, 17) });
   }
-  // --- Gasolineira (Repsol real) na Rúa do Doutor Casares, á beira dos números pares, antes do cruce coa Rúa da Coruña ---
+  // --- Gasolineira na Rúa do Doutor Casares, á beira dos números pares, antes do cruce coa Rúa da Coruña ---
   {
     // no Catastro: o anaco industrial dunha planta xusto despois da zapataría (Doutor Casares, beira dos pares), e a pista cara ao cruce
     const P0 = { p: [457, -497] };
@@ -107,7 +107,7 @@ function computeLandmarks() {
     if (F.inv(nr.px, nr.pz)[1] > 0) F = makeFrame(F.ox, F.oz, rot + Math.PI); // a rúa queda en local −z
     LM.gas = F;
     G.monumentZones.push(frameRectPoly(F, -13, -6.5, 13, 11));
-    G.namedZones.push({ n: 'Gasolineira Lemos', p: frameRectPoly(F, -13, -6.5, 13, 11) });
+    G.namedZones.push({ n: 'Gasolineira ' + ROTULOS.gasolineira, p: frameRectPoly(F, -13, -6.5, 13, 11) });
   }
   // --- Glorieta Pablo Iglesias: fonte de aceiro corten e escultura aos ferroviarios ---
   {
@@ -127,7 +127,7 @@ function computeLandmarks() {
   // --- Club Fluvial (piscinas e pistas á beira do Cabe) ---
   if (typeof fluvialLandmarks === 'function') fluvialLandmarks();
   if (typeof arenalLandmarks === 'function') arenalLandmarks();
-  if (typeof ucelersLandmarks === 'function') ucelersLandmarks();
+  if (typeof pulperiaLandmarks === 'function') pulperiaLandmarks();
   if (typeof plazaHotelsLandmarks === 'function') plazaHotelsLandmarks();
   if (typeof goyanesLandmarks === 'function') goyanesLandmarks();
   if (typeof concelloLandmarks === 'function') concelloLandmarks();
@@ -542,7 +542,7 @@ function initPlaces() {
     ['RÍO CABE', -40, -200], ['PRAZA DE ESPAÑA', 54, 255], ['HOSPITAL', -513, -311], ['CONCELLO', -315, 183], ['EMBARCADOIRO', G.jetty.x - 30, G.jetty.z]];
   // botóns do mapa
   const wp = { 'Castelo': gate, 'Ponte Vella': V, 'Rúa do Cardeal': mid(cd), 'Parque dos Condes': park, 'Estación': stationFront, 'Compañía': comp, 'A Pinguela': pinguela };
-  document.querySelectorAll('[data-wp]').forEach(b => { const q = wp[b.textContent.trim()]; if (q) b.dataset.wp = q.x.toFixed(1) + ',' + q.z.toFixed(1); });
+  document.querySelectorAll('[data-wp]').forEach(b => { const q = wp[b.dataset.lugar]; if (q) b.dataset.wp = q.x.toFixed(1) + ',' + q.z.toFixed(1); });
   // viaxe rápida
   const F = (n, d, p, yaw) => ({ n, d, x: p.x, z: p.z, yaw });
   const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);

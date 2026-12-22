@@ -66,7 +66,7 @@ function boot() {
     }, 30);
   }, 60);
 }
-function setLoad(f, msg) { $('loadBar').style.transform = `scaleX(${f})`; $('loadMsg').textContent = msg; }
+function setLoad(f, msg) { $('loadBar').style.transform = `scaleX(${f})`; $('loadMsg').textContent = trad(msg); }
 // tamaño real do visor: na app instalada o xiro e a pantalla completa non sempre avisan con «resize»
 let _vw = 0, _vh = 0, _vpr = 0;
 function onResize() {
@@ -380,7 +380,7 @@ function updateMenuCam(dt) {
   const dx = a.l[0] - a.p[0], dz = a.l[2] - a.p[2], L = Math.hypot(dx, dz), sx = -dz / L, sz = dx / L;
   camera.position.set(a.p[0] + sx * drift, a.p[1] + f * 3, a.p[2] + sz * drift);
   camera.lookAt(a.l[0], a.l[1], a.l[2]); camera.fov = 55; camera.updateProjectionMatrix();
-  $('tourName').textContent = a.n;
+  $('tourName').textContent = trad(a.n);
   $('tourName').style.opacity = f < 0.08 ? f / 0.08 : f > 0.9 ? (1 - f) / 0.1 : 1;
 }
 
@@ -540,8 +540,8 @@ function drawFullMap() {
   }
   // zonas e lugares
   x.font = `700 ${Math.round(clamp(15 * Math.sqrt(s / dpr), 13, 22) * dpr)}px "Barlow Condensed", sans-serif`; x.fillStyle = 'rgba(240,232,214,.92)'; x.textAlign = 'center';
-  if (s / dpr < 2.2) for (const L of G.mapLabels || []) { const [a, b] = mapW2S(L[1], L[2]); x.lineWidth = 3 * dpr; x.strokeStyle = 'rgba(15,18,15,.7)'; x.strokeText(L[0], a, b); x.fillText(L[0], a, b); }
-  else for (const z of G.namedZones || []) { if (!z.n || z.p.length < 3) continue; const [cx, cz] = polyCentroid(z.p), [a, b] = mapW2S(cx, cz); if (a < 0 || b < 0 || a > c.width || b > c.height) continue; x.font = `700 ${Math.round(13 * dpr)}px "Barlow Condensed", sans-serif`; x.lineWidth = 3 * dpr; x.strokeStyle = 'rgba(15,18,15,.8)'; x.strokeText(z.n.toUpperCase(), a, b); x.fillStyle = '#ffd98a'; x.fillText(z.n.toUpperCase(), a, b); }
+  if (s / dpr < 2.2) for (const L of G.mapLabels || []) { const [a, b] = mapW2S(L[1], L[2]); x.lineWidth = 3 * dpr; x.strokeStyle = 'rgba(15,18,15,.7)'; x.strokeText(trad(L[0]), a, b); x.fillText(trad(L[0]), a, b); }
+  else for (const z of G.namedZones || []) { if (!z.n || z.p.length < 3) continue; const [cx, cz] = polyCentroid(z.p), [a, b] = mapW2S(cx, cz); if (a < 0 || b < 0 || a > c.width || b > c.height) continue; x.font = `700 ${Math.round(13 * dpr)}px "Barlow Condensed", sans-serif`; x.lineWidth = 3 * dpr; x.strokeStyle = 'rgba(15,18,15,.8)'; x.strokeText(trad(z.n).toUpperCase(), a, b); x.fillStyle = '#ffd98a'; x.fillText(trad(z.n).toUpperCase(), a, b); }
   x.textAlign = 'left';
   if (G.curTarget) { const [a, b] = mapW2S(G.curTarget.x, G.curTarget.z); x.fillStyle = '#ffd54a'; x.strokeStyle = '#111'; x.lineWidth = 2 * dpr; x.beginPath(); x.arc(a, b, 8 * dpr, 0, 7); x.fill(); x.stroke(); }
   if (G.waypoint) { const [a, b] = mapW2S(G.waypoint.x, G.waypoint.z); x.fillStyle = '#ff4d4d'; x.strokeStyle = '#111'; x.lineWidth = 2 * dpr; x.beginPath(); x.arc(a, b, 8 * dpr, 0, 7); x.fill(); x.stroke(); }
@@ -567,17 +567,17 @@ function updateRoute(dt) {
   G.route = pathTo(nearestNode(me.x, me.z), nearestNode(T.x, T.z), false) || null;
 }
 let toastT = 0;
-function toast(t, dur = 3.2) { const el = $('toast'); el.textContent = t; el.classList.add('show'); toastT = dur; }
-function bigMsg(a, b) { $('bigA').textContent = a; $('bigB').textContent = b || ''; const el = $('big'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
+function toast(t, dur = 3.2) { const el = $('toast'); el.textContent = trad(t); el.classList.add('show'); toastT = dur; }
+function bigMsg(a, b) { $('bigA').textContent = trad(a); $('bigB').textContent = trad(b || ''); const el = $('big'); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); }
 let lastZone = '', zoneT = 0;
 function updateHUD(dt) {
   const pl = G.player, me = pl.ped;
   const hh = Math.floor(G.hour), mm = Math.floor((G.hour % 1) * 60); $('clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  const z = zoneName(me.x, me.z); if (z !== lastZone) { lastZone = z; $('zone').textContent = z; $('zone').classList.add('show'); zoneT = 3.5; }
+  const z = zoneName(me.x, me.z); if (z !== lastZone) { lastZone = z; $('zone').textContent = trad(z); $('zone').classList.add('show'); zoneT = 3.5; }
   // número de portal máis próximo da rúa onde estás (enderezos do Catastro)
   else if (G.addrGrid && (updateHUD._t = (updateHUD._t || 0) - dt) < 0) { updateHUD._t = 0.4;
     let bn = null, bd = 9; for (let gx = Math.floor((me.x - 9) / 20); gx <= Math.floor((me.x + 9) / 20); gx++) for (let gz = Math.floor((me.z - 9) / 20); gz <= Math.floor((me.z + 9) / 20); gz++) for (const o of G.addrGrid.get(gx + ',' + gz) || []) { if (o.s !== z) continue; const d = Math.hypot(o.x - me.x, o.z - me.z); if (d < bd) { bd = d; bn = o.n; } }
-    const t = bn ? `${z}, ${bn}` : z; if ($('zone').textContent !== t) { $('zone').textContent = t; if (bn) { $('zone').classList.add('show'); zoneT = Math.max(zoneT, 2); } } }
+    const t = bn ? `${z}, ${bn}` : trad(z); if ($('zone').textContent !== t) { $('zone').textContent = t; if (bn) { $('zone').classList.add('show'); zoneT = Math.max(zoneT, 2); } } }
   zoneT -= dt; if (zoneT < 0) $('zone').classList.remove('show');
   toastT -= dt; if (toastT < 0) $('toast').classList.remove('show');
 }

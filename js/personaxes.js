@@ -56,7 +56,7 @@ const ELENCO = {
   },
 };
 const NPCS = [];
-const nomeDe = id => ELENCO[id] ? ELENCO[id].nome : id;
+const nomeDe = id => trad(ELENCO[id] ? ELENCO[id].nome : id);
 const npcDe = id => NPCS.find(n => n.id === id);
 
 /* ---------- onde está cada un ---------- */
@@ -88,13 +88,13 @@ function spawnPersonaxes() {
     const p = C.peds.find(q => q.state === 'walk' && !q.npc); if (!p) return;
     Object.assign(p, { state: 'npc', home: 'npc', npc: id, immune: true, visible: true, walk: 0, run: 0, sit: 0, lie: 0, armUp: 0, edge: null, target: null, x, z, y: groundH(x, z), yaw, homeYaw: yaw, scale: E.corpo.scale, fat: E.corpo.fat });
     Object.assign(p.col, E.cores); C.paint(p);
-    const tag = nameSprite(E.nome); G.scene.add(tag);
-    const n = { id, name: E.nome, p, tag, props: [], ditoT: 0 }; NPCS.push(n);
+    const n = { id, name: E.nome, p, tag: null, props: [], ditoT: 0 }; nomeNoLetreiro(n); NPCS.push(n);
     if (ROUPA[id]) ROUPA[id](n);
   }
 }
 
 /* ---------- letreiro co nome ---------- */
+function nomeNoLetreiro(n) { if (n.tag) { G.scene.remove(n.tag); n.tag.material.map.dispose(); n.tag.material.dispose(); } n.tag = nameSprite(nomeDe(n.id)); G.scene.add(n.tag); }
 function nameSprite(text, color = '#9be8ff') {
   const W = text.length > 9 ? 512 : 256, c = cnv(W, 96), x = c.getContext('2d');
   x.font = `800 ${text.length > 16 ? 46 : 54}px "Big Shoulders Display", "Arial Narrow", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
@@ -235,7 +235,7 @@ function updatePersonaxes(dt) {
     n.tag.visible = d < 40; n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto
     n.ditoT -= dt; const S = X && X.def.steps[X.s];
-    if (conta && n.ditoT < 0 && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${n.name}: «${ELENCO[n.id].dito}»`, 4); }
+    if (conta && n.ditoT < 0 && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(ELENCO[n.id].dito)}»`, 4); }
   }
 }
 
@@ -250,9 +250,9 @@ function nextLine() {
   const D = G.dialog; if (!D) return;
   if (++D.i >= D.lines.length) return closeDialog();
   const L = D.lines[D.i], eu = L.who === 'A Xacia';
-  $('dlgName').textContent = L.who; $('dlgName').dataset.who = $('dlgFace').dataset.who = eu ? 'me' : 'npc';
+  $('dlgName').textContent = trad(L.who); $('dlgName').dataset.who = $('dlgFace').dataset.who = eu ? 'me' : 'npc';
   const src = portraitFor(L.who), img = $('dlgFace'); img.hidden = !src; if (src && img.dataset.src !== src) { img.src = src; img.dataset.src = src; }
-  D.full = L.text; D.shown = 0; D.typing = true; $('dlgText').textContent = ''; $('dlgHint').hidden = true;
+  D.full = trad(L.text); D.shown = 0; D.typing = true; $('dlgText').textContent = ''; $('dlgHint').hidden = true;
   for (const n of NPCS) n.p.talking = L.who === n.name;
 }
 function dialogAdvance() {

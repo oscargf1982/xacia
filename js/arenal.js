@@ -2,8 +2,8 @@
 /* ==========================================================
    A lenda da Xacia do Cabe · Rúa de Concepción Arenal (dende a Praza
    da Estación ata a Rúa do Doutor Casares), refeita a partir
-   das fotos de rúa: A Fraternal (antigo cine), o Café Bar
-   Lemos, a loxa de Loterías, galerías, solares e o vello
+   das fotos de rúa: o antigo cine, un café bar,
+   a loxa de lotaría, galerías, solares e o vello
    concesionario de automóbiles.
    ========================================================== */
 // eixo da rúa: s = metros dende a praza (cara ao oeste), z > 0 = man dereita (norte)
@@ -155,7 +155,7 @@ function arPlan() {
     P.garage(0.6, 4.4, 3.3, '#3e4246'); P.door(5.6, 1.1, 2.4, '#7a7f84', { frame: '#cfc6a8', panels: true }); P.win(7.6, 1.2, 1.2, 1.4, { grille: true, frame: '#e9e1c4' }); P.win(9.4, 1.2, 1.1, 1.4, { grille: true });
     for (const u of [1.0, 4.4, 7.8]) P.win(u, 4.1, 1.2, 1.9, { blind: 0.35 });
   }, balconies: [{ u: 0.6, w: 10, y: 3.85, d: 0.7 }] });
-  // A FRATERNAL: o emblemático edificio do antigo cine
+  // o emblemático edificio do antigo cine
   Rt.push({ s0: 19, s1: 37, H: 12.4, wall: '#5c7fb0', roof: 'flat', paint(P) {
     P.rect(0, 0, P.W, P.H, '#5a7dae'); P.noise(1200, 0.06); P.stains(0.5);
     for (const u of [0, 5.7, 11.7, 17.4]) P.pilaster(u, 0.6, '#f0ede4');
@@ -163,18 +163,18 @@ function arPlan() {
     // planta baixa: tenda verde, gran portada do cine e comercio
     P.shop(0.7, 4.8, 3.6, '#2f7a3a'); P.sign(0.7, 3.65, 4.8, 0.7, 'FROITERÍA', '#3d9a3d', '#ffffff');
     P.rect(6.6, 0, 4.9, 4.2, '#efe9da'); P.door(7.0, 4.1, 3.4, '#6b3a24', { frame: '#efe9da', split: true, panels: true });
-    P.sign(6.4, 4.0, 5.4, 0.6, 'LA FRATERNAL', '#1b2a44', '#f2c21b', { glow: '#f2c21b' });
+    P.sign(6.4, 4.0, 5.4, 0.6, ROTULOS.cine, '#1b2a44', '#f2c21b', { glow: '#f2c21b' });
     P.shop(12.4, 4.8, 3.6, '#2a2d31'); P.sign(12.4, 3.65, 4.8, 0.7, 'BAZAR', '#c8202a', '#ffffff');
     for (const u of [1.2, 3.6, 7.0, 9.4, 12.8, 15.2]) { P.win(u, 5.4, 1.2, 2.0, { blind: 0.2 }); P.win(u, 8.2, 1.2, 1.8, { blind: 0.4 }); }
     // remate co nome
-    P.rect(6.2, P.H - 1.25, 5.6, 1.25, '#f0ede4'); P.sign(6.4, P.H - 1.15, 5.2, 0.9, 'LA FRATERNAL', '#f0ede4', '#1b2a44', { weight: 900 });
+    P.rect(6.2, P.H - 1.25, 5.6, 1.25, '#f0ede4'); P.sign(6.4, P.H - 1.15, 5.2, 0.9, ROTULOS.cine, '#f0ede4', '#1b2a44', { weight: 900 });
   }, galleries: [{ u: 0.8, w: 16.4, y: 5.1, h: 2.6, d: 0.85 }],
     extras({ X, sg, fl, y0, g }) {
       // marquesiña do antigo cine sobre a porta
       const m = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.25, 1.4), std({ color: 0x1b2a44, roughness: 0.5 })); m.position.set(X(9.05), y0 + 4.55, sg * (fl - 0.7)); g.add(m);
       const strip = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 0.25), nightMat(std({ color: 0xf2c21b, emissive: 0xf2c21b, emissiveIntensity: 0.2 }), 0.2, 1.5)); strip.position.set(X(9.05), y0 + 4.55, sg * (fl - 1.41)); strip.rotation.y = sg > 0 ? Math.PI : 0; g.add(strip);
     } });
-  // Café Bar Lemos: casa vella ocre desconchada, ladrillo á vista e rótulo vertical
+  // café bar: casa vella ocre desconchada, ladrillo á vista e rótulo vertical
   Rt.push({ s0: 37, s1: 47, H: 8.6, wall: '#cfae6a', roof: 'tile', paint(P) {
     P.rect(0, 0, P.W, P.H, '#d6b46c'); P.noise(1600, 0.1); P.stains(1.4);
     P.ashlar(0, 0, P.W, 1.0, [150, 140, 120]);
@@ -186,7 +186,7 @@ function arPlan() {
   }, balconies: [{ u: 2.0, w: 3.0, y: 4.35, d: 0.6 }],
     extras({ X, sg, fl, y0, g }) {
       const c = cnv(128, 384), x = c.getContext('2d'); x.fillStyle = '#f2c21b'; x.fillRect(0, 0, 128, 384); x.strokeStyle = '#1d4fd8'; x.lineWidth = 8; x.strokeRect(4, 4, 120, 376);
-      x.fillStyle = '#1d4fd8'; x.font = '900 46px "Big Shoulders Display", sans-serif'; x.textAlign = 'center'; 'LEMOS'.split('').forEach((ch, i) => x.fillText(ch, 64, 56 + i * 44));
+      x.fillStyle = '#1d4fd8'; x.font = '900 46px "Big Shoulders Display", sans-serif'; x.textAlign = 'center'; ROTULOS.cafeArenal.split('').forEach((ch, i) => x.fillText(ch, 64, 56 + i * 44));
       x.fillStyle = '#1d4fd8'; x.fillRect(10, 280, 108, 94); x.fillStyle = '#ffffff'; x.font = '800 30px Barlow, sans-serif'; x.fillText('CAFÉ', 64, 318); x.fillText('BAR', 64, 356);
       const t = toTex(c, false), m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 1.65), nightMat(std({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0, side: THREE.DoubleSide }), 0, 0.8));
       m.position.set(X(9.0), y0 + 5.6, sg * (fl - 0.45)); m.rotation.y = Math.PI / 2; g.add(m);
@@ -207,17 +207,17 @@ function arPlan() {
 
   // esquerda (sur, números pares)
   // bloque longo verde auga sobre zócalo de granito, balcóns de forxa
-  // (o bloque verde auga da esquina coa Rúa da Coruña constrúese agora co Catastro e a fachada singular 'clinicaNos', coas súas tres fachadas)
+  // (o bloque verde auga da esquina coa Rúa da Coruña constrúese agora co Catastro e a fachada singular 'clinica', coas súas tres fachadas)
   if (typeof FACHADAS === 'undefined') Lf.push({ s0: 7, s1: 38, H: 13.0, wall: '#cfe2cf', roof: 'slate', paint(P) {
     P.rect(0, 0, P.W, P.H, '#d2e5d2'); P.noise(1500); P.stains(0.4); P.ashlar(0, 0, P.W, 1.3, [176, 166, 150], true); P.cornice(P.H - 0.4, 0.4, '#eef2ec'); P.cornice(3.9, 0.25, '#eef2ec');
     for (let u = 1.2; u < P.W - 1.5; u += 2.8) { P.win(u, 1.4, 1.5, 1.9, { grille: true, frame: '#1b1b1d', dark: R() < 0.5 }); for (let f = 0; f < 3; f++) P.win(u + 0.2, 4.4 + f * 2.8, 1.1, 2.0, { blind: RR(0.1, 0.6) }); }
     P.door(14.6, 1.6, 2.8, '#2a2a2c', { frame: '#b9b2a2', panels: true });
   }, balconies: (() => { const a = []; for (let f = 0; f < 3; f++) for (let u = 1.0; u < 29; u += 5.6) a.push({ u, w: 1.6 + (f === 0 ? 2.8 : 0), y: 4.3 + f * 2.8, d: 0.6 }); return a; })() });
-  // Loterías e Apostas: escaparate azul baixo un edificio de pedra gris
+  // Lotaría: escaparate azul baixo un edificio de pedra gris
   Lf.push({ s0: 38, s1: 50, H: 14.4, wall: '#b8b4ac', roof: 'flat', paint(P) {
     P.rect(0, 0, P.W, P.H, '#bdb9b0'); P.ashlar(0, 3.9, P.W, P.H - 3.9, [184, 180, 172], true); P.noise(900, 0.05);
     P.rect(0, 0, 9.6, 3.9, '#1f4fb8'); P.shop(0.3, 9.0, 3.0, '#1f4fb8', { glow: '#cfe4ff' });
-    P.sign(0.2, 3.0, 9.2, 0.85, 'LOTERÍAS Y APUESTAS DEL ESTADO', '#f4f4f0', '#1f4fb8', { glow: '#1f4fb8' });
+    P.sign(0.2, 3.0, 9.2, 0.85, ROTULOS.loteria, '#f4f4f0', '#1f4fb8', { glow: '#1f4fb8' });
     P.rect(1.0, 0.95, 1.1, 0.75, '#f4f4f0'); P.x.fillStyle = '#1f4fb8'; P.x.font = `800 ${P.S(0.35)}px Barlow`; P.x.fillText('48', P.X(1.55), P.Y(1.32));
     P.door(10.1, 1.4, 2.7, '#2a2a2c', { frame: '#8f8a80' });
     for (let f = 0; f < 3; f++) for (const u of [0.8, 3.6, 6.4, 9.2]) P.win(u, 4.6 + f * 3.0, 1.6, 1.9, { frame: '#2a5fc8', blind: 0.25 });

@@ -165,13 +165,13 @@ function buildClubFluvial(B, scene) {
       const duck = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), std({ color: 0xf2c21b })); duck.position.set(0.8, y0 + 0.18, -0.6); g.add(duck);
     });
   }
-  // --- bar «Malo Será» con terraza ---
+  // --- bar con terraza ---
   {
     const [bx, bz] = F.pt(38.7, -18.9);
     inFrame(B, scene, bx, bz, F.rot, (LB, g) => {
       const b = boxGeo(10, 3.3, 7.5, [4, 2]); xform(b, 0, y0 + 1.65, 0); LB.concrete.add(b); const gl = boxGeo(7, 2.2, 0.08); xform(gl, 0, y0 + 1.2, 3.78); LB.glass.add(gl); addBoxCol(-5, -3.75, 5, 3.75, 4, 'bar');
       const r = boxGeo(11, 0.3, 8.5); xform(r, 0, y0 + 3.45, 0); LB.metalDark.add(r);
-      const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1), nightMat(std({ map: textTex('MALO SERÁ', { w: 768, h: 128, bg: '#1b1b1d', fg: '#ff8a2a', size: 92, border: '#ff8a2a' }), emissive: 0xffffff, emissiveMap: textTex('MALO SERÁ', { w: 768, h: 128, bg: '#000000', fg: '#ff8a2a', size: 92 }), roughness: 0.5 }), 0.3, 1.4));
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1), nightMat(std({ map: textTex(ROTULOS.barFluvial, { w: 768, h: 128, bg: '#1b1b1d', fg: '#ff8a2a', size: 92, border: '#ff8a2a' }), emissive: 0xffffff, emissiveMap: textTex(ROTULOS.barFluvial, { w: 768, h: 128, bg: '#000000', fg: '#ff8a2a', size: 92 }), roughness: 0.5 }), 0.3, 1.4));
       sg.position.set(0, y0 + 2.7, 3.8); g.add(sg);
       // terraza cara á piscina
       for (let i = 0; i < 3; i++) {

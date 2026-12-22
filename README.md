@@ -2,7 +2,7 @@
 
 Videojuego 3D de aventura en Monforte de Lemos. Una xacia sale de la poza de la Ponte Vella y recorre la villa balanceándose con cuerdas de agua, trepando, planeando y nadando para reunir los tres anacos de su cuncha. Historia en siete capítulos: «A Cuncha do Pacto».
 
-El texto del juego está en gallego. Funciona en ordenador y en móvil, y se puede instalar como aplicación.
+El juego está en gallego y en castellano: se cambia en el menú, también en pausa, y recuerda el último idioma. Para enlazar directamente una versión, añade `?lang=es` o `?lang=gl` a la dirección. Funciona en ordenador y en móvil, y se puede instalar como aplicación.
 
 ## Probarlo
 
@@ -26,7 +26,9 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 
 - **Personajes** (nombre, ropa, colores, retrato): la tabla `ELENCO`, al principio de `js/personaxes.js`. Cambiar `nome` lo cambia también en los objetivos y en el cuadro de diálogo; los nombres escritos dentro de una frase se cambian en `js/xaciahistoria.js`.
 - **Capítulos y diálogos**: `js/xaciahistoria.js`.
-- **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json`.
+- **Textos en castellano**: `js/idioma.js`. Cada línea empareja la frase gallega con su traducción. Si cambias una frase en gallego, cambia también ahí la clave; si falta, el juego muestra el texto en gallego.
+- **Nombres de los negocios**: `js/comercios.js`. Son inventados. Los rótulos pintados, las calles y las plazas salen en gallego en los dos idiomas.
+- **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo y animaciones**: `js/xaciamodel.js`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
@@ -35,7 +37,7 @@ Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 
 ## Guardado
 
-La partida y la calidad se guardan en el navegador con claves propias (`xaciacabe_v1` y `xaciacabe_q`), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
+La partida, la calidad y el idioma se guardan en el navegador con claves propias (`xaciacabe_v1`, `xaciacabe_q` y `xaciacabe_lang`), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
 
 ## Créditos del mapa
 

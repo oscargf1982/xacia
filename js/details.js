@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================
    A lenda da Xacia do Cabe · detalles tirados das vistas aéreas e de Street View
-   (xardín da Compañía, laranxeiras do Cardeal, quiosco Anchoa no Malecón)
+   (xardín da Compañía, laranxeiras do Cardeal, quiosco no Malecón)
    ========================================================== */
 G.extraTrees = [];
 function boxM(w, h, d, mat, x, y, z, ry = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return m; }
@@ -87,13 +87,13 @@ function buildCardealDetails(B, scene) {
   const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, wd, 4), MAT.metalDark); cab.rotation.set(0, yaw, Math.PI / 2, 'YXZ'); cab.position.set(q.x, yb + 6.7, q.z); scene.add(cab);
 }
 
-/* ---------- Paseo do Malecón: quiosco Anchoa, plataneiros, bancos e varanda ---------- */
-function anchoaTex() {
+/* ---------- Paseo do Malecón: quiosco, plataneiros, bancos e varanda ---------- */
+function quioscoTex() {
   const c = cnv(512, 96), x = c.getContext('2d');
   const g = x.createLinearGradient(0, 0, 0, 96); g.addColorStop(0, '#9a1b26'); g.addColorStop(1, '#6d1019'); x.fillStyle = g; x.fillRect(0, 0, 512, 96);
   x.fillStyle = '#f4efe2'; x.fillRect(0, 84, 512, 4);
   x.textBaseline = 'middle'; x.fillStyle = '#f4efe2'; x.font = '600 28px Barlow, sans-serif'; x.fillText('Cervecería', 34, 48);
-  x.font = '900 52px "Big Shoulders Display", "Arial Narrow", Impact, sans-serif'; x.fillText('ANCHOA', 210, 46);
+  x.font = '900 52px "Big Shoulders Display", "Arial Narrow", Impact, sans-serif'; x.fillText(ROTULOS.quiosco, 210, 46);
   return toTex(c, false);
 }
 function panelTex() {
@@ -108,7 +108,7 @@ function buildKiosk(scene, x, z, ry) {
   g.add(boxM(W, H, D, pm, 0, H / 2, 0));
   const red = new THREE.MeshStandardMaterial({ color: new THREE.Color('#7d141e'), roughness: 0.6 });
   g.add(boxM(W + 0.7, 0.12, D + 0.9, red, 0, H + 0.62, 0.2));               // tellado voado
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.7, 0.55), new THREE.MeshStandardMaterial({ map: anchoaTex(), roughness: 0.5 }));
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.7, 0.55), new THREE.MeshStandardMaterial({ map: quioscoTex(), roughness: 0.5 }));
   sign.position.set(0, H + 0.3, D / 2 + 0.65); g.add(sign);
   g.add(boxM(W + 0.7, 0.55, 0.06, red, 0, H + 0.3, -D / 2 - 0.25));
   for (const s of [-1, 1]) g.add(boxM(0.06, 0.55, D + 0.9, red, s * (W / 2 + 0.35), H + 0.3, 0.2));
@@ -123,7 +123,7 @@ function buildKiosk(scene, x, z, ry) {
   addBoxCol(x - hw, z - hd, x + hw, z + hd, H + 0.7, 'quiosco');
   const lx = -W / 2 - 1.6, cx2 = x + lx * Math.cos(ry), cz2 = z - lx * Math.sin(ry);
   addBoxCol(cx2 - 0.65, cz2 - 0.65, cx2 + 0.65, cz2 + 0.65, 1.8, 'caseta');
-  G.anchoa = { x, z };
+  G.quioscoMalecon = { x, z };
 }
 function maleconAt(s, off) { const M = LM.malecon, p = M.path.at(s), sd = M.side; return { x: p.x - p.uz * sd * off, z: p.z + p.ux * sd * off, ux: p.ux, uz: p.uz, nx: -p.uz * sd, nz: p.ux * sd }; }
 function maleconBank(s) { const M = LM.malecon, p = M.path.at(s), rn = riverNear(p.x, p.z); return Math.hypot(rn.px - p.x, rn.pz - p.z) - rn.hw; }
@@ -136,7 +136,7 @@ function buildMaleconDetails(B, scene) {
     if (prev) { const Lg = Math.hypot(p.x - prev.x, p.z - prev.z), yaw = Math.atan2(p.x - prev.x, p.z - prev.z); const w = boxGeo(0.5, 0.65, Lg + 0.1, [3, 3]); xform(w, (p.x + prev.x) / 2, terrainH(p.x, p.z) + 0.33, (p.z + prev.z) / 2, yaw); B.stone.add(w); addCircCol((p.x + prev.x) / 2, (p.z + prev.z) / 2, 0.3, 0.65, 'peitoril'); }
     prev = p;
   }
-  // quiosco Anchoa ao comezo do paseo, de costas ao río
+  // quiosco ao comezo do paseo, de costas ao río
   { const s = 9, d = (edge + Math.max(edge + 2.5, maleconBank(s) - 0.5)) / 2, p = maleconAt(s, d); buildKiosk(scene, p.x, p.z, Math.atan2(-p.nx, -p.nz)); }
   // bancos de granito ao longo do peitoril
   for (let s = 20; s < L - 4; s += 9) { const d = Math.max(edge + 2.5, maleconBank(s) - 0.5) - 1.1, p = maleconAt(s, d); graniteBench(scene, p.x, p.z, Math.atan2(-p.nx, -p.nz)); }
@@ -170,17 +170,17 @@ function buildDetails(B, scene) {
   { const C = LM.gas; inFrame(B, G.scene, C.ox, C.oz, C.rot, (LB, g) => buildGasStation(LB, g)); }
 }
 
-/* ---------- Gasolineira Lemos (Rúa da Coruña) — marca inventada ---------- */
+/* ---------- Gasolineira (Rúa da Coruña) — marca inventada ---------- */
 function gasTex() {
   const c = cnv(1024, 96), x = c.getContext('2d');
   x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 1024, 96); x.fillStyle = '#1f7a4a'; x.fillRect(0, 70, 1024, 26); x.fillRect(0, 0, 1024, 8);
-  x.fillStyle = '#1f7a4a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 56px "Big Shoulders Display", "Arial Narrow", Impact, sans-serif'; x.fillText('GASOLINEIRA LEMOS', 512, 38);
+  x.fillStyle = '#1f7a4a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 56px "Big Shoulders Display", "Arial Narrow", Impact, sans-serif'; x.fillText('GASOLINEIRA ' + ROTULOS.gasolineira, 512, 38);
   return toTex(c, false);
 }
 function priceTex() {
   const c = cnv(256, 512), x = c.getContext('2d');
   x.fillStyle = '#1f7a4a'; x.fillRect(0, 0, 256, 512); x.fillStyle = '#f4f4f0'; x.fillRect(12, 12, 232, 120);
-  x.fillStyle = '#1f7a4a'; x.textAlign = 'center'; x.font = '900 48px "Big Shoulders Display", Impact, sans-serif'; x.fillText('LEMOS', 128, 70); x.font = '600 22px Barlow, sans-serif'; x.fillText('24 h · autoservizo', 128, 112);
+  x.fillStyle = '#1f7a4a'; x.textAlign = 'center'; x.font = '900 48px "Big Shoulders Display", Impact, sans-serif'; x.fillText(ROTULOS.gasolineira, 128, 70); x.font = '600 22px Barlow, sans-serif'; x.fillText('24 h · autoservizo', 128, 112);
   const rows = [['SIN CHUMBO 95', '1,629'], ['SIN CHUMBO 98', '1,779'], ['GASÓLEO', '1,519']];
   rows.forEach(([n, p], i) => { const y = 170 + i * 110; x.fillStyle = '#0d0f10'; x.fillRect(16, y, 224, 92); x.fillStyle = '#f4f4f0'; x.font = '700 20px Barlow, sans-serif'; x.fillText(n, 128, y + 26); x.fillStyle = '#ffb21a'; x.font = '700 46px "Courier New", monospace'; x.fillText(p, 128, y + 72); });
   return toTex(c, false);

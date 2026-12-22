@@ -465,7 +465,7 @@ function xaRingMesh() {
 // panel de obxectivo (arriba á esquerda): capítulo e paso actual
 function xaHud(txt) {
   $('mission').hidden = !txt; if (!txt) return;
-  if ($('mName').textContent !== XA.mission.def.name) $('mName').textContent = XA.mission.def.name;
+  const nome = trad(XA.mission.def.name); if ($('mName').textContent !== nome) $('mName').textContent = nome;
   if ($('mText').textContent !== txt) $('mText').textContent = txt;
 }
 function xaSay(lines, then) { openDialog(lines.map(([w, t]) => ({ who: w, text: t })), then); }
@@ -475,14 +475,22 @@ const xaGardada = () => { const x = save.xacia; return x && x.v === XAH_V && x.s
 function initXaciaMenu() {
   $('btnPlay').onclick = () => startXacia(false);
   // comezar de novo borra o progreso: pide un segundo toque
-  $('btnNew').onclick = () => { const b = $('btnNew'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Perderás o progreso. Seguro?'; return; } startXacia(true); };
+  $('btnNew').onclick = () => { const b = $('btnNew'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = trad('Perderás o progreso. Seguro?'); return; } startXacia(true); };
   updateMenuStats();
 }
 function updateMenuStats() {
   const x = xaGardada(), n = xaMissions().length;
-  $('btnPlay').textContent = !x ? 'Xogar' : x.step >= 99 ? 'Nadar en liberdade' : 'Seguir a historia';
+  $('btnPlay').textContent = trad(!x ? 'Xogar' : x.step >= 99 ? 'Nadar en liberdade' : 'Seguir a historia');
   $('btnNew').hidden = !x || G.started;
-  $('menuStats').textContent = !x ? 'Unha historia en ' + n + ' capítulos' : x.step >= 99 ? 'Historia rematada' : `Capítulo ${x.step + 1} de ${n}`;
+  $('menuStats').textContent = !x ? trad('Unha historia en {0} capítulos', n) : x.step >= 99 ? trad('Historia rematada') : trad('Capítulo {0} de {1}', x.step + 1, n);
+}
+/* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */
+function idiomaCambiado() {
+  updateMenuStats(); $('btnNew').textContent = trad('Comezar de novo'); delete $('btnNew').dataset.ok; if (APP.prompt) appInstallBtn();
+  lastZone = null; $('toast').classList.remove('show'); $('big').classList.remove('show'); if ($('navCard')) $('navCard')._k = null; if (!$('travel').hidden) openTravel();
+  for (const n of NPCS) nomeNoLetreiro(n);
+  const X = XA.mission, D = G.dialog; if (X) X.def = xaMissions()[X.i];     // os obxectivos levan nomes dentro
+  if (D && D.i >= 0) { const L = D.lines[D.i]; D.full = trad(L.text); D.shown = D.typing ? 0 : D.full.length; $('dlgName').textContent = trad(L.who); $('dlgText').textContent = D.typing ? '' : D.full; }
 }
 function startXacia(fresh) {
   if (fresh || !xaGardada()) save.xacia = { step: 0, v: XAH_V };

@@ -48,7 +48,7 @@ function xhPath(to, n) {
 
 function xaMissions() {
   const T = G.torre || { x: 164, z: 40 };
-  const X = t => ['A Xacia', t], N = t => ['Narrador', t], P = id => t => [nomeDe(id), t];
+  const X = t => ['A Xacia', t], N = t => ['Narrador', t], P = id => t => [ELENCO[id] ? ELENCO[id].nome : id, t];
   const sabela = P('sabela'), breixo = P('breixo'), iago = P('iago'), nuno = P('nuno'), brais = P('brais'), anxo = P('anxo'), herminia = P('herminia'), ramiro = P('ramiro'), secano = P('O Secaño');
   return [
     { name: 'A cuncha rachada', hour: 11,
@@ -63,10 +63,10 @@ function xaMissions() {
     { name: 'O brillo no río', hour: 13,
       intro: [X('O anaco da Auga caeu preto da ponte. No Malecón hai unha muller cun cesto de flores. Leva toda a mañá mirando a corrente.')],
       steps: [
-        { t: 'talk', npc: 'sabela', label: `Fala con ${nomeDe('sabela')} no Malecón`, lines: [sabela('Boas tardes, moza. Estás pingando. Ti vés de dentro do río, non si?'), X('Veño. Busco un anaco dourado que caeu á auga.'),
+        { t: 'talk', npc: 'sabela', label: trad('Fala con {0} no Malecón', nomeDe('sabela')), lines: [sabela('Boas tardes, moza. Estás pingando. Ti vés de dentro do río, non si?'), X('Veño. Busco un anaco dourado que caeu á auga.'),
           sabela('Vino caer, coma unha estrela pequena. Pero o Cabe baixa cheo de lixo e non deixa ver o fondo. Límpao un pouco e miramos xuntas.')] },
         { t: 'items', label: 'Recolle o lixo do Cabe', n: 6, color: 0xe8e2d0, pts: () => xhRiverPts(6) },
-        { t: 'talk', npc: 'sabela', label: `Volve onde ${nomeDe('sabela')}`, lines: [sabela('Agora si, vese ata o último coio. E vese que o anaco xa non está.'), X('Levouno alguén.'),
+        { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [sabela('Agora si, vese ata o último coio. E vese que o anaco xa non está.'), X('Levouno alguén.'),
           sabela('Un ciclista. Colleuno da beira esta mañá e marchou cara ao Parque dos Condes. Alí sempre hai un malabarista: con tres mazas no aire, ten que mirar para todas partes.')] },
       ],
       outro: [X('Unha bicicleta contra unha xacia. Vai ser unha carreira curta.')] },
@@ -74,9 +74,9 @@ function xaMissions() {
     { name: 'Tres mazas e dúas rodas', hour: 17,
       intro: [X('O Parque dos Condes. Hai que atopar o malabarista.')],
       steps: [
-        { t: 'talk', npc: 'breixo', label: `Fala con ${nomeDe('breixo')}`, lines: [breixo('Non me fagas rir, que se me caen. Unha moza de auga! Este parque mellora por días.'), X('Busco un ciclista que leva un anaco dourado.'),
+        { t: 'talk', npc: 'breixo', label: trad('Fala con {0}', nomeDe('breixo')), lines: [breixo('Non me fagas rir, que se me caen. Unha moza de auga! Este parque mellora por días.'), X('Busco un ciclista que leva un anaco dourado.'),
           breixo('Iago Centella. Dá voltas á fonte e leva o anaco pendurado da mochila, para que brille. Cando alguén o segue, acelera.'), breixo('Un consello de malabarista: non vaias onde está. Vai onde vai estar.')] },
-        { t: 'chase', npc: 'iago', label: `Alcanza a ${nomeDe('iago')}` },
+        { t: 'chase', npc: 'iago', label: trad('Alcanza a {0}', nomeDe('iago')) },
         { t: 'talk', npc: 'iago', label: 'Recupera o anaco', lines: [iago('Para, para! Nunca me alcanzara ninguén a pé. Ti es feita de vento?'), X('De auga. E iso que levas é o anaco da Auga. Sen el, o Cabe queda en nada.'),
           iago('Pensei que era un reflectante perdido. Toma, é teu. E se algún día precisas levar unha mensaxe rápido, xa sabes.')] },
       ],
@@ -85,8 +85,8 @@ function xaMissions() {
     { name: 'A foto dos tellados', hour: 19,
       intro: [X('Na vila falan dunha foto: unha sombra con cola saltando polos tellados. Fíxoa un tal Nuno Flash, que retrata aves na Praza de España.')],
       steps: [
-        { t: 'rings', label: `Cruza a vila ata ${nomeDe('nuno')}`, rings: () => xhPath('nuno', 6) },
-        { t: 'talk', npc: 'nuno', label: `Fala con ${nomeDe('nuno')}`, lines: [nuno('Quieta. Non te movas. Levo trinta anos agardando por unha curuxa e aparéceme unha xacia.'), X('Polo menos sabes como se di. Ensíname a foto.'),
+        { t: 'rings', label: trad('Cruza a vila ata {0}', nomeDe('nuno')), rings: () => xhPath('nuno', 6) },
+        { t: 'talk', npc: 'nuno', label: trad('Fala con {0}', nomeDe('nuno')), lines: [nuno('Quieta. Non te movas. Levo trinta anos agardando por unha curuxa e aparéceme unha xacia.'), X('Polo menos sabes como se di. Ensíname a foto.'),
           nuno('Saíu tremida, pero mira o fondo: ese punto dourado non é unha farola. Está na estación, xunto ás vías.'), X('O ferro... Cando chegou o tren, o anaco do Ferro marchou cos raís.')] },
       ],
       outro: [X('Garda ben esa foto. Que se saiba que no Cabe vive alguén.')] },
@@ -94,12 +94,12 @@ function xaMissions() {
     { name: 'O ferro e o tren', hour: 20,
       intro: [X('Monforte medrou co ferrocarril. O anaco do Ferro ten que andar pola estación.')],
       steps: [
-        { t: 'talk', npc: 'brais', label: `Pregunta a ${nomeDe('brais')} na estación`, lines: [brais('Se vés polo tren, senta. Eu levo aquí tanto tempo que xa saúdo ás andoriñas polo nome.'), X('Busco un anaco dourado. Viches brillar algo?'),
+        { t: 'talk', npc: 'brais', label: trad('Pregunta a {0} na estación', nomeDe('brais')), lines: [brais('Se vés polo tren, senta. Eu levo aquí tanto tempo que xa saúdo ás andoriñas polo nome.'), X('Busco un anaco dourado. Viches brillar algo?'),
           brais('Dourado non. Pero naqueles tellados brillan tres pingas azuis dende hai días. E sen chover!'), X('Son pingas de lembranza. A auga garda o que a xente esquece.')] },
         { t: 'items', label: 'Colle as pingas de lembranza dos tellados', n: 3, color: 0x6fdcff, pts: () => { const t = xhNPC('brais'); return xhRoofs(t.x - 30, t.z, 3, 130); } },
-        { t: 'talk', npc: 'anxo', label: `Ensínalle as pingas a ${nomeDe('anxo')}`, lines: [anxo('Déixame ver... Nesta escóitase unha locomotora de vapor. Nesta, unha despedida. E nesta outra vai o teu anaco.'), X('Onde está agora?'),
+        { t: 'talk', npc: 'anxo', label: trad('Ensínalle as pingas a {0}', nomeDe('anxo')), lines: [anxo('Déixame ver... Nesta escóitase unha locomotora de vapor. Nesta, unha despedida. E nesta outra vai o teu anaco.'), X('Onde está agora?'),
           anxo('Atopárono entre as pedras da vía e levárono ao quiosco da praza. Herminia garda alí todo o que ninguén reclama.')] },
-        { t: 'talk', npc: 'herminia', label: `Visita o quiosco de ${nomeDe('herminia')}`, lines: [herminia('Obxectos perdidos? Teño tres paraugas, unha luva e unha cuncha partida que pesa coma un raíl.'), X('A cuncha. Pesa porque leva dentro todos os trens que pasaron.'),
+        { t: 'talk', npc: 'herminia', label: trad('Visita o quiosco de {0}', nomeDe('herminia')), lines: [herminia('Obxectos perdidos? Teño tres paraugas, unha luva e unha cuncha partida que pesa coma un raíl.'), X('A cuncha. Pesa porque leva dentro todos os trens que pasaron.'),
           herminia('Daquela é túa. Pero a cambio cóntame a historia enteira, que aquí as historias véndense mellor ca os xornais.')] },
       ],
       outro: [X('Dous de tres. Falta o da Pedra, o máis vello e o máis teimudo.')] },
@@ -107,7 +107,7 @@ function xaMissions() {
     { name: 'A pedra da Compañía', hour: 21,
       intro: [X('A pedra garda o que a xente esquece. O Colexio do Cardeal leva en pé séculos. Alguén da praza saberá algo.')],
       steps: [
-        { t: 'talk', npc: 'ramiro', label: `Fala con ${nomeDe('ramiro')} na Compañía`, lines: [ramiro('Boas noites. O Colexio empezouno o cardeal Rodrigo de Castro en 1593, e dende entón caen follas nesta praza.'),
+        { t: 'talk', npc: 'ramiro', label: trad('Fala con {0} na Compañía', nomeDe('ramiro')), lines: [ramiro('Boas noites. O Colexio empezouno o cardeal Rodrigo de Castro en 1593, e dende entón caen follas nesta praza.'),
           ramiro('Eu varro de noite, cando non hai ninguén. E hai un resplandor alá arriba, no máis alto. Non é a lúa: a lúa móvese.'), X('É o anaco da Pedra. Leva séculos agardando que alguén mire para arriba.')] },
         { t: 'items', label: 'Rube ao máis alto', n: 1, color: 0xffd54a, pts: () => { const t = xhNPC('ramiro'); return xhTallest(t.x, t.z, 90); } },
       ],
@@ -163,7 +163,7 @@ function xaStartMission(i) {
   save.xacia.step = i; save.xacia.v = XAH_V; persist();
   G.hour = M.hour; envTimer = 0; lastEnvHour = -99;
   const X = XA.mission = { i, def: M, s: 0, t: 0, ring: 0, items: [], done: false, started: false, ready: false };
-  bigMsg(`CAPÍTULO ${i + 1} DE ${L.length}`, M.name);
+  bigMsg(trad('CAPÍTULO {0} DE {1}', i + 1, L.length), M.name);
   setTimeout(() => { if (XA.mission === X) xaSay(M.intro, () => { X.started = true; }); }, 1400);
 }
 function xhNextStep() {
@@ -188,7 +188,7 @@ function updateXaciaMission(dt) {
   if (!X || !X.started || X.done || G.dialog) { if (XH.marker) XH.marker.visible = false; return; }
   const p = G.player.ped, S = X.def.steps[X.s]; if (!S) { xaFinishMission(); return; }
   X.t += dt;
-  const hud = extra => xaHud(S.label + (extra || ''));
+  const hud = extra => xaHud(trad(S.label) + (extra || ''));
   if (!X.ready) {   // preparar o paso
     X.ready = true;
     if (S.t === 'rings') X.rings = typeof S.rings === 'function' ? S.rings() : S.rings;

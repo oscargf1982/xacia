@@ -11,7 +11,7 @@ function openTravel() {
   const box = $('travelList'), me = G.player.ped; box.innerHTML = '';
   for (const d of FT_DESTS) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ft-dest';
-    b.innerHTML = `<span class="ft-n">${d.n}</span><span class="ft-d">${d.d}</span><span class="ft-m">${Math.round(Math.hypot(d.x - me.x, d.z - me.z) / 0.65)} m</span>`;
+    b.innerHTML = `<span class="ft-n">${trad(d.n)}</span><span class="ft-d">${trad(d.d)}</span><span class="ft-m">${Math.round(Math.hypot(d.x - me.x, d.z - me.z) / 0.65)} m</span>`;
     b.onclick = () => { closeTravel(); toggleMap(false); viaxar(d); };
     box.appendChild(b);
   }

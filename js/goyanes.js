@@ -3,10 +3,10 @@
    A lenda da Xacia do Cabe · Praza do Doutor Goyanes (cabeza leste da
    Ponte Vella), segundo as fotos:
    - norte (de oeste a leste): hotel de galerías brancas e azuis
-     (esquina co Malecón), estanco «TABACOS» e Bar Michael Cantón
+     (esquina co Malecón), estanco «TABACOS» e bar da praza
    - sur (a praza peonil): á dereita da saída da ponte, na esquina
      coa Rúa das Hortas, a clínica auditiva; no medio da praza, fronte
-     ao Bar Michael Cantón, a Oficina do Peregrino
+     ao bar da praza, a Oficina do Peregrino
    - leste: na entrada da Rúa do Comercio a farmacia de fachada azul
      e, xa na Rúa do Doutor Casares, o edificio gris do centro auditivo
    - praza peonil con bolardos, bancos de pedra e arboriñas
@@ -23,7 +23,7 @@ function goyanesLandmarks() {
   for (const P of zones) { reserve(P); (G.noTrees = G.noTrees || []).push(P); }
   G.namedZones.push({ n: 'Praza do Doutor Goyanes', p: frameRectPoly(LM.goy1, -12, -4.6, 18, 16) });
   G.namedZones.push({ n: 'Oficina do Peregrino', p: frameRectPoly(LM.goy1, -1, 12, 10, 21) });
-  G.namedZones.push({ n: 'Bar Michael Cantón', p: frameRectPoly(LM.goy1, 5, -18, 11.2, -4.6) });
+  G.namedZones.push({ n: ROTULOS.barPraza, p: frameRectPoly(LM.goy1, 5, -18, 11.2, -4.6) });
 }
 function blueGalleryTex(cols) {
   const c = cnv(512, 128), x = c.getContext('2d');
@@ -81,7 +81,7 @@ function buildGoyanes(B, scene) {
     }, balconies: [{ u: 0.5, w: 4, y: 4.15, d: 0.5 }] }, -1, y0);
     { const tb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.55), nightMat(std({ map: textTex('T', { w: 128, h: 128, bg: '#7a1f2a', fg: '#f2c21b', size: 100 }), emissive: 0xffffff, emissiveMap: textTex('T', { w: 128, h: 128, bg: '#000', fg: '#f2c21b', size: 100 }) }), 0.1, 1));
       tb.position.set(4.1, y0 + 3.0, -FL + 0.35); g.add(tb); }
-    // --- Bar Michael Cantón: cantería con pilastras, balcón de balaústres e toldo negro ---
+    // --- bar da praza: cantería con pilastras, balcón de balaústres e toldo negro ---
     { const s0 = 4.6, s1 = 11.0, W = s1 - s0, cx = (s0 + s1) / 2;
       goyBuild(LB, g, { s0, s1, H: 10.4, D: 14, fl: FL, wall: '#c9b896', roof: 'tile', paint(P) {
         P.rect(0, 0, P.W, P.H, '#d8cbb0'); P.ashlar(0, 0, P.W, P.H, [196, 182, 152], true); P.noise(600, 0.05);
@@ -94,7 +94,7 @@ function buildGoyanes(B, scene) {
       for (let u = s0 + 0.5; u < s1 - 0.4; u += 0.32) { const bl = new THREE.CylinderGeometry(0.06, 0.08, 0.7, 6); xform(bl, u, y0 + 4.75, -FL + 0.82); LB.stone.add(bl); }
       const rail = boxGeo(W - 0.6, 0.12, 0.22); xform(rail, cx, y0 + 5.15, -FL + 0.82); LB.stone.add(rail);
       // toldo negro co nome
-      const awT = textTex('Bar Michael Cantón', { w: 768, h: 96, bg: '#151517', fg: '#f4f4f0', size: 58, font: 'Georgia, serif', weight: 400 });
+      const awT = textTex(ROTULOS.barPraza, { w: 768, h: 96, bg: '#151517', fg: '#f4f4f0', size: 58, font: 'Georgia, serif', weight: 400 });
       const aw = new THREE.Mesh(new THREE.BoxGeometry(W + 0.4, 0.08, 2.2), std({ color: 0x151517, roughness: 0.8 })); aw.position.set(cx, y0 + 3.2, -FL + 1.1); aw.rotation.x = -0.32; aw.castShadow = true; g.add(aw);
       const fr = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.4, 0.42), std({ map: awT, roughness: 0.8 })); fr.position.set(cx, y0 + 2.62, -FL + 2.2); g.add(fr);
       goyTables(LB, [[cx - 1.4, -FL + 1.6], [cx + 1.4, -FL + 1.6]], y0);
@@ -149,7 +149,7 @@ function buildGoyanes(B, scene) {
       const st = arTex(side), sm = new THREE.Mesh(new THREE.PlaneGeometry(D, H), nightMat(std({ map: st.t, emissiveMap: st.e, emissive: 0xffffff, emissiveIntensity: 0 }), 0, 1));
       sm.position.set(s0 - 0.02, y0 + H / 2, FL + D / 2); sm.rotation.y = -Math.PI / 2; g.add(sm);
     }
-    // --- OFICINA DO PEREGRINO: na praza, fronte ao Bar Michael Cantón ---
+    // --- OFICINA DO PEREGRINO: na praza, fronte ao bar da praza ---
     { const PF = 12, s0 = -1, s1 = 8.5, W = s1 - s0, H = 10.4, cx = (s0 + s1) / 2;
       goyBuild(LB, g, { s0, s1, H, D: 6.5, fl: PF, wall: '#b8a68a', roof: 'tile', roofH: 3.0, paint(P) {
         P.rect(0, 0, P.W, P.H, '#f4f2ec'); P.ashlar(0, 0, P.W, 7.2, [182, 164, 132], true); P.noise(500, 0.04);
