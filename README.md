@@ -74,6 +74,10 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 - La partida guarda el capítulo, no el lugar exacto.
 - Próximas fases: detalle y vida en la villa, tiempo atmosférico, objetos para descubrir, presentación de la historia, música y optimización.
 
+## Relieve en el móvil
+
+En los móviles el juego va sin el relieve detallado del terreno (`js/relevo.js`), porque en algunos daba pantallazos blancos y negros. El monte de San Vicente se conserva. En ordenador el relieve sigue activo. Para comparar en cualquier equipo: `?relevo=on` o `?relevo=off` en la dirección.
+
 ## Créditos del mapa
 
 - © colaboradores de OpenStreetMap (ODbL).
