@@ -255,11 +255,13 @@ function xaAnchor(p) {
   XA.fwd = { x: dx, z: dz };
   let best = null, bs = -1e9;
   // ideal: unha cornixa ALTA a un lado (4-14 m) e un pouco por diante (6-14 m); nada de enganchar de fronte
+  // se o agarre queda case de fronte (menos de 30°) só vale cando non hai outro; e alterna de lado en cada balanceo
   const score = (x, y, z) => {
-    const ox = x - p.x, oz = z - p.z, fa = ox * dx + oz * dz, fs = Math.abs(ox * dz - oz * dx);
-    if (fa < 1.5 || fa > 30 || fs > 22) return;
+    const ox = x - p.x, oz = z - p.z, fa = ox * dx + oz * dz, ls = ox * dz - oz * dx, fs = Math.abs(ls);
+    if (fa < 1.5 || fa > 30 || fs > 30) return;
     const up = y - p.y; if (up < 3 || y - groundH(x, z) < 5.5) return;
-    const s = -Math.abs(fa - 10) * 0.15 - Math.max(0, 3.5 - fs) * 1.2 - Math.max(0, fs - 12) * 0.25 + Math.min(up, 22) * 0.14 + Math.min(fs, 8) * 0.05;
+    const s = -Math.abs(fa - 10) * 0.15 - Math.max(0, 3.5 - fs) * 1.2 - Math.max(0, fs - 12) * 0.25 + Math.min(up, 22) * 0.14 + Math.min(fs, 8) * 0.05
+      - Math.max(0, 0.52 - Math.atan2(fs, fa)) * 9 - (ls * (XA.lado || 0) > 0 ? 1.2 : 0);
     if (s > bs) { bs = s; best = { x, y, z }; }
   };
   for (const q of xaPointsNear(p.x + dx * 10, p.z + dz * 10, 26)) score(q.x, q.y, q.z);
@@ -291,7 +293,7 @@ function xaAttach(p, fromGround) {
   if (fromGround) om = Math.max(om, 1.6 / Math.sqrt(L));                 // dende o chan: arrinque cara adiante
   om = Math.max(om, 0.4);
   const vA = { x: vx, y: p.y + 1.7 + L0 * Math.cos(th), z: vz };
-  XA.anchor = a; XA.vanchor = vA; XA.colaGasta = false; XA.glide = false;
+  XA.anchor = a; XA.vanchor = vA; XA.lado = lat < 0 ? 1 : -1; XA.ropeT = XA.t; XA.colaGasta = false; XA.glide = false;
   XA.sw = { th, om, L: L0, Lq: Math.min(L, L0), ay: a.y, ux, uz };
   XA.st = 'swing';
   if (G.sfx && G.sfx.whoosh) G.sfx.whoosh();
@@ -306,22 +308,39 @@ function xaRelease() {
   XA.vx *= 1.1; XA.vz *= 1.1;
   const s3 = Math.hypot(XA.vx, XA.vy, XA.vz); if (s3 > XA_MAX) { const k = XA_MAX / s3; XA.vx *= k; XA.vy *= k; XA.vz *= k; }
 }
-/* ---------- corda de auga ---------- */
+/* ---------- corda de auga ----------
+   Sae da man como un chorro que serpentea ata o agarre e vai tensando; tensa, segue un pouco viva. */
+const XR_N = 22, XR_S = 5, XR_LANZA = 0.13, XR_TENSA = 0.45;   // tramos, lados, segundos en chegar e en tensar
 function xaRope() {
   if (XA.rope) return XA.rope;
-  const g = new THREE.CylinderGeometry(0.045, 0.045, 1, 6, 1, true); g.translate(0, 0.5, 0); g.rotateX(Math.PI / 2);
-  const m = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.85, depthWrite: false });
+  const g = new THREE.BufferGeometry(), ix = [];
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((XR_N + 1) * XR_S * 3), 3).setUsage(THREE.DynamicDrawUsage));
+  for (let i = 0; i < XR_N; i++) for (let k = 0; k < XR_S; k++) { const a = i * XR_S + k, b = i * XR_S + (k + 1) % XR_S; ix.push(a, a + XR_S, b, b, a + XR_S, b + XR_S); }
+  g.setIndex(ix);
+  const m = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
   XA.rope = new THREE.Mesh(g, m); XA.rope.visible = false; XA.rope.frustumCulled = false; G.scene.add(XA.rope); return XA.rope;
 }
-const _xa1 = new THREE.Vector3(), _xa2 = new THREE.Vector3();
+const _xa1 = new THREE.Vector3(), _xa2 = new THREE.Vector3(), _xaD = new THREE.Vector3(), _xaU = new THREE.Vector3(), _xaV = new THREE.Vector3();
 function xaDrawRope(p) {
   const r = xaRope();
   if (XA.st !== 'swing' || !XA.anchor) { r.visible = false; return; }
   const hx = p.x + Math.cos(p.yaw) * 0.25, hz = p.z - Math.sin(p.yaw) * 0.25;
   if (typeof xamActive === 'function' && xamActive()) _xa1.copy(XAM.hand); else _xa1.set(hx, p.y + 1.75, hz); _xa2.set(XA.anchor.x, XA.anchor.y, XA.anchor.z);
-  const L = _xa1.distanceTo(_xa2); r.position.copy(_xa1); r.lookAt(_xa2); r.scale.set(1 + Math.sin(XA.t * 30) * 0.25, 1, L); r.visible = true;
-  r.material.opacity = 0.7 + Math.sin(XA.t * 18) * 0.15;
-  if (Math.random() < 0.35) { const k = Math.random(); world.smoke.emit(_xa1.x + (_xa2.x - _xa1.x) * k, _xa1.y + (_xa2.y - _xa1.y) * k, _xa1.z + (_xa2.z - _xa1.z) * k, 0, -1.5, 0, 0.18, 0.5, 0x9be8ff, 0.5); }
+  const t = XA.t - (XA.ropeT || 0), chega = Math.min(1, (t + 0.03) / XR_LANZA), solta = 1 - sstep(0, XR_TENSA, t);
+  _xaD.subVectors(_xa2, _xa1); const L = _xaD.length() || 1; _xaD.divideScalar(L);
+  _xaU.set(-_xaD.z, 0, _xaD.x); if (_xaU.lengthSq() < 1e-4) _xaU.set(1, 0, 0); _xaU.normalize(); _xaV.crossVectors(_xaU, _xaD);
+  const amp = Math.min(1.5, L * 0.09) * solta + 0.05, arco = Math.min(2.2, L * 0.13) * solta, pos = r.geometry.attributes.position, P = pos.array;
+  for (let i = 0, o = 0; i <= XR_N; i++) {
+    const f = i / XR_N, s = f * chega * L, env = Math.sin(Math.PI * f), w = f * 11 - XA.t * 16;
+    const u = Math.sin(w) * amp * env, v = Math.cos(w * 0.8) * amp * 0.6 * env + arco * env, gr = (0.075 - 0.035 * f) * (1 + Math.sin(f * 26 - XA.t * 30) * 0.3);
+    for (let k = 0; k < XR_S; k++) {
+      const a = k / XR_S * Math.PI * 2, cu = u + Math.cos(a) * gr, cv = v + Math.sin(a) * gr;
+      P[o++] = _xa1.x + _xaD.x * s + _xaU.x * cu + _xaV.x * cv; P[o++] = _xa1.y + _xaD.y * s + _xaU.y * cu + _xaV.y * cv; P[o++] = _xa1.z + _xaD.z * s + _xaU.z * cu + _xaV.z * cv;
+    }
+  }
+  pos.needsUpdate = true; r.visible = true;
+  r.material.opacity = 0.75 + Math.sin(XA.t * 18) * 0.12;
+  if (Math.random() < 0.35) { const k = Math.random() * chega; world.smoke.emit(_xa1.x + (_xa2.x - _xa1.x) * k, _xa1.y + (_xa2.y - _xa1.y) * k, _xa1.z + (_xa2.z - _xa1.z) * k, 0, -1.5, 0, 0.18, 0.5, 0x9be8ff, 0.5); }
 }
 
 /* ---------- movemento (substitúe a updatePlayerFoot no modo Xacia) ----------
@@ -343,7 +362,7 @@ function xaciaFoot(dt) {
     if (d > lim && d < 6) { const k = 1 - lim / d; O.x -= dx * k; O.y -= dy * k; O.z -= dz * k; }
     const q = Math.exp(-h * 11); O.x *= q; O.y *= q; O.z *= q;
   }
-  xaPost(p, dt);
+  xaPost(p, dt); updateAxuda(p, dt);
 }
 /* impulso da cola: en chan é unha arrancada; no aire, un só segundo impulso (cara a onde se pide ou, sen dirección, cara arriba) */
 function xaCola(p) {
@@ -365,7 +384,7 @@ function xaSalta(p, auga) {
   if (auga) { xaSplash(p, 14); G.sfx.splash(p); } else if (G.sfx.jump) G.sfx.jump();
 }
 function xaMergulla(p) {
-  if (terrainH(p.x, p.z) > XA_AUGA - 1.2) return false;       // aquí non cubre
+  if (rioFondo(p.x, p.z) > XA_AUGA - 1.3) return false;       // aquí non cubre
   XA.st = 'dive'; XA.vy = -4.5; XA.mergT = 0; xaSplash(p, 16); G.sfx.splash(p); return true;
 }
 function xaPaso(p, h, rx, rz) {
@@ -512,6 +531,7 @@ function xaPaso(p, h, rx, rz) {
 function xaParede(p, nx, ny, nz) {
   const W = XA.wall, d = (nx - W.px) * W.nx + (nz - W.pz) * W.nz; nx += (XA_WALLD - d) * W.nx; nz += (XA_WALLD - d) * W.nz;
   if (xaDentro(nx, nz, ny + 0.3, W.b)) { nx = p.x; nz = p.z; XA.vlat = 0; }          // outra casa pegada: por aí non se pasa
+  { const b = xaDentro(p.x, p.z, ny + 0.3); if (b) { xaSaca(p, b); XA.st = 'air'; XA.wallB = W.b; XA.wall = null; XA.vy = Math.max(XA.vy, 0); XA.airT = 0; return; } }   // recuncho entre dúas casas: sácase fóra e sóltase
   const bx = nx - W.nx * (XA_WALLD + 0.4), bz = nz - W.nz * (XA_WALLD + 0.4);
   if (ny + 0.2 >= xaTop(W.b, nx - W.nx * XA_WALLD, nz - W.nz * XA_WALLD, W.nx, W.nz)) { xaVault(p, W.b, bx - W.nx * 0.5, bz - W.nz * 0.5); return; }
   if (!inPoly(bx, bz, W.b.poly)) {
@@ -534,7 +554,7 @@ function xaBaixoAuga(p, h) {
   if (XV.mag) p.yaw += angDiff(p.yaw, Math.atan2(XV.x, XV.z)) * (1 - Math.exp(-h * 8));
   let nx = p.x + XA.vx * h, nz = p.z + XA.vz * h, ny = p.y + XA.vy * h;
   if (!xaAuga(nx, nz, p.y)) { if (xaAuga(nx, p.z, p.y)) { nz = p.z; XA.vz = 0; } else if (xaAuga(p.x, nz, p.y)) { nx = p.x; XA.vx = 0; } else { nx = p.x; nz = p.z; XA.vx = XA.vz = 0; } }
-  const fondo = Math.min(XA_AUGA, terrainH(nx, nz) + 0.5); if (ny < fondo) { ny = fondo; XA.vy = Math.max(0, XA.vy); }
+  const fondo = Math.min(XA_AUGA, rioFondo(nx, nz) + 0.75); if (ny < fondo) { ny = fondo; XA.vy = Math.max(0, XA.vy); }
   p.x = nx; p.z = nz; p.y = ny;
   if (ny >= XA_AUGA) {
     p.y = XA_AUGA; xaSplash(p, 14); G.sfx.splash(p);
@@ -543,7 +563,7 @@ function xaBaixoAuga(p, h) {
 }
 function xaPost(p, dt) {
   // pose e orientación
-  const hs = XA.st === 'wall' ? Math.abs(XA.vy) : Math.hypot(XA.vx, XA.vz), auga = xaAuga(p.x, p.z, p.y);
+  const hs = XA.st === 'wall' ? Math.abs(XA.vy) : Math.hypot(XA.vx, XA.vz), auga = xaAuga(p.x, p.z, p.y); XA.agua = auga && XA.st === 'ground';
   if ((XA.st === 'air' || XA.st === 'swing') && hs > 1) p.yaw += angDiff(p.yaw, Math.atan2(XA.vx, XA.vz)) * (1 - Math.exp(-dt * 8));
   p.speed = hs;
   p.walk = lerp(p.walk, XA.st === 'ground' && hs > 0.2 ? 1 : XA.st === 'air' ? 0.4 : 0, dt * 8);
@@ -580,9 +600,30 @@ function xaHud(txt) {
 }
 function xaSay(lines, then) { openDialog(lines.map(([w, t]) => ({ who: w, text: t })), then); }
 
+/* ---------- primeiros pasos: cada consello agarda a que se faga; tocalo quítao todo ---------- */
+const AXUDAS = [
+  ['Nada con W A S D; o rato xira a cámara', 'Nada coa panca; arrastra o dedo para xirar a cámara', (p, A) => (A.m = (A.m || 0) + (p.speed || 0) / 60) > 6],
+  ['Mantén E para mergullarte', 'Mantén COLA para mergullarte', () => XA.st === 'dive'],
+  ['Mantén Espazo para subir: se vas con présa, saes da auga dun chimpo', 'Mantén AUGA para subir: se vas con présa, saes da auga dun chimpo', () => XA.st !== 'dive'],
+  ['Vai á beira e salta con Espazo', 'Vai á beira e salta con AUGA', p => XA.st === 'air' && !xaAuga(p.x, p.z, XA_AUGA)],
+  ['No aire, preme Espazo outra vez e mantén: corda de auga', 'No aire, preme AUGA outra vez e mantén: corda de auga', () => XA.st === 'swing'],
+  ['Solta cando vaias cara arriba e sairás lanzada', 'Solta cando vaias cara arriba e sairás lanzada', () => XA.st !== 'swing'],
+  ['E no aire: impulso da cola. Sen dirección, vai cara arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba', () => XA.colaT > 0 && XA.st === 'air'],
+  ['Mantén Espazo ao caer e planearás', 'Mantén AUGA ao caer e planearás', () => XA.glide],
+];
+function updateAxuda(p, dt) {
+  const A = XA.axuda, el = $('axuda'); if (!A) { if (!el.hidden) el.hidden = true; return; }
+  if (XA.mission && !XA.mission.started) { el.hidden = true; return; }        // mentres se conta a historia, agarda
+  const d = AXUDAS[A.i]; A.t += dt; const t = trad(d[isTouch ? 1 : 0]); el.hidden = false; if ($('axudaTxt').textContent !== t) $('axudaTxt').textContent = t;
+  if (A.t > 0.6 && d[2](p, A)) { A.i++; A.t = 0; G.sfx.ding(); } else if (A.t > 60) { A.i++; A.t = 0; }
+  if (A.i >= AXUDAS.length) pechaAxuda();
+}
+function pechaAxuda() { XA.axuda = null; $('axuda').hidden = true; save.guia = 1; persist(); }
+
 /* ---------- menú e arranque ---------- */
 const xaGardada = () => { const x = save.xacia; return x && x.v === XAH_V && x.step > 0 ? x : null; };
 function initXaciaMenu() {
+  $('axuda').onclick = pechaAxuda;
   $('btnPlay').onclick = () => startXacia(false);
   // comezar de novo borra o progreso: pide un segundo toque
   $('btnNew').onclick = () => { const b = $('btnNew'); if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = trad('Perderás o progreso. Seguro?'); return; } startXacia(true); };
@@ -596,7 +637,7 @@ function updateMenuStats() {
 }
 /* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */
 function idiomaCambiado() {
-  updateMenuStats(); $('btnNew').textContent = trad('Comezar de novo'); delete $('btnNew').dataset.ok; if (APP.prompt) appInstallBtn();
+  updateMenuStats(); $('btnNew').textContent = trad('Comezar de novo'); delete $('btnNew').dataset.ok; appInstallBtn();
   lastZone = null; $('toast').classList.remove('show'); $('big').classList.remove('show'); if ($('navCard')) $('navCard')._k = null; if (!$('travel').hidden) openTravel();
   for (const n of NPCS) nomeNoLetreiro(n);
   const X = XA.mission, D = G.dialog; if (X) X.def = xaMissions()[X.i];     // os obxectivos levan nomes dentro
@@ -609,6 +650,6 @@ function startXacia(fresh) {
   p.x = G.startPos.x; p.z = G.startPos.z; p.y = xaFloor(p.x, p.z, 0);
   if (i >= 99) { toast('A Xacia do Cabe · modo libre: percorre a vila ao teu xeito', 4); return; }
   if (i === 0) bigMsg('A XACIA DO CABE', 'A Cuncha do Pacto');
-  setTimeout(() => toast(isTouch ? 'AUGA: a primeira pulsación salta; a segunda engancha a corda. Mantén para balancearte ou planear.' : 'Espazo: a primeira pulsación salta; a segunda engancha a corda. Mantén para balancearte ou planear.', 7), 9000);
+  if (i === 0 && !save.guia) XA.axuda = { i: 0, t: 0 };
   setTimeout(() => xaStartMission(i), i === 0 ? 2600 : 600);
 }

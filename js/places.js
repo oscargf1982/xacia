@@ -215,10 +215,10 @@ function buildGround(scene, Q) {
   const cx0 = (MAP.minX + MAP.maxX) / 2, cz0 = (MAP.minZ + MAP.maxZ) / 2;
   const size = 3000, seg = Q === 'high' ? 460 : Q === 'med' ? 380 : 300;
   const g = new THREE.PlaneGeometry(size, size, seg, seg); g.rotateX(-Math.PI / 2);
-  const p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 3);
+  const p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 3), hL = new Float32Array(p.count); G.groundGrid = { x0: cx0 - size / 2, z0: cz0 - size / 2, c: size / seg, n: seg + 1 };
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i) + cx0, z = p.getZ(i) + cz0; p.setX(i, x); p.setZ(i, z);
-    const h = terrainH(x, z); p.setY(i, h);
+    const h = terrainH(x, z); p.setY(i, h); hL[i] = h;
     uv.setXY(i, x / 14, z / 14);
     let r = 1, gg = 1, b = 1;
     if (h > 3) { const t = clamp(h / 60, 0, 1); r = lerp(.9, .55, t); gg = lerp(.95, .7, t); b = lerp(.85, .55, t); }
@@ -227,8 +227,8 @@ function buildGround(scene, Q) {
     const n = 0.9 + 0.2 * Math.max(0, noise2(x * 3, z * 3));
     col[i * 3] = r * n; col[i * 3 + 1] = gg * n; col[i * 3 + 2] = b * n;
   }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  g.computeVertexNormals();
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('altura', new THREE.BufferAttribute(hL, 1));   // altura lóxica: di que parte é fondo do río
+  g.computeVertexNormals(); fondoDoRio(MAT.grass);
   const m = new THREE.Mesh(g, MAT.grass); m.receiveShadow = true; scene.add(m);
   G.groundMesh = m;
   const mg = new THREE.CylinderGeometry(2300, 2300, 1, 180, 6, true);

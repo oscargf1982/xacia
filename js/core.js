@@ -201,7 +201,7 @@ function riverBed(x, z) {
 function terrainH(x, z) {
   let h = Math.max(hillH(x, z), outerH(x, z));
   const dz = riverDist(x, z);
-  if (dz < RIVER_HW + 0.5) h = -riverBed(x, z) * (1 - sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz)) + h * sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz);
+  if (dz < RIVER_HW + 0.5) h = -3.2 * (1 - sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz)) - (riverBed(x, z) - 3.2) * (1 - sstep(RIVER_HW - 8.5, RIVER_HW - 2.2, dz)) + h * sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz);
   return h;
 }
 /* pontes en calquera ángulo: coordenadas locais (ao longo, a través) */

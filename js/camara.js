@@ -20,23 +20,35 @@ function cycleCam() {
 function camXira(dx, dy) { camYaw -= dx * CAM.sens; camPitch = clamp(camPitch + dy * CAM.sens, -0.35, 1.25); camIdle = 0; CAM.ay *= 0.9; CAM.ap *= 0.9; }
 
 /* metros libres desde a Xacia cara á cámara (casas, monumentos, muros, terreo das pontes) */
-const _cq = [], _cb = [];
-function camLibre(ax, ay, az, bx, by, bz) {
+const _cqi = [], _cbi = [];
+// distancia en planta ata a fachada máis próxima dun edificio
+const _cf = { d: 0, nx: 0, nz: 0 };
+function camFachada(P, x, z) {
+  _cf.d = 1e9;
+  for (let i = 0; i < P.length; i++) {
+    const a = P[i], c = P[(i + 1) % P.length], ex = c[0] - a[0], ez = c[1] - a[1], t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez || 1), 0, 1);
+    const dx = x - a[0] - ex * t, dz = z - a[1] - ez * t, d = Math.hypot(dx, dz); if (d < _cf.d) { _cf.d = d; _cf.nx = dx / (d || 1); _cf.nz = dz / (d || 1); }
+  }
+  return _cf;
+}
+// aire: marxe que hai que deixar cos cantos das casas para que non tapen media Xacia
+function camLibre(ax, ay, az, bx, by, bz, aire) {
   const L = Math.hypot(bx - ax, by - ay, bz - az); if (L < 0.1) return L;
   const n = Math.ceil(L / 0.28), x0 = Math.min(ax, bx) - 0.3, x1 = Math.max(ax, bx) + 0.3, z0 = Math.min(az, bz) - 0.3, z1 = Math.max(az, bz) + 0.3;
-  _cb.length = 0;
-  for (const b of xaNear((ax + bx) / 2, (az + bz) / 2, L / 2 + 0.5)) { const q = b._bb; if (q.x1 > x0 && q.x0 < x1 && q.z1 > z0 && q.z0 < z1) _cb.push(b); }
-  G.colGrid.query((ax + bx) / 2, (az + bz) / 2, L / 2 + 0.5, _cq);
+  _cbi.length = 0;
+  for (const b of xaNear((ax + bx) / 2, (az + bz) / 2, L / 2 + 0.5)) { const q = b._bb; if (q.x1 > x0 && q.x0 < x1 && q.z1 > z0 && q.z0 < z1) _cbi.push(b); }
+  G.colGrid.query((ax + bx) / 2, (az + bz) / 2, L / 2 + 0.5, _cqi);
   let m = 0;   // só estorba o que é grande de verdade: farolas, troncos e varandas non moven a cámara
-  for (const o of _cq) { if (o.off || o.tag === 'edif' || o.tag === 'rail' || XA_MONUM.has(o.tag)) continue; if (o.k === 'c' ? o.r < 0.7 : o.k === 'o' ? Math.min(o.hx, o.hz) < 0.25 : Math.min(o.x1 - o.x0, o.z1 - o.z0) < 0.5) continue; _cq[m++] = o; }
-  _cq.length = m;
+  for (const o of _cqi) { if (o.off || o.tag === 'edif' || o.tag === 'rail' || XA_MONUM.has(o.tag)) continue; if (o.k === 'c' ? o.r < 0.7 : o.k === 'o' ? Math.min(o.hx, o.hz) < 0.25 : Math.min(o.x1 - o.x0, o.z1 - o.z0) < 0.5) continue; _cqi[m++] = o; }
+  _cqi.length = m;
   for (let i = 1; i <= n; i++) {
     const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
-    for (const b of _cb) {
-      const q = b._bb; if (x < q.x0 - 0.1 || x > q.x1 + 0.1 || z < q.z0 - 0.1 || z > q.z1 + 0.1 || y < (b.y0 || 0) - 1) continue;
+    for (const b of _cbi) {
+      const q = b._bb; if (x < q.x0 - 0.35 || x > q.x1 + 0.35 || z < q.z0 - 0.35 || z > q.z1 + 0.35 || y < (b.y0 || 0) - 1) continue;
       if (b.hm ? y < xaHM(b, x, z) + 0.15 : y < b._top + (b.rise || 0) + 0.2 && inPoly(x, z, b.poly) && y < b._top + xaRoofH(b, x, z) + 0.2 && !xaTapado(x, z, b._top)) return Math.max(0, L * (i - 1) / n - 0.3);
+      if (aire && !b.hm && y < b._top && camFachada(b.poly, x, z).d < Math.min(aire, L * t * 0.2)) return Math.max(0, L * (i - 1) / n - 0.3);
     }
-    for (const o of _cq) {
+    for (const o of _cqi) {
       if (y > o.base + o.h || y < o.base) continue;
       if (o.k === 'b' ? x > o.x0 - 0.15 && x < o.x1 + 0.15 && z > o.z0 - 0.15 && z < o.z1 + 0.15 : o.k === 'c' ? Math.hypot(x - o.x, z - o.z) < o.r + 0.15 : (() => { const [lx, lz] = obbLocal(o, x, z); return Math.abs(lx) < o.hx + 0.15 && Math.abs(lz) < o.hz + 0.15; })()) return Math.max(0, L * (i - 1) / n - 0.3);
     }
@@ -44,9 +56,21 @@ function camLibre(ax, ay, az, bx, by, bz) {
   }
   return L;
 }
-const _cp = { x: 0, y: 0, z: 0 };
-function camPunto(yaw, pitch, d) { const c = Math.cos(pitch); _cp.x = CAM.x + Math.sin(yaw) * c * d; _cp.y = CAM.y + Math.sin(pitch) * d; _cp.z = CAM.z + Math.cos(yaw) * c * d; return _cp; }
-function camHueco(yaw, pitch, d) { const q = camPunto(yaw, clamp(pitch, -0.4, 1.4), d); return camLibre(CAM.x, CAM.y, CAM.z, q.x, q.y, q.z); }
+/* arreda a cámara das fachadas para que a parede non encha a pantalla nin tape a Xacia */
+const CAM_AIRE = 0.55;
+function camAparta(q) {
+  for (const b of xaNear(q.x, q.z, 1.2)) {
+    if (q.y > b._top + 0.4 || q.y < (b.y0 || 0) - 1) continue;
+    const { d: m, nx, nz } = camFachada(b.poly, q.x, q.z);
+    if (m >= CAM_AIRE || m < 0.01 || inPoly(q.x, q.z, b.poly)) continue;
+    const x = q.x + nx * (CAM_AIRE - m), z = q.z + nz * (CAM_AIRE - m);
+    if (camLibre(CAM.x, CAM.y, CAM.z, x, q.y, z) > Math.hypot(x - CAM.x, q.y - CAM.y, z - CAM.z) - 0.05) { q.x = x; q.z = z; }
+  }
+  return q;
+}
+const _cpt = { x: 0, y: 0, z: 0 };
+function camPunto(yaw, pitch, d) { const c = Math.cos(pitch); _cpt.x = CAM.x + Math.sin(yaw) * c * d; _cpt.y = CAM.y + Math.sin(pitch) * d; _cpt.z = CAM.z + Math.cos(yaw) * c * d; return _cpt; }
+function camHueco(yaw, pitch, d) { const q = camPunto(yaw, clamp(pitch, -0.4, 1.4), d); return camLibre(CAM.x, CAM.y, CAM.z, q.x, q.y, q.z, 0.35); }
 const CAM_ALT = [[0, 0.4], [0, 0.8], [0.6, 0.25], [-0.6, 0.25], [1.1, 0.3], [-1.1, 0.3], [0, 1.1], [1.6, 0.4], [-1.6, 0.4]];
 
 function updateCamera(dt) {
@@ -62,7 +86,7 @@ function updateCamera(dt) {
     camPitch = lerp(camPitch, XA.glide ? 0.42 : 0.3, auto * sua(1.2)); dist = dist * 1.15 + Math.min(4.5, sp * 0.15); fov = 63 + Math.min(14, sp * 0.45); if (st === 'swing') alto = 2;
   } else if (mergulla) {
     if (sp > 1.5) camYaw += angDiff(camYaw, p.yaw + Math.PI) * auto * sua(1.6);
-    camPitch = lerp(camPitch, clamp(0.12 - XA.vy * 0.05, -0.2, 0.4), auto * sua(1.5)); dist *= 0.85; fov = 70; alto = 0.7;
+    camPitch = lerp(camPitch, clamp(0.12 - XA.vy * 0.05, -0.2, 0.4), auto * sua(1.5)); dist *= 0.72; fov = 68; alto = 0.7;
   } else {
     if (sp > 1.5) camYaw += angDiff(camYaw, p.yaw + Math.PI) * auto * sua(0.9) * Math.max(0, Math.cos(angDiff(camYaw, p.yaw + Math.PI) / 2));   // correr cara á cámara non a fai xirar
     if (camPitch < 0.05 || camPitch > 0.6) camPitch = lerp(camPitch, 0.26, auto * sua(0.8));
@@ -82,7 +106,7 @@ function updateCamera(dt) {
     const L0 = camHueco(camYaw, camPitch, dist), quere = Math.min(dist, 4.2);
     if (L0 >= quere || mergulla) CAM.alt = null;
     else {
-      const nota = ([dy, dp]) => Math.min(quere, camHueco(camYaw + dy, camPitch + dp, dist)) - Math.abs(dy) * 0.55 - dp * 0.5;
+      const nota = ([dy, dp]) => Math.min(quere, camHueco(camYaw + dy, camPitch + dp, dist)) - Math.abs(dy) * 0.55 - dp * dp * 1.6;
       let best = null, bs = L0 + 0.4; if (CAM.alt) { bs = Math.max(bs, nota(CAM.alt) + 0.5); best = CAM.alt; }
       for (const a of CAM_ALT) { const s = nota(a); if (s > bs) { bs = s; best = a; } }
       CAM.alt = best;
@@ -92,9 +116,9 @@ function updateCamera(dt) {
   const yaw = camYaw + CAM.ay, pit = clamp(camPitch + CAM.ap, -0.4, 1.4), libre = camHueco(yaw, pit, dist);
   // achégase axiña se algo tapa; afástase amodo
   CAM.d = libre < CAM.d ? Math.max(0.35, Math.min(libre, lerp(CAM.d, libre, sua(20)))) : lerp(CAM.d, libre, sua(2.6));
-  const q = camPunto(yaw, pit, CAM.d); let cx = q.x, cy = q.y, cz = q.z;
+  const q = camAparta(camPunto(yaw, pit, CAM.d)); let cx = q.x, cy = q.y, cz = q.z;
   // terreo e auga: a cámara vai enteira por riba ou por baixo da superficie, nunca a medias
-  if (xaAuga(cx, cz, -2) || riverDist(cx, cz) < RIVER_HW) { const f = terrainH(cx, cz) + 0.45; cy = mergulla ? Math.max(f, Math.min(cy, XA_AUGA - 0.35)) : Math.max(f, cy, XA_AUGA + 0.35); }
+  if (xaAuga(cx, cz, -2) || riverDist(cx, cz) < RIVER_HW) { const f = rioFondo(cx, cz) + 0.4; cy = mergulla ? Math.max(f, Math.min(cy, XA_AUGA - 0.35)) : Math.max(f, cy, XA_AUGA + 0.35); }
   else cy = Math.max(cy, groundH(cx, cz) + 0.35);
   CAM.preto = Math.hypot(cx - CAM.x, cy - CAM.y, cz - CAM.z); CAM.baixo = cy < XA_AUGA && riverDist(cx, cz) < RIVER_HW;
   camera.position.set(cx, cy, cz);
@@ -112,7 +136,7 @@ CAM.quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FOTO = { on: false, yaw: 0, pit: 0, d: 5, x: 0, y: 0, z: 0, fov: 50, pose: 0 };
 const FOTO_POSES = [null, 'saudo', 'festa', 'brazos'];
 function abreFoto() {
-  if (FOTO.on || !G.started || G.dialog || G.cine) return;
+  if (FOTO.on || !G.started || G.cine) return;
   if (G.mapOpen) toggleMap(false); if (G.paused) togglePause(false);
   const p = G.player.ped; Object.assign(FOTO, { on: true, yaw: camYaw + CAM.ay, pit: clamp(camPitch + CAM.ap, -0.3, 1.2), d: clamp(CAM.d, 2, 12), x: 0, y: XA.st === 'dive' ? 0.6 : 1.1, z: 0, fov: 50, pose: 0 });
   if (document.exitPointerLock) document.exitPointerLock();
@@ -127,7 +151,7 @@ function updateFoto(dt) {
   const m = Math.hypot(FOTO.x, FOTO.y - 1.1, FOTO.z), lm = m > 0.1 ? camLibre(p.x, p.y + 1.1, p.z, CAM.x, CAM.y, CAM.z) : m;
   if (lm < m - 0.05) { const k = lm / m; CAM.x = p.x + FOTO.x * k; CAM.z = p.z + FOTO.z * k; CAM.y = p.y + 1.1 + (FOTO.y - 1.1) * k; }
   const d = Math.max(0.4, Math.min(FOTO.d, camHueco(FOTO.yaw, FOTO.pit, FOTO.d))), q = camPunto(FOTO.yaw, FOTO.pit, d); let y = q.y;
-  if (riverDist(q.x, q.z) < RIVER_HW) { const f = terrainH(q.x, q.z) + 0.45; y = XA.st === 'dive' ? Math.max(f, Math.min(y, XA_AUGA - 0.35)) : Math.max(f, y, XA_AUGA + 0.35); } else y = Math.max(y, groundH(q.x, q.z) + 0.25);
+  if (riverDist(q.x, q.z) < RIVER_HW) { const f = rioFondo(q.x, q.z) + 0.4; y = XA.st === 'dive' ? Math.max(f, Math.min(y, XA_AUGA - 0.35)) : Math.max(f, y, XA_AUGA + 0.35); } else y = Math.max(y, groundH(q.x, q.z) + 0.25);
   CAM.preto = d; camera.position.set(q.x, y, q.z); camLook.set(CAM.x, CAM.y, CAM.z); camera.lookAt(camLook); camera.fov = FOTO.fov; camera.updateProjectionMatrix();
   XAM.pose = FOTO_POSES[FOTO.pose]; updateXaciaModel(dt);
 }

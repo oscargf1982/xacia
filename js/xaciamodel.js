@@ -3,9 +3,10 @@
    A lenda da Xacia do Cabe · A Xacia do Cabe en 3D, versión 2 (modelos do autor)
    models/xacia_terra.gltf.json (Idle, Walk, Run, Jump, Attack) en terra e
    models/xacia_auga.gltf.json (Idle, SwimIdle, Swim, Attack) no río. Y arriba, +Z adiante.
-   Balancearse, trepar e planear non teñen clip: eses movementos fanse por código.
+   Balancearse, trepar, planear, caer, a cola, aterrar, saudar... non teñen clip: esas poses fanse por código
+   por riba do clip de repouso, e todo cambio de movemento pasa por xamFunde para que non haxa saltos.
    ========================================================== */
-const XAM = { forms: {}, loading: false, ok: false, cur: null, root: null, shadow: null, tilt: 0, pitch: 0, hand: new THREE.Vector3(), atk: 0, wantAtk: false, ph: 0 };
+const XAM = { forms: {}, loading: false, ok: false, cur: null, root: null, shadow: null, tilt: 0, pitch: 0, hand: new THREE.Vector3(), atk: 0, wantAtk: false, ph: 0, roll: 0, baixa: 0, pose: null, festaT: 0, malT: 0, opa: 1, yawA: 0, spA: 0, onda: 0 };
 
 function xamLoad() {
   if (XAM.loading || typeof THREE.GLTFLoader !== 'function') return;
@@ -15,7 +16,7 @@ function xamLoad() {
   one('terra', 'models/xacia_terra.gltf.json?v=2'); one('auga', 'models/xacia_auga.gltf.json?v=2');
 }
 function xamForm(gl) {
-  const sc = gl.scene, F = { sc, bones: {}, rest: {}, mixer: new THREE.AnimationMixer(sc), act: {}, now: null, proc: false };
+  const sc = gl.scene, F = { sc, bones: {}, rest: {}, mixer: new THREE.AnimationMixer(sc), act: {}, now: null };
   sc.traverse(o => {
     if (o.isBone) { F.bones[o.name] = o; F.rest[o.name] = o.quaternion.clone(); }
     if (o.isMesh) {
@@ -47,17 +48,18 @@ function xamPlay(F, name, speed) {
   const a = F.act[name]; if (!a) return;
   a.timeScale = speed || 1;
   if (F.now === name) return;
-  const prev = F.now && F.act[F.now];
-  a.reset().setEffectiveWeight(1).play();
-  if (prev) a.crossFadeFrom(prev, 0.18, false);
-  F.now = name; F.proc = false;
+  if (F.now) F.act[F.now].stop();
+  a.reset().setEffectiveWeight(1).play(); F.now = name;      // o paso dun movemento a outro suavízao xamFunde
 }
-// pasar a mover os ósos por código sen que salte a pose
-function xamProc(F) {
-  if (F.proc) return;
-  const keep = {}; for (const n in F.bones) keep[n] = F.bones[n].quaternion.clone();
-  F.mixer.stopAllAction(); F.now = null; F.proc = true;
-  for (const n in keep) F.bones[n].quaternion.copy(keep[n]);
+/* fusión entre movementos: cando cambia o que fai, a pose vai da que se VÍA á nova en dúas décimas */
+const XAM_FUNDE = 0.2;
+function xamFunde(F, chave, dt) {
+  if (!F.vista) { F.vista = {}; F.desde = {}; for (const n in F.bones) { F.vista[n] = F.bones[n].quaternion.clone(); F.desde[n] = F.vista[n].clone(); } F.chave = chave; F.ft = 1; F.hp = F.bones.Hips ? F.bones.Hips.position.clone() : null; F.hd = F.hp && F.hp.clone(); }
+  if (F.chave === null) { F.chave = chave; F.ft = 1; }          // acaba de cambiar de forma (terra ou auga): entra directa
+  if (F.chave !== chave) { F.chave = chave; F.ft = 0; for (const n in F.bones) F.desde[n].copy(F.vista[n]); if (F.hp) F.hd.copy(F.hp); }
+  F.ft += dt; const w = F.ft >= XAM_FUNDE ? 1 : sstep(0, XAM_FUNDE, F.ft);
+  for (const n in F.bones) { const b = F.bones[n]; if (w < 1) { _qa.copy(b.quaternion); b.quaternion.copy(F.desde[n]).slerp(_qa, w); } F.vista[n].copy(b.quaternion); }
+  if (F.hp) { const h = F.bones.Hips.position; if (w < 1) { _va.copy(h); h.copy(F.hd).lerp(_va, w); } F.hp.copy(h); }
 }
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _qr = new THREE.Quaternion();
 // apuntar un óso (cara ao seu fillo) nunha dirección en coordenadas do personaxe: x esquerda, y arriba, z adiante
@@ -82,68 +84,87 @@ function xamLimbs(F, P, k) {
   return b;   // sufixo da man dereita
 }
 
+/* poses feitas por código: [brazo E, antebrazo E, brazo D, antebrazo D, coxa E, perna E, coxa D, perna D]; x = esquerda, y = arriba, z = adiante */
+const XAM_POSES = {
+  trepa: s => [[0.55, 0.55 + s * 0.35, 0.45], [0.1, 1, 0.3], [-0.55, 0.55 - s * 0.35, 0.45], [-0.1, 1, 0.3], [0.25, -0.5 + s * 0.4, 0.75], [0, -1, -0.35], [-0.25, -0.5 - s * 0.4, 0.75], [0, -1, -0.35]],
+  planea: f => [[1, 0.08 + f, 0], [1, 0.08 + f, 0], [-1, 0.08 - f, 0], [-1, 0.08 - f, 0], [0.08, -1, -0.12], [0, -1, -0.15], [-0.08, -1, -0.12], [0, -1, -0.15]],
+  cae: f => [[0.85, 0.35 + f, 0.05], [0.7, 0.7 - f, 0.1], [-0.85, 0.3 - f, 0.05], [-0.7, 0.75 + f, 0.1], [0.14, -0.85, 0.5], [0, -0.9, -0.45], [-0.1, -1, -0.1 + f * 0.5], [0, -0.85, -0.55]],
+  cola: f => [[0.3, -0.55, -0.75], [0.2, -0.6, -0.75], [-0.3, -0.55, -0.75], [-0.2, -0.6, -0.75], [0.05, -1, -0.15 + f], [0, -1, -0.3 + f], [-0.05, -1, -0.15 + f], [0, -1, -0.3 + f]],
+  agacha: () => [[0.7, -0.6, 0.25], [0.3, -0.5, 0.8], [-0.7, -0.6, 0.25], [-0.3, -0.5, 0.8], [0.28, -0.6, 0.75], [0, -0.85, -0.55], [-0.28, -0.6, 0.75], [0, -0.85, -0.55]],
+  saudo: f => [null, null, [-0.65, 0.65, 0.2], [-0.25 + f, 1, 0.15], null, null, null, null],
+  festa: f => [[0.45, 1, 0.1], [0.15 - f, 1, 0.1], [-0.45, 1, 0.1], [-0.15 - f, 1, 0.1], null, null, null, null],
+  brazos: () => [[0.8, -0.62, -0.2], [-0.72, -0.5, 0.42], [-0.8, -0.62, -0.2], [0.72, -0.5, 0.42], null, null, null, null],
+  fala: f => [null, null, [-0.35, -0.9, 0.25], [-0.25 + f, 0.15 + f, 0.9], null, null, null, null],
+  mal: f => [[0.9, 0.2 + f, 0.3], [0.5, 0.8, 0.4], [-0.9, 0.3 - f, 0.3], [-0.5, 0.7, 0.4], [0.2, -0.95, 0.25], [0, -0.95, -0.3], [-0.2, -0.95, -0.1], [0, -0.95, -0.35]],
+};
+function xamFesta(t) { XAM.festaT = t || 1.6; }        // celebrar un achado (só se ve se está de pé e quieta)
+function xamMal() { XAM.malT = 0.55; }                  // recibir un golpe
+function xamOpacidade(o) {   // coa cámara enriba, a Xacia vólvese translúcida no canto de tapar a pantalla
+  o = Math.round(o * 20) / 20; if (o === XAM.opa) return; XAM.opa = o;
+  for (const k in XAM.forms) XAM.forms[k].sc.traverse(m => { if (m.isMesh) for (const t of (Array.isArray(m.material) ? m.material : [m.material])) { if (t.userData.tr === undefined) { t.userData.tr = t.transparent; t.userData.op = t.opacity; } t.transparent = o < 1 || t.userData.tr; t.opacity = t.userData.op * o; t.needsUpdate = true; } });
+}
 function updateXaciaModel(dt) {
   if (!XAM.ok) { xamLoad(); return; }
   const act = xamActive(); XAM.root.visible = XAM.shadow.visible = act; if (!act) return;
-  dt = Math.min(0.05, dt || 0.016);
-  const p = G.player.ped, st = XA.st, T = G.t || 0, sp = Math.hypot(XA.vx, XA.vz);
-  const gy = xaFloor(p.x, p.z, p.y), water = inRiver(p.x, p.z) && p.y < -0.6 && st !== 'swing' && st !== 'wall';
+  dt = Math.min(0.05, dt || 0);
+  const p = G.player.ped, st = XA.st, T = XA.t, O = XA.off || { x: 0, y: 0, z: 0 }, sp = Math.hypot(XA.vx, XA.vz), sua = k => 1 - Math.exp(-dt * k);
+  XAM.festaT = Math.max(0, XAM.festaT - dt); XAM.malT = Math.max(0, XAM.malT - dt); XAM.onda += dt;
+  const merg = st === 'dive', gy = xaFloor(p.x, p.z, p.y), water = merg || (st === 'ground' && xaAuga(p.x, p.z, p.y));
   const F = XAM.forms[water ? 'auga' : 'terra'];
-  if (XAM.cur !== F) { if (XAM.cur) { XAM.cur.sc.visible = false; XAM.cur.mixer.stopAllAction(); XAM.cur.now = null; XAM.cur.proc = false; } F.sc.visible = true; XAM.cur = F; }
+  if (XAM.cur !== F) { if (XAM.cur) { XAM.cur.sc.visible = false; XAM.cur.mixer.stopAllAction(); XAM.cur.now = null; } F.sc.visible = true; F.ft = 1; F.chave = null; XAM.cur = F; }
   if (XAM.wantAtk) { XAM.wantAtk = false; XAM.atk = 1.05; F.now = null; }
   XAM.atk = Math.max(0, XAM.atk - dt);
-  const glide = st === 'air' && XA.glide, proc = !water && !XAM.atk && (st === 'swing' || st === 'wall' || glide);
+  const glide = st === 'air' && XA.glide, cola = XA.colaT > 0 && (st === 'air' || st === 'ground') && !water;
 
-  // inclinación só para o que non ten clip (planear e balanceo); xírase arredor da cadeira
-  const wantPitch = water ? 0 : glide ? 1.15 : st === 'swing' && XA.sw ? clamp(-XA.sw.th * 0.55, -0.6, 0.6) : 0;
-  XAM.pitch = lerp(XAM.pitch, wantPitch, Math.min(1, dt * 9));
-  _qa.setFromAxisAngle(_va.set(0, 1, 0), p.yaw); _qb.setFromAxisAngle(_va.set(1, 0, 0), XAM.pitch); XAM.root.quaternion.copy(_qa).multiply(_qb);
+  // que está a facer: clip de base e pose por riba
+  let clip = 'Idle', vel = 1, pose = null, forza = 1;
+  if (water) { clip = sp > 0.6 || Math.abs(XA.vy) > 1.5 ? 'Swim' : 'SwimIdle'; vel = clip === 'Swim' ? clamp((sp + Math.abs(XA.vy) * 0.5) / 4.5, 0.8, 2.2) : 1; if (XAM.atk) { clip = 'Attack'; vel = 1; } }
+  else if (XAM.atk) clip = 'Attack';
+  else if (XAM.malT > 0) pose = XAM_POSES.mal(Math.sin(T * 30) * 0.2);
+  else if (st === 'wall') { XAM.ph += dt * (Math.abs(XA.vy) * 1.6 + sp * 2); pose = XAM_POSES.trepa(Math.sin(XAM.ph)); }
+  else if (st === 'swing') { const w = XA.sw ? clamp(XA.sw.om * 0.4, -0.7, 0.7) : 0; pose = [[0.8, -0.45, -0.3], [0.6, -0.6, 0.2], null, null, [0.06, -1, -w + 0.2], [0, -1, -w - 0.3], [-0.06, -1, -w - 0.1], [0, -1, -w - 0.35]]; }
+  else if (glide) pose = XAM_POSES.planea(Math.sin(T * 5) * 0.12);
+  else if (cola) { pose = XAM_POSES.cola(Math.sin(XA.colaT * 14) * 0.18); }
+  else if (st === 'air') { if (XA.vy > 1.5 && XA.airT < 0.6) clip = 'Jump', vel = 1.2; else pose = XAM_POSES.cae(Math.sin(T * 9) * 0.1); }
+  else if (sp > 0.35) { clip = sp < 3.2 ? 'Walk' : 'Run'; vel = sp < 3.2 ? clamp(sp / 1.6, 0.6, 1.9) : clamp(sp / 5, 0.8, 2); }
+  else if (XAM.pose) pose = XAM_POSES[XAM.pose](Math.sin(XAM.onda * 9) * 0.28);
+  else if (XAM.festaT > 0) pose = XAM_POSES.festa(Math.sin(XAM.onda * 12) * 0.2);
+  else if (G.dialog && G.dialog.typing && G.dialog.i >= 0 && G.dialog.lines[G.dialog.i].who === 'A Xacia') pose = XAM_POSES.fala(Math.sin(XAM.onda * 4) * 0.16);
+  const chave = pose ? (st === 'ground' ? 'p' + (XAM.pose || (XAM.malT > 0 ? 'mal' : cola ? 'cola' : XAM.festaT > 0 ? 'festa' : 'fala')) : XAM.malT > 0 ? 'mal' : st + (glide ? 'g' : cola ? 'c' : '')) : clip;
+
+  // inclinación do corpo: planear, balancearse, mergullarse; ao correr, tómbase nas curvas e bótase adiante ao arrincar
+  const k1 = Math.max(dt, 1e-3), xiro = dt ? clamp(angDiff(XAM.yawA, p.yaw) / k1, -6, 6) : 0, ac = dt ? clamp((sp - XAM.spA) / k1, -40, 40) : 0; XAM.yawA = p.yaw; XAM.spA = sp;
+  const wantPitch = merg ? clamp(-XA.vy * 0.13, -0.9, 0.9) * (0.4 + Math.min(1, sp / 6) * 0.6) : water ? 0 : glide ? 1.15 : cola && st === 'air' ? 0.95 : st === 'swing' && XA.sw ? clamp(-XA.sw.th * 0.55, -0.6, 0.6) : st === 'ground' ? clamp(ac * 0.008 + sp * 0.008, -0.2, 0.26) : 0;
+  const wantRoll = st === 'ground' || glide || merg ? clamp(-xiro * Math.min(sp, 12) * (glide ? 0.03 : 0.011), -0.5, 0.5) : 0;
+  XAM.pitch = lerp(XAM.pitch, wantPitch, sua(9)); XAM.roll = lerp(XAM.roll, wantRoll, sua(7));
+  _qa.setFromAxisAngle(_va.set(0, 1, 0), p.yaw); _qb.setFromAxisAngle(_va.set(1, 0, 0), XAM.pitch); XAM.root.quaternion.copy(_qa).multiply(_qb).multiply(_qb.setFromAxisAngle(_va.set(0, 0, 1), XAM.roll));
+  // aterrar: flexiona as pernas; canto máis forte a caída, máis baixa
+  const flexa = st === 'ground' && !water && XA.landT > 0 ? Math.min(1, XA.landT * 3.2) : 0; XAM.baixa = lerp(XAM.baixa, flexa, sua(flexa > XAM.baixa ? 30 : 10));
   const hip = 0.92; _va.set(0, hip, 0).applyQuaternion(XAM.root.quaternion);
-  XAM.root.position.set(p.x - _va.x, p.y + hip - _va.y, p.z - _va.z);
+  XAM.root.position.set(p.x + O.x - _va.x, p.y + O.y + hip - _va.y - XAM.baixa * 0.3 + (XAM.festaT > 0 && chave === 'pfesta' ? Math.abs(Math.sin(XAM.onda * 9)) * 0.12 : 0), p.z + O.z - _va.z);
+  if (water) XAM.root.position.y -= merg ? 0.5 : (clip === 'Swim' ? 0.78 : 0.92) + Math.sin(T * 1.8) * 0.04;     // medio corpo baixo a superficie
 
-  if (water) {
-    // nadando: medio corpo baixo a superficie (o clip Swim xa deita o torso)
-    const mov = sp > 0.5;
-    XAM.root.position.y -= mov ? 0.78 : 0.92;
-    if (XAM.atk) xamPlay(F, 'Attack'); else xamPlay(F, mov ? 'Swim' : 'SwimIdle', mov ? clamp(sp / 4, 0.8, 1.8) : 1);
-  } else if (XAM.atk) xamPlay(F, 'Attack');
-  else if (!proc) {
-    if (st === 'air') xamPlay(F, 'Jump', 1.2);
-    else if (sp < 0.3) xamPlay(F, 'Idle');
-    else if (sp < 3) xamPlay(F, 'Walk', clamp(sp / 1.5, 0.7, 1.8));
-    else xamPlay(F, 'Run', clamp(sp / 5, 0.8, 1.8));
-  } else xamProc(F);
-  if (!F.proc) F.mixer.update(dt);
+  // o mesturador só escribe os ósos que cambian: antes devólveselle a pose limpa do clip, sen o que se lle engadiu no fotograma anterior
+  if (F.limpa) for (const n in F.bones) F.bones[n].quaternion.copy(F.limpa[n]); else { F.limpa = {}; for (const n in F.bones) F.limpa[n] = F.bones[n].quaternion.clone(); }
+  if (F.limpaH) F.bones.Hips.position.copy(F.limpaH);
+  xamPlay(F, clip, vel); F.mixer.update(dt);
+  for (const n in F.bones) F.limpa[n].copy(F.bones[n].quaternion); if (F.bones.Hips) (F.limpaH || (F.limpaH = new THREE.Vector3())).copy(F.bones.Hips.position);
   XAM.root.updateMatrixWorld(true);
-
-  if (F.proc) {
-    const K = Math.min(1, dt * 12), S = Math.sin;
-    if (st === 'wall') {
-      // trepar: mans arriba alternándose, pernas flexionadas
-      XAM.ph += dt * Math.abs(XA.vy || 0) * 1.6 + dt * sp * 1.2; const s = S(XAM.ph);
-      xamLimbs(F, [[0.55, 0.55 + s * 0.35, 0.45], [0.1, 1, 0.3], [-0.55, 0.55 - s * 0.35, 0.45], [-0.1, 1, 0.3],
-        [0.25, -0.5 + s * 0.4, 0.75], [0, -1, -0.35], [-0.25, -0.5 - s * 0.4, 0.75], [0, -1, -0.35]], K);
-    } else if (glide) {
-      // planear: brazos en cruz que se moven un pouco, pernas estiradas
-      const f = S(T * 5) * 0.12;
-      xamLimbs(F, [[1, 0.08 + f, 0], [1, 0.08 + f, 0], [-1, 0.08 - f, 0], [-1, 0.08 - f, 0], [0.08, -1, -0.12], [0, -1, -0.15], [-0.08, -1, -0.12], [0, -1, -0.15]], K * 0.6);
-    } else {
-      // balanceo: brazo dereito ao agarre, esquerdo aberto, pernas que se deixan arrastrar
-      const w = XA.sw ? clamp(XA.sw.om * 0.4, -0.7, 0.7) : 0;
-      const side = xamLimbs(F, [[0.8, -0.45, -0.3], [0.6, -0.6, 0.2], null, null, [0.06, -1, -w + 0.2], [0, -1, -w - 0.3], [-0.06, -1, -w - 0.1], [0, -1, -w - 0.35]], K * 0.7);
-      const A = XA.anchor, u = F.bones['UpperArm' + side];
-      if (A && u) {
-        u.getWorldPosition(_va); XAM.root.getWorldQuaternion(_qr).invert();
-        const d = new THREE.Vector3(A.x - _va.x, A.y - _va.y, A.z - _va.z).normalize().applyQuaternion(_qr);
-        xamAim(F, 'UpperArm' + side, 'Forearm' + side, d.x, d.y, d.z, K); xamAim(F, 'Forearm' + side, 'Hand' + side, d.x, d.y, d.z, K);
-      }
+  if (pose) {
+    const side = xamLimbs(F, pose, forza), A = XA.anchor, u = F.bones['UpperArm' + side];
+    if (st === 'swing' && A && u) {      // o brazo dereito vai ao agarre
+      u.getWorldPosition(_va); XAM.root.getWorldQuaternion(_qr).invert();
+      const d = new THREE.Vector3(A.x - _va.x, A.y - _va.y, A.z - _va.z).normalize().applyQuaternion(_qr);
+      xamAim(F, 'UpperArm' + side, 'Forearm' + side, d.x, d.y, d.z, 1); xamAim(F, 'Forearm' + side, 'Hand' + side, d.x, d.y, d.z, 1);
     }
-    XAM.root.updateMatrixWorld(true);
   }
+  if (XAM.baixa > 0.02) xamLimbs(F, XAM_POSES.agacha(), Math.min(1, XAM.baixa));
+  xamFunde(F, chave, dt); XAM.root.updateMatrixWorld(true);
   // man dereita (de onde sae a corda)
   const hl = F.bones.HandL, hr = F.bones.HandR;
   if (hl && hr) { hl.getWorldPosition(_va); hr.getWorldPosition(_vb); const rx = -Math.cos(p.yaw), rz = Math.sin(p.yaw); XAM.hand.copy((_va.x - _vb.x) * rx + (_va.z - _vb.z) * rz > 0 ? _va : _vb); }
+  xamOpacidade(clamp((CAM.preto - 0.7) / 0.9, 0, 1)); XAM.root.visible = XAM.opa > 0.05;
   XAM.shadow.visible = !water;
-  XAM.shadow.position.set(p.x, gy + 0.03, p.z);
+  XAM.shadow.position.set(p.x + O.x, gy + 0.03, p.z + O.z);
   const hgt = Math.max(0, p.y - gy); XAM.shadow.material.opacity = 0.32 * Math.max(0.15, 1 - hgt / 12); XAM.shadow.scale.set(1 + hgt * 0.03, 1, 0.7 + hgt * 0.02);
 }

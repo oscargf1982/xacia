@@ -21,13 +21,15 @@ const CASTELAN = {
   'Seguir a historia': 'Seguir la historia', 'Nadar en liberdade': 'Nadar en libertad', 'Perderás o progreso. Seguro?': 'Perderás el progreso. ¿Seguro?',
   'Unha historia en {0} capítulos': 'Una historia en {0} capítulos', 'Historia rematada': 'Historia terminada', 'Capítulo {0} de {1}': 'Capítulo {0} de {1}',
   'Instalar no móbil': 'Instalar en el móvil', 'como app, a pantalla completa': 'como app, a pantalla completa',
+  'Abre esta páxina en Chrome, toca o menú ⋮ e escolle «Instalar aplicación» ou «Engadir á pantalla de inicio». Se xa a instalaches, ábrea dende a súa icona.':
+    'Abre esta página en Chrome, toca el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si ya la instalaste, ábrela desde su icono.',
   'Tempo': 'Tiempo', 'Calidade': 'Calidad', 'Mañá · 10:00': 'Mañana · 10:00', 'Solpor · 18:36': 'Atardecer · 18:36', 'Noite · 22:30': 'Noche · 22:30',
   'Claro': 'Despejado', 'Chuvia galega': 'Lluvia gallega', 'Baixa': 'Baja',
   'A calidade aplícase ao recargar a páxina.': 'La calidad se aplica al recargar la página.',
   'Moverse · trepar polas fachadas': 'Moverse · trepar por las fachadas', 'Espazo': 'Espacio', 'Rato': 'Ratón',
-  'Saltar; no aire, lanzar a corda de auga (mantén para balancearte)': 'Saltar; en el aire, lanzar la cuerda de agua (mantén para balancearte)',
-  'Cámara (clic para capturar)': 'Cámara (clic para capturar)', 'Mapa · viaxe rápida': 'Mapa · viaje rápido', 'Panca: moverse e trepar': 'Palanca: moverse y trepar',
-  'Auga: saltar; no aire, lanzar a corda (mantén para balancearte)': 'Agua: saltar; en el aire, lanzar la cuerda (mantén para balancearte)',
+  'Saltar (mantén: máis alto e planear); outra vez no aire, corda de auga': 'Saltar (mantén: más alto y planear); otra vez en el aire, cuerda de agua',
+  'Cámara (clic para capturar); a roda achega e afasta': 'Cámara (clic para capturar); la rueda acerca y aleja', 'Mapa · viaxe rápida': 'Mapa · viaje rápido', 'Panca: moverse e trepar': 'Palanca: moverse y trepar',
+  'Auga: saltar (mantén: planear); outra vez no aire, corda': 'Agua: saltar (mantén: planear); otra vez en el aire, cuerda',
   'Mapa e viaxe rápida': 'Mapa y viaje rápido', 'Xirar a cámara': 'Girar la cámara',
   'Plano da cidade: datos © colaboradores de': 'Plano de la ciudad: datos © colaboradores de',
   '(ODbL). Volumetría dos edificios elaborada a partir de datos da': '(ODbL). Volumetría de los edificios elaborada a partir de datos de la',
@@ -36,16 +38,29 @@ const CASTELAN = {
   'Historia e personaxes inventados: calquera parecido con persoas reais é casual. Cidade recreada a escala reducida.':
     'Historia y personajes inventados: cualquier parecido con personas reales es casual. Ciudad recreada a escala reducida.',
 
+  'Impulso da cola; no río, mergullarse (mantén para baixar)': 'Impulso de la cola; en el río, sumergirse (mantén para bajar)', 'Cola: impulso; no río, mergullarse': 'Cola: impulso; en el río, sumergirse',
+  'Xiro da cámara': 'Giro de la cámara', 'Amodo': 'Lento', 'Rápido': 'Rápido', 'Son': 'Sonido', 'Baixo': 'Bajo', 'Sen son': 'Sin sonido',
+  /* ---- modo foto ---- */
+  'Modo foto': 'Modo foto', 'Gardar foto': 'Guardar foto', 'Saír': 'Salir', 'Foto gardada nas descargas': 'Foto guardada en las descargas', 'Non se puido gardar a foto': 'No se ha podido guardar la foto',
+  'Rato: xirar · WASD: mover · Q e E: baixar e subir · roda: distancia · F: gardar · Esc: saír': 'Ratón: girar · WASD: mover · Q y E: bajar y subir · rueda: distancia · F: guardar · Esc: salir',
+  'Afastar o zoom': 'Alejar el zoom', 'Achegar o zoom': 'Acercar el zoom', 'Baixar a cámara': 'Bajar la cámara', 'Subir a cámara': 'Subir la cámara',
+
   /* ---- pantalla de xogo, mapa e viaxe ---- */
   'Viaxe rápida': 'Viaje rápido', 'Espazo / toque para continuar ▸': 'Espacio / toque para continuar ▸',
   'Arrastra para moverte · roda ou belisca para ampliar · toca para marcar destino no GPS': 'Arrastra para moverte · rueda o pellizca para ampliar · toca para marcar destino en el GPS',
   'EU': 'YO', 'Centrar en min': 'Centrar en mí', 'Pechar': 'Cerrar', 'auga': 'agua',
   'Xira o móbil en horizontal para xogar': 'Gira el móvil en horizontal para jugar', 'Por onde queres saír da auga?': '¿Por dónde quieres salir del agua?',
-  'Mando conectado': 'Mando conectado', 'Cámara: preto': 'Cámara: cerca', 'Cámara: lonxe': 'Cámara: lejos',
+  'Mando conectado': 'Mando conectado', 'Cámara: preto': 'Cámara: cerca', 'Cámara: media': 'Cámara: media', 'Cámara: lonxe': 'Cámara: lejos',
   'Destino marcado no GPS': 'Destino marcado en el GPS', 'Chegaches ao destino': 'Has llegado al destino', 'Ai! Coidado co tráfico': '¡Ay! Cuidado con el tráfico',
   'Chegando ao destino': 'Llegando al destino', 'Xira á dereita': 'Gira a la derecha', 'Xira á esquerda': 'Gira a la izquierda', 'Dá a volta': 'Da la vuelta', 'Segue recto': 'Sigue recto',
-  'AUGA: a primeira pulsación salta; a segunda engancha a corda. Mantén para balancearte ou planear.': 'AGUA: la primera pulsación salta; la segunda engancha la cuerda. Mantén para balancearte o planear.',
-  'Espazo: a primeira pulsación salta; a segunda engancha a corda. Mantén para balancearte ou planear.': 'Espacio: la primera pulsación salta; la segunda engancha la cuerda. Mantén para balancearte o planear.',
+  'Nada con W A S D; o rato xira a cámara': 'Nada con W A S D; el ratón gira la cámara', 'Nada coa panca; arrastra o dedo para xirar a cámara': 'Nada con la palanca; arrastra el dedo para girar la cámara',
+  'Mantén E para mergullarte': 'Mantén E para sumergirte', 'Mantén COLA para mergullarte': 'Mantén COLA para sumergirte',
+  'Mantén Espazo para subir: se vas con présa, saes da auga dun chimpo': 'Mantén Espacio para subir: si vas deprisa, sales del agua de un salto', 'Mantén AUGA para subir: se vas con présa, saes da auga dun chimpo': 'Mantén AGUA para subir: si vas deprisa, sales del agua de un salto',
+  'Vai á beira e salta con Espazo': 'Ve a la orilla y salta con Espacio', 'Vai á beira e salta con AUGA': 'Ve a la orilla y salta con AGUA',
+  'No aire, preme Espazo outra vez e mantén: corda de auga': 'En el aire, pulsa Espacio otra vez y mantén: cuerda de agua', 'No aire, preme AUGA outra vez e mantén: corda de auga': 'En el aire, pulsa AGUA otra vez y mantén: cuerda de agua',
+  'Solta cando vaias cara arriba e sairás lanzada': 'Suelta cuando vayas hacia arriba y saldrás lanzada',
+  'E no aire: impulso da cola. Sen dirección, vai cara arriba': 'E en el aire: impulso de la cola. Sin dirección, va hacia arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba': 'COLA en el aire: impulso. Sin dirección, va hacia arriba',
+  'Mantén Espazo ao caer e planearás': 'Mantén Espacio al caer y planearás', 'Mantén AUGA ao caer e planearás': 'Mantén AGUA al caer y planearás', 'Quitar axuda ✕': 'Quitar ayuda ✕',
   'A Xacia do Cabe · modo libre: percorre a vila ao teu xeito': 'La Xacia del Cabe · modo libre: recorre la villa a tu manera',
   'A XACIA DO CABE': 'LA XACIA DEL CABE', 'CAPÍTULO {0} DE {1}': 'CAPÍTULO {0} DE {1}', 'CAPÍTULO SUPERADO': 'CAPÍTULO SUPERADO',
   'Fin · o río segue a correr': 'Fin · el río sigue corriendo', 'Podes seguir balanceándote por Monforte canto queiras.': 'Puedes seguir balanceándote por Monforte cuanto quieras.',
@@ -129,11 +144,7 @@ const CASTELAN = {
 };
 
 const LANG_KEY = 'xaciacabe_lang';
-let LANG = (() => { // na ligazón, ?lang=es ou ?lang=gl manda (na app instalada, manda o último escollido); se non hai nada, galego
-  const u = (/[?&]lang=(gl|es)\b/.exec(location.search) || [])[1]; let g = null; try { g = localStorage.getItem(LANG_KEY); } catch (e) { }
-  if (!/^(gl|es)$/.test(g || '')) g = null;
-  return (/[?&]app=1/.test(location.search) ? g || u : u || g) || 'gl';
-})();
+let LANG = window.__lang || 'gl';   // decídese na cabeceira de index.html
 /* texto no idioma escollido: trad('Alcanza a {0}', nome) */
 function trad(t, ...v) {
   const s = LANG === 'es' && Object.prototype.hasOwnProperty.call(CASTELAN, t) ? CASTELAN[t] : t;
@@ -148,7 +159,7 @@ function lerFixos() {
 }
 function aplicarIdioma() {
   document.documentElement.lang = LANG; document.title = trad('A lenda da Xacia do Cabe');
-  document.querySelector('link[rel=manifest]').href = LANG === 'es' ? 'manifest.es.json' : 'manifest.json';
+  const m = document.querySelector('link[rel=manifest]'), f = LANG === 'es' ? 'manifest.es.json' : 'manifest.json'; if (m.getAttribute('href') !== f) m.setAttribute('href', f);
   for (const [k, pon] of FIXOS) pon(trad(k));
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
 }

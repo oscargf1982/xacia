@@ -168,12 +168,12 @@ function xaStartMission(i) {
 }
 function xhNextStep() {
   const X = XA.mission; xhClear(X); X.s++; X.ready = false; X.ring = 0; X.t = 0;
-  G.sfx.ding();
+  G.sfx.ding(); xamFesta();
   if (X.s >= X.def.steps.length) xaFinishMission();
 }
 function xaFinishMission() {
   const X = XA.mission; if (!X || X.done) return; X.done = true; xhClear(X);
-  G.sfx.win();
+  G.sfx.win(); xamFesta(3);
   bigMsg('CAPÍTULO SUPERADO', X.def.name);
   setTimeout(() => xaSay(X.def.outro, () => { XA.mission = null; save.xacia.step = X.i + 1; persist(); setTimeout(() => xaStartMission(X.i + 1), 1500); }), 1600);
 }

@@ -18,9 +18,23 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 |---|---|---|
 | Moverse | WASD o flechas | palanca izquierda |
 | Correr | Mayús | siempre |
-| Saltar, cuerda, planear | Espacio | botón AUGA |
+| Saltar; en el aire, cuerda de agua | Espacio | botón AUGA |
+| Planear | mantener Espacio al caer | mantener AUGA al caer |
+| Golpe de cola (en el aire, un impulso) | E | botón COLA |
+| Bucear · subir | E mantenida · Espacio | COLA mantenida · AUGA |
+| Girar la cámara | ratón | arrastrar el dedo |
+| Distancia de la cámara | C o rueda | botón de cámara |
 | Mapa · viaje rápido | M · Y | botón ⌖ |
-| Cámara · pausa | C · Esc | botones superiores |
+| Modo foto | V o desde la pausa | desde la pausa |
+| Pausa | Esc | botón superior |
+
+El volumen y la velocidad de la cámara se ajustan en el menú de pausa. También se puede jugar con mando.
+
+## Instalarlo en Android
+
+Abre la web del juego en Chrome y toca «Instalar en el móvil» en el menú. Si Chrome no ofrece la instalación en ese momento, el botón explica cómo hacerla desde el menú ⋮. Después se abre desde su icono, a pantalla completa y en horizontal, y funciona sin conexión.
+
+Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, capturas), `sw.js` (copia sin conexión) y `js/app.js` (botón). Al publicar cambios, sube también el número de `CACHE` en `sw.js`.
 
 ## Dónde cambiar cada cosa
 
@@ -30,14 +44,35 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 - **Nombres de los negocios**: `js/comercios.js`. Son inventados. Los rótulos pintados, las calles y las plazas salen en gallego en los dos idiomas.
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
-- **Movimiento de la Xacia**: `js/xacia.js`. **Modelo y animaciones**: `js/xaciamodel.js`.
+- **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
+- **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
 
 Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 
 ## Guardado
 
-La partida, la calidad y el idioma se guardan en el navegador con claves propias (`xaciacabe_v1`, `xaciacabe_q` y `xaciacabe_lang`), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
+La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
+
+## Registro de cambios
+
+### Diciembre de 2026 · Movimiento, cámara y río
+
+- Movimiento con inercia, salto más o menos alto según se mantenga el botón, margen para saltar al borde de un tejado y golpe de cola. Se comporta igual en equipos rápidos y lentos.
+- La Xacia ya no atraviesa edificios ni da un tirón al engancharse a la cuerda.
+- La cámara no entra en los edificios, busca otro ángulo en sitios estrechos y tiene tres distancias.
+- Buceo en el Cabe, con fondo, rocas, plantas y peces. Se pasa por debajo de todos los puentes, también por los arcos de la Ponte Vella.
+- Cambios de postura suaves y poses nuevas de celebración, golpe y aterrizaje.
+- Modo foto con encuadre, zoom, tres poses y descarga de la imagen.
+- Ayuda de controles al empezar la historia, volumen y velocidad de la cámara.
+- Cerrar un diálogo ya no provoca un salto.
+
+### Pendiente
+
+- Comprobar en móviles reales la fluidez, el sonido y los controles táctiles. Hasta ahora se ha probado en un navegador automático sin tarjeta gráfica.
+- En callejones muy estrechos la cámara todavía se acerca mucho a la Xacia.
+- La partida guarda el capítulo, no el lugar exacto.
+- Próximas fases: detalle y vida en la villa, tiempo atmosférico, objetos para descubrir, presentación de la historia, música y optimización.
 
 ## Créditos del mapa
 
