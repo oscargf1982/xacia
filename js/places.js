@@ -485,6 +485,8 @@ function buildTrees(scene, Q) {
   const crown2 = new THREE.IcosahedronGeometry(1.8, 1); crown2.translate(1.3, 5.2, 0.6);
   const crownG = mergeGeos([crown, crown2]);
   const trunk = new THREE.CylinderGeometry(0.18, 0.32, 5, 7); trunk.translate(0, 2.5, 0);
+  // unha árbore que tapa unha fachada propia trasládase ao oco que indique a fachada (F.arbore)
+  if (typeof FACHADAS !== 'undefined') for (const F of FACHADAS) if (F.arbore) for (const t of trees) if (Math.hypot(t[0] - F.at[0], t[1] - F.at[1]) < F.arbore.r) { [t[0], t[1]] = F.arbore.a; break; }
   { const n = trees.length; let k = 0; for (const t of trees) if (!treeBlocked(t[0], t[1], t[2])) trees[k++] = t; trees.length = k; G.nTreesOff = n - k; }
   const ti = new THREE.InstancedMesh(trunk, MAT.trunk, trees.length), ci = new THREE.InstancedMesh(crownG, MAT.leaves, trees.length), o = new THREE.Object3D(), c = new THREE.Color();
   trees.forEach(([x, z, s, h], i) => {

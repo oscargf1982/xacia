@@ -3,7 +3,7 @@
    A lenda da Xacia do Cabe · cámara en terceira persoa
    Segue á Xacia con suavidade, non atravesa edificios nin terreo,
    busca un ángulo mellor nos sitios estreitos e adáptase ao que
-   ela fai: correr, trepar, balancearse, planear ou mergullarse.
+   ela fai: correr, trepar, cabalgar ondas, planear ou mergullarse.
    Quen xoga manda: ao mover a cámara a man, o automático agarda.
    ========================================================== */
 const CAM_KEY = 'xaciacabe_cam';
@@ -81,9 +81,9 @@ function updateCamera(dt) {
   const mergulla = st === 'dive';
   if (st === 'wall' && XA.wall) {
     camYaw += angDiff(camYaw, Math.atan2(XA.wall.nx, XA.wall.nz) + clamp((XA.vlat || 0) * 0.05, -0.3, 0.3)) * auto * sua(2.2); camPitch = lerp(camPitch, clamp(0.16 - XA.vy * 0.035, -0.1, 0.45), auto * sua(2)); dist *= 1.25; fov = 65; alto = 1.8;
-  } else if (st === 'swing' || st === 'air') {
-    if (Math.hypot(XA.vx, XA.vz) > 4) camYaw += angDiff(camYaw, Math.atan2(XA.vx, XA.vz) + Math.PI) * auto * sua(st === 'swing' ? 2 : 1.4);
-    camPitch = lerp(camPitch, XA.glide ? 0.42 : 0.3, auto * sua(1.2)); dist = dist * 1.15 + Math.min(4.5, sp * 0.15); fov = 63 + Math.min(14, sp * 0.45); if (st === 'swing') alto = 2;
+  } else if (st === 'onda' || st === 'air') {
+    if (Math.hypot(XA.vx, XA.vz) > 4) camYaw += angDiff(camYaw, Math.atan2(XA.vx, XA.vz) + Math.PI) * auto * sua(st === 'onda' ? 2 : 1.4);
+    camPitch = lerp(camPitch, XA.glide ? 0.42 : 0.3, auto * sua(1.2)); dist = dist * 1.15 + Math.min(4.5, sp * 0.15); fov = 63 + Math.min(14, sp * 0.45); if (st === 'onda') alto = 2;
   } else if (mergulla) {
     if (sp > 1.5) camYaw += angDiff(camYaw, p.yaw + Math.PI) * auto * sua(1.6);
     camPitch = lerp(camPitch, clamp(0.12 - XA.vy * 0.05, -0.2, 0.4), auto * sua(1.5)); dist *= 0.72; fov = 68; alto = 0.7;
@@ -142,7 +142,7 @@ function abreFoto() {
   if (document.exitPointerLock) document.exitPointerLock();
   document.body.classList.add('foto'); $('foto').hidden = false;
 }
-function pechaFoto() { if (!FOTO.on) return; FOTO.on = false; XAM.pose = null; document.body.classList.remove('foto'); $('foto').hidden = true; camIdle = 0; camera._init = 0; camYaw = FOTO.yaw; camPitch = clamp(FOTO.pit, -0.3, 1); }
+function pechaFoto() { if (!FOTO.on) return; FOTO.on = false; XAM.pose = null; document.body.classList.remove('foto'); $('foto').hidden = true; $('marco').hidden = true; FOTO.marco = false; $('fotoMarco').setAttribute('aria-pressed', false); camIdle = 0; camera._init = 0; camYaw = FOTO.yaw; camPitch = clamp(FOTO.pit, -0.3, 1); }
 function updateFoto(dt) {
   readInput(); const p = G.player.ped, v = 3 * dt, s = Math.sin(FOTO.yaw), c = Math.cos(FOTO.yaw);
   FOTO.x = clamp(FOTO.x + (c * IN.mx - s * IN.my) * v, -6, 6); FOTO.z = clamp(FOTO.z + (-s * IN.mx - c * IN.my) * v, -6, 6);
@@ -157,7 +157,7 @@ function updateFoto(dt) {
 }
 function gardaFoto() {
   draw();   // no mesmo instante en que se debuxa, o lenzo aínda ten a imaxe
-  renderer.domElement.toBlob(b => {
+  (FOTO.marco && segPremio('obx') ? segMarco(renderer.domElement) : renderer.domElement).toBlob(b => {
     if (!b) { toast('Non se puido gardar a foto'); return; }
     const a = document.createElement('a'), d = new Date(), n = v => String(v).padStart(2, '0'); a.href = URL.createObjectURL(b); a.download = `xacia-do-cabe-${d.getFullYear()}${n(d.getMonth() + 1)}${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}.png`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 8000);

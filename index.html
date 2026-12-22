@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="A lenda da Xacia do Cabe · videoxogo de aventura en Monforte de Lemos: unha xacia defende o río Cabe balanceándose con cordas de auga.">
+<meta name="description" content="A lenda da Xacia do Cabe · videoxogo de aventura en Monforte de Lemos: unha xacia defende o río Cabe cabalgando ondas.">
 <title>A lenda da Xacia do Cabe</title>
 <link rel="manifest" href="manifest.json">
 <script>
@@ -211,6 +211,26 @@ button, select { font: inherit; }
 #axuda { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(460px, 44vw); pointer-events: auto; cursor: pointer; appearance: none; border: 0; border-top: 3px solid var(--ouro); background: #0b1e24e6; color: var(--granite); padding: 9px 16px 8px; font: 600 19px/1.2 var(--hud); letter-spacing: .02em; }
 #axuda small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--granite-dim); }
 @media (pointer: coarse) { #axuda { font-size: 16px; max-width: 36vw; padding: 7px 12px 6px; } }
+/* descubrimentos */
+#preto { position: absolute; left: 50%; top: 27%; transform: translateX(-50%); font: 600 16px var(--hud); letter-spacing: .04em; color: #fff2c4; background: #0b1e24cc; padding: 4px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#achado { position: absolute; left: 50%; top: max(16px, env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(440px, 62vw); box-sizing: border-box; background: #0b1e24f2; border-top: 4px solid var(--ouro); padding: 10px 16px 12px; text-align: center; }
+#achK { font: 700 13px var(--hud); letter-spacing: .12em; text-transform: uppercase; color: var(--ouro); }
+#achN { font-family: var(--display); font-weight: 800; font-size: 28px; line-height: 1.05; margin: 2px 0 4px; }
+#achT { font-family: var(--body); font-size: 15px; line-height: 1.4; }
+#caderno { position: fixed; inset: 0; z-index: 45; background: #0b0d10cc; display: grid; place-items: center; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#caderno .ft-box { width: min(860px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; }
+#caderno .ft-close { min-width: 44px; min-height: 44px; }
+#cadLista { overflow-y: auto; touch-action: pan-y; padding-right: 8px; }
+#cadLista h3 { display: flex; justify-content: space-between; margin: 16px 0 2px; font-family: var(--display); font-weight: 800; font-size: 24px; } #cadLista section:first-child h3 { margin-top: 0; }
+#cadLista h3 b { font: 700 18px var(--hud); color: var(--ouro); }
+.cad-premio { margin: 0 0 8px; font-size: 14px; color: var(--granite-dim); } .cad-premio.si { color: var(--ok); }
+.cad-cuncha { display: flex; flex-wrap: wrap; gap: 6px 18px; font: 600 16px var(--hud); color: var(--granite-dim); } .cad-cuncha .si { color: var(--ouro); }
+#cadLista ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 6px; }
+#cadLista li { background: #ffffff08; padding: 8px 12px; font-size: 14px; line-height: 1.35; color: var(--granite-dim); } #cadLista li.si { background: var(--slate-2); color: var(--granite); }
+#cadLista li strong { display: block; font: 700 17px var(--hud); } #cadLista li.si strong { color: var(--ouro); }
+.cad-nota { font-size: 13px; color: var(--granite-dim); }
+#marco { position: fixed; inset: 0; z-index: 26; pointer-events: none; border: 2.6vh solid #f3ecd8; border-bottom-width: 7vh; }
+@media (pointer: coarse) { #achado { top: max(64px, env(safe-area-inset-top, 0px)); width: min(400px, 48vw); padding: 7px 12px 9px; } #achN { font-size: 21px; } #achT { font-size: 13px; } #preto { font-size: 14px; top: 34%; } }
 /* modo foto */
 body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display: none !important; }
 #foto { position: fixed; left: 0; right: 0; bottom: 0; z-index: 27; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); pointer-events: none; }
@@ -249,6 +269,7 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
     <button class="btn" id="btnPlay">Xogar</button>
     <button class="btn ghost" id="btnNew" hidden>Comezar de novo</button>
     <button class="btn" id="btnResume" hidden>Continuar</button>
+    <button class="btn ghost" id="btnCaderno" hidden>Descubrimentos</button>
     <button class="btn ghost" id="btnFoto" hidden>Modo foto</button>
     <button class="btn ghost" id="btnReset" hidden>Volver á Ponte Vella</button>
     <div id="menuStats"></div>
@@ -268,15 +289,15 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
     <div class="keys desk">
       <span class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Moverse · trepar polas fachadas</span>
       <span class="k"><kbd>Shift</kbd></span><span>Correr</span>
-      <span class="k"><kbd>Espazo</kbd></span><span>Saltar (mantén: máis alto e planear); outra vez no aire, corda de auga</span>
+      <span class="k"><kbd>Espazo</kbd></span><span>Saltar (mantén: máis alto e planear); outra vez no aire e mantén: unha onda lévate</span>
       <span class="k"><kbd>E</kbd></span><span>Impulso da cola; no río, mergullarse (mantén para baixar)</span>
       <span class="k"><kbd>Rato</kbd></span><span>Cámara (clic para capturar); a roda achega e afasta</span>
-      <span class="k"><kbd>M</kbd> <kbd>Y</kbd></span><span>Mapa · viaxe rápida</span>
+      <span class="k"><kbd>M</kbd> <kbd>Y</kbd> <kbd>B</kbd></span><span>Mapa · viaxe rápida · descubrimentos</span>
       <span class="k"><kbd>C</kbd> <kbd>V</kbd> <kbd>Esc</kbd></span><span>Cámara · modo foto · pausa</span>
     </div>
     <div class="keys touchk">
       <span class="k"><kbd>◯</kbd></span><span>Panca: moverse e trepar</span>
-      <span class="k"><kbd>≈</kbd></span><span>Auga: saltar (mantén: planear); outra vez no aire, corda</span>
+      <span class="k"><kbd>≈</kbd></span><span>Auga: saltar (mantén: planear); outra vez no aire, onda</span>
       <span class="k"><kbd>➤</kbd></span><span>Cola: impulso; no río, mergullarse</span>
       <span class="k"><kbd>⌖</kbd></span><span>Mapa e viaxe rápida</span>
       <span class="k"><kbd>Arrastrar</kbd></span><span>Xirar a cámara</span>
@@ -295,6 +316,8 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
   <div id="navCard" hidden></div>
   <div class="br"><div id="zone"></div></div>
   <button id="axuda" type="button" hidden><span id="axudaTxt" role="status"></span><small>Quitar axuda ✕</small></button>
+  <div id="preto" hidden></div>
+  <div id="achado" role="status" hidden><div id="achK"></div><div id="achN"></div><div id="achT"></div></div>
   <div id="toast"></div>
   <div id="big"><div id="bigA"></div><div id="bigB"></div></div>
 </div>
@@ -317,12 +340,18 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
   <div class="ft-head"><h2 id="ftTitle">Por onde queres saír da auga?</h2><button class="ft-close" id="btnTravelClose" aria-label="Pechar">✕</button></div>
   <div id="travelList"></div>
 </div></div>
+<div id="caderno" role="dialog" aria-labelledby="cadTit" hidden><div class="ft-box">
+  <div class="ft-head"><h2 id="cadTit">Caderno do Cabe</h2><button type="button" class="ft-close" id="cadPecha" aria-label="Pechar">✕</button></div>
+  <p class="ft-sub" id="cadSub"></p>
+  <div id="cadLista"></div>
+</div></div>
+<div id="marco" hidden></div>
 <div id="fotoFlash"></div>
 <div id="foto" hidden>
   <p id="fotoAviso" role="status"></p>
   <p class="desk">Rato: xirar · WASD: mover · Q e E: baixar e subir · roda: distancia · F: gardar · Esc: saír</p>
   <button type="button" id="fotoZout" aria-label="Afastar o zoom">−</button><button type="button" id="fotoZin" aria-label="Achegar o zoom">+</button><button type="button" id="fotoBaixa" aria-label="Baixar a cámara">▼</button><button type="button" id="fotoSube" aria-label="Subir a cámara">▲</button>
-  <button type="button" id="fotoPose">Pose</button><button type="button" id="fotoGarda">Gardar foto</button><button type="button" id="fotoSae">Saír</button>
+  <button type="button" id="fotoMarco" aria-pressed="false" hidden>Marco</button><button type="button" id="fotoPose">Pose</button><button type="button" id="fotoGarda">Gardar foto</button><button type="button" id="fotoSae">Saír</button>
 </div>
 <div id="fade"></div>
 <div id="touch" hidden>
@@ -336,49 +365,50 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
 window.__diag=show;window.addEventListener('error',function(e){show('Erro: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')});window.addEventListener('unhandledrejection',function(e){show('Erro: '+(e.reason&&e.reason.message||e.reason))});
 var ce=console.error;console.error=function(){try{var t=Array.prototype.join.call(arguments,' ');if(/THREE|WebGL|shader|GL_/i.test(t))show(t.replace(/\n\s*\d+:/g,' ').slice(0,400))}catch(e){}return ce.apply(console,arguments)};
 document.addEventListener('webglcontextlost',function(){show(trad('Perdeuse o contexto WebGL (memoria gráfica esgotada?). Proba calidade Baixa e recarga.'))},true)})();</script>
-<script src="js/idioma.js?v=8"></script>
+<script src="js/idioma.js?v=10"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <!-- a orde importa: datos do mapa, núcleo, escenario, vida da vila, a Xacia e, de último, game.js (arranca o xogo) -->
-<script src="js/osmdata.js?v=8"></script>
-<script src="js/catastro.js?v=8"></script>
-<script src="js/alturas.js?v=8"></script>
-<script src="js/enderezos.js?v=8"></script>
-<script src="js/comercios.js?v=8"></script>
-<script src="js/fachadas.js?v=8"></script>
-<script src="js/ceip.js?v=8"></script>
-<script src="js/osmfix.js?v=8"></script>
-<script src="js/core.js?v=8"></script>
-<script src="js/relevo_data.js?v=8"></script>
-<script src="js/relevo.js?v=8"></script>
-<script src="js/world.js?v=8"></script>
-<script src="js/monuments.js?v=8"></script>
-<script src="js/city.js?v=8"></script>
-<script src="js/places.js?v=8"></script>
-<script src="js/volei.js?v=8"></script>
-<script src="js/fluvial.js?v=8"></script>
-<script src="js/arenal.js?v=8"></script>
-<script src="js/pulperia.js?v=8"></script>
-<script src="js/plazahotels.js?v=8"></script>
-<script src="js/goyanes.js?v=8"></script>
-<script src="js/concello.js?v=8"></script>
-<script src="js/zonas.js?v=8"></script>
-<script src="js/details.js?v=8"></script>
-<script src="js/actors.js?v=8"></script>
-<script src="js/figuras.js?v=8"></script>
-<script src="js/personaxes.js?v=8"></script>
-<script src="js/viaxe.js?v=8"></script>
-<script src="js/guia.js?v=8"></script>
-<script src="js/xacia.js?v=8"></script>
-<script src="js/xaciamodel.js?v=8"></script>
-<script src="js/xaciahistoria.js?v=8"></script>
-<script src="js/camara.js?v=8"></script>
-<script src="js/rio.js?v=8"></script>
-<script src="js/tempo.js?v=8"></script>
-<script src="js/natureza.js?v=8"></script>
-<script src="js/vida.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
-<script src="js/game.js?v=8"></script>
+<script src="js/osmdata.js?v=10"></script>
+<script src="js/catastro.js?v=10"></script>
+<script src="js/alturas.js?v=10"></script>
+<script src="js/enderezos.js?v=10"></script>
+<script src="js/comercios.js?v=10"></script>
+<script src="js/fachadas.js?v=10"></script>
+<script src="js/ceip.js?v=10"></script>
+<script src="js/osmfix.js?v=10"></script>
+<script src="js/core.js?v=10"></script>
+<script src="js/relevo_data.js?v=10"></script>
+<script src="js/relevo.js?v=10"></script>
+<script src="js/world.js?v=10"></script>
+<script src="js/monuments.js?v=10"></script>
+<script src="js/city.js?v=10"></script>
+<script src="js/places.js?v=10"></script>
+<script src="js/volei.js?v=10"></script>
+<script src="js/fluvial.js?v=10"></script>
+<script src="js/arenal.js?v=10"></script>
+<script src="js/pulperia.js?v=10"></script>
+<script src="js/plazahotels.js?v=10"></script>
+<script src="js/goyanes.js?v=10"></script>
+<script src="js/concello.js?v=10"></script>
+<script src="js/zonas.js?v=10"></script>
+<script src="js/details.js?v=10"></script>
+<script src="js/actors.js?v=10"></script>
+<script src="js/figuras.js?v=10"></script>
+<script src="js/personaxes.js?v=10"></script>
+<script src="js/viaxe.js?v=10"></script>
+<script src="js/guia.js?v=10"></script>
+<script src="js/xacia.js?v=10"></script>
+<script src="js/xaciamodel.js?v=10"></script>
+<script src="js/xaciahistoria.js?v=10"></script>
+<script src="js/camara.js?v=10"></script>
+<script src="js/rio.js?v=10"></script>
+<script src="js/tempo.js?v=10"></script>
+<script src="js/natureza.js?v=10"></script>
+<script src="js/vida.js?v=10"></script>
+<script src="js/segredos.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
+<script src="js/game.js?v=10"></script>
 
 </body>
 </html>

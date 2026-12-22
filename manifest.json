@@ -2,7 +2,7 @@
   "id": "/xacia/",
   "name": "A lenda da Xacia do Cabe",
   "short_name": "Xacia do Cabe",
-  "description": "Videoxogo de aventura en Monforte de Lemos: unha xacia defende o río Cabe balanceándose con cordas de auga.",
+  "description": "Videoxogo de aventura en Monforte de Lemos: unha xacia defende o río Cabe cabalgando ondas.",
   "lang": "gl",
   "start_url": "./index.html?app=1",
   "scope": "./",
@@ -20,6 +20,6 @@
   "screenshots": [
     { "src": "img/app/captura-1.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "O Colexio da Compañía" },
     { "src": "img/app/captura-2.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "A Xacia no río Cabe" },
-    { "src": "img/app/captura-3.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "Balanceándose sobre os tellados" }
+    { "src": "img/app/captura-3.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "Cabalgando ondas sobre os tellados" }
   ]
 }

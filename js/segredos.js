@@ -1,0 +1,174 @@
+'use strict';
+/* ==========================================================
+   A lenda da Xacia do Cabe · descubrimentos e segredos
+   Cinco coleccións repartidas pola vila, un caderno con pistas
+   e unha recompensa de verdade por cada colección rematada.
+   Todo o que se conta aquí é INVENTADO para o xogo.
+   Gárdase en save.segredos (lista de identificadores).
+   Para engadir un: unha liña en SEG_LISTA e o seu sitio en segSitios.
+   ========================================================== */
+const SEG_CLASES = {
+  mar: { n: ['Recordos do río', 'Recuerdos del río'], cor: 0x8ff0ff, premio: ['Ollos de río: ves máis lonxe baixo a auga', 'Ojos de río: ves más lejos bajo el agua'] },
+  obx: { n: ['Obxectos perdidos', 'Objetos perdidos'], cor: 0xffc26a, premio: ['Marco de postal no modo foto', 'Marco de postal en el modo foto'] },
+  esc: { n: ['Escamas dos tellados', 'Escamas de los tejados'], cor: 0xffd54a, premio: ['As ondas vólvense de ouro', 'Las olas se vuelven de oro'] },
+  lax: { n: ['Inscricións da auga', 'Inscripciones del agua'], cor: 0x7dffc8, premio: ['Dobre impulso da cola no aire', 'Doble impulso de la cola en el aire'] },
+  bic: { n: ['Criaturas amigas', 'Criaturas amigas'], cor: 0xff9ec4, premio: ['As pingotas van contigo por toda a vila', 'Las pingotas te acompañan por toda la villa'] },
+};
+// [id, clase, [nome gl, es], [texto gl, es], [pista gl, es]]
+const SEG_LISTA = [
+  ['campa', 'mar', ['A campá mergullada', 'La campana sumergida'], ['Di o río que soa soa cando alguén garda un segredo.', 'Dice el río que suena sola cuando alguien guarda un secreto.'], ['No fondo da poza, baixo a Ponte Vella', 'En el fondo de la poza, bajo la Ponte Vella']],
+  ['canica', 'mar', ['A canica azul', 'La canica azul'], ['Un neno botouna á auga para pedir un desexo. Cumpriuse a medias: atopouna unha xacia.', 'Un niño la tiró al agua para pedir un deseo. Se cumplió a medias: la encontró una xacia.'], ['Nunha poza fonda, fronte ao Malecón', 'En una poza honda, frente al Malecón']],
+  ['barco', 'mar', ['O barquiño de papel', 'El barquito de papel'], ['Leva escrito «para o mar». Quedou a medio camiño e non lle importa.', 'Lleva escrito «para el mar». Se quedó a medio camino y no le importa.'], ['Nunha poza fonda, entre a Ponte Vella e o Parque dos Condes', 'En una poza honda, entre la Ponte Vella y el Parque dos Condes']],
+  ['anel', 'mar', ['O anel sen dono', 'El anillo sin dueño'], ['Por dentro pon «volve». Ninguén sabe quen tiña que volver.', 'Por dentro pone «vuelve». Nadie sabe quién tenía que volver.'], ['Na última poza fonda, chegando ao Parque dos Condes', 'En la última poza honda, llegando al Parque dos Condes']],
+  ['chave', 'mar', ['A chave de auga', 'La llave de agua'], ['Non abre ningunha porta. Pecha o frío.', 'No abre ninguna puerta. Cierra el frío.'], ['No leito do Cabe, augas arriba do Malecón', 'En el lecho del Cabe, río arriba del Malecón']],
+  ['espello', 'mar', ['O espello dos peixes', 'El espejo de los peces'], ['Os peixes pasan por diante e péiteanse.', 'Los peces pasan por delante y se peinan.'], ['No leito do Cabe, entre o Malecón e a Ponte Vella', 'En el lecho del Cabe, entre el Malecón y la Ponte Vella']],
+  ['reloxo', 'obx', ['O reloxo de peto', 'El reloj de bolsillo'], ['Marca sempre a hora do próximo tren. Nunca di de que ano.', 'Marca siempre la hora del próximo tren. Nunca dice de qué año.'], ['Diante da estación', 'Delante de la estación']],
+  ['gaita', 'obx', ['O punteiro da gaita', 'El puntero de la gaita'], ['Se sopras, contesta un merlo.', 'Si soplas, contesta un mirlo.'], ['No Parque dos Condes, preto da fonte', 'En el Parque dos Condes, cerca de la fuente']],
+  ['pluma', 'obx', ['A pluma do escribán', 'La pluma del escribano'], ['Escribiu mil cartas e ningunha era súa.', 'Escribió mil cartas y ninguna era suya.'], ['Na praza da Compañía', 'En la plaza de la Compañía']],
+  ['cunca', 'obx', ['A cunca de barro', 'La taza de barro'], ['Cheira aínda a viño novo e a sobremesa longa.', 'Todavía huele a vino nuevo y a sobremesa larga.'], ['Ao comezo da Rúa do Cardeal', 'Al principio de la Rúa do Cardeal']],
+  ['balon', 'obx', ['O balón remendado', 'El balón remendado'], ['Catorce remendos e un gol que aínda se discute.', 'Catorce remiendos y un gol que todavía se discute.'], ['Xunto ao Campo da Pinguela', 'Junto al Campo da Pinguela']],
+  ['torre', 'esc', ['A escama da Torre', 'La escama de la Torre'], ['Dende aquí vese todo o val. Por iso a deixou unha xacia: para lembralo.', 'Desde aquí se ve todo el valle. Por eso la dejó una xacia: para recordarlo.'], ['No máis alto do castelo', 'En lo más alto del castillo']],
+  ['tcard', 'esc', ['A escama do Cardeal', 'La escama del Cardeal'], ['Quente coma pan. Leva todo o día ao sol.', 'Caliente como el pan. Lleva todo el día al sol.'], ['Nun tellado da Rúa do Cardeal', 'En un tejado de la Rúa do Cardeal']],
+  ['tmal', 'esc', ['A escama do Malecón', 'La escama del Malecón'], ['De noite reflicte o río aínda que non haxa lúa.', 'De noche refleja el río aunque no haya luna.'], ['Nun tellado fronte ao Malecón', 'En un tejado frente al Malecón']],
+  ['test', 'esc', ['A escama da estación', 'La escama de la estación'], ['Treme un pouco antes de que chegue o tren.', 'Tiembla un poco antes de que llegue el tren.'], ['Nun tellado preto da estación', 'En un tejado cerca de la estación']],
+  ['tvel', 'esc', ['A escama da Ponte Vella', 'La escama de la Ponte Vella'], ['Quen a perdeu saltou de aquí ao río. Aínda se fala diso.', 'Quien la perdió saltó de aquí al río. Todavía se habla de ello.'], ['Nun tellado a carón da Ponte Vella', 'En un tejado junto a la Ponte Vella']],
+  ['talt', 'esc', ['A escama do vento', 'La escama del viento'], ['Pesa menos ca o aire. Só se deixa coller por quen non lle ten medo á altura.', 'Pesa menos que el aire. Solo se deja coger por quien no teme a la altura.'], ['No tellado máis alto preto da Compañía', 'En el tejado más alto cerca de la Compañía']],
+  ['l1', 'lax', ['Primeira laxe', 'Primera losa'], ['«Quen bebe do río, débelle unha historia.»', '«Quien bebe del río, le debe una historia.»'], ['Xunto á Ponte Vella', 'Junto a la Ponte Vella']],
+  ['l2', 'lax', ['Segunda laxe', 'Segunda losa'], ['«A auga non lembra os nomes, lembra as voces.»', '«El agua no recuerda los nombres, recuerda las voces.»'], ['No Parque dos Condes, lonxe da fonte', 'En el Parque dos Condes, lejos de la fuente']],
+  ['l3', 'lax', ['Terceira laxe', 'Tercera losa'], ['«Todo castelo foi primeiro un penedo con vistas.»', '«Todo castillo fue primero una roca con vistas.»'], ['Preto da entrada do castelo', 'Cerca de la entrada del castillo']],
+  ['l4', 'lax', ['Cuarta laxe', 'Cuarta losa'], ['«Se tes présa, segue a corrente. Se tes tempo, nada contra ela.»', '«Si tienes prisa, sigue la corriente. Si tienes tiempo, nada contra ella.»'], ['Preto do Campo da Pinguela', 'Cerca del Campo da Pinguela']],
+  ['pomba', 'bic', ['As pombas', 'Las palomas'], ['Fan coma se tivesen medo. En realidade gústalles o aplauso das ás.', 'Hacen como si tuvieran miedo. En realidad les gusta el aplauso de las alas.'], ['Bota a correr entre as pombas dunha praza', 'Echa a correr entre las palomas de una plaza']],
+  ['pato', 'bic', ['A nai pata', 'La mamá pata'], ['Conta os parrulos cada cinco minutos. Sempre lle sae un de máis: ti.', 'Cuenta a sus patitos cada cinco minutos. Siempre le sale uno de más: tú.'], ['Nada amodo ata os patos do Cabe', 'Nada despacio hasta los patos del Cabe']],
+  ['gato', 'bic', ['O gato da rúa', 'El gato de la calle'], ['Non ten dono. Ten sete casas e en todas o chaman distinto.', 'No tiene dueño. Tiene siete casas y en todas lo llaman distinto.'], ['Achégate amodo a un gato e queda quieta', 'Acércate despacio a un gato y quédate quieta']],
+  ['peixe', 'bic', ['O banco de peixes', 'El banco de peces'], ['Móvense todos á vez porque ningún quere ser o primeiro.', 'Se mueven todos a la vez porque ninguno quiere ser el primero.'], ['Mergúllate e nada entre os peixes', 'Bucea y nada entre los peces']],
+  ['vaga', 'bic', ['Os vagalumes', 'Las luciérnagas'], ['Escriben coa luz. Seica sempre a mesma palabra: «aquí».', 'Escriben con la luz. Al parecer siempre la misma palabra: «aquí».'], ['Busca luces entre a herba, de noite e sen choiva', 'Busca luces entre la hierba, de noche y sin lluvia']],
+  ['pinga', 'bic', ['As pingotas', 'Las pingotas'], ['Gotas que non quixeron chegar ao mar. Bailan se moves a cola.', 'Gotas que no quisieron llegar al mar. Bailan si mueves la cola.'], ['Dá un golpe de cola cando te rodeen, á beira do Cabe', 'Da un golpe de cola cuando te rodeen, a la orilla del Cabe']],
+];
+for (const c of Object.values(SEG_CLASES)) { CASTELAN[c.n[0]] = c.n[1]; CASTELAN[c.premio[0]] = c.premio[1]; }
+for (const q of SEG_LISTA) for (const [g, e] of q.slice(2)) CASTELAN[g] = e;
+const SEG = { L: [], feito: new Set(), cola: [], t: 0, preto: null, abriu: false };
+const segTen = id => SEG.feito.has(id);
+const segConta = k => { const L = SEG_LISTA.filter(q => !k || q[1] === k); return [L.filter(q => segTen(q[0])).length, L.length]; };
+const segPremio = k => { const [a, b] = segConta(k); return a === b; };
+
+/* ---------- onde está cada un ---------- */
+// punto libre no chan máis próximo ao pedido: nin rúa, nin edificio, nin río, nin dentro dun obxecto
+function segChan(x, z, marxe = 0.7) {
+  for (let r = 0; r < 60; r += 1.5) for (let k = 0, n = Math.max(1, Math.round(r * 2)); k < n; k++) {
+    const a = k / n * 6.283 + r, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, y = groundH(px, pz);
+    if (riverDist(px, pz) < RIVER_HW + 1.5 || bridgeAt(px, pz) || inRoad(px, pz, 0.8) || trainDist(px, pz) < 6) continue;
+    if ([[0, 0], [marxe, 0], [-marxe, 0], [0, marxe], [0, -marxe]].every(([a2, b2]) => vLibre(px + a2, pz + b2, y) && Math.abs(groundH(px + a2, pz + b2) - y) < 0.4)) return { x: px, y, z: pz };
+  }
+  return { x, y: groundH(x, z), z };
+}
+function segRio(x, z) { // punto do leito máis fondo arredor, fóra de pontes e penedos
+  let m = null; for (let r = 0; r < 14; r += 1.5) for (let k = 0; k < 10; k++) { const a = k * 0.628 + r, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; if (riverDist(px, pz) > RIVER_HW - 3.5) continue; const y = rioFondo(px, pz), b = bridgeAt(px, pz); if (b && !xaVan(b, px, pz)) continue; if (!m || y + r * 0.04 < m.y + m.r * 0.04) m = { x: px, y, z: pz, r }; }
+  return m || { x, y: rioFondo(x, z), z };
+}
+function segTella(x, z, r, alto) {
+  const usa = q => SEG.L.every(s => Math.hypot(s.x - q[0], s.z - q[2]) > 20); let q = alto ? xhTallest(x, z, r)[0] : xhRoofs(x, z, 8, r).find(usa) || xhRoofs(x, z, 1, r)[0];
+  return { x: q[0], y: q[1] - 1, z: q[2] };
+}
+function segSitios() {
+  const D = FT_DESTS, dn = (i, f, l = 0) => { const d = D[i], s = Math.sin(d.yaw), c = Math.cos(d.yaw); return [d.x + s * f + c * l, d.z + c * f - s * l]; }, V = LM.vella, P = LM.parkC, g = (i, f, l) => segChan(...dn(i, f, l));
+  const po = i => POZAS[Math.min(i, POZAS.length - 1)], mr = f => { const s0 = rioS(D[4].x, D[4].z), s1 = rioS(V.x, V.z), q = rioPunto(lerp(s0, s1, f)); return segRio(q.x, q.z); };
+  return {
+    campa: () => segRio(V.x, V.z), canica: () => segRio(po(1).x, po(1).z), barco: () => segRio(po(2).x, po(2).z), anel: () => segRio(po(3).x, po(3).z), chave: () => mr(-1.5), espello: () => mr(0.55),
+    reloxo: () => g(7, 22, -6), gaita: () => segChan(P.x - 26, P.z + 12), pluma: () => g(0, 12, 20), cunca: () => g(3, -9, 5), balon: () => g(6, -4, 12),
+    torre: () => ({ x: G.torre.x, y: xaFloor(G.torre.x, G.torre.z, 999), z: G.torre.z }), tcard: () => { const q = LM.cardeal.at(LM.cardeal.len * 0.5); return segTella(q.x, q.z, 70); }, tmal: () => segTella(D[4].x, D[4].z, 90), test: () => segTella(D[7].x, D[7].z, 110), tvel: () => segTella(V.x, V.z, 90), talt: () => segTella(D[0].x, D[0].z, 140, true),
+    l1: () => segChan(V.x - V.ux * (V.half + 16) + V.uz * 14, V.z - V.uz * (V.half + 16) - V.ux * 14, 1.1), l2: () => segChan(P.x + 48, P.z - 40, 1.1), l3: () => g(1, -10, 9), l4: () => g(6, -16, -12),
+  };
+}
+
+/* ---------- pezas visibles ---------- */
+function segForma(id) { // cada obxecto coa súa forma, feita de pezas sinxelas
+  const B = (r, x, y, z, a, b, c) => vBola(r, x, y, z, a, b, c), C = (r1, r2, h, x, y, z, rx = 0, rz = 0) => xform(new THREE.CylinderGeometry(r1, r2, h, 14), x, y, z, 0, rx, rz), T = (R0, r, x, y, z, rx = 0) => xform(new THREE.TorusGeometry(R0, r, 7, 20), x, y, z, 0, rx), K = (a, b, c, x, y, z, ry = 0, rx = 0, rz = 0) => xform(boxGeo(a, b, c), x, y, z, ry, rx, rz);
+  const F = {
+    campa: [[C(0.12, 0.32, 0.45, 0, 0.3, 0), '#c89a3c'], [T(0.32, 0.04, 0, 0.08, 0, Math.PI / 2), '#a87c28'], [T(0.08, 0.025, 0, 0.58, 0), '#a87c28'], [B(0.07, 0, 0.05, 0), '#6b5020']],
+    canica: [[B(0.2, 0, 0.3, 0), '#2f7fd8'], [T(0.17, 0.035, 0, 0.3, 0, 0.9), '#d8f0ff']], barco: [[K(0.6, 0.02, 0.24, 0, 0.2, 0.09, 0, 0.9), '#f4f1e6'], [K(0.6, 0.02, 0.24, 0, 0.2, -0.09, 0, -0.9), '#f4f1e6'], [xform(new THREE.ConeGeometry(0.2, 0.36, 4), 0, 0.42, 0, 0.785, 0, 0, 1, 1, 0.3), '#ffffff']],
+    anel: [[T(0.2, 0.045, 0, 0.28, 0), '#e8c04a'], [xform(new THREE.OctahedronGeometry(0.09), 0, 0.54, 0), '#8ff0ff']], chave: [[T(0.12, 0.035, 0, 0.55, 0), '#9fd8d8'], [C(0.03, 0.03, 0.42, 0, 0.24, 0), '#9fd8d8'], [K(0.14, 0.05, 0.03, 0.07, 0.08, 0), '#9fd8d8'], [K(0.1, 0.05, 0.03, 0.05, 0.18, 0), '#9fd8d8']],
+    espello: [[xform(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 20), 0, 0.5, 0, 0, Math.PI / 2), '#dff6ff'], [T(0.23, 0.035, 0, 0.5, 0), '#b88a48'], [C(0.03, 0.04, 0.26, 0, 0.14, 0), '#b88a48']],
+    reloxo: [[xform(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 20), 0, 0.3, 0, 0, Math.PI / 2), '#f3ecd8'], [T(0.2, 0.035, 0, 0.3, 0), '#d8a838'], [T(0.05, 0.018, 0, 0.55, 0), '#d8a838'], [K(0.015, 0.13, 0.01, 0, 0.35, 0.036), '#20242a'], [K(0.09, 0.015, 0.01, 0.04, 0.3, 0.036), '#20242a']],
+    gaita: [[C(0.035, 0.06, 0.62, 0, 0.36, 0, 0, 0.35), '#4a2c1a'], [T(0.055, 0.02, 0.09, 0.12, 0, 1.4), '#e8dcc0'], [T(0.045, 0.02, -0.1, 0.62, 0, 1.4), '#e8dcc0']], pluma: [[xform(new THREE.ConeGeometry(0.09, 0.6, 6), 0.05, 0.45, 0, 0, 0, -0.3, 1, 1, 0.2), '#f4f1ea'], [C(0.012, 0.008, 0.3, -0.07, 0.12, 0, 0, -0.3), '#c8b890'], [C(0.09, 0.11, 0.12, -0.12, 0.06, 0), '#1d2b3a']],
+    cunca: [[C(0.2, 0.1, 0.2, 0, 0.2, 0), '#b8643a'], [T(0.2, 0.02, 0, 0.3, 0, Math.PI / 2), '#8a4626'], [T(0.08, 0.02, 0.2, 0.2, 0), '#8a4626'], [xform(new THREE.CylinderGeometry(0.17, 0.17, 0.01, 16), 0, 0.28, 0), '#5a1426']], balon: [[B(0.22, 0, 0.24, 0), '#e8e0cc'], [T(0.221, 0.012, 0, 0.24, 0), '#4a3a2a'], [T(0.221, 0.012, 0, 0.24, 0, Math.PI / 2), '#4a3a2a'], [K(0.12, 0.12, 0.03, 0.05, 0.3, 0.19, 0.2, -0.3), '#b8643a']],
+  };
+  return F[id] || [[xform(new THREE.SphereGeometry(0.3, 14, 10), 0, 0.42, 0, 0, 0, 0, 0.85, 1.15, 0.28), '#ffd54a'], [xform(new THREE.TorusGeometry(0.2, 0.02, 6, 18), 0, 0.38, 0.06, 0, 0, 0, 0.85, 1.15, 1), '#fff2b0']];
+}
+function segLaxe(id) {
+  const g = new THREE.Group(), n = +id[1], s = new THREE.BoxGeometry(1.15, 1.9, 0.34, 4, 6, 2), p = s.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), k = 1 - Math.max(0, y) ** 2 * 0.28; p.setXYZ(i, x * k + Math.sin(y * 3 + n) * 0.03, y + Math.cos(x * 4 + n) * 0.05, p.getZ(i) * (1 + Math.sin(x * 5 + y * 4) * 0.08)); } s.computeVertexNormals();
+  const m = new THREE.Mesh(s, MAT.stone); m.position.y = 0.85; m.castShadow = m.receiveShadow = true; g.add(m);
+  // signos gravados: ondas, puntos e raios inventados; brillan ao achegarse
+  const c = cnv(256, 384), x = c.getContext('2d'), r = mulberry32(700 + n); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 9; x.lineCap = 'round';
+  for (let f = 0; f < 4; f++) for (let k = 0; k < 3; k++) { const X = 58 + k * 70, Y = 60 + f * 86, t = Math.floor(r() * 4); x.beginPath(); if (t === 0) { x.moveTo(X - 24, Y); x.bezierCurveTo(X - 10, Y - 28, X + 8, Y + 28, X + 24, Y); } else if (t === 1) x.arc(X, Y, 20, 0, 5); else if (t === 2) { x.moveTo(X, Y - 24); x.lineTo(X, Y + 24); x.moveTo(X, Y); x.lineTo(X + 18, Y - 16); } else { x.moveTo(X - 18, Y + 18); x.lineTo(X, Y - 20); x.lineTo(X + 18, Y + 18); } x.stroke(); if (r() < 0.4) { x.beginPath(); x.arc(X + 28, Y + 24, 5, 0, 7); x.fill(); } }
+  const mt = new THREE.MeshBasicMaterial({ map: toTex(c, false), color: SEG_CLASES.lax.cor, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  for (const z of [1, -1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.15), mt); q.position.set(0, 0.92, z * 0.205); if (z < 0) q.rotation.y = Math.PI; g.add(q); } g.userData.runas = mt; return g;
+}
+function initSegredos(scene) {
+  SEG.feito = new Set(Array.isArray(save.segredos) ? save.segredos.filter(id => SEG_LISTA.some(q => q[0] === id)) : []);
+  const sit = segSitios(), mat = std({ vertexColors: true, roughness: 0.35, metalness: 0.25, emissive: 0xffffff, emissiveIntensity: 0.07 });
+  for (const [id, k] of SEG_LISTA) {
+    if (k === 'bic') continue; const q = sit[id](), g = k === 'lax' ? segLaxe(id) : new THREE.Group(), o = { id, k, x: q.x, y: q.y, z: q.z, g };
+    if (k !== 'lax') { const m = new THREE.Mesh(mergeGeos(segForma(id).map(([a, c]) => colorize(a, c))), mat); m.scale.setScalar(1.25); g.add(m); o.m = m;
+      const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: SEG_CLASES[k].cor, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })); h.position.y = 0.5; h.scale.setScalar(2); g.add(h); o.h = h; }
+    else { g.rotation.y = q.x * 7 % 6.28; addCircCol(q.x, q.z, 0.55, 1.8, 'laxe', q.y - 0.1); }
+    g.position.set(q.x, q.y, q.z); g.visible = false; scene.add(g); SEG.L.push(o);
+  }
+  $('btnCaderno').onclick = () => abreCaderno(); $('cadPecha').onclick = pechaCaderno; $('fotoMarco').onclick = () => { FOTO.marco = !FOTO.marco; $('fotoMarco').setAttribute('aria-pressed', FOTO.marco); $('marco').hidden = !FOTO.marco; };
+  segPremios();
+}
+
+/* ---------- atopar ---------- */
+function segAcha(id) {
+  if (segTen(id)) return; const q = SEG_LISTA.find(s => s[0] === id); SEG.feito.add(id); save.segredos = [...SEG.feito]; persist();
+  const p = G.player.ped, [a, b] = segConta(q[1]), cor = SEG_CLASES[q[1]].cor; if (XA.st === 'ground') xamFesta(); G.sfx.voz('achado', p, 1);
+  for (let i = 0; i < 22; i++) { const t = i / 22 * 6.283; world.smoke.emit(p.x + Math.cos(t) * 0.5, p.y + 0.9, p.z + Math.sin(t) * 0.5, Math.cos(t) * 2.4, 1.2 + Math.random() * 2, Math.sin(t) * 2.4, 0.2, 1, cor, 0.85); }
+  SEG.cola.push({ t: 6, k: trad(SEG_CLASES[q[1]].n[0]) + ` · ${a}/${b}`, n: q[2][0], x: q[3][0] });
+  if (a === b) { SEG.cola.push({ t: 7, k: trad('Colección completa'), n: SEG_CLASES[q[1]].n[0], x: SEG_CLASES[q[1]].premio[0], premio: true }); segPremios(); }
+  const [c, d] = segConta(); if (c === d) SEG.cola.push({ t: 8, k: trad('Todos os segredos'), n: 'Gardiá do Cabe', x: 'O río xa non ten nada que che agochar. Agora gardádelo a medias.', premio: true });
+}
+function segPremios() {
+  const m = xaOndaMalla().material; m.color.setHex(segPremio('esc') ? 0xffc84a : 0x8fe6ff); $('fotoMarco').hidden = !segPremio('obx');
+}
+function segTarxeta(dt) {
+  const el = $('achado'), q = SEG.cola[0]; if (G.dialog || !q) { el.hidden = true; return; }
+  if (SEG.mostra !== q || SEG.lang !== LANG) { if (SEG.mostra !== q && q.premio) G.sfx.win(); SEG.mostra = q; SEG.lang = LANG; $('achK').textContent = q.k; $('achN').textContent = trad(q.n); $('achT').textContent = trad(q.x); }
+  el.hidden = false; q.t -= dt; if (q.t <= 0) { SEG.cola.shift(); el.hidden = true; }
+}
+function updateSegredos(dt) {
+  if (!SEG.L.length || !G.started || !(dt > 0)) return; segTarxeta(dt); const p = G.player.ped; let near = null, nd = 32; SEG.t += dt;
+  for (const o of SEG.L) {
+    const feito = segTen(o.id), dx = o.x - p.x, dz = o.z - p.z, dh = Math.hypot(dx, dz); o.g.visible = dh < 150 && (!feito || o.k === 'lax'); if (!o.g.visible) continue;
+    if (o.k === 'lax') { const r = o.g.userData.runas; r.opacity = lerp(r.opacity, feito ? 0.95 : clamp(1.05 - dh / 14, 0.3, 0.95) * (0.8 + 0.2 * Math.sin(SEG.t * 3)), Math.min(1, dt * 4)); if (feito) continue; }
+    else { o.m.rotation.y = SEG.t * 1.1; o.m.position.y = Math.sin(SEG.t * 2 + o.x) * 0.08 + 0.06; o.h.material.opacity = 0.32 + 0.16 * Math.sin(SEG.t * 2.6 + o.z); }
+    const dy = o.y - p.y, d = Math.hypot(dx, dy, dz); if (d < nd) { nd = d; near = o; }
+    if (G.dialog || G.cine) continue;
+    if (o.k === 'lax' ? dh < 2 && Math.abs(dy) < 1.5 && XA.st === 'ground' : dh < 1.5 && dy > -1.6 && dy < 2.2) segAcha(o.id);
+  }
+  // aviso discreto cando algo agochado anda preto: distancia e se queda por riba ou por baixo
+  const el = $('preto'), ve = near && !G.dialog && !segTen(near.id); el.hidden = !ve || SEG.cola.length > 0; if (ve) {
+    const dy = near.y - p.y, t = `${trad('Algo brilla preto')} · ${Math.round(nd)} m${dy > 3 ? ' ↑' : dy < -2 ? ' ↓' : ''}`; if (el.textContent !== t) el.textContent = t;
+    SEG.son = (SEG.son || 0) - dt; if (SEG.son < 0) { SEG.son = 0.7 + nd * 0.07; G.sfx.voz('brillo', p, 1 - nd / 40); }
+  }
+}
+/* as criaturas avisan dende vida.js e rio.js cando a Xacia fai o que toca */
+function segCriatura(id) { if (!segTen(id) && !G.dialog && !G.cine) segAcha(id); }
+
+/* ---------- caderno ---------- */
+function abreCaderno(directo) {
+  SEG.abriu = !!directo; if (directo) togglePause(true); const c = $('cadLista'); c.innerHTML = ''; const e = (t, cl, tx) => { const n = document.createElement(t); if (cl) n.className = cl; if (tx) n.textContent = tx; return n; };
+  const paso = save.xacia ? save.xacia.step : 0, [a, b] = segConta(); $('cadSub').textContent = trad('{0} de {1} descubertos', a, b);
+  { const s = e('section'), l = e('div', 'cad-cuncha'); s.append(e('h3', '', trad('A cuncha do pacto')), l); for (const [n, k] of [['Anaco da Auga', 3], ['Anaco do Ferro', 5], ['Anaco da Pedra', 6]]) l.append(e('span', paso >= k ? 'si' : '', `${paso >= k ? '✓' : '·'} ${trad(n)}`)); c.append(s); }
+  for (const [k, K] of Object.entries(SEG_CLASES)) {
+    const [f, n] = segConta(k), s = e('section'), h = e('h3', '', trad(K.n[0])); h.append(e('b', '', `${f}/${n}`)); s.append(h, e('p', 'cad-premio' + (f === n ? ' si' : ''), `${f === n ? '✓' : trad('Recompensa:')} ${trad(K.premio[0])}`)); const u = e('ul');
+    for (const q of SEG_LISTA) if (q[1] === k) { const t = segTen(q[0]), li = e('li', t ? 'si' : ''); li.append(e('strong', '', t ? trad(q[2][0]) : '???'), e('span', '', trad(t ? q[3][0] : q[4][0]))); u.append(li); } s.append(u); c.append(s);
+  }
+  c.append(e('p', 'cad-nota', trad('Obxectos, inscricións e criaturas son inventados para este xogo.'))); $('caderno').hidden = false; c.scrollTop = 0; $('cadPecha').focus();
+}
+function pechaCaderno() { $('caderno').hidden = true; if (SEG.abriu) togglePause(false); SEG.abriu = false; }
+/* marco de postal: debúxase sobre unha copia da foto */
+function segMarco(cv) {
+  const W = cv.width, H = cv.height, m = Math.round(H * 0.045), c = cnv(W + m * 2, H + m * 2 + Math.round(H * 0.11)), x = c.getContext('2d'); x.fillStyle = '#f3ecd8'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, m, m);
+  x.strokeStyle = '#c89a3c'; x.lineWidth = Math.max(2, H * 0.005); x.strokeRect(m, m, W, H); x.fillStyle = '#14414c'; x.textBaseline = 'middle'; x.font = `800 ${Math.round(H * 0.06)}px "Big Shoulders Display", "Arial Narrow", sans-serif`; x.fillText(trad('A lenda da Xacia do Cabe'), m, H + m * 2 + H * 0.05);
+  x.textAlign = 'right'; x.font = `600 ${Math.round(H * 0.038)}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.fillText('Monforte de Lemos', W + m, H + m * 2 + H * 0.05); return c;
+}

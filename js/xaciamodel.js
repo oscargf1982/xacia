@@ -3,10 +3,10 @@
    A lenda da Xacia do Cabe · A Xacia do Cabe en 3D, versión 2 (modelos do autor)
    models/xacia_terra.gltf.json (Idle, Walk, Run, Jump, Attack) en terra e
    models/xacia_auga.gltf.json (Idle, SwimIdle, Swim, Attack) no río. Y arriba, +Z adiante.
-   Balancearse, trepar, planear, caer, a cola, aterrar, saudar... non teñen clip: esas poses fanse por código
+   Trepar, planear, caer, a cola, aterrar, saudar... non teñen clip: esas poses fanse por código
    por riba do clip de repouso, e todo cambio de movemento pasa por xamFunde para que non haxa saltos.
    ========================================================== */
-const XAM = { forms: {}, loading: false, ok: false, cur: null, root: null, shadow: null, tilt: 0, pitch: 0, hand: new THREE.Vector3(), atk: 0, wantAtk: false, ph: 0, roll: 0, baixa: 0, pose: null, festaT: 0, malT: 0, opa: 1, yawA: 0, spA: 0, onda: 0 };
+const XAM = { forms: {}, loading: false, ok: false, cur: null, root: null, shadow: null, tilt: 0, pitch: 0, atk: 0, wantAtk: false, ph: 0, roll: 0, baixa: 0, pose: null, festaT: 0, malT: 0, opa: 1, yawA: 0, spA: 0, onda: 0 };
 
 function xamLoad() {
   if (XAM.loading || typeof THREE.GLTFLoader !== 'function') return;
@@ -109,7 +109,7 @@ function updateXaciaModel(dt) {
   dt = Math.min(0.05, dt || 0);
   const p = G.player.ped, st = XA.st, T = XA.t, O = XA.off || { x: 0, y: 0, z: 0 }, sp = Math.hypot(XA.vx, XA.vz), sua = k => 1 - Math.exp(-dt * k);
   XAM.festaT = Math.max(0, XAM.festaT - dt); XAM.malT = Math.max(0, XAM.malT - dt); XAM.onda += dt;
-  const merg = st === 'dive', gy = xaFloor(p.x, p.z, p.y), water = merg || (st === 'ground' && xaAuga(p.x, p.z, p.y));
+  const salta = st === 'onda' || (st === 'air' && XA.salto && !XA.glide), merg = st === 'dive' || salta, gy = xaFloor(p.x, p.z, p.y), water = merg || (st === 'ground' && xaAuga(p.x, p.z, p.y));
   const F = XAM.forms[water ? 'auga' : 'terra'];
   if (XAM.cur !== F) { if (XAM.cur) { XAM.cur.sc.visible = false; XAM.cur.mixer.stopAllAction(); XAM.cur.now = null; } F.sc.visible = true; F.ft = 1; F.chave = null; XAM.cur = F; }
   if (XAM.wantAtk) { XAM.wantAtk = false; XAM.atk = 1.05; F.now = null; }
@@ -122,7 +122,6 @@ function updateXaciaModel(dt) {
   else if (XAM.atk) clip = 'Attack';
   else if (XAM.malT > 0) pose = XAM_POSES.mal(Math.sin(T * 30) * 0.2);
   else if (st === 'wall') { XAM.ph += dt * (Math.abs(XA.vy) * 1.6 + sp * 2); pose = XAM_POSES.trepa(Math.sin(XAM.ph)); }
-  else if (st === 'swing') { const w = XA.sw ? clamp(XA.sw.om * 0.4, -0.7, 0.7) : 0; pose = [[0.8, -0.45, -0.3], [0.6, -0.6, 0.2], null, null, [0.06, -1, -w + 0.2], [0, -1, -w - 0.3], [-0.06, -1, -w - 0.1], [0, -1, -w - 0.35]]; }
   else if (glide) pose = XAM_POSES.planea(Math.sin(T * 5) * 0.12);
   else if (cola) { pose = XAM_POSES.cola(Math.sin(XA.colaT * 14) * 0.18); }
   else if (st === 'air') { if (XA.vy > 1.5 && XA.airT < 0.6) clip = 'Jump', vel = 1.2; else pose = XAM_POSES.cae(Math.sin(T * 9) * 0.1); }
@@ -134,7 +133,7 @@ function updateXaciaModel(dt) {
 
   // inclinación do corpo: planear, balancearse, mergullarse; ao correr, tómbase nas curvas e bótase adiante ao arrincar
   const k1 = Math.max(dt, 1e-3), xiro = dt ? clamp(angDiff(XAM.yawA, p.yaw) / k1, -6, 6) : 0, ac = dt ? clamp((sp - XAM.spA) / k1, -40, 40) : 0; XAM.yawA = p.yaw; XAM.spA = sp;
-  const wantPitch = merg ? clamp(-XA.vy * 0.13, -0.9, 0.9) * (0.4 + Math.min(1, sp / 6) * 0.6) : water ? 0 : glide ? 1.15 : cola && st === 'air' ? 0.95 : st === 'swing' && XA.sw ? clamp(-XA.sw.th * 0.55, -0.6, 0.6) : st === 'ground' ? clamp(ac * 0.008 + sp * 0.008, -0.2, 0.26) : 0;
+  const wantPitch = merg ? clamp(-XA.vy * 0.13, -0.9, 0.9) * (0.4 + Math.min(1, sp / 6) * 0.6) : water ? 0 : glide ? 1.15 : cola && st === 'air' ? 0.95 : st === 'ground' ? clamp(ac * 0.008 + sp * 0.008, -0.2, 0.26) : 0;
   const wantRoll = st === 'ground' || glide || merg ? clamp(-xiro * Math.min(sp, 12) * (glide ? 0.03 : 0.011), -0.5, 0.5) : 0;
   XAM.pitch = lerp(XAM.pitch, wantPitch, sua(9)); XAM.roll = lerp(XAM.roll, wantRoll, sua(7));
   _qa.setFromAxisAngle(_va.set(0, 1, 0), p.yaw); _qb.setFromAxisAngle(_va.set(1, 0, 0), XAM.pitch); XAM.root.quaternion.copy(_qa).multiply(_qb).multiply(_qb.setFromAxisAngle(_va.set(0, 0, 1), XAM.roll));
@@ -150,21 +149,11 @@ function updateXaciaModel(dt) {
   xamPlay(F, clip, vel); F.mixer.update(dt);
   for (const n in F.bones) F.limpa[n].copy(F.bones[n].quaternion); if (F.bones.Hips) (F.limpaH || (F.limpaH = new THREE.Vector3())).copy(F.bones.Hips.position);
   XAM.root.updateMatrixWorld(true);
-  if (pose) {
-    const side = xamLimbs(F, pose, forza), A = XA.anchor, u = F.bones['UpperArm' + side];
-    if (st === 'swing' && A && u) {      // o brazo dereito vai ao agarre
-      u.getWorldPosition(_va); XAM.root.getWorldQuaternion(_qr).invert();
-      const d = new THREE.Vector3(A.x - _va.x, A.y - _va.y, A.z - _va.z).normalize().applyQuaternion(_qr);
-      xamAim(F, 'UpperArm' + side, 'Forearm' + side, d.x, d.y, d.z, 1); xamAim(F, 'Forearm' + side, 'Hand' + side, d.x, d.y, d.z, 1);
-    }
-  }
+  if (pose) xamLimbs(F, pose, forza);
   if (XAM.baixa > 0.02) xamLimbs(F, XAM_POSES.agacha(), Math.min(1, XAM.baixa));
   xamFunde(F, chave, dt); XAM.root.updateMatrixWorld(true);
-  // man dereita (de onde sae a corda)
-  const hl = F.bones.HandL, hr = F.bones.HandR;
-  if (hl && hr) { hl.getWorldPosition(_va); hr.getWorldPosition(_vb); const rx = -Math.cos(p.yaw), rz = Math.sin(p.yaw); XAM.hand.copy((_va.x - _vb.x) * rx + (_va.z - _vb.z) * rz > 0 ? _va : _vb); }
   xamOpacidade(clamp((CAM.preto - 0.7) / 0.9, 0, 1)); XAM.root.visible = XAM.opa > 0.05;
-  XAM.shadow.visible = !water;
+  XAM.shadow.visible = !water || salta;
   XAM.shadow.position.set(p.x + O.x, gy + 0.03, p.z + O.z);
   const hgt = Math.max(0, p.y - gy); XAM.shadow.material.opacity = 0.32 * Math.max(0.15, 1 - hgt / 12); XAM.shadow.scale.set(1 + hgt * 0.03, 1, 0.7 + hgt * 0.02);
 }

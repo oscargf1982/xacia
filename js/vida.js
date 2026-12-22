@@ -79,14 +79,14 @@ function vPombas(dt, me, v) {
   const P = VIDA.pomba; let pr = null, d = 95; for (const q of VIDA.prazas) { const e = Math.hypot(q.x - me.x, q.z - me.z); if (e < d) { d = e; pr = q; } }
   const activa = pr && G.night < 0.7 && TEMPO.chu < 0.5; P.b.m.visible = !!activa; if (!activa) { P.pr = null; return; }
   if (P.pr !== pr) { P.pr = pr; for (const p of P.L) { let k = 0; do { p.x = pr.x + vRnd(-9, 9); p.z = pr.z + vRnd(-9, 9); } while (++k < 14 && (!vLibre(p.x, p.z, groundH(p.x, p.z)) || inRoad(p.x, p.z, 0.5) || Math.hypot(p.x - me.x, p.z - me.z) < 5)); p.y = groundH(p.x, p.z); p.st = 'chan'; } }
-  let susto = 0;
+  let susto = 0; P.sus = Math.max(0, (P.sus || 0) - dt * 1.2);
   P.L.forEach((p, i) => {
     const dx = p.x - me.x, dz = p.z - me.z, l = Math.hypot(dx, dz); p.f += dt; p.t -= dt;
     if (p.st === 'chan') {
       if (l < 1.6 + v * 0.55 && Math.abs(me.y - p.y) < 4 && v > 1.2) {   // marcha voando cara a outro punto da praza
         let k = 0, tx, tz; do { const a = Math.atan2(dx, dz) + vRnd(-1.1, 1.1), r = vRnd(9, 19); tx = p.x + Math.sin(a) * r; tz = p.z + Math.cos(a) * r; } while (++k < 10 && (!vLibre(tx, tz, groundH(tx, tz)) || riverDist(tx, tz) < RIVER_HW || Math.hypot(tx - P.pr.x, tz - P.pr.z) > 26));
         if (k >= 10) { tx = P.pr.x + vRnd(-4, 4); tz = P.pr.z + vRnd(-4, 4); }
-        Object.assign(p, { st: 'voa', x0: p.x, y0: p.y, z0: p.z, tx, tz, ty: groundH(tx, tz), u: 0, dur: vRnd(2.2, 3.4), alt: vRnd(5, 9) }); susto++; return;
+        Object.assign(p, { st: 'voa', x0: p.x, y0: p.y, z0: p.z, tx, tz, ty: groundH(tx, tz), u: 0, dur: vRnd(2.2, 3.4), alt: vRnd(5, 9) }); susto++; P.sus = Math.min(8, (P.sus || 0) + 1); if (P.sus > 3) segCriatura('pomba'); return;
       }
       if (p.t < 0) { p.t = vRnd(0.6, 2.6); p.anda = Math.random() < 0.55; p.yaw += vRnd(-1.4, 1.4); if (Math.hypot(p.x - P.pr.x, p.z - P.pr.z) > 11) p.yaw = Math.atan2(P.pr.x - p.x, P.pr.z - p.z) + vRnd(-0.5, 0.5); }
       let ang = 0; if (p.anda) { const nx = p.x + Math.sin(p.yaw) * dt * 0.55, nz = p.z + Math.cos(p.yaw) * dt * 0.55; if (vLibre(nx, nz, p.y)) { p.x = nx; p.z = nz; p.y = groundH(nx, nz); } else p.yaw += 2; } else ang = Math.max(0, Math.sin(p.f * 7)) * 0.55;   // peteira no chan
@@ -111,6 +111,7 @@ function vPatos(dt, me, v) {
     if (p.novo || F.novo) { p.x = tx; p.z = tz; p.y = XA_AUGA; p.vx = p.vz = 0; p.st = 'boia'; p.novo = false; p.yaw = Math.atan2(q.tx * F.dir, q.tz * F.dir); }
     const dx = p.x - me.x, dz = p.z - me.z, l = Math.hypot(dx, dz) || 1, dy = Math.abs(me.y - p.y);
     if (p.st === 'boia') {
+      if (l < 3 && dy < 1.5 && v < 4 && XA.agua) segCriatura('pato');
       if (!p.cria && l < 2 + v * 0.35 && dy < 5 && v > 4.5) {   // sobresalto: voo curto a ras de auga
         const sg = Math.sign(dx * q.tx + dz * q.tz) || 1, r = rioPunto(clamp(rioS(p.x, p.z) + sg * vRnd(13, 22), 2, fin - 2)), k = vRnd(-0.5, 0.5) * (r.w - 5); let X = r.x - r.tz * k, Z = r.z + r.tx * k; if (!auga(X, Z)) { X = F.x; Z = F.z; }
         Object.assign(p, { st: 'voa', x0: p.x, z0: p.z, tx: X, tz: Z, u: 0, dur: vRnd(1.9, 2.6) }); F.medo = 6; if (!(VIDA.cT > G.t)) { VIDA.cT = G.t + 0.7; vVoz('cua', p, 1); } xaSplash({ x: p.x, z: p.z }, 4); return;
@@ -153,7 +154,7 @@ function vGatos(dt, me, v) {
     if (l < 7 && v > 5 && alto < 2.5) { p.st = 'foxe'; p.t = vRnd(1.2, 2); if (!p.asust) { p.asust = 1; vVoz('miau', p, 0.8); } }
     else if (p.st !== 'foxe' && l < 6.5 && v < 2.6 && alto < 1.2 && TEMPO.chu < 0.6) { p.st = 'segue'; p.t = 1; }
     if (p.st === 'foxe') { obx = Math.atan2(dx, dz); vel = 6.2; if (p.t < 0) { p.st = 'senta'; p.t = vRnd(2, 5); p.asust = 0; } }
-    else if (p.st === 'segue') { obx = Math.atan2(-dx, -dz); vel = l > 1.15 ? Math.min(1.7, l * 0.7) : 0; if (vel === 0) { p.mel += dt; if (p.mel > 1.4 && !(p.mt > G.t)) { p.mt = G.t + vRnd(6, 11); vVoz(p.voz = Math.random() < 0.5 ? 'ronron' : 'miau', p, 0.8); } } if (p.t < 0) p.st = 'senta'; }
+    else if (p.st === 'segue') { obx = Math.atan2(-dx, -dz); vel = l > 1.15 ? Math.min(1.7, l * 0.7) : 0; if (vel === 0) { p.mel += dt; if (p.mel > 1.4 && !(p.mt > G.t)) { p.mt = G.t + vRnd(6, 11); segCriatura('gato'); vVoz(p.voz = Math.random() < 0.5 ? 'ronron' : 'miau', p, 0.8); } } if (p.t < 0) p.st = 'senta'; }
     else if (p.t < 0) { p.anda = !p.anda; p.t = p.anda ? vRnd(1.5, 4) : vRnd(3, 9); p.rumbo = vRnd(0, 6.28); }
     if (p.st === 'senta' && p.anda) { obx = p.rumbo; vel = 0.8; }
     if (obx !== null) p.yaw += angDiff(p.yaw, obx) * Math.min(1, dt * (p.st === 'foxe' ? 12 : 4));
@@ -175,25 +176,28 @@ function vInsectos(dt, me) {
   }); P.b.listo(); }
   if (noite) { const o = W.o; o.quaternion.copy(camera.quaternion); W.L.forEach((p, i) => {
     p.f += dt; const l = Math.hypot(p.x - me.x, p.z - me.z); if (l > 27 && !novo(p, 3, 25)) { o.position.set(0, -90, 0); o.scale.setScalar(0.001); o.updateMatrix(); W.m.setMatrixAt(i, o.matrix); return; }
-    p.x += Math.sin(p.f * 0.7 + i) * dt * 0.35; p.z += Math.cos(p.f * 0.6 + i * 2) * dt * 0.35; const luz = Math.max(0, Math.sin(p.f * 1.7 + i)) ** 2; o.position.set(p.x, groundH(p.x, p.z) + p.h + Math.sin(p.f * 0.9) * 0.3, p.z); o.scale.setScalar(0.25 + luz * 1.5); o.updateMatrix(); W.m.setMatrixAt(i, o.matrix);
+    p.x += Math.sin(p.f * 0.7 + i) * dt * 0.35; p.z += Math.cos(p.f * 0.6 + i * 2) * dt * 0.35; if (l < 1.8) segCriatura('vaga'); const luz = Math.max(0, Math.sin(p.f * 1.7 + i)) ** 2; o.position.set(p.x, groundH(p.x, p.z) + p.h + Math.sin(p.f * 0.9) * 0.3, p.z); o.scale.setScalar(0.25 + luz * 1.5); o.updateMatrix(); W.m.setMatrixAt(i, o.matrix);
   }); W.m.instanceMatrix.needsUpdate = true; }
 }
 /* pingotas: saen do río cando pasa a Xacia, bríncanlle arredor e volven á auga */
 function vPingotas(dt, me, v) {
-  const P = VIDA.ping, rd = riverDist(me.x, me.z), preto = rd < RIVER_HW + 22 && XA.st !== 'dive'; if (preto) VIDA.pT = G.t + 1.2; P.b.m.visible = VIDA.pT > G.t || P.vivas; if (!P.b.m.visible) return;
+  const P = VIDA.ping, rd = riverDist(me.x, me.z), sempre = segPremio('bic'), preto = (rd < RIVER_HW + 22 || sempre) && XA.st !== 'dive'; if (preto) VIDA.pT = G.t + 1.2; P.b.m.visible = VIDA.pT > G.t || P.vivas; if (!P.b.m.visible) return;
   VIDA.pm.emissiveIntensity = lerp(0.25, 1.25, G.night); let vivas = false; const r = { ...riverNear(me.x, me.z) };
   P.L.forEach((p, i) => {
     p.f += dt; p.t -= dt;
     if (p.st === 'agocha') {
       p.s = 0; if (!preto || p.t > 0 || Math.abs(me.y - groundH(me.x, me.z)) > 5) { P.b.pon(i, 0, -90, 0, 0, 0.001); return; }
+      if (sempre && rd > RIVER_HW + 15) { const a = vRnd(0, 6.28), x = me.x + Math.sin(a) * 2.4, z = me.z + Math.cos(a) * 2.4, y = groundH(x, z); p.t = 0.6; if (!vLibre(x, z, y)) { P.b.pon(i, 0, -90, 0, 0, 0.001); return; } Object.assign(p, { x, z, y, st: 'segue', t: vRnd(30, 60), vy: 4, s: 0.05 }); }   // amigas: brotan do chan ao teu lado
+      else {
       const ex = me.x - r.px, ez = me.z - r.pz, l = Math.hypot(ex, ez) || 1, t = vRnd(-6, 6), b = r.hw - 0.6, x = r.px + ex / l * b - ez / l * t, z = r.pz + ez / l * b + ex / l * t; p.t = vRnd(0.3, 1.2); if (riverDist(x, z) > RIVER_HW + 1 || bridgeAt(x, z)) { P.b.pon(i, 0, -90, 0, 0, 0.001); return; }
       Object.assign(p, { x, z, y: XA_AUGA - 0.2, st: 'segue', t: vRnd(14, 26), vy: 5, s: 0.2 }); xaSplash({ x, z }, 3); if (!(VIDA.gT > G.t)) { VIDA.gT = G.t + 0.8; vVoz('pinga', p, 0.8); }
+      }
     }
     vivas = true; p.s = Math.min(1, p.s + dt * 2.5);
-    let tx, tz; if (p.st === 'segue') { const R0 = 1.7 + (i % 3) * 0.55, a = p.a + G.t * 0.35; tx = me.x + Math.sin(a) * R0; tz = me.z + Math.cos(a) * R0; if (p.t < 0 || rd > RIVER_HW + 26 || !preto || Math.hypot(p.x - me.x, p.z - me.z) > 16) p.st = 'volve'; }
+    let tx, tz; if (p.st === 'segue') { const R0 = 1.7 + (i % 3) * 0.55, a = p.a + G.t * 0.35; tx = me.x + Math.sin(a) * R0; tz = me.z + Math.cos(a) * R0; if ((p.t < 0 && !sempre) || (rd > RIVER_HW + 26 && !sempre) || !preto || Math.hypot(p.x - me.x, p.z - me.z) > 16) { p.st = 'volve'; if (sempre && rd > RIVER_HW + 15) { p.st = 'agocha'; p.t = vRnd(0.2, 1); } } }
     else { const q = riverNear(p.x, p.z); tx = q.px; tz = q.pz; if (riverDist(p.x, p.z) < RIVER_HW - 1.5 && p.y <= XA_AUGA + 0.05) { p.st = 'agocha'; p.t = vRnd(5, 12); xaSplash({ x: p.x, z: p.z }, 2); return; } p.lim = (p.lim || 0) + dt; if (p.lim > 12) { p.lim = 0; p.st = 'agocha'; p.t = 6; return; } }
     const chan = riverDist(p.x, p.z) < RIVER_HW - 1 ? XA_AUGA : groundH(p.x, p.z), dx = tx - p.x, dz = tz - p.z, l = Math.hypot(dx, dz), noChan = p.y <= chan + 0.01;
-    if (noChan) { p.y = chan; p.apl = lerp(p.apl || 0, 0, Math.min(1, dt * 12)); p.pau = (p.pau || 0) - dt; const festa = XA.colaT > 0.3 && l < 6; if (p.pau < 0 || festa) { const w = Math.min(1, l / 2.4); p.vy = festa ? 6.5 : 2.4 + w * 1.9; const tv = p.vy / 9; p.hx = dx / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.hz = dz / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.pau = l > 2.5 ? 0.04 : vRnd(0.15, 0.7); } else { p.vy = 0; p.hx = p.hz = 0; } }
+    if (noChan) { p.y = chan; p.apl = lerp(p.apl || 0, 0, Math.min(1, dt * 12)); p.pau = (p.pau || 0) - dt; const festa = XA.colaT > 0.3 && l < 6; if (p.pau < 0 || festa) { const w = Math.min(1, l / 2.4); if (festa) segCriatura('pinga'); p.vy = festa ? 6.5 : 2.4 + w * 1.9; const tv = p.vy / 9; p.hx = dx / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.hz = dz / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.pau = l > 2.5 ? 0.04 : vRnd(0.15, 0.7); } else { p.vy = 0; p.hx = p.hz = 0; } }
     p.vy -= 18 * dt; const nx = p.x + (p.hx || 0) * dt, nz = p.z + (p.hz || 0) * dt; if (vLibre(nx, nz, p.y)) { p.x = nx; p.z = nz; } p.y += p.vy * dt; const c2 = riverDist(p.x, p.z) < RIVER_HW - 1 ? XA_AUGA : groundH(p.x, p.z); if (p.y < c2) { if (p.vy < -2) p.apl = 1; p.y = c2; p.vy = 0; }
     p.yaw += angDiff(p.yaw, l > 2.5 ? Math.atan2(dx, dz) : Math.atan2(me.x - p.x, me.z - p.z)) * Math.min(1, dt * 7);
     const e = clamp(1 + p.vy * 0.05 - (p.apl || 0) * 0.3, 0.65, 1.3) * (1 + Math.sin(p.f * 4) * 0.025), o = P.b.o; o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.yaw, 0); o.scale.set(p.s / Math.sqrt(e), p.s * e, p.s / Math.sqrt(e)); o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix);

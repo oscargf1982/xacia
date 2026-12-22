@@ -27,7 +27,7 @@ function updateViaxe(dt) {
   const C = G.cine; C.t += dt; const p = G.player.ped;
   if (!C.feito && C.t > 0.7) {
     C.feito = true;
-    Object.assign(XA, { st: 'ground', vx: 0, vy: 0, vz: 0, anchor: null, vanchor: null, wall: null, sw: null, glide: false, off: null }); xaDrawRope(p);
+    Object.assign(XA, { st: 'ground', vx: 0, vy: 0, vz: 0, onda: null, wall: null, salto: false, glide: false, off: null }); xaDrawOnda(p);
     p.x = C.d.x; p.z = C.d.z; p.y = xaFloor(p.x, p.z, groundH(p.x, p.z)); p.yaw = C.d.yaw || 0; p.speed = 0;
     camYaw = p.yaw + Math.PI; camPitch = 0.22; camIdle = 0; camera._init = 0; if (G.waypoint) setWaypoint(null);
   }

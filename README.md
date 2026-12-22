@@ -1,6 +1,6 @@
 # A lenda da Xacia do Cabe
 
-Videojuego 3D de aventura en Monforte de Lemos. Una xacia sale de la poza de la Ponte Vella y recorre la villa balanceándose con cuerdas de agua, trepando, planeando y nadando para reunir los tres anacos de su cuncha. Historia en siete capítulos: «A Cuncha do Pacto».
+Videojuego 3D de aventura en Monforte de Lemos. Una xacia sale de la poza de la Ponte Vella y recorre la villa cabalgando olas que ella misma llama, trepando, planeando y nadando para reunir los tres anacos de su cuncha. Historia en siete capítulos: «A Cuncha do Pacto».
 
 El juego está en gallego y en castellano: se cambia en el menú, también en pausa, y recuerda el último idioma. Para enlazar directamente una versión, añade `?lang=es` o `?lang=gl` a la dirección. Funciona en ordenador y en móvil, y se puede instalar como aplicación.
 
@@ -18,13 +18,15 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 |---|---|---|
 | Moverse | WASD o flechas | palanca izquierda |
 | Correr | Mayús | siempre |
-| Saltar; en el aire, cuerda de agua | Espacio | botón AUGA |
+| Saltar | Espacio | botón AUGA |
+| Ola: en el aire, pulsar y mantener; soltar para salir lanzada | Espacio | botón AUGA |
 | Planear | mantener Espacio al caer | mantener AUGA al caer |
-| Golpe de cola (en el aire, un impulso) | E | botón COLA |
+| Golpe de cola: impulso hacia arriba y hacia donde vayas | E | botón COLA |
 | Bucear · subir | E mantenida · Espacio | COLA mantenida · AUGA |
 | Girar la cámara | ratón | arrastrar el dedo |
 | Distancia de la cámara | C o rueda | botón de cámara |
 | Mapa · viaje rápido | M · Y | botón ⌖ |
+| Descubrimientos | B o desde la pausa | desde la pausa |
 | Modo foto | V o desde la pausa | desde la pausa |
 | Pausa | Esc | botón superior |
 
@@ -42,11 +44,13 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Capítulos y diálogos**: `js/xaciahistoria.js`.
 - **Textos en castellano**: `js/idioma.js`. Cada línea empareja la frase gallega con su traducción. Si cambias una frase en gallego, cambia también ahí la clave; si falta, el juego muestra el texto en gallego.
 - **Nombres de los negocios**: `js/comercios.js`. Son inventados. Los rótulos pintados, las calles y las plazas salen en gallego en los dos idiomas.
+- **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
+- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
 
 Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
@@ -56,6 +60,22 @@ Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara, `xaciacabe_tempo` tiempo atmosférico y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Olas en lugar de cuerda
+
+- La cuerda de agua desaparece. En el aire, mantener el botón de salto llama una ola que lleva a la Xacia en arco hacia delante y hacia arriba, sin engancharse a nada.
+- Al soltar conserva la inercia. Soltar cerca de la cresta da más impulso, y encadenar olas sin tocar el suelo aumenta la velocidad.
+- Si la ola choca con una fachada, la lanza pared arriba.
+- Mientras va en la ola o salta desde ella tiene cola de xacia.
+- El golpe de cola impulsa también hacia arriba, en el suelo y en el aire.
+
+### Diciembre de 2026 · Descubrimientos y secretos
+
+- 27 descubrimientos en cinco colecciones: recuerdos en el fondo del río, objetos perdidos, escamas en los tejados, inscripciones en losas de piedra y criaturas que se hacen amigas. Son inventados para el juego, no historia real.
+- Un aviso discreto indica la distancia cuando hay algo cerca, y si queda más arriba o más abajo.
+- Cuaderno del Cabe, con lo encontrado, una pista de lo que falta y los tres fragmentos de la concha.
+- Completar una colección da una recompensa: ver más lejos bajo el agua, marco de postal en el modo foto, olas doradas, doble impulso de cola en el aire o pingotas que te acompañan por toda la villa.
+- Lo encontrado se conserva al empezar una partida nueva. La historia no depende de ello.
 
 ### Diciembre de 2026 · Mundo y ambientación
 
@@ -69,7 +89,7 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 ### Diciembre de 2026 · Movimiento, cámara y río
 
 - Movimiento con inercia, salto más o menos alto según se mantenga el botón, margen para saltar al borde de un tejado y golpe de cola. Se comporta igual en equipos rápidos y lentos.
-- La Xacia ya no atraviesa edificios ni da un tirón al engancharse a la cuerda.
+- La Xacia ya no atraviesa edificios ni da tirones al moverse.
 - La cámara no entra en los edificios, busca otro ángulo en sitios estrechos y tiene tres distancias.
 - Buceo en el Cabe, con fondo, rocas, plantas y peces. Se pasa por debajo de todos los puentes, también por los arcos de la Ponte Vella.
 - Cambios de postura suaves y poses nuevas de celebración, golpe y aterrizaje.
@@ -77,13 +97,17 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 - Ayuda de controles al empezar la historia, volumen y velocidad de la cámara.
 - Cerrar un diálogo ya no provoca un salto.
 
+### Diciembre de 2026 · Fachadas de la Rúa do Cardeal
+
+- Números 38, 40 y 44 rehechos a partir de fotos: casa de piedra con pilastras, frontones y balcón de balaústres (óptica, librería, tienda de hierbas y portal), casa de granito del fotógrafo con balcones de forja, y el edificio alto del banco. Rótulos inventados.
+
 ### Pendiente
 
 - Comprobar en móviles reales la fluidez, el sonido y los controles táctiles. Hasta ahora se ha probado en un navegador automático sin tarjeta gráfica.
 - En callejones muy estrechos la cámara todavía se acerca mucho a la Xacia.
 - La partida guarda el capítulo, no el lugar exacto.
 - La Xacia no puede entrar en los edificios, así que no hay sonido de interiores.
-- Próximas fases: objetos para descubrir, presentación de la historia, música y optimización.
+- Próximas fases: presentación de la historia, música y optimización.
 
 ## Relieve en el móvil
 
