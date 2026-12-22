@@ -46,15 +46,25 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
+- **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
 
 Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 
 ## Guardado
 
-La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
+La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara, `xaciacabe_tempo` tiempo atmosférico y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Mundo y ambientación
+
+- Tiempo despejado, nublado, con lluvia o con niebla. Cambia solo o se fija en el menú. La lluvia salpica el suelo y el río, y las losas tardan en secarse.
+- Palomas en las plazas, patos con sus crías, golondrinas de día, murciélagos y luciérnagas de noche, gatos y mariposas. Huyen o se acercan según cómo se mueva la Xacia.
+- Pingotas: gotas de agua vivas, inventadas para el juego, que salen del Cabe y la acompañan un rato.
+- Árboles con hojas que se mueven con el viento, hierba y flores que se apartan al pasar (calidad media y alta) y chimeneas en los tejados.
+- Sonido ambiental distinto en calles, zonas verdes, tejados y orilla, y voces de los animales.
+- El viaje rápido a la estación llega frente a su fachada. El hostal vecino ya tiene ventanas en sus cuatro lados.
 
 ### Diciembre de 2026 · Movimiento, cámara y río
 
@@ -72,7 +82,8 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 - Comprobar en móviles reales la fluidez, el sonido y los controles táctiles. Hasta ahora se ha probado en un navegador automático sin tarjeta gráfica.
 - En callejones muy estrechos la cámara todavía se acerca mucho a la Xacia.
 - La partida guarda el capítulo, no el lugar exacto.
-- Próximas fases: detalle y vida en la villa, tiempo atmosférico, objetos para descubrir, presentación de la historia, música y optimización.
+- La Xacia no puede entrar en los edificios, así que no hay sonido de interiores.
+- Próximas fases: objetos para descubrir, presentación de la historia, música y optimización.
 
 ## Relieve en el móvil
 

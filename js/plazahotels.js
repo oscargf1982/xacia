@@ -73,6 +73,8 @@ function buildPlazaHotels(B, scene) {
       const att = boxGeo(dx - 5, 2.6, dz - 5); xform(att, cx - 1.5, y0 + b.H + 1.5, cz + 1.5); LB.vcol.add(colorize(att, '#f2efe8'));
       phFacadeMesh(g, hostalFacade(dz, b.H, true), dz, b.H, b.x1 + 0.02, y0 + b.H / 2, cz, Math.PI / 2);
       phFacadeMesh(g, hostalFacade(dx, b.H, false), dx, b.H, cx, y0 + b.H / 2, b.z0 - 0.02, Math.PI);
+      phFacadeMesh(g, hostalFacade(dx, b.H, false), dx, b.H, cx, y0 + b.H / 2, b.z1 + 0.02, 0);
+      phFacadeMesh(g, hostalFacade(dz, b.H, false), dz, b.H, b.x0 - 0.02, y0 + b.H / 2, cz, -Math.PI / 2);
       // esquina redondeada acristalada con bandas rosas
       const cx2 = b.x1 - 0.6, cz2 = b.z0 + 0.6, R = 3.4;
       const gt = (() => { const c = cnv(512, 128), x = c.getContext('2d'); x.fillStyle = '#f4f2ee'; x.fillRect(0, 0, 512, 128); for (let i = 0; i < 8; i++) { const gg = x.createLinearGradient(0, 10, 0, 90); gg.addColorStop(0, '#6f8698'); gg.addColorStop(1, '#2c3a46'); x.fillStyle = gg; x.fillRect(i * 64 + 4, 10, 56, 78); x.fillStyle = '#2f5fb8'; x.fillRect(i * 64 + 4, 92, 56, 22); } return toTex(c); })();

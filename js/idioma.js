@@ -24,7 +24,7 @@ const CASTELAN = {
   'Abre esta páxina en Chrome, toca o menú ⋮ e escolle «Instalar aplicación» ou «Engadir á pantalla de inicio». Se xa a instalaches, ábrea dende a súa icona.':
     'Abre esta página en Chrome, toca el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si ya la instalaste, ábrela desde su icono.',
   'Tempo': 'Tiempo', 'Calidade': 'Calidad', 'Mañá · 10:00': 'Mañana · 10:00', 'Solpor · 18:36': 'Atardecer · 18:36', 'Noite · 22:30': 'Noche · 22:30',
-  'Claro': 'Despejado', 'Chuvia galega': 'Lluvia gallega', 'Baixa': 'Baja',
+  'Claro': 'Despejado', 'Cambia só': 'Cambia solo', 'Nubrado': 'Nublado', 'Néboa': 'Niebla', 'Escampa': 'Escampa', 'Anúbrase': 'Se nubla', 'Empeza a chover': 'Empieza a llover', 'Baixa a néboa do Cabe': 'Baja la niebla del Cabe', 'Chuvia galega': 'Lluvia gallega', 'Baixa': 'Baja',
   'A calidade aplícase ao recargar a páxina.': 'La calidad se aplica al recargar la página.',
   'Moverse · trepar polas fachadas': 'Moverse · trepar por las fachadas', 'Espazo': 'Espacio', 'Rato': 'Ratón',
   'Saltar (mantén: máis alto e planear); outra vez no aire, corda de auga': 'Saltar (mantén: más alto y planear); otra vez en el aire, cuerda de agua',
