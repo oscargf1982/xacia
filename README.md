@@ -44,6 +44,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Capítulos y diálogos**: `js/xaciahistoria.js`.
 - **Textos en castellano**: `js/idioma.js`. Cada línea empareja la frase gallega con su traducción. Si cambias una frase en gallego, cambia también ahí la clave; si falta, el juego muestra el texto en gallego.
 - **Nombres de los negocios**: `js/comercios.js`. Son inventados. Los rótulos pintados, las calles y las plazas salen en gallego en los dos idiomas.
+- **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
@@ -95,6 +96,10 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 - Modo foto con encuadre, zoom, tres poses y descarga de la imagen.
 - Ayuda de controles al empezar la historia, volumen y velocidad de la cámara.
 - Cerrar un diálogo ya no provoca un salto.
+
+### Diciembre de 2026 · Fachadas de la Rúa do Cardeal
+
+- Números 38, 40 y 44 rehechos a partir de fotos: casa de piedra con pilastras, frontones y balcón de balaústres (óptica, librería, tienda de hierbas y portal), casa de granito del fotógrafo con balcones de forja, y el edificio alto del banco. Rótulos inventados.
 
 ### Pendiente
 
