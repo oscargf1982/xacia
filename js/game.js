@@ -169,7 +169,7 @@ function updateSky(dt, focus) {
   const wet = TEMPO.mollado; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
   // mapa de contorno (reflexos) cada certo tempo
   envTimer -= dt;
-  if (envTimer <= 0 && (Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08) || Math.abs(rain + neb - TEMPO.cambio) > 0.35)) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
+  if (envTimer <= 0 && (Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08) || (!appMode() && Math.abs(rain + neb - TEMPO.cambio) > 0.35))) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
     envTimer = 2.5; lastEnvHour = h; TEMPO.cambio = rain + neb;
     const nt = pmrem.fromScene(skyScene, 0.02); if (envVello) envVello.dispose(); envVello = envRT; envRT = nt;   // o anterior aínda pode estar en uso na GPU: libérase na seguinte volta
     scene.environment = nt.texture;

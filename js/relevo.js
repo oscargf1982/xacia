@@ -83,16 +83,17 @@ function relevoCheck() {
   RELEVO.U = { relTex: { value: tex }, relO: { value: new THREE.Vector2(D.x0, D.z0) }, relStep: { value: D.step }, relN: { value: new THREE.Vector2(D.nx, D.nz) } };
   // hai GPUs (sobre todo de móbil) que non len texturas no sombreador de vértices ou o fan con pouca precisión:
   // compróbase cunha proba diminuta; se falla, o xogo segue co terreo de sempre (sen relevo) en vez de verse negro
-  let ok = relevoGPUtest(); try { if (localStorage.getItem('lemosRelevo') === 'off' || /relevo=off/.test(location.search)) ok = false; } catch (e) { }
-  RELEVO.gpu = ok; if (!ok) { console.warn('relevo desactivado', JSON.stringify(RELEVO.test || {})); if (window.__diag && (!RELEVO.test || RELEVO.test.bad)) window.__diag('Aviso: esta GPU non le ben o relevo (' + (RELEVO.test ? RELEVO.test.got.join(' ') : 'sen texturas en vértices') + '); xógase co terreo sen relevo. Toca para pechar.'); }
+  // móbil: sempre sen relevo. A proba pode saír ben e aínda así algunhas GPU len mal a textura en cadros soltos: os vértices saen
+  // disparados e tapan a pantalla en branco ou en negro. Para comparar: ?relevo=on ou ?relevo=off na ligazón
+  const pide = (/[?&]relevo=(on|off)\b/.exec(location.search) || [])[1], ok = pide !== 'off' && (pide === 'on' || !appMode()) && relevoGPUtest();
+  RELEVO.gpu = ok; if (!ok && RELEVO.test) { console.warn('relevo desactivado', JSON.stringify(RELEVO.test)); if (window.__diag && RELEVO.test.bad) window.__diag('Aviso: esta GPU non le ben o relevo (' + RELEVO.test.got.join(' ') + '); xógase co terreo sen relevo. Toca para pechar.'); }
   return ok;
 }
 function relevoInit() {
   if (typeof RELEVO_DATA === 'undefined' || RELEVO.on) return;
-  if (!relevoCheck()) return;
-  RELEVO.on = true;
+  RELEVO.on = relevoCheck();      // sen relevo séguese igual: a partición por zonas e o nivel de detalle fan falta nos dous casos
   // o chan bákease na xeometría (para ter normais boas nas costas)
-  if (G.groundMesh) {
+  if (RELEVO.on && G.groundMesh) {
     const g = G.groundMesh.geometry, p = g.attributes.position;
     const sp = 6; // o chan (malla grosa) báixase onde o relevo é cóncavo, para que a interpolación non tape rúas nin prazas
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), c = relH(x, z); let k = 0;
@@ -129,7 +130,7 @@ function relevoInit() {
       G.scene.remove(im);
     }
   }
-  if (G.scene) G.scene.traverse(o => {
+  if (RELEVO.on && G.scene) G.scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || o === G.groundMesh || !o.geometry || o.geometry.userData.relTess) return;
     o.updateMatrix(); const g2 = o.geometry.clone(); g2.applyMatrix4(o.matrix);
     const ng = relevoTess(g2, 5);
@@ -138,7 +139,7 @@ function relevoInit() {
 }
 /* xeometría chan e grande (prazas, parques, lousas): subdivídese para que siga o relevo en vez de cortalo en liña recta */
 function relevoTess(g, maxLen = 6, scale = 1) {
-  if (typeof RELEVO_DATA === 'undefined' || g.userData.noTess) return g;
+  if (typeof RELEVO_DATA === 'undefined' || !relevoCheck() || g.userData.noTess) return g;
   const P = g.attributes.position; if (!P || P.count < 3) return g;
   const a = P.array; let y0 = 1e9, y1 = -1e9, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
   for (let i = 0; i < a.length; i += 3) { const x = a[i], y = a[i + 1], z = a[i + 2]; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
@@ -239,16 +240,14 @@ gl_Position = projectionMatrix * mvPosition;`);
 const _relSaved = [];
 let _relLights = [], _relLightT = -1;
 function relevoBegin(scene, camera) {
-  if (!RELEVO.on) return;
   // sombras: se o equipo vai xusto (fotogramas de máis de 20 ms), o mapa de sombras recalcúlase un fotograma si e outro non
   if (typeof renderer !== 'undefined' && renderer.shadowMap.enabled) { const now = performance.now(), ft = now - (RELEVO.lastT || now); RELEVO.lastT = now; RELEVO.ft = lerp(RELEVO.ft || 16, ft, 0.1); RELEVO.fr = (RELEVO.fr || 0) + 1;
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = RELEVO.ft < 20 || RELEVO.fr % 2 === 0; }
   const now = performance.now();
   if (now - _relLightT > 2000) { _relLightT = now; _relLights = []; scene.traverse(o => { if (o.isPointLight || o.isSpotLight || o.isDirectionalLight) _relLights.push(o); }); }
   for (const L of RELEVO.lods) { const d = Math.hypot(L.c.x - camera.position.x, L.c.z - camera.position.z) - L.r, near = d < L.d; L.hi.visible = near; if (L.lo) L.lo.visible = !near; }
-  _relSaved.length = 0;
+  _relSaved.length = 0; RELEVO.cam = camera.position; if (!RELEVO.on) return;
   const lift = (o, dy) => { _relSaved.push(o, o.position.y); o.position.y += dy; o.updateMatrixWorld(); };
-  RELEVO.cam = camera.position;
   lift(camera, relH(camera.position.x, camera.position.z));
   const wp = new THREE.Vector3();
   for (const l of _relLights) {
