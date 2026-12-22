@@ -191,10 +191,17 @@ function outerH(x, z) {
   const h = Math.pow(d, 1.25) * 0.12 + Math.max(0, noise2(x, z)) * Math.min(d, 60) * 0.25;
   return h * sstep(10, 40, trainDist(x, z));
 }
+/* fondo do Cabe (m baixo a rúa): de 3,6 nos treitos baixos a 6,5 nas pozas; a máis fonda é a da Ponte Vella */
+const POZAS = [];   // {x, z, r, h}: énchense en computeLandmarks
+function riverBed(x, z) {
+  let h = 4.2 + 0.6 * Math.sin(x * 0.045 + z * 0.03) ;
+  for (const q of POZAS) { const d = Math.hypot(x - q.x, z - q.z); if (d < q.r) h = Math.max(h, lerp(q.h, h, sstep(q.r * 0.35, q.r, d))); }
+  return h;
+}
 function terrainH(x, z) {
   let h = Math.max(hillH(x, z), outerH(x, z));
   const dz = riverDist(x, z);
-  if (dz < RIVER_HW + 0.5) h = -3.2 * (1 - sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz)) + h * sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz);
+  if (dz < RIVER_HW + 0.5) h = -3.2 * (1 - sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz)) - (riverBed(x, z) - 3.2) * (1 - sstep(RIVER_HW - 8.5, RIVER_HW - 2.2, dz)) + h * sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz);
   return h;
 }
 /* pontes en calquera ángulo: coordenadas locais (ao longo, a través) */
@@ -353,7 +360,7 @@ function collideCircle(p, r, yLevel, out) {
   G.colGrid.query(p.x, p.z, r + 2, _q);
   let hit = false; out.x = 0; out.z = 0; out.pen = 0; out.edif = false;
   for (const o of _q) {
-    if (o.off) continue;
+    if (o.off || (G.colBaixo && o.tag === 'rail')) continue;
     if (o.h !== undefined && yLevel > o.base + o.h) continue;
     if (o.k === 'b') {
       const cx = clamp(p.x, o.x0, o.x1), cz = clamp(p.z, o.z0, o.z1);

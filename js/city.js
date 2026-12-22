@@ -191,22 +191,7 @@ function buildRoadsOSM(B) {
 }
 
 /* ---------- Río (ancho real variable) ---------- */
-function buildRiverOSM(scene) {
-  const P = [], U = [], I = [];
-  // reamostraxe cada 5 m
-  const S = [];
-  for (let i = 0; i < RIVER.length - 1; i++) { const a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 5)); for (let k = 0; k < n; k++) S.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n), lerp(RIVER_W[i], RIVER_W[i + 1], k / n)]); }
-  S.push([...RIVER[RIVER.length - 1], RIVER_W[RIVER_W.length - 1]]);
-  for (let i = 0; i < S.length; i++) {
-    const p = S[i], a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)];
-    let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
-    const w = p[2] - 1.0;
-    for (const s of [-1, 1]) { const x = p[0] - tz * w * s, z = p[1] + tx * w * s; P.push(x, -1.05, z); U.push(x / 22, z / 22); }
-    if (i) { const o = (i - 1) * 2; I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, MAT.water); m.receiveShadow = true; scene.add(m); G.water = m;
-}
+/* a lámina de auga do Cabe constrúese en js/rio.js (buildRiverOSM) */
 
 /* ---------- Áreas: parques, céspede, prazas, aparcadoiros, campos ---------- */
 function pitchTex(L, W, color = '#3f8a3a') {
