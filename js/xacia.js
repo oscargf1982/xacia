@@ -3,20 +3,18 @@
    A lenda da Xacia do Cabe · «A Xacia do Cabe»
    Unha xacia (ser de auga doce do folclore da Ribeira Sacra) sae
    da poza da Ponte Vella para defender o río Cabe. Móvese pola
-   vila balanceándose con cordas de auga enganchadas ás cornixas.
+   vila cabalgando ondas de auga que ela mesma chama.
    Control dunha soa tecla (Espazo / botón AUGA):
-     · premer = enganchar a corda de auga na cornixa, árbore, farola ou
-       calquera obxecto alto máis axeitado
-     · manter = balancearse e subir ata a altura do agarre
-     · soltar = soltar a corda; se vai subindo, a inercia impúlsaa máis arriba
-     · volver premer = enganchar outra cornixa
-   (se non hai ningunha cornixa a tiro, premer fai un salto alto)
+     · premer no aire = fórmase unha onda baixo ela
+     · manter = a onda lévaa en arco cara adiante e cara arriba
+     · soltar = sae lanzada coa inercia que leve (preto da crista, máis)
+     · volver premer = outra onda; encadeadas, cada unha corre máis
    ========================================================== */
 const XA = {
-  st: 'ground', vx: 0, vy: 0, vz: 0, anchor: null, L: 0, held: 0, prevJump: false,
-  grid: null, rope: null, ringMesh: null, mission: null, t: 0,
+  st: 'ground', vx: 0, vy: 0, vz: 0, prevJump: false,
+  grid: null, ringMesh: null, mission: null, t: 0,
 };
-const XA_G = 15.5;              // gravidade un chisco máis forte ca a real: balanceo con máis ritmo
+const XA_G = 15.5;              // gravidade un chisco máis forte ca a real: saltos con máis ritmo
 const XA_RUN = 9.5, XA_JUMP = 8.2, XA_MAX = 34;
 const XA_AUGA = -1.05;          // altura da superficie do Cabe
 const XA_PASO = 1 / 90;         // a física avanza en pasos curtos: responde igual a 30 ca a 120 fotogramas por segundo
@@ -114,39 +112,6 @@ function xaNear(x, z, r) {
     for (let j = Math.floor((z - r) / cell); j <= Math.floor((z + r) / cell); j++) { const l = g.get(i + ',' + j); if (l) for (const b of l) out.add(b); }
   return out;
 }
-/* puntos de enganche que non son cornixas: copas de árbores, farolas, postes, monumentos...
-   Calcúlanse unha vez a partir das mallas instanciadas estáticas e dos colisores. */
-function xaPoints() {
-  if (XA.pts) return XA.pts;
-  const cell = 32, g = new Map(), add = (x, y, z) => { if (!(y > groundH(x, z) + 3)) return; const k = Math.floor(x / cell) + ',' + Math.floor(z / cell); if (!g.has(k)) g.set(k, []); g.get(k).push({ x, y, z }); };
-  const crowdMeshes = new Set(world.crowd && world.crowd.meshes ? Object.values(world.crowd.meshes) : []);
-  const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
-  G.scene.traverse(o => {
-    if (!o.isInstancedMesh || o.userData.vivo || crowdMeshes.has(o) || o === (typeof GUIA !== 'undefined' && GUIA.mesh) || o.count > 30000) return;
-    if (o.instanceMatrix.usage === THREE.DynamicDrawUsage) return;
-    const geo = o.geometry; if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox;
-    if (bb.max.y < 2.2 || bb.max.y - bb.min.y < 1.5) return;              // só obxectos que se levantan do chan
-    o.updateMatrixWorld();
-    const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
-    for (let i = 0; i < o.count; i++) {
-      o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); v.set(cx, bb.max.y * 0.92, cz).applyMatrix4(m4);
-      if (Math.abs(v.x) < 1e5 && v.y > -50) add(v.x, v.y, v.z);
-    }
-  });
-  // colisores altos que non son edificios do catastro (monumentos, piares, columnas...)
-  for (const c of (typeof COLLIDERS !== 'undefined' ? COLLIDERS : [])) {
-    const top = c.base + c.h; if (c.tag === 'edif' || !(top > 4)) continue;
-    if (c.k === 'c') add(c.x, top, c.z);
-    else { const x0 = c.x0, x1 = c.x1, z0 = c.z0, z1 = c.z1; for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [(x0 + x1) / 2, (z0 + z1) / 2]]) add(x, top, z); }
-  }
-  XA.pts = { cell, g }; return XA.pts;
-}
-function xaPointsNear(x, z, r) {
-  const { cell, g } = xaPoints(), out = [];
-  for (let i = Math.floor((x - r) / cell); i <= Math.floor((x + r) / cell); i++)
-    for (let j = Math.floor((z - r) / cell); j <= Math.floor((z + r) / cell); j++) { const l = g.get(i + ',' + j); if (l) out.push(...l); }
-  return out;
-}
 /* chan baixo os pés: rúa ou tellado (se xa estamos por riba del) */
 // ¿o movemento (x0,z0)→(x1,z1) á altura y atravesa a fachada dun edificio máis alto ca nós?
 function xaWallHit(x0, z0, x1, z1, y, salvo) {
@@ -173,8 +138,9 @@ function xaWallHit(x0, z0, x1, z1, y, salvo) {
 const XA_WALLD = 0.6;   // distancia á fachada mentres trepa
 function xaEnterWall(p, w) {
   if (xaTop(w.b, w.hx, w.hz, w.nx, w.nz) - p.y < 1.4) { xaVault(p, w.b, w.hx - w.nx * 0.9, w.hz - w.nz * 0.9); return; }   // un muro baixo: súbese dun chimpo
-  XA.st = 'wall'; XA.anchor = null; XA.wall = { b: w.b, nx: w.nx, nz: w.nz, px: w.hx, pz: w.hz };
-  XA.vx = XA.vz = 0; XA.vy = Math.max(0, Math.min(XA.vy, 4)); XA.colaGasta = false; XA.glide = false;
+  const onda = XA.st === 'onda' ? 1 : 0; XA.onda = null; XA.st = 'wall'; XA.wall = { b: w.b, nx: w.nx, nz: w.nz, px: w.hx, pz: w.hz };
+  XA.vx = XA.vz = 0; XA.vy = Math.max(0, Math.min(XA.vy, 4)); if (onda) { XA.vy = 13; XA.trepa = 0.4; XA.cadeaT = 1.6; }   // a onda rompe contra a fachada e lánzaa parede arriba
+  XA.colaGasta = false; XA.glide = false;
   if (G.sfx && G.sfx.whoosh) G.sfx.whoosh();
 }
 function xaVault(p, b, x, z) {
@@ -246,105 +212,74 @@ function xaFloor(x, z, y) {
   }
   return f;
 }
-/* mellor punto de enganche: unha cornixa por riba e por diante */
-function xaAnchor(p) {
-  const sp = Math.hypot(XA.vx, XA.vz);
-  // dirección de avance: a da velocidade se imos rápido; se non, cara a onde mira a cámara (e o stick a corrixe)
-  let dx = sp > 3 ? XA.vx / sp : -Math.sin(camYaw), dz = sp > 3 ? XA.vz / sp : -Math.cos(camYaw);
-  if (Math.hypot(IN.mx, IN.my) > 0.2) { const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), wx = fx * IN.my - fz * IN.mx, wz = fz * IN.my + fx * IN.mx, l = Math.hypot(wx, wz) || 1; dx = dx * 0.4 + wx / l * 0.6; dz = dz * 0.4 + wz / l * 0.6; const l2 = Math.hypot(dx, dz) || 1; dx /= l2; dz /= l2; }
-  XA.fwd = { x: dx, z: dz };
-  let best = null, bs = -1e9;
-  // ideal: unha cornixa ALTA a un lado (4-14 m) e un pouco por diante (6-14 m); nada de enganchar de fronte
-  // se o agarre queda case de fronte (menos de 30°) só vale cando non hai outro; e alterna de lado en cada balanceo
-  const score = (x, y, z) => {
-    const ox = x - p.x, oz = z - p.z, fa = ox * dx + oz * dz, ls = ox * dz - oz * dx, fs = Math.abs(ls);
-    if (fa < 1.5 || fa > 30 || fs > 30) return;
-    const up = y - p.y; if (up < 3 || y - groundH(x, z) < 5.5) return;
-    const s = -Math.abs(fa - 10) * 0.15 - Math.max(0, 3.5 - fs) * 1.2 - Math.max(0, fs - 12) * 0.25 + Math.min(up, 22) * 0.14 + Math.min(fs, 8) * 0.05
-      - Math.max(0, 0.52 - Math.atan2(fs, fa)) * 9 - (ls * (XA.lado || 0) > 0 ? 1.2 : 0);
-    if (s > bs) { bs = s; best = { x, y, z }; }
-  };
-  for (const q of xaPointsNear(p.x + dx * 10, p.z + dz * 10, 26)) score(q.x, q.y, q.z);
-  for (const b of xaNear(p.x + dx * 10, p.z + dz * 10, 26)) {
-    if (b.hm) continue;   // nos monumentos as cornixas non son planas: xa dan puntos de agarre as copas e torres
-    const top = b._top, P = b.poly;
-    if (top < p.y + 3.5) continue;                         // ten que quedar por riba
-    for (let i = 0; i < P.length; i++) {
-      const a = P[i], c = P[(i + 1) % P.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]), n = Math.max(1, Math.round(L / 3));
-      for (let k = 0; k <= n; k++) { const t = k / n; score(a[0] + (c[0] - a[0]) * t, top + 0.2, a[1] + (c[1] - a[1]) * t); }
-    }
-  }
-  return best;
+/* ---------- a onda ----------
+   No aire, premer chama a auga: unha onda fórmase baixo a Xacia e lévaa en arco, primeiro a rentes e despois
+   cara arriba. Ao soltar (ou ao rematar a onda) sae coa inercia que leve; soltar preto da crista dá máis pulo.
+   Encadealas sen tocar o chan fai que cada unha corra máis. */
+const ONDA_T = 1.3, ONDA_V = 17, ONDA_TEITO = 24;      // segundos, velocidade da primeira, altura máxima sobre o que hai debaixo
+const ondaCrista = u => u > 0.55 && u < 0.97;
+function xaOnda(p) {
+  const hs = Math.hypot(XA.vx, XA.vz); let dx = -Math.sin(camYaw), dz = -Math.cos(camYaw);
+  if (XV.mag) { dx = XV.x; dz = XV.z; } else if (hs > 3) { dx = XA.vx / hs; dz = XA.vz / hs; }
+  XA.cadea = XA.cadeaT > 0 ? Math.min(6, (XA.cadea || 0) + 1) : 0;
+  XA.onda = { t: 0, ux: dx, uz: dz, v: Math.max(ONDA_V + XA.cadea * 1.6, Math.min(hs, 28)) };
+  XA.st = 'onda'; XA.salto = true; XA.glide = false; XA.colaGasta = 0; XA.jbuf = 0;
+  const y = p.y - 0.6; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; world.smoke.emit(p.x + Math.cos(a) * 0.5, y, p.z + Math.sin(a) * 0.5, Math.cos(a) * 2.5 + dx * 4, 0.5 + Math.random() * 1.5, Math.sin(a) * 2.5 + dz * 4, 0.24, 0.6, 0xd8f7ff, 0.75); }
+  if (G.sfx.voz) G.sfx.voz('onda', p, 1);
 }
-
-function xaAttach(p, fromGround) {
-  const a = xaAnchor(p); if (!a) return false;
-  // o balanceo faise cara adiante: o péndulo vive no plano vertical que pasa por nós na dirección de avance;
-  // o punto de enganche real (de lado) proxéctase nese plano e a corda debúxase ata o punto real
-  const ux = XA.fwd.x, uz = XA.fwd.z, nx = -uz, nz = ux;
-  const lat = (a.x - p.x) * nx + (a.z - p.z) * nz, vx = a.x - nx * lat, vz = a.z - nz * lat;   // agarre virtual no plano
-  const hd = (p.x - vx) * ux + (p.z - vz) * uz, dy = a.y - (p.y + 1.7);
-  const d = Math.hypot(hd, dy), maxL = a.y - groundH(a.x, a.z) - 2.2;       // o punto máis baixo do arco non toca o chan
-  const L = Math.max(4, Math.min(d, maxL));
-  // a corda empeza coa distancia real e vaise recollendo ata a lonxitude boa: así a Xacia non dá un chimpo ao enganchar
-  const th = Math.atan2(hd, Math.max(0.3, dy)), L0 = Math.max(1.5, Math.hypot(hd, Math.max(0.3, dy)));
-  const tx = Math.cos(th), ty = Math.sin(th);
-  let om = ((XA.vx * ux + XA.vz * uz) * tx + XA.vy * ty) / L0;
-  if (fromGround) om = Math.max(om, 1.6 / Math.sqrt(L));                 // dende o chan: arrinque cara adiante
-  om = Math.max(om, 0.4);
-  const vA = { x: vx, y: p.y + 1.7 + L0 * Math.cos(th), z: vz };
-  XA.anchor = a; XA.vanchor = vA; XA.lado = lat < 0 ? 1 : -1; XA.ropeT = XA.t; XA.colaGasta = false; XA.glide = false;
-  XA.sw = { th, om, L: L0, Lq: Math.min(L, L0), ay: a.y, ux, uz };
-  XA.st = 'swing';
-  if (G.sfx && G.sfx.whoosh) G.sfx.whoosh();
-  return true;
+function xaOndaPaso(p, h) {
+  const W = XA.onda, u = (W.t += h) / ONDA_T, k = 1 - Math.exp(-h * 7);
+  if (XV.mag) { const cur = Math.atan2(W.ux, W.uz), na = cur + clamp(angDiff(cur, Math.atan2(XV.x, XV.z)), -1, 1) * 2.4 * h; W.ux = Math.sin(na); W.uz = Math.cos(na); }
+  XA.vx = lerp(XA.vx, W.ux * W.v, k); XA.vz = lerp(XA.vz, W.uz * W.v, k);
+  // arco: baixa un chisco, colle pulo e sobe; canto máis preto do teito, menos empurra cara arriba
+  const chan = xaFloor(p.x, p.z, p.y + 0.6), alto = p.y - chan; let vy = -4 + 18 * sstep(0.08, 0.8, u); vy = Math.min(vy, (ONDA_TEITO - alto) * 1.3); if (alto < 1.4) vy = Math.max(vy, 1.5);
+  XA.vy = lerp(XA.vy, vy, k); if (u >= 1) xaOndaFin(p);
 }
-function xaRelease() {
-  // conservar o avance: aínda que se solte arriba de todo (subindo en vertical), segue cara adiante
-  if (XA.sw) { const f = XA.sw, v = Math.hypot(XA.vx, XA.vy, XA.vz), hs = XA.vx * f.ux + XA.vz * f.uz, want = 0.75 * v + 3; if (hs < want) { XA.vx += f.ux * (want - hs); XA.vz += f.uz * (want - hs); } }
-  XA.st = 'air'; XA.anchor = null; XA.vanchor = null;
-  if (XA.vy > 0) XA.vy = XA.vy * 1.35 + 4;          // fase ascendente: a inercia lánzaa máis arriba
-  else XA.vy += 1.5;
-  XA.vx *= 1.1; XA.vz *= 1.1;
-  const s3 = Math.hypot(XA.vx, XA.vy, XA.vz); if (s3 > XA_MAX) { const k = XA_MAX / s3; XA.vx *= k; XA.vy *= k; XA.vz *= k; }
+function xaOndaFin(p) {
+  const u = XA.onda ? XA.onda.t / ONDA_T : 0, ben = ondaCrista(u); XA.onda = null; XA.st = 'air'; XA.airT = 0; XA.coiote = 0; if (u > 0.45) XA.cadeaT = 1.6; else XA.cadea = 0;   // os toques curtos non contan para encadear
+ 
+  if (u > 0.3 && XA.vy > 0) XA.vy += ben ? 3.5 : 1.5;
+  if (ben) { XA.vx *= 1.12; XA.vz *= 1.12; for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283; world.smoke.emit(p.x, p.y + 0.6, p.z, Math.cos(a) * 4 + XA.vx * 0.4, Math.sin(a) * 4 + 2, Math.sin(a * 2) * 2 + XA.vz * 0.4, 0.16, 0.7, 0xffffff, 0.85); } if (G.sfx.voz) G.sfx.voz('crista', p, 1 + (XA.cadea || 0) * 0.12); }
 }
-/* ---------- corda de auga ----------
-   Sae da man como un chorro que serpentea ata o agarre e vai tensando; tensa, segue un pouco viva. */
-const XR_N = 22, XR_S = 5, XR_LANZA = 0.13, XR_TENSA = 0.45;   // tramos, lados, segundos en chegar e en tensar
-function xaRope() {
-  if (XA.rope) return XA.rope;
-  const g = new THREE.BufferGeometry(), ix = [];
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array((XR_N + 1) * XR_S * 3), 3).setUsage(THREE.DynamicDrawUsage));
-  for (let i = 0; i < XR_N; i++) for (let k = 0; k < XR_S; k++) { const a = i * XR_S + k, b = i * XR_S + (k + 1) % XR_S; ix.push(a, a + XR_S, b, b, a + XR_S, b + XR_S); }
+/* o corpo da onda: unha lámina de auga cos bordos levantados que queda atrás do seu paso e se desfai */
+const ON_N = 30, ON_K = 7, ON_VIDA = 0.85;
+function xaOndaMalla() {
+  if (XA.ondaM) return XA.ondaM;
+  const g = new THREE.BufferGeometry(), ix = [], n = ON_N * ON_K, uv = new Float32Array(n * 2), din = k => new THREE.BufferAttribute(new Float32Array(n * k), k).setUsage(THREE.DynamicDrawUsage);
+  g.setAttribute('position', din(3)); g.setAttribute('color', din(4)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  for (let i = 0; i < ON_N; i++) for (let k = 0; k < ON_K; k++) { uv[(i * ON_K + k) * 2] = k / (ON_K - 1); uv[(i * ON_K + k) * 2 + 1] = i / 9; if (i < ON_N - 1 && k < ON_K - 1) { const a = i * ON_K + k; ix.push(a, a + ON_K, a + 1, a + 1, a + ON_K, a + ON_K + 1); } }
   g.setIndex(ix);
-  const m = new THREE.MeshBasicMaterial({ color: 0x7fe3ff, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
-  XA.rope = new THREE.Mesh(g, m); XA.rope.visible = false; XA.rope.frustumCulled = false; G.scene.add(XA.rope); return XA.rope;
+  // vetas de auga e escuma nos bordos, debuxadas nunha textura que se repite
+  const c = cnv(128, 256), x = c.getContext('2d'), r = mulberry32(77); x.fillStyle = '#8c8c8c'; x.fillRect(0, 0, 128, 256); x.lineCap = 'round';
+  for (let i = 0; i < 46; i++) { const X = r() * 128, Y = r() * 256, L = 30 + r() * 90, v = 95 + r() * 160 | 0; x.strokeStyle = `rgba(${v},${v},${v},.55)`; x.lineWidth = 1 + r() * 4; for (const o of [-256, 0, 256]) { x.beginPath(); x.moveTo(X, Y + o); x.bezierCurveTo(X + 8, Y + o + L / 3, X - 8, Y + o + L * 2 / 3, X, Y + o + L); x.stroke(); } }
+  for (let i = 0; i < 260; i++) { const b = r() < 0.5 ? r() * 16 : 128 - r() * 16; x.fillStyle = `rgba(255,255,255,${0.4 + r() * 0.6})`; x.beginPath(); x.arc(b, r() * 256, 1 + r() * 4, 0, 7); x.fill(); }
+  const t = toTex(c, true); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  XA.ondaM = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, vertexColors: true, color: 0x8fe6ff, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  XA.ondaM.visible = false; XA.ondaM.frustumCulled = false; XA.rastro = []; G.scene.add(XA.ondaM); return XA.ondaM;
 }
-const _xa1 = new THREE.Vector3(), _xa2 = new THREE.Vector3(), _xaD = new THREE.Vector3(), _xaU = new THREE.Vector3(), _xaV = new THREE.Vector3();
-function xaDrawRope(p) {
-  const r = xaRope();
-  if (XA.st !== 'swing' || !XA.anchor) { r.visible = false; return; }
-  const hx = p.x + Math.cos(p.yaw) * 0.25, hz = p.z - Math.sin(p.yaw) * 0.25;
-  if (typeof xamActive === 'function' && xamActive()) _xa1.copy(XAM.hand); else _xa1.set(hx, p.y + 1.75, hz); _xa2.set(XA.anchor.x, XA.anchor.y, XA.anchor.z);
-  const t = XA.t - (XA.ropeT || 0), chega = Math.min(1, (t + 0.03) / XR_LANZA), solta = 1 - sstep(0, XR_TENSA, t);
-  _xaD.subVectors(_xa2, _xa1); const L = _xaD.length() || 1; _xaD.divideScalar(L);
-  _xaU.set(-_xaD.z, 0, _xaD.x); if (_xaU.lengthSq() < 1e-4) _xaU.set(1, 0, 0); _xaU.normalize(); _xaV.crossVectors(_xaU, _xaD);
-  const amp = Math.min(1.5, L * 0.09) * solta + 0.05, arco = Math.min(2.2, L * 0.13) * solta, pos = r.geometry.attributes.position, P = pos.array;
-  for (let i = 0, o = 0; i <= XR_N; i++) {
-    const f = i / XR_N, s = f * chega * L, env = Math.sin(Math.PI * f), w = f * 11 - XA.t * 16;
-    const u = Math.sin(w) * amp * env, v = Math.cos(w * 0.8) * amp * 0.6 * env + arco * env, gr = (0.075 - 0.035 * f) * (1 + Math.sin(f * 26 - XA.t * 30) * 0.3);
-    for (let k = 0; k < XR_S; k++) {
-      const a = k / XR_S * Math.PI * 2, cu = u + Math.cos(a) * gr, cv = v + Math.sin(a) * gr;
-      P[o++] = _xa1.x + _xaD.x * s + _xaU.x * cu + _xaV.x * cv; P[o++] = _xa1.y + _xaD.y * s + _xaU.y * cu + _xaV.y * cv; P[o++] = _xa1.z + _xaD.z * s + _xaU.z * cu + _xaV.z * cv;
+function xaDrawOnda(p) {
+  const m = xaOndaMalla(), R0 = XA.rastro, vai = XA.st === 'onda';
+  if (vai) { const s = Math.hypot(XA.vx, XA.vz) || 1, l = R0[0]; if (!l || Math.hypot(p.x - l.x, p.y - l.y, p.z - l.z) > 0.5) { if (l && Math.hypot(p.x - l.x, p.z - l.z) > 6) R0.length = 0; R0.unshift({ x: p.x, y: p.y, z: p.z, lx: XA.vz / s, lz: -XA.vx / s, t: XA.t, w: 0.75 + sstep(0, 0.4, XA.onda.t) * 0.9 }); } }
+  while (R0.length && (XA.t - R0[R0.length - 1].t > ON_VIDA || R0.length > ON_N - 1)) R0.pop();
+  if (R0.length < 2) { if (!vai) R0.length = 0; m.visible = false; return; }
+  const P = m.geometry.attributes.position, C = m.geometry.attributes.color, a = P.array, c = C.array, n = R0.length;
+  // as catro primeiras filas son a proa: sae por diante dela, estreita e ergueita, e vai abrindo
+  const s0 = Math.hypot(XA.vx, XA.vz) || 1, ux = XA.vx / s0, uz = XA.vz / s0, proa = vai ? 4 : 0;
+  for (let i = 0, o = 0, t = 0; i < ON_N; i++) {
+    const cab = i < proa, q = R0[clamp(i - proa, 0, n - 1)], g = cab ? (3 - i) / 3 : 0, id = cab ? 0 : clamp((XA.t - q.t) / ON_VIDA, 0, 1), f = i - proa >= n - 1 ? 0 : (1 - id) ** 1.2;
+    const lx = cab ? uz : q.lx, lz = cab ? -ux : q.lz, w = q.w * (0.75 + id * 0.9) * (cab ? 0.12 + 0.88 * Math.sqrt(1 - g) : 1), av = 0.25 + g * 1.5, x = cab ? p.x + ux * av : q.x, z = cab ? p.z + uz * av : q.z, y = (cab ? p.y + XA.vy * 0.03 * g + g * g * 0.5 : q.y) - 0.45 - id * id * 2.4;
+    for (let k = 0; k < ON_K; k++, o += 3, t += 4) {
+      const s = k / (ON_K - 1) * 2 - 1, e = Math.abs(s), br = Math.sin(q.t * 23 + s * 5 + XA.t * 9) * 0.09, rizo = e * e * e * 0.95 * (1 - id * 0.6) * (1 - g * 0.8), dentro = e > 0.9 ? 0.86 : 1;   // o bordo ergue e vólvese cara a dentro
+      a[o] = x + lx * s * w * dentro; a[o + 1] = y + rizo + br; a[o + 2] = z + lz * s * w * dentro;
+      const l = 0.75 + e * 0.55 + g * 0.3; c[t] = l * (0.55 + e * 0.4); c[t + 1] = l * 0.95; c[t + 2] = l; c[t + 3] = f * (0.5 + e * 0.42 + g * 0.2);
     }
   }
-  pos.needsUpdate = true; r.visible = true;
-  r.material.opacity = 0.75 + Math.sin(XA.t * 18) * 0.12;
-  if (Math.random() < 0.35) { const k = Math.random() * chega; world.smoke.emit(_xa1.x + (_xa2.x - _xa1.x) * k, _xa1.y + (_xa2.y - _xa1.y) * k, _xa1.z + (_xa2.z - _xa1.z) * k, 0, -1.5, 0, 0.18, 0.5, 0x9be8ff, 0.5); }
+  P.needsUpdate = C.needsUpdate = true; m.visible = true; m.material.map.offset.y = (XA.t * 1.6) % 1;
+  if (vai) for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, l = R0[0]; world.smoke.emit(p.x + l.lx * s * l.w, p.y + 0.1, p.z + l.lz * s * l.w, l.lx * s * 2.5 - XA.vx * 0.05, 1 + Math.random() * 1.5, l.lz * s * 2.5 - XA.vz * 0.05, 0.13, 0.55, 0xe8fbff, 0.7); }
 }
 
 /* ---------- movemento (substitúe a updatePlayerFoot no modo Xacia) ----------
-   Estados: ground (chan, tellado ou superficie do río) · air · swing · wall · dive (baixo a auga) */
+   Estados: ground (chan, tellado ou superficie do río) · air · onda · wall · dive (baixo a auga) */
 const XV = { x: 0, z: 0, mag: 0 };        // cara a onde pide ir o xogador
 const xaChega = (v, q, paso) => v < q ? Math.min(q, v + paso) : Math.max(q, v - paso);
 function xaciaFoot(dt) {
@@ -364,23 +299,26 @@ function xaciaFoot(dt) {
   }
   xaPost(p, dt); updateAxuda(p, dt);
 }
-/* impulso da cola: en chan é unha arrancada; no aire, un só segundo impulso (cara a onde se pide ou, sen dirección, cara arriba) */
+/* golpe de cola: sempre empurra cara arriba e, se se pide unha dirección, tamén cara a ela. No aire, un só ata pousarse ou coller unha onda */
 function xaCola(p) {
   if (XA.colaCd > 0) return;
   const st = XA.st, fx = XV.mag ? XV.x : Math.sin(p.yaw), fz = XV.mag ? XV.z : Math.cos(p.yaw), hs = Math.hypot(XA.vx, XA.vz);
   if (st === 'air') {
     if (XA.colaGasta >= (segPremio('lax') ? 2 : 1)) return; XA.colaGasta = (+XA.colaGasta || 0) + 1; XA.glide = false;   // coas catro laxes lidas, dous impulsos
-    if (XV.mag) { const v = clamp(hs + 5, 15, 24); XA.vx = fx * v; XA.vz = fz * v; XA.vy = Math.max(XA.vy, 3.4); p.yaw += angDiff(p.yaw, Math.atan2(fx, fz)) * 0.7; }
-    else XA.vy = Math.max(XA.vy, 0) * 0.35 + 9.8;
-  } else if (st === 'swing') { XA.sw.om += (XA.sw.om < 0 ? -1 : 1) * 5 / XA.sw.L; }
+    if (XV.mag) { const v = clamp(hs + 3, 15, 24); XA.vx = fx * v; XA.vz = fz * v; XA.vy = Math.max(XA.vy, 0) * 0.35 + 9.5; p.yaw += angDiff(p.yaw, Math.atan2(fx, fz)) * 0.7; }
+    else XA.vy = Math.max(XA.vy, 0) * 0.35 + 11.5;
+  } else if (st === 'onda') { XA.onda.v = Math.min(30, XA.onda.v + 4); XA.vy += 5; }
   else if (st === 'wall') { XA.vy = 13; XA.trepa = 0.3; }
-  else { const v = Math.max(hs, 17); XA.vx = fx * v; XA.vz = fz * v; }
+  else {
+    if (XV.mag) { const v = Math.max(hs, 15); XA.vx = fx * v; XA.vz = fz * v; XA.vy = 8.5; } else XA.vy = 12;
+    XA.st = 'air'; XA.airT = 0; XA.jhold = 0; XA.coiote = 0; XA.salto = false; XA.colaGasta = 1;
+  }
   XA.colaCd = 0.8; XA.colaT = 0.45;
   if (G.sfx.tail) G.sfx.tail();
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; world.smoke.emit(p.x + Math.cos(a) * 0.4, p.y + 0.5, p.z + Math.sin(a) * 0.4, Math.cos(a) * 3 - XA.vx * 0.12, 0.6 + Math.random(), Math.sin(a) * 3 - XA.vz * 0.12, 0.28, 0.5, 0xaeeeff, 0.75); }
 }
 function xaSalta(p, auga) {
-  XA.vy = XA_JUMP + (auga ? 2.2 : 0); XA.st = 'air'; XA.glide = false; XA.jbuf = XA.coiote = 0; XA.airT = 0; XA.jhold = 0.26;
+  XA.vy = XA_JUMP + (auga ? 2.2 : 0); XA.st = 'air'; XA.salto = false; XA.glide = false; XA.jbuf = XA.coiote = 0; XA.airT = 0; XA.jhold = 0.26;
   if (auga) { xaSplash(p, 14); G.sfx.splash(p); } else if (G.sfx.jump) G.sfx.jump();
 }
 function xaMergulla(p) {
@@ -389,7 +327,7 @@ function xaMergulla(p) {
 }
 function xaPaso(p, h, rx, rz) {
   const st0 = XA.st, mag = XV.mag;
-  for (const k of ['colaCd', 'colaT', 'jbuf', 'coiote', 'wallCd', 'sube', 'golpe', 'trepa', 'jhold', 'landT']) XA[k] = Math.max(0, (XA[k] || 0) - h);
+  for (const k of ['colaCd', 'colaT', 'jbuf', 'coiote', 'wallCd', 'sube', 'golpe', 'trepa', 'jhold', 'landT', 'cadeaT']) XA[k] = Math.max(0, (XA[k] || 0) - h);
   if (XA.st === 'dive') return xaBaixoAuga(p, h);
   const auga = xaAuga(p.x, p.z, p.y);
   if (XA.colaPress && !(auga && XA.st === 'ground')) xaCola(p);
@@ -413,10 +351,10 @@ function xaPaso(p, h, rx, rz) {
     if (XA.press) { XA.st = 'air'; XA.wallB = W.b; XA.wall = null; XA.vx = W.nx * 7 + tx * XA.vlat; XA.vz = W.nz * 7 + tz * XA.vlat; XA.vy = 9.5; XA.wallCd = 0.35; XA.jbuf = 0; XA.airT = 0; if (G.sfx.jump) G.sfx.jump(); }
   } else {
     XA.airT = (XA.airT || 0) + h;
-    // no aire: cada pulsación engancha a corda; se non hai onde, planea mentres se manteña premido
-    if (XA.st === 'air' && XA.press) { if (XA.coiote > 0) xaSalta(p, false); else { XA.glide = !xaAttach(p, false); XA.glideBusca = XA.glide; XA.glideT = 0; } }
-    // quen segue premendo dende o salto (ou dende a corda) planea ao empezar a caer
-    if (XA.st === 'air' && IN.jump && !XA.glide && XA.vy < -2 && XA.airT > 0.3) { XA.glide = true; XA.glideBusca = false; }
+    // no aire: cada pulsación chama unha onda, que dura mentres se manteña premido
+    if (XA.st === 'air' && XA.press) { if (XA.coiote > 0) xaSalta(p, false); else xaOnda(p); }
+    // quen segue premendo dende o salto (ou dende a onda) planea ao empezar a caer
+    if (XA.st === 'air' && IN.jump && !XA.glide && XA.vy < -2 && XA.airT > 0.3) XA.glide = true;
     if (XA.glide && (!IN.jump || XA.st !== 'air')) XA.glide = false;
     if (XA.glide) {
       // planear: brazos abertos, caída lenta; adiante gaña avance, atrás frea
@@ -427,7 +365,6 @@ function xaPaso(p, h, rx, rz) {
         if (freo) quer = 5; else { const na = cur + clamp(dif, -1, 1) * 2.1 * h; hx = Math.sin(na); hz = Math.cos(na); quer = 11 + 2.5 * mag * Math.max(0, Math.cos(dif)); }
       }
       hs = lerp(hs, quer, 1 - Math.exp(-h * (hs > quer ? (quer < 10 ? 1.6 : 0.25) : 0.9))); XA.vx = hx * hs; XA.vz = hz * hs;
-      if (XA.glideBusca) { XA.glideT = (XA.glideT || 0) + h; if (XA.glideT > 0.25) { XA.glideT = 0; xaAttach(p, false); } }
     } else if (XA.st === 'air') {
       XA.vy -= XA_G * (IN.jump && XA.jhold > 0 && XA.vy > 0 ? 0.45 : XA.vy < 0 ? 1.12 : 1) * h;     // manter premido: salto máis alto
       if (mag) {
@@ -437,32 +374,10 @@ function xaPaso(p, h, rx, rz) {
       }
     }
   }
-  if (XA.st === 'swing' && !IN.jump) xaRelease();          // soltar a tecla: soltar a corda
+  if (XA.st === 'onda') { if (IN.jump) xaOndaPaso(p, h); else xaOndaFin(p); }          // soltar a tecla: deixar a onda
   // integrar
-  let nx, ny, nz;
-  if (XA.st === 'swing' && XA.anchor) {
-    // manter premido: o balanceo bombea enerxía ata chegar á altura do agarre (θ = 90°)
-    const W = XA.sw, A = XA.vanchor;
-    W.L = xaChega(W.L, W.Lq, 9 * h); A.y = xaChega(A.y, W.ay, 9 * h);                       // a corda recolle
-    W.om += -(XA_G / W.L) * Math.sin(W.th) * h;
-    // bombeo: a velocidade angular vai cara á xusta para chegar ata θ≈90° (altura do agarre)
-    const req = Math.sqrt(Math.max(0, 2 * XA_G / W.L * (Math.cos(W.th) - Math.cos(1.52))));
-    if (W.om > -0.2 && W.th < 1.5) W.om += (Math.max(req, 0.8) - W.om) * Math.min(1, h * 3.5);
-    // a dirección pódese ir curvando co stick
-    if (mag) { const cur = Math.atan2(W.ux, W.uz), na = cur + clamp(angDiff(cur, Math.atan2(XV.x, XV.z)), -1, 1) * 1.1 * h; W.ux = Math.sin(na); W.uz = Math.cos(na); const R = XA.anchor, ax = -W.uz, az = W.ux, lat = (R.x - p.x) * ax + (R.z - p.z) * az, k = Math.min(1, h * 3); A.x = lerp(A.x, R.x - ax * lat, k); A.z = lerp(A.z, R.z - az * lat, k); }
-    W.th += W.om * h;
-    const sn = Math.sin(W.th), cs = Math.cos(W.th), v = W.L * W.om;
-    nx = A.x + W.ux * W.L * sn; ny = A.y - W.L * cs - 1.7; nz = A.z + W.uz * W.L * sn;
-    XA.vx = W.ux * cs * v; XA.vz = W.uz * cs * v; XA.vy = sn * v;
-    // nunca se move máis do que pide a súa velocidade: o que sobra corríxese no punto de xiro
-    const mv = Math.hypot(nx - p.x, ny - p.y, nz - p.z), lim = Math.max(6, Math.abs(v)) * 1.3 * h;
-    if (mv > lim) { const k = 1 - lim / mv, qx = (nx - p.x) * k, qy = (ny - p.y) * k, qz = (nz - p.z) * k; nx -= qx; ny -= qy; nz -= qz; A.x -= qx; A.y -= qy; A.z -= qz; }
-    // chegou á altura do agarre: soltase soa e sae lanzada cara arriba
-    if (W.th >= 1.5 || W.th <= -1.55) xaRelease();
-  } else {
-    const s3 = Math.hypot(XA.vx, XA.vy, XA.vz); if (s3 > XA_MAX) { const k = XA_MAX / s3; XA.vx *= k; XA.vy *= k; XA.vz *= k; }
-    nx = p.x + XA.vx * h; ny = p.y + XA.vy * h; nz = p.z + XA.vz * h;
-  }
+  { const s3 = Math.hypot(XA.vx, XA.vy, XA.vz); if (s3 > XA_MAX) { const k = XA_MAX / s3; XA.vx *= k; XA.vy *= k; XA.vz *= k; } }
+  let nx = p.x + XA.vx * h, ny = p.y + XA.vy * h, nz = p.z + XA.vz * h;
   if (XA.st === 'wall') return xaParede(p, nx, ny, nz);
   // nadando: as pías e os estribos das pontes paran; por debaixo dun ollo hai teito
   if (auga && p.y < 0) {
@@ -503,20 +418,19 @@ function xaPaso(p, h, rx, rz) {
     }
     nx = q.x; nz = q.z;
     if (o.x || o.z) { const l = Math.hypot(o.x, o.z) || 1, ux = o.x / l, uz = o.z / l, vn = XA.vx * ux + XA.vz * uz; if (vn < 0) { XA.vx -= vn * ux; XA.vz -= vn * uz; } }
-    if (XA.st === 'swing' && XA.sw) { XA.sw.om *= Math.exp(-h * 30); XA.vanchor.x += q.x - (p.x + mdx); XA.vanchor.z += q.z - (p.z + mdz); }   // bater: perde velocidade
   }
   // nunca dentro dunha casa
   const dentro = xaDentro(nx, nz, ny + 0.3);
   if (dentro) {
-    if (!xaDentro(p.x, p.z, p.y + 0.3)) { nx = p.x; nz = p.z; XA.vx = XA.vz = 0; if (XA.st === 'swing') xaRelease(); }
+    if (!xaDentro(p.x, p.z, p.y + 0.3)) { nx = p.x; nz = p.z; XA.vx = XA.vz = 0; if (XA.st === 'onda') xaOndaFin(p); }
     else { p.x = nx; p.z = nz; p.y = ny; xaSaca(p, dentro); nx = p.x; nz = p.z; ny = p.y; }
   }
   p.x = nx; p.z = nz; p.y = ny;
   // aterrar
   const floor = xaFloor(p.x, p.z, p.y + 0.6);
-  if (XA.st === 'swing' && p.y < floor) { p.y = floor; }   // rozar o chan sen soltar a corda
+  if (XA.st === 'onda') { if (p.y < floor + 0.35) { p.y = floor + 0.35; XA.vy = Math.max(XA.vy, 0); } }   // a onda pode ir a rentes do chan
   else if (XA.st !== 'ground' && p.y <= floor && XA.vy <= 0) {
-    p.y = floor; const hit = -XA.vy, molla = xaAuga(p.x, p.z, p.y); XA.vy = 0; XA.st = 'ground'; XA.anchor = null; XA.glide = false; XA.land = hit;
+    p.y = floor; const hit = -XA.vy, molla = xaAuga(p.x, p.z, p.y); XA.vy = 0; XA.st = 'ground'; XA.glide = XA.salto = false; XA.land = hit;
     // aterrar correndo conserva a carreira; unha caída forte frea
     const k = molla ? 0.8 : mag && hit < 17 ? 0.94 : hit < 17 ? 0.7 : 0.35; XA.vx *= k; XA.vz *= k;
     XA.landT = molla ? 0 : clamp(hit / 40, 0.12, 0.4); if (hit > 17 && !molla) XA.golpe = 0.28;
@@ -564,12 +478,12 @@ function xaBaixoAuga(p, h) {
 function xaPost(p, dt) {
   // pose e orientación
   const hs = XA.st === 'wall' ? Math.abs(XA.vy) : Math.hypot(XA.vx, XA.vz), auga = xaAuga(p.x, p.z, p.y); XA.agua = auga && XA.st === 'ground';
-  if ((XA.st === 'air' || XA.st === 'swing') && hs > 1) p.yaw += angDiff(p.yaw, Math.atan2(XA.vx, XA.vz)) * (1 - Math.exp(-dt * 8));
+  if ((XA.st === 'air' || XA.st === 'onda') && hs > 1) p.yaw += angDiff(p.yaw, Math.atan2(XA.vx, XA.vz)) * (1 - Math.exp(-dt * 8));
   p.speed = hs;
   p.walk = lerp(p.walk, XA.st === 'ground' && hs > 0.2 ? 1 : XA.st === 'air' ? 0.4 : 0, dt * 8);
   p.run = lerp(p.run, hs > 3 ? 1 : 0, dt * 6); p.phase += dt * (XA.st === 'ground' ? hs * 2.4 : 6);
-  p.armUp = lerp(p.armUp || 0, XA.st === 'swing' ? 1 : 0, Math.min(1, dt * 14));
-  xaDrawRope(p);
+  p.armUp = lerp(p.armUp || 0, XA.st === 'onda' ? 1 : 0, Math.min(1, dt * 14));
+  xaDrawOnda(p);
   // pasos, ronsel e burbullas
   if (XA.st === 'ground' && !auga && hs > 1) { XA.paso = (XA.paso || 0) + hs * dt; const L = hs > 5 ? 2.1 : 1.1; if (XA.paso > L) { XA.paso -= L; if (G.sfx.step) G.sfx.step(p.y > groundH(p.x, p.z) + 1.5 ? 'tella' : groundH(p.x, p.z) > terrainH(p.x, p.z) || inRoad(p.x, p.z) ? 'pedra' : 'herba', clamp(hs / 9, 0.35, 1)); } }
   if (auga && XA.st === 'ground' && hs > 2 && Math.random() < dt * 24) world.smoke.emit(p.x, -0.9, p.z, 0, 1, 0, 0.5, 0.6, 0xbfefff, 0.5);
@@ -606,8 +520,8 @@ const AXUDAS = [
   ['Mantén E para mergullarte', 'Mantén COLA para mergullarte', () => XA.st === 'dive'],
   ['Mantén Espazo para subir: se vas con présa, saes da auga dun chimpo', 'Mantén AUGA para subir: se vas con présa, saes da auga dun chimpo', () => XA.st !== 'dive'],
   ['Vai á beira e salta con Espazo', 'Vai á beira e salta con AUGA', p => XA.st === 'air' && !xaAuga(p.x, p.z, XA_AUGA)],
-  ['No aire, preme Espazo outra vez e mantén: corda de auga', 'No aire, preme AUGA outra vez e mantén: corda de auga', () => XA.st === 'swing'],
-  ['Solta cando vaias cara arriba e sairás lanzada', 'Solta cando vaias cara arriba e sairás lanzada', () => XA.st !== 'swing'],
+  ['No aire, preme Espazo outra vez e mantén: unha onda lévate', 'No aire, preme AUGA outra vez e mantén: unha onda lévate', () => XA.st === 'onda' && XA.onda.t > 0.5],
+  ['Solta na crista e volve premer: encadea ondas', 'Solta na crista e volve premer: encadea ondas', () => XA.cadea > 1],
   ['E no aire: impulso da cola. Sen dirección, vai cara arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba', () => XA.colaT > 0 && XA.st === 'air'],
   ['Mantén Espazo ao caer e planearás', 'Mantén AUGA ao caer e planearás', () => XA.glide],
 ];

@@ -28,9 +28,9 @@ const CASTELAN = {
   'Claro': 'Despejado', 'Cambia só': 'Cambia solo', 'Nubrado': 'Nublado', 'Néboa': 'Niebla', 'Escampa': 'Escampa', 'Anúbrase': 'Se nubla', 'Empeza a chover': 'Empieza a llover', 'Baixa a néboa do Cabe': 'Baja la niebla del Cabe', 'Chuvia galega': 'Lluvia gallega', 'Baixa': 'Baja',
   'A calidade aplícase ao recargar a páxina.': 'La calidad se aplica al recargar la página.',
   'Moverse · trepar polas fachadas': 'Moverse · trepar por las fachadas', 'Espazo': 'Espacio', 'Rato': 'Ratón',
-  'Saltar (mantén: máis alto e planear); outra vez no aire, corda de auga': 'Saltar (mantén: más alto y planear); otra vez en el aire, cuerda de agua',
+  'Saltar (mantén: máis alto e planear); outra vez no aire e mantén: unha onda lévate': 'Saltar (mantén: más alto y planear); otra vez en el aire y mantén: una ola te lleva',
   'Cámara (clic para capturar); a roda achega e afasta': 'Cámara (clic para capturar); la rueda acerca y aleja', 'Mapa · viaxe rápida': 'Mapa · viaje rápido', 'Panca: moverse e trepar': 'Palanca: moverse y trepar',
-  'Auga: saltar (mantén: planear); outra vez no aire, corda': 'Agua: saltar (mantén: planear); otra vez en el aire, cuerda',
+  'Auga: saltar (mantén: planear); outra vez no aire, onda': 'Agua: saltar (mantén: planear); otra vez en el aire, ola',
   'Mapa e viaxe rápida': 'Mapa y viaje rápido', 'Xirar a cámara': 'Girar la cámara',
   'Plano da cidade: datos © colaboradores de': 'Plano de la ciudad: datos © colaboradores de',
   '(ODbL). Volumetría dos edificios elaborada a partir de datos da': '(ODbL). Volumetría de los edificios elaborada a partir de datos de la',
@@ -58,13 +58,13 @@ const CASTELAN = {
   'Mantén E para mergullarte': 'Mantén E para sumergirte', 'Mantén COLA para mergullarte': 'Mantén COLA para sumergirte',
   'Mantén Espazo para subir: se vas con présa, saes da auga dun chimpo': 'Mantén Espacio para subir: si vas deprisa, sales del agua de un salto', 'Mantén AUGA para subir: se vas con présa, saes da auga dun chimpo': 'Mantén AGUA para subir: si vas deprisa, sales del agua de un salto',
   'Vai á beira e salta con Espazo': 'Ve a la orilla y salta con Espacio', 'Vai á beira e salta con AUGA': 'Ve a la orilla y salta con AGUA',
-  'No aire, preme Espazo outra vez e mantén: corda de auga': 'En el aire, pulsa Espacio otra vez y mantén: cuerda de agua', 'No aire, preme AUGA outra vez e mantén: corda de auga': 'En el aire, pulsa AGUA otra vez y mantén: cuerda de agua',
-  'Solta cando vaias cara arriba e sairás lanzada': 'Suelta cuando vayas hacia arriba y saldrás lanzada',
+  'Solta na crista e volve premer: encadea ondas': 'Suelta en la cresta y vuelve a pulsar: encadena olas',
+  'No aire, preme Espazo outra vez e mantén: unha onda lévate': 'En el aire, pulsa Espacio otra vez y mantén: una ola te lleva', 'No aire, preme AUGA outra vez e mantén: unha onda lévate': 'En el aire, pulsa AGUA otra vez y mantén: una ola te lleva',
   'E no aire: impulso da cola. Sen dirección, vai cara arriba': 'E en el aire: impulso de la cola. Sin dirección, va hacia arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba': 'COLA en el aire: impulso. Sin dirección, va hacia arriba',
   'Mantén Espazo ao caer e planearás': 'Mantén Espacio al caer y planearás', 'Mantén AUGA ao caer e planearás': 'Mantén AGUA al caer y planearás', 'Quitar axuda ✕': 'Quitar ayuda ✕',
   'A Xacia do Cabe · modo libre: percorre a vila ao teu xeito': 'La Xacia del Cabe · modo libre: recorre la villa a tu manera',
   'A XACIA DO CABE': 'LA XACIA DEL CABE', 'CAPÍTULO {0} DE {1}': 'CAPÍTULO {0} DE {1}', 'CAPÍTULO SUPERADO': 'CAPÍTULO SUPERADO',
-  'Fin · o río segue a correr': 'Fin · el río sigue corriendo', 'Podes seguir balanceándote por Monforte canto queiras.': 'Puedes seguir balanceándote por Monforte cuanto quieras.',
+  'Fin · o río segue a correr': 'Fin · el río sigue corriendo', 'Podes seguir cabalgando ondas por Monforte canto queiras.': 'Puedes seguir cabalgando olas por Monforte cuanto quieras.',
 
   'Perdeuse o contexto WebGL (memoria gráfica esgotada?). Proba calidade Baixa e recarga.': 'Se ha perdido el contexto WebGL (¿memoria gráfica agotada?). Prueba la calidad Baja y recarga.',
 
@@ -140,7 +140,7 @@ const CASTELAN = {
   'Río abaixo, o Cabe deixa de correr. O Secaño sabe que xa vén por el.': 'Río abajo, el Cabe deja de correr. El Secaño sabe que ella ya viene a por él.',
   /* ---- capítulo 7 ---- */
   'Xacia... Mírame. Son cada lata tirada, cada verquido calado, cada lenda que ninguén conta.': 'Xacia... Mírame. Soy cada lata tirada, cada vertido callado, cada leyenda que nadie cuenta.', 'Es o que queda cando unha vila vira as costas ao río. Pero hoxe lembráronse.': 'Eres lo que queda cuando una villa da la espalda al río. Pero hoy se han acordado.',
-  'Ten cinco ollos de sombra. Balancéate ata cada un e tócao coa cuncha.': 'Tiene cinco ojos de sombra. Balancéate hasta cada uno y tócalo con la concha.', 'Apaga os ollos do Secaño': 'Apaga los ojos del Secaño', 'Se volven esquecer... volverei...': 'Si vuelven a olvidar... volveré...', 'Entón haberá que contalo moitas veces.': 'Entonces habrá que contarlo muchas veces.',
+  'Ten cinco ollos de sombra. Cabalga as ondas ata cada un e tócao coa cuncha.': 'Tiene cinco ojos de sombra. Cabalga las olas hasta cada uno y tócalo con la concha.', 'Apaga os ollos do Secaño': 'Apaga los ojos del Secaño', 'Se volven esquecer... volverei...': 'Si vuelven a olvidar... volveré...', 'Entón haberá que contalo moitas veces.': 'Entonces habrá que contarlo muchas veces.',
   'O Cabe volveu baixar cheo. Din que de noite, na Ponte Vella, aínda se ve unha cola turquesa entre os arcos.': 'El Cabe volvió a bajar lleno. Dicen que de noche, en la Ponte Vella, todavía se ve una cola turquesa entre los arcos.', 'Din ben. Debaixo da ponte, como sempre.': 'Dicen bien. Debajo del puente, como siempre.',
 };
 

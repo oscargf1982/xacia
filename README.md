@@ -1,6 +1,6 @@
 # A lenda da Xacia do Cabe
 
-Videojuego 3D de aventura en Monforte de Lemos. Una xacia sale de la poza de la Ponte Vella y recorre la villa balanceándose con cuerdas de agua, trepando, planeando y nadando para reunir los tres anacos de su cuncha. Historia en siete capítulos: «A Cuncha do Pacto».
+Videojuego 3D de aventura en Monforte de Lemos. Una xacia sale de la poza de la Ponte Vella y recorre la villa cabalgando olas que ella misma llama, trepando, planeando y nadando para reunir los tres anacos de su cuncha. Historia en siete capítulos: «A Cuncha do Pacto».
 
 El juego está en gallego y en castellano: se cambia en el menú, también en pausa, y recuerda el último idioma. Para enlazar directamente una versión, añade `?lang=es` o `?lang=gl` a la dirección. Funciona en ordenador y en móvil, y se puede instalar como aplicación.
 
@@ -18,9 +18,10 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 |---|---|---|
 | Moverse | WASD o flechas | palanca izquierda |
 | Correr | Mayús | siempre |
-| Saltar; en el aire, cuerda de agua | Espacio | botón AUGA |
+| Saltar | Espacio | botón AUGA |
+| Ola: en el aire, pulsar y mantener; soltar para salir lanzada | Espacio | botón AUGA |
 | Planear | mantener Espacio al caer | mantener AUGA al caer |
-| Golpe de cola (en el aire, un impulso) | E | botón COLA |
+| Golpe de cola: impulso hacia arriba y hacia donde vayas | E | botón COLA |
 | Bucear · subir | E mantenida · Espacio | COLA mantenida · AUGA |
 | Girar la cámara | ratón | arrastrar el dedo |
 | Distancia de la cámara | C o rueda | botón de cámara |
@@ -59,12 +60,20 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Olas en lugar de cuerda
+
+- La cuerda de agua desaparece. En el aire, mantener el botón de salto llama una ola que lleva a la Xacia en arco hacia delante y hacia arriba, sin engancharse a nada.
+- Al soltar conserva la inercia. Soltar cerca de la cresta da más impulso, y encadenar olas sin tocar el suelo aumenta la velocidad.
+- Si la ola choca con una fachada, la lanza pared arriba.
+- Mientras va en la ola o salta desde ella tiene cola de xacia.
+- El golpe de cola impulsa también hacia arriba, en el suelo y en el aire.
+
 ### Diciembre de 2026 · Descubrimientos y secretos
 
 - 27 descubrimientos en cinco colecciones: recuerdos en el fondo del río, objetos perdidos, escamas en los tejados, inscripciones en losas de piedra y criaturas que se hacen amigas. Son inventados para el juego, no historia real.
 - Un aviso discreto indica la distancia cuando hay algo cerca, y si queda más arriba o más abajo.
 - Cuaderno del Cabe, con lo encontrado, una pista de lo que falta y los tres fragmentos de la concha.
-- Completar una colección da una recompensa: ver más lejos bajo el agua, marco de postal en el modo foto, cuerda dorada, doble impulso de cola en el aire o pingotas que te acompañan por toda la villa.
+- Completar una colección da una recompensa: ver más lejos bajo el agua, marco de postal en el modo foto, olas doradas, doble impulso de cola en el aire o pingotas que te acompañan por toda la villa.
 - Lo encontrado se conserva al empezar una partida nueva. La historia no depende de ello.
 
 ### Diciembre de 2026 · Mundo y ambientación
@@ -79,7 +88,7 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 ### Diciembre de 2026 · Movimiento, cámara y río
 
 - Movimiento con inercia, salto más o menos alto según se mantenga el botón, margen para saltar al borde de un tejado y golpe de cola. Se comporta igual en equipos rápidos y lentos.
-- La Xacia ya no atraviesa edificios ni da un tirón al engancharse a la cuerda.
+- La Xacia ya no atraviesa edificios ni da tirones al moverse.
 - La cámara no entra en los edificios, busca otro ángulo en sitios estrechos y tiene tres distancias.
 - Buceo en el Cabe, con fondo, rocas, plantas y peces. Se pasa por debajo de todos los puentes, también por los arcos de la Ponte Vella.
 - Cambios de postura suaves y poses nuevas de celebración, golpe y aterrizaje.

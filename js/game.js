@@ -597,7 +597,7 @@ G.sfx = (() => {
   function trainHorn(o) { const a = Math.max(0.15, atten(o)); tone(311, 1.6, 'sawtooth', 0.05 * a); tone(392, 1.6, 'sawtooth', 0.045 * a); }
   function ding() { arp([784, 1175], 0.08, 'sine', 0.14); }                                  // aro, anaco ou paso superado
   function win() { arp([587, 740, 880, 1175, 880, 1175], 0.12, 'triangle', 0.14); }          // capítulo superado
-  function whoosh() { burst(0.35, 1100, 0.22, 'bandpass'); tone(320, 0.22, 'sine', 0.04, 720); }   // corda de auga
+  function whoosh() { burst(0.35, 1100, 0.22, 'bandpass'); tone(320, 0.22, 'sine', 0.04, 720); }
   // pasos: seco na pedra, brando na herba, oco na tella
   function step(chan, k) { const f = chan === 'herba' ? 420 : chan === 'tella' ? 900 : 1500; burst(chan === 'herba' ? 0.09 : 0.05, f * (0.85 + Math.random() * 0.3), 0.13 * k, chan === 'herba' ? 'lowpass' : 'bandpass'); if (chan === 'tella') tone(190 + Math.random() * 40, 0.05, 'triangle', 0.03 * k); }
   function jump() { burst(0.16, 700, 0.12, 'bandpass'); tone(240, 0.14, 'sine', 0.03, 420); }
@@ -607,6 +607,8 @@ G.sfx = (() => {
   function voz(k, o, v = 1) {
     const a = atten(o) * v; if (a < 0.03) return;
     if (k === 'cua') for (let i = 0; i < 3; i++) { tone(330 - i * 25, 0.11, 'sawtooth', 0.045 * a, 230, i * 0.17); tone(990, 0.08, 'square', 0.008 * a, 700, i * 0.17); }
+    else if (k === 'onda') { burst(1.1, 520, 0.24 * a, 'lowpass'); burst(0.7, 1700, 0.07 * a, 'bandpass'); tone(150, 0.9, 'sine', 0.05 * a, 330); }
+    else if (k === 'crista') { tone(620 * v, 0.28, 'sine', 0.06, 930 * v); burst(0.4, 3400, 0.08, 'bandpass'); }
     else if (k === 'achado') { [659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.5, 'sine', 0.09 * a, null, i * 0.09)); burst(0.5, 3200, 0.05 * a, 'bandpass'); }
     else if (k === 'brillo') { tone(1760, 0.35, 'sine', 0.022 * a); tone(2637, 0.3, 'sine', 0.012 * a, null, 0.07); }
     else if (k === 'miau') { tone(520, 0.22, 'triangle', 0.05 * a, 860); tone(860, 0.32, 'triangle', 0.045 * a, 470, 0.2); }
@@ -715,7 +717,7 @@ function simulate(dt, menu) {
       if (Math.abs(p.x - v.x) > 4 || Math.abs(p.z - v.z) > 4) continue;
       for (const c of v.worldCircles(_cc)) {
         if (Math.hypot(p.x - c.x, p.z - c.z) < v.rad + 0.3 && Math.abs(p.y - v.y) < 1.5) {
-          if (p === pl.ped) { if (sp > 6 && !(XA.malCd > G.t)) { XA.malCd = G.t + 1.2; G.shake = 0.5; XA.vx = v.vx * 0.9; XA.vz = v.vz * 0.9; XA.vy = 4.5; XA.st = 'air'; XA.airT = 0; XA.wall = null; XA.anchor = null; xamMal(); G.sfx.thud(0.8, p); toast('Ai! Coidado co tráfico'); } break; }
+          if (p === pl.ped) { if (sp > 6 && !(XA.malCd > G.t)) { XA.malCd = G.t + 1.2; G.shake = 0.5; XA.vx = v.vx * 0.9; XA.vz = v.vz * 0.9; XA.vy = 4.5; XA.st = 'air'; XA.airT = 0; XA.wall = null; XA.onda = null; xamMal(); G.sfx.thud(0.8, p); toast('Ai! Coidado co tráfico'); } break; }
           if (knockDown(p, v.vx, v.vz)) { v.vx *= 0.92; v.vz *= 0.92; }
           break;
         }

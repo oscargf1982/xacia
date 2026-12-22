@@ -10,7 +10,7 @@
 const SEG_CLASES = {
   mar: { n: ['Recordos do río', 'Recuerdos del río'], cor: 0x8ff0ff, premio: ['Ollos de río: ves máis lonxe baixo a auga', 'Ojos de río: ves más lejos bajo el agua'] },
   obx: { n: ['Obxectos perdidos', 'Objetos perdidos'], cor: 0xffc26a, premio: ['Marco de postal no modo foto', 'Marco de postal en el modo foto'] },
-  esc: { n: ['Escamas dos tellados', 'Escamas de los tejados'], cor: 0xffd54a, premio: ['A corda de auga vólvese de ouro', 'La cuerda de agua se vuelve de oro'] },
+  esc: { n: ['Escamas dos tellados', 'Escamas de los tejados'], cor: 0xffd54a, premio: ['As ondas vólvense de ouro', 'Las olas se vuelven de oro'] },
   lax: { n: ['Inscricións da auga', 'Inscripciones del agua'], cor: 0x7dffc8, premio: ['Dobre impulso da cola no aire', 'Doble impulso de la cola en el aire'] },
   bic: { n: ['Criaturas amigas', 'Criaturas amigas'], cor: 0xff9ec4, premio: ['As pingotas van contigo por toda a vila', 'Las pingotas te acompañan por toda la villa'] },
 };
@@ -128,7 +128,7 @@ function segAcha(id) {
   const [c, d] = segConta(); if (c === d) SEG.cola.push({ t: 8, k: trad('Todos os segredos'), n: 'Gardiá do Cabe', x: 'O río xa non ten nada que che agochar. Agora gardádelo a medias.', premio: true });
 }
 function segPremios() {
-  const m = xaRope().material; m.color.setHex(segPremio('esc') ? 0xffcf5a : 0x7fe3ff); $('fotoMarco').hidden = !segPremio('obx');
+  const m = xaOndaMalla().material; m.color.setHex(segPremio('esc') ? 0xffc84a : 0x8fe6ff); $('fotoMarco').hidden = !segPremio('obx');
 }
 function segTarxeta(dt) {
   const el = $('achado'), q = SEG.cola[0]; if (G.dialog || !q) { el.hidden = true; return; }

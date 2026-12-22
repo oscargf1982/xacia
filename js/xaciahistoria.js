@@ -116,7 +116,7 @@ function xaMissions() {
     { name: 'O Secaño', hour: 22.5,
       intro: [secano('Xacia... Mírame. Son cada lata tirada, cada verquido calado, cada lenda que ninguén conta.'),
         X('Es o que queda cando unha vila vira as costas ao río. Pero hoxe lembráronse.'),
-        X('Ten cinco ollos de sombra. Balancéate ata cada un e tócao coa cuncha.')],
+        X('Ten cinco ollos de sombra. Cabalga as ondas ata cada un e tócao coa cuncha.')],
       steps: [{ t: 'boss', label: 'Apaga os ollos do Secaño' }],
       outro: [secano('Se volven esquecer... volverei...'), X('Entón haberá que contalo moitas veces.'),
         N('O Cabe volveu baixar cheo. Din que de noite, na Ponte Vella, aínda se ve unha cola turquesa entre os arcos.'),
@@ -180,7 +180,7 @@ function xaFinishMission() {
 function xaEnd() {
   save.xacia.step = 99; save.xacia.v = XAH_V; persist(); xaHud(null);
   bigMsg('A XACIA DO CABE', 'Fin · o río segue a correr');
-  setTimeout(() => toast('Podes seguir balanceándote por Monforte canto queiras.', 6), 3500);
+  setTimeout(() => toast('Podes seguir cabalgando ondas por Monforte canto queiras.', 6), 3500);
 }
 const xhNear = (p, t, d, dy) => Math.hypot(p.x - t.x, p.z - t.z) < d && Math.abs(p.y - (t.y || 0)) < dy;
 function updateXaciaMission(dt) {
