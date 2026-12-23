@@ -86,7 +86,7 @@ async function anxoMonta(gl) {
   sc.traverse(o => { if (o.isMesh) soltas.push(o); });
   const RODA = { front: J('joint_rotate_front_wheel'), rear: J('joint_rotate_rear_wheel'), left: J('joint_rotate_trailer_wheel_left'), right: J('joint_rotate_trailer_wheel_right') }, crank = J('joint_rotate_crank'), lombo = J('joint_spine'), testa = J('joint_head');
   const marco = { bici: new THREE.Group(), dir: new THREE.Group(), remol: new THREE.Group() }; for (const k in marco) { marco[k].name = 'anx_' + k; marco[k].updateMatrixWorld(true); }
-  const fora = /^(lens|spectacle_arm|hair_cap|hand|handlebar|seat|book_|tow_bar|crank|flag_pole|trailer_wheel_(left|right)_hub)/;
+  const fora = /^(upper_arm|forearm|lens|spectacle_arm|hair_cap|hand|handlebar|seat|book_|tow_bar|crank|flag_pole|trailer_wheel_(left|right)_hub)/;
   for (const o of soltas) {
     const n = o.name, c = corDe(o); if (fora.test(n)) continue;
     let nodo = o.parent, m = mat;
@@ -121,6 +121,13 @@ async function anxoMonta(gl) {
   // pálpebras e boca: móvense á parte
   const extra = (pai, geo, c, px, py, pz) => { const m = new THREE.Mesh(anxCor(geo, c), mat); m.position.set(px - x(testa).x, py, pz - x(testa).z); pai.add(m); return m; };
   ANXO.palp = [-1, 1].map(s => extra(testa, new THREE.SphereGeometry(1, 14, 10).scale(0.035, 0.046, 0.05), '#dba07f', 0.198, s * 0.086, 1.925)); ANXO.boca = extra(testa, new THREE.SphereGeometry(1, 14, 10).scale(0.02, 0.05, 0.03), '#6a2320', 0.312, 0, 1.768);
+  // ---- brazos: os cilindros do ficheiro non pasaban polas articulacións e ao dobrar víase un oco; van de xunta a xunta, cos mesmos grosores e cores
+  for (const s of ['-1', '1']) {
+    const cor = n => corDe(soltas.find(o => o.name === n + s)), tramo = (de, a, r0, r1, c) => { const v = J(a + s).position, L = v.length(), g = new THREE.CylinderGeometry(r1, r0, L, 18, 1, true); g.translate(0, L / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()))); mete(J(de + s), colorize(g.toNonIndexed(), c)); };
+    const bola = (n, r, c) => mete(J(n + s), colorize(new THREE.SphereGeometry(r, 18, 12).toNonIndexed(), c)), v = cor('upper_arm'), b = cor('forearm');
+    tramo('joint_shoulder', 'joint_elbow', 0.088, 0.076, v); bola('joint_shoulder', 0.088, v); tramo('joint_elbow', 'joint_wrist', 0.07, 0.056, b); bola('joint_elbow', 0.0755, v);
+    mete(J('joint_knee_' + s), colorize(new THREE.SphereGeometry(0.088, 18, 12).toNonIndexed(), cor('lower_leg_')));
+  }
   // ---- mans con polgar
   for (const s of ['-1', '1']) { const m = J('joint_wrist' + s), k = +s; mete(m, anxEsf(0.05, 0.005 * k, -0.045, 0.05, 0.045, 0.07, '#dba07f', 14)); mete(m, anxEsf(0.075, -0.045 * k, -0.02, 0.022, 0.02, 0.045, '#dba07f', 10)); }
   // ---- bicicleta: sela, guiador curvo cara atrás, cesta, manivelas e pedais
@@ -185,7 +192,7 @@ function anxoPose(dt) {
   const R = J.RODA, g = ANXO.dist / (0.43 * ANX_K), pd = ANXO.dist * 1.25; R.front.quaternion.setFromAxisAngle(_ax.set(0, 1, 0), g); R.rear.quaternion.copy(R.front.quaternion); R.left.quaternion.setFromAxisAngle(_ax, g * 1.72); R.right.quaternion.copy(R.left.quaternion); J.crank.quaternion.setFromAxisAngle(_ax, pd); ANXO.dir.rotation.z = ANXO.volante;
   const P = [-1, 1].map(s => { const a = pd + (s > 0 ? Math.PI : 0); return [0.75 + Math.sin(a) * -0.14 * -1 * 1, s * 0.135, 0.43 + Math.cos(a) * 0.14]; }); P.forEach((q, i) => ANXO.pedal[i].position.set(...q));
   // corpo: sentado na sela ou de pé
-  const abala = Math.sin(pd) * 0.02 * Math.min(1, ANXO.v); if (monta) ha.position.set(ANX_SELA[0], 0, ANX_SELA[2]); else ha.position.set(0, 0, 0);
+  const abala = Math.sin(pd) * 0.02 * Math.min(1, ANXO.v); if (monta) ha.position.set(ANX_SELA[0] - ANX_EIXO, 0, ANX_SELA[2]); else ha.position.set(0, 0, 0);
   J.spine.rotation.set(abala, monta ? 0.1 : 0.02 * Math.sin(T * 1.4) + wL * 0.03, 0); J.head.position.x = monta ? 0.085 : 0;
   // pernas: aos pedais ou firmes
   J.hip.forEach((h, i) => {
@@ -203,6 +210,7 @@ function anxoPose(dt) {
       if (wL > 0.01) { const L = anxoLibroPos(wE); anxAlcanza(h, J.elb[i], J.wri[i], L[0] - 0.05, L[1] + s * 0.15, L[2] - 0.08, -0.1, s, -0.9, wL); }
       if (wG > 0.01 && i) anxAlcanza(h, J.elb[i], J.wri[i], 0.2, 0.62, 1.32, -0.5, 0.6, -0.8, wG);
     }
+    if (i && wS > 0.01) anxAlcanza(h, J.elb[i], J.wri[i], 0.26, 0.55 + Math.sin(T * 6.5) * 0.09, 1.8, 0, 1, -0.6, wS);     // man en alto: o clip só estira o brazo
     J.wri[i].quaternion.identity(); if (wC > 0.3) J.wri[i].rotation.set(0, -0.5 + Math.sin(T * 2.1 + i) * 0.3, 0);
   });
   { const v = wL > 0.35 && !monta, L = anxoLibroPos(wE), h = ANXO.pax; ANXO.libro.visible = v; if (v) { h.position.set(...L); h.rotation.set(0, 0, 0); h.quaternion.setFromRotationMatrix(_anM.makeBasis(_ax.set(0, 1, 0).multiplyScalar(wE > 0.5 ? 1 : -1), _ay.set(Math.sin(L[3]), 0, Math.cos(L[3])).multiplyScalar(wE > 0.5 ? 1 : -1).multiplyScalar(wE > 0.5 ? 1 : -1), _az.crossVectors(_ax, _ay))); } }
@@ -219,7 +227,7 @@ function anxoColoca(x, z, yaw, modo) {
 }
 function anxoSegue(dt, seco) {   // o remolque xira polo enganche
   const b = ANXO.bici, r = ANXO.remol, yaw = b.rotation.y; if (seco) ANXO.ry = yaw; r.position.copy(b.position); r.rotation.y = ANXO.ry; const ex = b.position.x - Math.sin(ANXO.ry) * ANX_LINK, ez = b.position.z - Math.cos(ANXO.ry) * ANX_LINK; r.rotation.set(-Math.atan2(b.position.y - groundH(ex, ez), ANX_LINK) , ANXO.ry, 0, 'YXZ');
-  if (ANXO.modo === 'monta') { ANXO.home.position.copy(b.position); ANXO.home.rotation.copy(b.rotation); const c = ANXO.adentro.home.position; c.x = ANX_SELA[0]; }
+  if (ANXO.modo === 'monta') { ANXO.home.position.copy(b.position); ANXO.home.rotation.copy(b.rotation); ANXO.adentro.home.position.x = ANX_SELA[0] - ANX_EIXO; }
   ANXO.libro.position.copy(ANXO.home.position); ANXO.libro.rotation.copy(ANXO.home.rotation);
   const [s0, s1, s2] = ANXO.sombra, y = b.position.y + 0.03, f = 0.36; s0.position.set(b.position.x + Math.sin(yaw) * f, y, b.position.z + Math.cos(yaw) * f); s0.rotation.y = yaw; s1.position.set(ex, y, ez); s1.rotation.y = ANXO.ry; s2.visible = ANXO.modo !== 'monta'; s2.position.set(ANXO.home.position.x, ANXO.home.position.y + 0.032, ANXO.home.position.z);
 }
@@ -245,6 +253,16 @@ const ANX_CONVERSA = [
   [ANXO_NOME, 'Sei un que aínda non rematou. Vai, vai, que che toca a ti contalo.', 'riso'],
 ];
 const ANX_DITOS = ['Un conto contado dúas veces xa ten dous donos.', 'Shhh... Escoita. O Cabe está a contar un dos longos.', 'Os libros tamén beben: sen río non hai papel, nin sombra onde ler.', 'Se atopas lixo na beira, recólleo. É a maneira máis curta de contar un bo final.', 'Os maiores contan, os nenos preguntan. Así é como non se perde nada.'];
+Object.assign(CASTELAN, {
+  [ANX_CONVERSA[0][1]]: '¡Alto ahí, moza mojada! Tranquila, que esta bicicleta no corre: va cargada de cuentos, y los cuentos no llevan prisa.',
+  [ANX_CONVERSA[1][1]]: '¿Y a quién se los llevas?',
+  [ANX_CONVERSA[2][1]]: 'A quien los quiera. A mí me los contó una abuela, a ella se los contó la suya, y a la primera... a la primera se los contó el río. Por eso, si el río enferma, los cuentos se quedan sin voz.',
+  [ANX_CONVERSA[3][1]]: 'Hay cosas que no se pueden guardar en un cajón. Hay que contarlas, para que no desaparezcan. Y al río le pasa igual: no basta con quererlo, hay que cuidarlo también los días que nadie mira.',
+  [ANX_CONVERSA[4][1]]: '¿Sabes algún cuento de xacias?',
+  [ANX_CONVERSA[5][1]]: 'Sé uno que aún no ha terminado. Anda, anda, que te toca a ti contarlo.',
+  [ANX_DITOS[0]]: 'Un cuento contado dos veces ya tiene dos dueños.', [ANX_DITOS[1]]: 'Shhh... Escucha. El Cabe está contando uno de los largos.', [ANX_DITOS[2]]: 'Los libros también beben: sin río no hay papel, ni sombra donde leer.',
+  [ANX_DITOS[3]]: 'Si encuentras basura en la orilla, recógela. Es la manera más corta de contar un buen final.', [ANX_DITOS[4]]: 'Los mayores cuentan, los niños preguntan. Así es como no se pierde nada.',
+});
 const quenFala = nome => nome === ANXO_NOME ? (ANXO.ok && ANXO.g.visible ? ANXO.actor : null) : NPCS.find(q => q.name === nome);
 ANXO.actor = { id: 'contos', name: ANXO_NOME, p: { scale: 1.12, get x() { return ANXO.pe().x; }, get y() { return ANXO.pe().y + (ANXO.modo === 'monta' ? 0.05 : 0); }, get z() { return ANXO.pe().z; }, get yaw() { return ANXO.home.rotation.y; }, set yaw(v) { } } };
 const _ap = new THREE.Vector3(); ANXO.pe = () => { const h = ANXO.home, f = ANXO.modo === 'monta' ? 0.55 : 0.05; return _ap.set(h.position.x + Math.sin(h.rotation.y) * f, h.position.y, h.position.z + Math.cos(h.rotation.y) * f); };
@@ -253,7 +271,7 @@ const anxoVisto = () => save.xacia && save.xacia.contos;
 function updateAnxo(dt) {
   if (!ANXO.ok) { if (G.started) anxoLoad(); return; }
   if (ANXO.cine) { anxoPose(dt); return; }              // lévao unha cinemática
-  const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped, c = camera.position, fóra = S && (S.t === 'chase' || S.t === 'boss') || (typeof EPI !== 'undefined' && EPI.xunta);
+  const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped, c = camera.position, fóra = S && (S.t === 'chase' || S.t === 'boss') || EPI.on;
   const b = ANXO.bici.position, dc = Math.hypot(c.x - b.x, c.z - b.z); ANXO.g.visible = G.started && !fóra && !(ESC.on && ESC.on.real) && dc < 140; if (!ANXO.g.visible) { ANXO.fala = 0; return; }
   const h = ANXO.pe(), d = Math.hypot(me.x - h.x, me.z - h.z), alto = Math.abs(me.y - h.y) < 3, D = G.dialog, el = D && D.i >= 0 && D.lines[D.i].who === ANXO_NOME, conv = D && D.lines.some(l => l.who === ANXO_NOME), livre = !D && !G.cine && !ESC.on && !(X && !X.started) && alto;
   ANXO.fala = el && D.typing ? 1 : 0; ANXO.ditoT -= dt; ANXO.descanso -= dt;

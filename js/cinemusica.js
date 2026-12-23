@@ -14,6 +14,11 @@ const MUS_CINE = {
     { passo: 0.36, acordes: 'Em C G D C Am Bm Bm', voces: ['frauta'], harpa: 0.55, longas: 0.6, coro: 0.4, melodia: `G5 - - E5 - B4 | C5 - E5 G5 - - | D5 - - B4 - G4 | A4 - - - - . | E5 - C5 G4 - C5 | E5 - - C5 - A4 | D5 - - B4 - - | F#5 - - - - .` },
     { passo: 0.36, acordes: 'E5 E5 C D Em C D Em', voces: ['violin'], harpa: 0.35, longas: 0.8, coro: 0.7, F: 0.2, bombazo: 0.5, medra: 0.8, melodia: `E5 - - - - . | B4 - - - - . | E5 - - G5 - - | F#5 - - D5 - . | B4 - E5 G5 - B5 | C6 - B5 G5 - E5 | F#5 - A5 D5 - F#5 | E5 - - - - .` },
   ],
+  // colofón: o conto do parque, xa rematado, e a mesma auga
+  colofon: [
+    { passo: 0.36, acordes: 'G D Em C G Am D G', voces: ['frauta'], harpa: 0.6, longas: 0.35, coro: 0.2, melodia: `D5 - B4 G4 - B4 | A4 - D5 F#5 - . | G5 - E5 B4 - E5 | E5 - - C5 - . | D5 - G5 B5 - A5 | A5 - E5 C5 - E5 | F#5 - - D5 - F#5 | G5 - - - - .` },
+    { passo: 0.35, acordes: 'C G Am Em C D G G', voces: ['violin'], harpa: 0.6, longas: 0.6, coro: 0.45, mais: [['frauta', 0.45, 1]], melodia: `E5 - G5 C6 - G5 | B5 - - G5 - D5 | C5 - E5 A5 - E5 | G5 - - E5 - . | C5 - E5 G5 - A5 | A5 - F#5 D5 - F#5 | G5 - - B4 - D5 | G4 - - - - .` },
+  ],
   // 1 · auga e ouro
   i1: [{ corch: 24, passo: 0.29, acordes: 'D Bm G A', voces: ['frauta'], harpa: 0.65, longas: 0.3, melodia: `- - - A4 - D5 | F#5 - - - - D5 | B4 - - D5 - G5 | E5 - - - - .` }, { passo: 0.28, acordes: 'D G Bm A G D Em A', voces: ['violin'], harpa: 0.55, longas: 0.55, coro: 0.45, bombazo: 0.3, medra: 0.6, melodia: `F#5 - A5 D6 - A5 | B5 - G5 D5 - . | D5 - F#5 B5 - F#5 | E5 - - C#5 - . | D5 - B4 G4 - B4 | F#5 - E5 D5 - A4 | G5 - E5 B4 - G5 | A5 - - E5 - .` }],
   f1: [{ passo: 0.25, acordes: 'Bm Bm G A Bm G Em F#m', voces: ['violin'], harpa: 0.35, longas: 0.9, coro: 0.8, F: 0.5, bombazo: 0.7, medra: 0.6, mais: [['frauta', 0.5, 0]], melodia: `B4 - D5 F#5 - - | F#5 - G5 F#5 - D5 | G5 - - B4 - D5 | E5 - - A4 - . | B4 - D5 F#5 - B5 | D6 - B5 G5 - D5 | E5 - G5 B5 - G5 | F#5 - - C#5 - .` }, { corch: 24, passo: 0.3, acordes: 'G A D D', voces: ['frauta'], harpa: 0.55, longas: 0.7, coro: 0.5, melodia: `B4 - D5 G5 - B5 | A5 - - E5 - C#5 | D5 - - F#5 - - | D5 - - - - .` }],

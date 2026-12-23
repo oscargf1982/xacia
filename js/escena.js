@@ -55,7 +55,8 @@ const ESC_CAP = [
   { d: 1, r: ['A vila enteira subiu a San Vicente e soltou farois polo río. O primeiro foi o da filla da xacia.', 'La villa entera subió a San Vicente y soltó farolillos por el río. El primero fue el de la hija de la xacia.'],
     v: [
       ['h', 'O pazo de San Vicente foi dos condes de Lemos. A un deles, Pedro Fernández de Castro, dedicoulle Cervantes a segunda parte do Quixote.', 'El palacio de San Vicente fue de los condes de Lemos. A uno de ellos, Pedro Fernández de Castro, le dedicó Cervantes la segunda parte del Quijote.'],
-      ['i', 'A noite dos farois. Coidar o Cabe, en cambio, pódese facer calquera día.', 'La noche de los farolillos. Cuidar el Cabe, en cambio, se puede hacer cualquier día.']] },
+      ['n', 'Os farois do conto desfanse en luz. Os de verdade, os de papel e chama, caen nalgures: deixan arame no monte ou no río, danan os animais e poden prender lume. Por iso non se soltan.', 'Los farolillos del cuento se deshacen en luz. Los de verdad, los de papel y llama, caen en alguna parte: dejan alambre en el monte o en el río, dañan a los animales y pueden provocar incendios. Por eso no se sueltan.'],
+      ['i', 'A noite dos farois e Anxo O dos Contos. Coidar o Cabe, en cambio, pódese facer calquera día.', 'La noche de los farolillos y Anxo O dos Contos. Cuidar el Cabe, en cambio, se puede hacer cualquier día.']] },
 ];
 for (const c of ESC_CAP) { CASTELAN[c.r[0]] = c.r[1]; for (const [, g, e] of c.v) CASTELAN[g] = e; }
 const ESC_VERDADE = { h: 'Historia', l: 'Lenda', n: 'Natureza', i: 'Inventado' };
@@ -185,7 +186,10 @@ function escHistoria(e) {
   const s = e('section'), u = e('ul', 'cad-historia'), M = xaMissions(), paso = save.xacia ? save.xacia.step : 0; s.append(e('h3', '', trad('A historia ata aquí')), u);
   M.forEach((m, i) => { if (i > paso) return; const f = i < paso, li = e('li', f ? 'si' : ''), S = !f && XA.mission && XA.mission.i === i && m.steps[XA.mission.s]; li.append(e('strong', '', i === EPI_CAP ? `${trad('Epílogo')} · ${trad(m.name)}` : `${i + 1}. ${trad(m.name)}`), e('span', '', f ? trad(ESC_CAP[i].r[0]) : S ? trad('Agora: {0}', trad(S.label)) : trad('En marcha')));
     if (f) { const D = e('details'); D.append(e('summary', '', trad('Que hai de certo'))); for (const [k, t] of ESC_CAP[i].v) { const p = e('p'); p.append(e('b', '', trad(ESC_VERDADE[k])), ' ' + trad(t)); D.append(p); } li.append(D); } u.append(li); });
-  if (festaFeita()) { const b = e('button', 'cad-festa', trad('Volver ver a noite dos farois')); b.type = 'button'; b.onclick = epiRepite; s.insertBefore(b, u); } return s;
+  if (festaFeita()) { const b = e('button', 'cad-festa', trad('Volver ver a noite dos farois')); b.type = 'button'; b.onclick = epiRepite; s.insertBefore(b, u); }
+  const V = CINE_LISTA().filter(q => (!q[3] || q[3] <= paso) && !(q[0].endsWith('f') && q[3] >= paso)); if (V.length) {     // só as dos capítulos xa pasados: non se adianta nada, e quen viña xogando dunha versión anterior tamén as ten
+    const D = e('details', 'cad-cines'), g = e('div'); D.append(e('summary', '', trad('Volver ver as cinemáticas')), g); for (const q of V) { const b = e('button', '', q[0] === 'apertura' ? trad(q[1]) : `${q[3] + 1} · ${trad(q[1])}`); b.type = 'button'; b.title = q[0] === 'apertura' ? '' : trad(M[q[3]].name); b.onclick = () => cineRepite(q[0]); g.append(b); } s.insertBefore(D, u);
+  } return s;
 }
 function initEscena() {
   $('escena').onclick = escSalta; $('dlgSalta').onclick = e => { e.stopPropagation(); const D = G.dialog; if (D) closeDialog(); };

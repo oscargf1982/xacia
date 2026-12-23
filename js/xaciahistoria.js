@@ -196,7 +196,7 @@ function xaMissions() {
         X('Dona Sabela mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
       steps: [
         { t: 'talk', npc: 'sabela', label: 'Sobe a San Vicente', lines: [sabela('Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.', 'riso'), X('Todos estes viñeron polo río?', 'sorpresa'),
-          sabela('Polo río e por ti. Cada un trouxo un farol de papel. En canto caia a noite, soltámolos xuntos.'),
+          sabela('Polo río e por ti. Son farois de luz e de lembranza: nin papel, nin arame, nin nada que quede no río. En canto caia a noite, soltámolos xuntos.'),
           X('Neste monte din que se fixo o primeiro pacto.'), sabela('Iso contan. Este de hoxe, polo menos, vímolo todos.', 'riso')] },
         { t: 'noite', label: 'Agarda a que caia a noite' },
         { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [

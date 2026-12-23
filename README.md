@@ -63,6 +63,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
 - **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). `MUS_REPERTORIO` dice qué piezas pueden sonar en cada zona, hora o momento y cuántos segundos de pausa dejan entre ellas; `MUS_TOCA`, cuánto dura cada una. En qué situación estás se decide en `musEscolle`. Un paso o un capítulo de la historia puede pedir su propio tono con `musica: 'misterio'` (o `'emocion'`, `'festa'`, `'carreira'`, `'secano'`...).
+- **Anxo O dos Contos**: `js/anxo.js`: arreglos del modelo (`models/anxo.glb`), poses, paseo por el parque (`ANX_PASEO`), conversación (`ANX_CONVERSA`) y frases sueltas (`ANX_DITOS`). Su retrato es `img/anxo-contos.jpg`.
+- **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
 - **Farolillos**: tabla `FAROIS`, al principio de `js/farois.js` (cuántos, viento, zona de la gente). **Fuegos artificiales**: `js/fogos.js` (colores en `FOG_COR`). Si los cambias, no pases de dos por segundo: más de tres destellos por segundo pueden sentar mal a quien es sensible a la luz.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
@@ -79,10 +81,19 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Anxo O dos Contos y las cinemáticas
+
+- Anxo O dos Contos cuenta la historia: abre el juego, pasea en bicicleta por el Parque dos Condes con su remolque de libros y cierra la narración a la orilla del río. No da misiones, objetos ni marcas en el mapa.
+- Dieciséis cinemáticas nuevas: la apertura, un comienzo y un final para cada capítulo y el cierre de Anxo, que sigue a la noche de los farolillos. Cada una tiene su cámara, su música y sus sonidos. Se saltan con dos toques, o con uno si ya se han visto, y se pueden volver a ver desde el Cuaderno.
+- Al cargar una partida no se repite ninguna. Con «Sen escenas» en Opciones no sale ninguna.
+- Los farolillos son luz: se encogen y se apagan solos, sin dejar nada en el río.
+- El ferroviario se llama ahora Pablo O Ferroviario.
+- Arreglado en ordenador: con el relieve encendido no se veían las sombras del sol, el humo ni los halos de las farolas.
+
 ### Diciembre de 2026 · La historia, reescrita
 
 - Hay un misterio, quién rompió la concha, y una respuesta que cambia a la Xacia. El Secaño nace de esa grieta y bebe lo que nadie recuerda.
-- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Breixo deja las mazas y toca la gaita; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Sabela, Herminia, Iago y Ramiro guardan los fragmentos; Anxo sabe por qué manos pasó el del Hierro.
+- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Breixo deja las mazas y toca la gaita; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Sabela, Herminia, Iago y Ramiro guardan los fragmentos; Pablo O Ferroviario sabe por qué manos pasó el del Hierro.
 - Los descubrimientos dan pistas del misterio. Las escamas son de la propia Xacia y las losas llevan el texto del pacto.
 - El Cuaderno separa, en cada capítulo terminado, historia documentada, leyenda popular, naturaleza e invención.
 - No cambian las mecánicas ni el orden de los pasos: las partidas guardadas siguen donde estaban.
@@ -225,4 +236,4 @@ La basura y la falta de agua de la historia son ficción: no describen el estado
 
 Los datos están transformados para el juego. **El mapa no es información catastral oficial.** Los archivos originales del Catastro y del IGN no se incluyen ni deben subirse a este repositorio.
 
-Motor 3D: three.js r128 (licencia MIT). Los personajes son inventados; cualquier parecido con personas reales es casual.
+Motor 3D: three.js r128 (licencia MIT). Los personajes son inventados; Anxo O dos Contos es un homenaje a quienes llevan los cuentos de pueblo en pueblo, y no implica la participación ni el respaldo de nadie.
