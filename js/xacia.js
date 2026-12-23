@@ -510,9 +510,9 @@ function xaRingMesh() {
 function xaHud(txt) {
   $('mission').hidden = !txt; if (!txt) return;
   const nome = trad(XA.mission.def.name); if ($('mName').textContent !== nome) $('mName').textContent = nome;
-  if ($('mText').textContent !== txt) $('mText').textContent = txt;
+  if ($('mText').textContent !== txt) $('mText').textContent = txt; escObxectivo();
 }
-function xaSay(lines, then) { openDialog(lines.map(([w, t]) => ({ who: w, text: t })), then); }
+function xaSay(lines, then) { openDialog(lines.map(([w, t, e]) => ({ who: w, text: t, emo: e })), then); }
 
 /* ---------- primeiros pasos: cada consello agarda a que se faga; tocalo quítao todo ---------- */
 const AXUDAS = [
@@ -563,7 +563,6 @@ function startXacia(fresh) {
   const p = G.player.ped, i = save.xacia.step; XA.st = 'ground'; XA.vx = XA.vy = XA.vz = 0;
   p.x = G.startPos.x; p.z = G.startPos.z; p.y = xaFloor(p.x, p.z, 0);
   if (i >= 99) { toast('A Xacia do Cabe · modo libre: percorre a vila ao teu xeito', 4); return; }
-  if (i === 0) bigMsg('A XACIA DO CABE', 'A Cuncha do Pacto');
   if (i === 0 && !save.guia) XA.axuda = { i: 0, t: 0 };
   setTimeout(() => xaStartMission(i), i === 0 ? 2600 : 600);
 }

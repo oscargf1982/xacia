@@ -96,7 +96,7 @@ function watchScreen() {
 /* ---------- Ceo, sol, néboa ---------- */
 const SKY_VS = `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }`;
 const SKY_FS = `
-uniform vec3 sunDir; uniform float night; uniform float time; uniform float rain; uniform float neb; uniform vec3 corNeb; varying vec3 vDir;
+uniform vec3 sunDir; uniform float night; uniform float time; uniform float rain; uniform float neb; uniform vec3 corNeb; uniform float nivel; varying vec3 vDir;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
@@ -123,12 +123,20 @@ void main(){
     float lit = .75 + .25 * pow(sd, 4.); col = mix(col, cc * lit, c * smoothstep(0., .12, d.y) * .92); }
   col = mix(col, vec3(.48, .5, .54) * mix(1., .09, night), rain * .5);
   col = mix(col, corNeb, max(smoothstep(.09, -.02, d.y) * .55, neb * (.35 + .65 * smoothstep(.75, .05, d.y))));
-  gl_FragColor = vec4(col, 1.);
+  gl_FragColor = vec4(col * nivel, 1.);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }`;
+/* o ceo reflectido vai máis baixo ca o que se ve: as sombras gardan contraste e o río segue verde */
+const ENV_NIVEL = 0.42;
+function reflexosDoCeo() {
+  const cam = RELEVO.cam, n = skyScene.children[0].material.uniforms.nivel;
+  RELEVO.cam = null; n.value = ENV_NIVEL;                        // sen soltar a cámara, o recorte por distancia descarta os planos do filtro e os reflexos saen negros
+  const t = pmrem.fromScene(skyScene, 0.02);
+  RELEVO.cam = cam; n.value = 1; return t;
+}
 function buildSkyAndLights() {
-  const skyMat = new THREE.ShaderMaterial({ uniforms: { sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, time: { value: 0 }, rain: { value: 0 }, neb: { value: 0 }, corNeb: { value: new THREE.Color(0xa8b8c4) } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false });
+  const skyMat = new THREE.ShaderMaterial({ uniforms: { sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, time: { value: 0 }, rain: { value: 0 }, neb: { value: 0 }, corNeb: { value: new THREE.Color(0xa8b8c4) }, nivel: { value: 1 } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false });
   sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
   skyScene = new THREE.Scene(); skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat));
   pmrem = new THREE.PMREMGenerator(renderer);
@@ -171,7 +179,8 @@ function updateSky(dt, focus) {
   envTimer -= dt;
   if (envTimer <= 0 && (Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08) || (!appMode() && Math.abs(rain + neb - TEMPO.cambio) > 0.35))) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
     envTimer = 2.5; lastEnvHour = h; TEMPO.cambio = rain + neb;
-    const nt = pmrem.fromScene(skyScene, 0.02); if (envVello) envVello.dispose(); envVello = envRT; envRT = nt;   // o anterior aínda pode estar en uso na GPU: libérase na seguinte volta
+    const nt = reflexosDoCeo();
+    if (envVello) envVello.dispose(); envVello = envRT; envRT = nt;   // o anterior aínda pode estar en uso na GPU: libérase na seguinte volta
     scene.environment = nt.texture;
   }
   sky.position.copy(camera.position);
@@ -259,6 +268,7 @@ function setupInput() {
     if (!G.started) return;
     if (!$('caderno').hidden) { if (['Escape', 'KeyB'].includes(e.code)) { pechaCaderno(); e.preventDefault(); } return; }
     if (G.paused) { if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(false); e.preventDefault(); } return; }
+    if (ESC.on) { if (['Space', 'Enter', 'Escape'].includes(e.code)) { escSalta(); e.preventDefault(); } return; }
     if (G.cine) return;
     if (FOTO.on) { if (['Escape', 'KeyV'].includes(e.code)) pechaFoto(); else if (e.code === 'KeyF' || e.code === 'Enter') gardaFoto(); else if (e.code === 'KeyG') $('fotoPose').click(); e.preventDefault(); return; }
     if (!$('travel').hidden) { if (e.code === 'Escape') { closeTravel(); e.preventDefault(); } return; }
@@ -303,7 +313,7 @@ function setupInput() {
   cv.addEventListener('touchstart', e => { for (const t of e.changedTouches) if (t.clientX > innerWidth * 0.4 && touch.camId === null) { touch.camId = t.identifier; touch.lx = t.clientX; touch.ly = t.clientY; } }, { passive: true });
   const hold = (id, on, off) => { const b = $(id); b.addEventListener('touchstart', e => { e.preventDefault(); b.classList.add('on'); on(); }, { passive: false }); const solta = e => { e.preventDefault(); b.classList.remove('on'); off && off(); }; b.addEventListener('touchend', solta, { passive: false }); b.addEventListener('touchcancel', solta, { passive: false }); };
   hold('tbHand', () => { IN.tHand = true; }, () => { IN.tHand = false; }); hold('tbTail', () => { IN.tTail = true; }, () => { IN.tTail = false; });
-  hold('tbCam', () => cycleCam()); hold('tbMap', () => toggleMap()); hold('tbPause', () => togglePause());
+  hold('tbCam', () => cycleCam()); hold('tbMap', () => { if (!G.dialog) toggleMap(); }); hold('tbPause', () => togglePause());
   // botóns do menú
   $('dialog').addEventListener('click', () => dialogAdvance()); $('btnResume').onclick = () => togglePause(false);
   $('optQuality').onchange = e => { try { localStorage.setItem(QUALITY_KEY, e.target.value); } catch (er) { } $('qNote').hidden = false; };
@@ -312,12 +322,12 @@ function setupInput() {
   $('btnMapClose').onclick = () => toggleMap(false);
   $('btnTravel').onclick = () => openTravel();
   $('hbMap').onclick = () => toggleMap(true);
-  { const mm = document.querySelector('.mm'); if (mm) mm.onclick = e => { e.stopPropagation(); if (!G.cine && !G.dialog) toggleMap(true); }; }
+  { const mm = document.querySelector('.mm'); if (mm) mm.onclick = e => { e.stopPropagation(); if (!G.cine && !G.dialog && !ESC.on) toggleMap(true); }; }
   $('hbTravel').onclick = () => quickTravel();
   $('btnTravelClose').onclick = () => closeTravel();
   document.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => { const [x, z] = b.dataset.wp.split(',').map(Number); setWaypoint(x, z); toggleMap(false); });
   $('btnReset').onclick = () => { togglePause(false); toggleMap(false); viaxar({ n: 'Ponte Vella', ...G.startPos }); };
-  initFoto(); initOpcions();
+  initFoto(); initOpcions(); initEscena();
   addEventListener('gamepadconnected', () => toast('Mando conectado'));
 }
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -342,11 +352,11 @@ function readInput() {
     if (b[10] && b[10].pressed) IN.run = true;
     if (dz(ax[2]) || dz(ax[3])) { if (FOTO.on) { FOTO.yaw -= dz(ax[2]) * 0.04; FOTO.pit = clamp(FOTO.pit + dz(ax[3]) * 0.03, -0.6, 1.35); } else camXira(dz(ax[2]) * 0.05, dz(ax[3]) * 0.03); }
     const press = (i, fn) => { const p = b[i] && b[i].pressed; if (p && !IN['gp' + i]) fn(); IN['gp' + i] = p; };
-    press(9, () => togglePause()); press(5, cycleCam); press(8, () => toggleMap()); press(1, () => { if (G.dialog) dialogAdvance(); else pechaFoto(); }); press(0, () => { if (G.dialog) dialogAdvance(); });
+    press(9, () => togglePause()); press(5, cycleCam); press(8, () => { if (!ESC.on && !G.dialog) toggleMap(); }); press(1, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); else pechaFoto(); }); press(0, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); });
   }
   // nos diálogos e na viaxe non se move; o botón que pechou o diálogo ten que soltarse antes de volver valer (se non, a Xacia saltaba soa)
-  if (G.dialog || G.cine) { IN.muda = true; IN.mx = IN.my = 0; IN.run = false; }
-  if (IN.muda) { if (!G.dialog && !G.cine && !IN.jump && !IN.tail) IN.muda = false; IN.jump = IN.tail = false; }
+  if (G.dialog || G.cine || ESC.on) { IN.muda = true; IN.mx = IN.my = 0; IN.run = false; }
+  if (IN.muda) { if (!G.dialog && !G.cine && !ESC.on && !IN.jump && !IN.tail) IN.muda = false; IN.jump = IN.tail = false; }
 }
 
 /* ==========================================================
@@ -610,6 +620,9 @@ G.sfx = (() => {
     else if (k === 'onda') { burst(1.1, 520, 0.24 * a, 'lowpass'); burst(0.7, 1700, 0.07 * a, 'bandpass'); tone(150, 0.9, 'sine', 0.05 * a, 330); }
     else if (k === 'crista') { tone(620 * v, 0.28, 'sine', 0.06, 930 * v); burst(0.4, 3400, 0.08, 'bandpass'); }
     else if (k === 'achado') { [659, 880, 1109, 1319].forEach((f, i) => tone(f, 0.5, 'sine', 0.09 * a, null, i * 0.09)); burst(0.5, 3200, 0.05 * a, 'bandpass'); }
+    else if (k === 'fala') { const f = 210 * v * (0.94 + Math.random() * 0.12); tone(f, 0.055, 'triangle', 0.03); }
+    else if (k === 'capitulo') { [220, 330, 440].forEach((f, i) => tone(f, 1.6, 'sine', 0.05, null, i * 0.16)); burst(1.4, 500, 0.04, 'lowpass'); }
+    else if (k === 'secano') { tone(52, 2.6, 'sawtooth', 0.09, 34); burst(2.4, 160, 0.14, 'lowpass'); }
     else if (k === 'brillo') { tone(1760, 0.35, 'sine', 0.022 * a); tone(2637, 0.3, 'sine', 0.012 * a, null, 0.07); }
     else if (k === 'miau') { tone(520, 0.22, 'triangle', 0.05 * a, 860); tone(860, 0.32, 'triangle', 0.045 * a, 470, 0.2); }
     else if (k === 'ronron') for (let i = 0; i < 16; i++) tone(i % 8 < 4 ? 52 : 46, 0.055, 'sawtooth', 0.05 * a, null, i * 0.07);

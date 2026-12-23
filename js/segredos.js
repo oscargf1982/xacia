@@ -131,7 +131,7 @@ function segPremios() {
   const m = xaOndaMalla().material; m.color.setHex(segPremio('esc') ? 0xffc84a : 0x8fe6ff); $('fotoMarco').hidden = !segPremio('obx');
 }
 function segTarxeta(dt) {
-  const el = $('achado'), q = SEG.cola[0]; if (G.dialog || !q) { el.hidden = true; return; }
+  const el = $('achado'), q = SEG.cola[0]; if (G.dialog || ESC.on || !q) { el.hidden = true; return; }
   if (SEG.mostra !== q || SEG.lang !== LANG) { if (SEG.mostra !== q && q.premio) G.sfx.win(); SEG.mostra = q; SEG.lang = LANG; $('achK').textContent = q.k; $('achN').textContent = trad(q.n); $('achT').textContent = trad(q.x); }
   el.hidden = false; q.t -= dt; if (q.t <= 0) { SEG.cola.shift(); el.hidden = true; }
 }
@@ -142,7 +142,7 @@ function updateSegredos(dt) {
     if (o.k === 'lax') { const r = o.g.userData.runas; r.opacity = lerp(r.opacity, feito ? 0.95 : clamp(1.05 - dh / 14, 0.3, 0.95) * (0.8 + 0.2 * Math.sin(SEG.t * 3)), Math.min(1, dt * 4)); if (feito) continue; }
     else { o.m.rotation.y = SEG.t * 1.1; o.m.position.y = Math.sin(SEG.t * 2 + o.x) * 0.08 + 0.06; o.h.material.opacity = 0.32 + 0.16 * Math.sin(SEG.t * 2.6 + o.z); }
     const dy = o.y - p.y, d = Math.hypot(dx, dy, dz); if (d < nd) { nd = d; near = o; }
-    if (G.dialog || G.cine) continue;
+    if (G.dialog || G.cine || ESC.on) continue;
     if (o.k === 'lax' ? dh < 2 && Math.abs(dy) < 1.5 && XA.st === 'ground' : dh < 1.5 && dy > -1.6 && dy < 2.2) segAcha(o.id);
   }
   // aviso discreto cando algo agochado anda preto: distancia e se queda por riba ou por baixo
@@ -152,12 +152,12 @@ function updateSegredos(dt) {
   }
 }
 /* as criaturas avisan dende vida.js e rio.js cando a Xacia fai o que toca */
-function segCriatura(id) { if (!segTen(id) && !G.dialog && !G.cine) segAcha(id); }
+function segCriatura(id) { if (!segTen(id) && !G.dialog && !G.cine && !ESC.on) segAcha(id); }
 
 /* ---------- caderno ---------- */
 function abreCaderno(directo) {
   SEG.abriu = !!directo; if (directo) togglePause(true); const c = $('cadLista'); c.innerHTML = ''; const e = (t, cl, tx) => { const n = document.createElement(t); if (cl) n.className = cl; if (tx) n.textContent = tx; return n; };
-  const paso = save.xacia ? save.xacia.step : 0, [a, b] = segConta(); $('cadSub').textContent = trad('{0} de {1} descubertos', a, b);
+  c.append(escHistoria(e)); const paso = save.xacia ? save.xacia.step : 0, [a, b] = segConta(); $('cadSub').textContent = trad('{0} de {1} descubertos', a, b);
   { const s = e('section'), l = e('div', 'cad-cuncha'); s.append(e('h3', '', trad('A cuncha do pacto')), l); for (const [n, k] of [['Anaco da Auga', 3], ['Anaco do Ferro', 5], ['Anaco da Pedra', 6]]) l.append(e('span', paso >= k ? 'si' : '', `${paso >= k ? '✓' : '·'} ${trad(n)}`)); c.append(s); }
   for (const [k, K] of Object.entries(SEG_CLASES)) {
     const [f, n] = segConta(k), s = e('section'), h = e('h3', '', trad(K.n[0])); h.append(e('b', '', `${f}/${n}`)); s.append(h, e('p', 'cad-premio' + (f === n ? ' si' : ''), `${f === n ? '✓' : trad('Recompensa:')} ${trad(K.premio[0])}`)); const u = e('ul');

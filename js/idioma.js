@@ -10,7 +10,7 @@ const CASTELAN = {
   /* ---- título, menú e axuda ---- */
   'A lenda da Xacia do Cabe': 'La leyenda de la Xacia del Cabe',
   'Monforte de Lemos · Terra de Lemos': 'Monforte de Lemos · Tierra de Lemos',
-  'A lenda da': 'La leyenda de la', 'do Cabe': 'del Cabe', 'A Cuncha do Pacto': 'La Concha del Pacto',
+  'do Cabe': 'del Cabe', 'A Cuncha do Pacto': 'La Concha del Pacto',
   'Erguendo a Torre da Homenaxe…': 'Levantando la Torre del Homenaje…',
   'Pintando texturas de granito e lousa…': 'Pintando texturas de granito y pizarra…',
   'Trazando o río Cabe e as rúas…': 'Trazando el río Cabe y las calles…',
@@ -24,6 +24,8 @@ const CASTELAN = {
   'Abre esta páxina en Chrome, toca o menú ⋮ e escolle «Instalar aplicación» ou «Engadir á pantalla de inicio». Se xa a instalaches, ábrea dende a súa icona.':
     'Abre esta página en Chrome, toca el menú ⋮ y elige «Instalar aplicación» o «Añadir a pantalla de inicio». Si ya la instalaste, ábrela desde su icono.',
   'Tempo': 'Tiempo', 'Calidade': 'Calidad', 'Mañá · 10:00': 'Mañana · 10:00', 'Solpor · 18:36': 'Atardecer · 18:36', 'Noite · 22:30': 'Noche · 22:30',
+  'Toca ou preme Espazo para saltar': 'Toca o pulsa Espacio para saltar', 'Saltar conversa': 'Saltar conversación', 'Escenas': 'Escenas', 'Completas': 'Completas', 'Sen escenas': 'Sin escenas', 'Letra dos diálogos': 'Letra de los diálogos', 'Grande': 'Grande',
+  'Capítulo {0} de {1}': 'Capítulo {0} de {1}', '{0} de 3 anacos': '{0} de 3 fragmentos', 'A sede sen fondo': 'La sed sin fondo', 'Apaga os cinco ollos': 'Apaga los cinco ojos', 'A lenda da': 'La leyenda de la', 'Xacia do Cabe': 'Xacia del Cabe', 'A historia ata aquí': 'La historia hasta aquí', 'Agora: {0}': 'Ahora: {0}', 'En marcha': 'En marcha', 'Praza de España': 'Praza de España',
   'Descubrimentos': 'Descubrimientos', 'Caderno do Cabe': 'Cuaderno del Cabe', 'Mapa · viaxe rápida · descubrimentos': 'Mapa · viaje rápido · descubrimientos', 'Marco': 'Marco', '{0} de {1} descubertos': '{0} de {1} descubiertos', 'A cuncha do pacto': 'La concha del pacto', 'Anaco da Auga': 'Fragmento del Agua', 'Anaco do Ferro': 'Fragmento del Hierro', 'Anaco da Pedra': 'Fragmento de la Piedra', 'Recompensa:': 'Recompensa:', 'Colección completa': 'Colección completa', 'Todos os segredos': 'Todos los secretos', 'Gardiá do Cabe': 'Guardiana del Cabe', 'O río xa non ten nada que che agochar. Agora gardádelo a medias.': 'El río ya no tiene nada que esconderte. Ahora lo guardáis a medias.', 'Algo brilla preto': 'Algo brilla cerca', 'Obxectos, inscricións e criaturas son inventados para este xogo.': 'Los objetos, las inscripciones y las criaturas son inventados para este juego.',
   'Claro': 'Despejado', 'Cambia só': 'Cambia solo', 'Nubrado': 'Nublado', 'Néboa': 'Niebla', 'Escampa': 'Escampa', 'Anúbrase': 'Se nubla', 'Empeza a chover': 'Empieza a llover', 'Baixa a néboa do Cabe': 'Baja la niebla del Cabe', 'Chuvia galega': 'Lluvia gallega', 'Baixa': 'Baja',
   'A calidade aplícase ao recargar a páxina.': 'La calidad se aplica al recargar la página.',
