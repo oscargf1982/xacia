@@ -88,6 +88,10 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Parque dos Condes
+
+- Fuera la pista de vóley playa, con sus focos, bancos y pancartas. En su lugar hay césped, y el camino del parque que quedaba tapado se ve entero. Breixo toca en el mismo sitio y Iago da la vuelta completa a la fuente.
+
 ### Diciembre de 2026 · Los monumentos, tesoros de Monforte
 
 - Diez monumentos reales son ahora tesoros: Torre da Homenaxe, San Vicente do Pino, Pazo dos Condes, Colexio da Antiga, A Ponte Vella, Santa Clara, A Régoa, la estación, el Parque dos Condes y el Malecón. Se descubren al llegar a pie, y el Cuaderno guarda una pequeña historia de cada uno, con la leyenda o la tradición aparte.
