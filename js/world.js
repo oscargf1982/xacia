@@ -121,7 +121,8 @@ function buildWorld(scene, Q) {
   if (typeof buildAbeledos === 'function') buildAbeledos(B, scene);
   buildGoyanes(B, scene);
   if (typeof buildCEIP === 'function') buildCEIP(B, scene);
-  if (LM.volei) { const V = LM.volei; inFrame(B, scene, V.ox, V.oz, V.rot, (LB, g) => buildVoleiCourt(LB, g)); }
+  // a pista de volei que houbo no parque gastaba estas tiradas do azar: sen elas cambiarían as casas e as árbores de toda a vila
+  for (let i = 0; i < 54200; i++) R();
   buildRailsOSM(B, scene, (x, z) => { const [lx, lz] = LM.station.inv(x, z); return lx > 330 && lx < 432 && Math.abs(lz) < 176; });
   buildMuseo(B, scene, Q);   // js/museo.js
   lap('monuments');

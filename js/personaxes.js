@@ -72,7 +72,7 @@ function lugarDe(id) {
   const S = LM.station, M = LM.malecon;
   switch (id) {
     case 'sabela': { const p = maleconAt(M.path.len * 0.35, 6); return [p.x, p.z, Math.atan2(-p.nx, -p.nz)]; }
-    case 'breixo': { const [x, z] = LM.volei ? LM.volei.pt(0, 9) : [LM.parkC.x + 16, LM.parkC.z]; return [x, z, Math.atan2(LM.parkC.x - x, LM.parkC.z - z)]; }
+    case 'breixo': { const [x, z] = LM.claro ? LM.claro.pt(0, 9) : [LM.parkC.x + 16, LM.parkC.z]; return [x, z, Math.atan2(LM.parkC.x - x, LM.parkC.z - z)]; }
     case 'iago': return [LM.parkC.x + RONDA.r, LM.parkC.z, 0];
     case 'nuno': return [28, 267, -Math.PI / 2];
     case 'brais': { const [x, z] = LM.stationOld(229.5, -222); return [x, z, S.yaw(-Math.PI / 2)]; }
@@ -200,18 +200,16 @@ function makeBike() {
   });
   return g;
 }
-// volta arredor da fonte, bordeando a pista de volei polo lado da fonte
-function rondaPt(a) {
-  const C = LM.parkC, V = LM.volei; let x = C.x + Math.cos(a) * RONDA.r, z = C.z + Math.sin(a) * RONDA.r;
-  if (V) { let [lx, lz] = V.inv(x, z); const k = Math.max(0, 1 - Math.max(0, Math.abs(lx) - 13) / 6);
-    if (k > 0) { const lado = V.inv(C.x, C.z)[1] > 0 ? 1 : -1, tz = lado * 9; if (lado > 0 ? lz < tz : lz > tz) { lz = lerp(lz, tz, k); [x, z] = V.pt(lx, lz); } } }
-  return [x, z];
-}
+// volta arredor da fonte
+function rondaPt(a) { const C = LM.parkC; return [C.x + Math.cos(a) * RONDA.r, C.z + Math.sin(a) * RONDA.r]; }
 function updateIago(n, dt) {
-  const p = n.p, me = G.player.ped, preto = Math.hypot(me.x - p.x, me.z - p.z) < 7.5, X = XA.mission, S = X && X.started && X.def.steps[X.s];
-  const quere = S && S.t === 'chase' && S.npc === 'iago' ? 7.5 : CINE.on ? 5 : preto || p.talking ? 0 : 3.6;
-  n.vel = lerp(n.vel, quere, Math.min(1, dt * 2)); n.ang += dt * n.vel / RONDA.r;
-  const [x, z] = rondaPt(n.ang), [x2, z2] = rondaPt(n.ang + 0.02), yaw = Math.atan2(x2 - x, z2 - z), y = groundH(x, z);
+  const p = n.p, me = G.player.ped, preto = Math.hypot(me.x - p.x, me.z - p.z) < 7.5;
+  let x, z, y, yaw;
+  if (fugaActiva(n)) [x, z, y, yaw] = fugaMove(n, dt);      // a persecución do capítulo 3: fuga.js
+  else {
+    n.vel = lerp(n.vel, CINE.on ? 5 : preto || p.talking ? 0 : 3.6, Math.min(1, dt * 2)); n.ang += dt * n.vel / RONDA.r;
+    const [x2, z2] = rondaPt(n.ang + 0.02); [x, z] = rondaPt(n.ang); yaw = Math.atan2(x2 - x, z2 - z); y = groundH(x, z);
+  }
   n.bici.position.set(x, y, z); n.bici.rotation.set(0, yaw, n.vel < 0.3 ? 0.12 : 0); for (const w of n.bici.userData.wheels) w.rotation.x += dt * n.vel / 0.34;
   p.x = x - Math.sin(yaw) * 0.16; p.z = z - Math.cos(yaw) * 0.16; p.y = y + 0.3; p.yaw = yaw;
   p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0.45;
