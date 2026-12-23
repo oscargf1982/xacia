@@ -53,6 +53,9 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
+- **Música**: tabla `MUS_PEZAS` en `js/musica.js` (velocidad, acordes y melodía de cada pieza). Cuál suena en cada sitio se decide en `musEscolle`.
+- **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
+- **Calidades gráficas**: tabla `QUALITY`, al principio de `js/game.js`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
 
 Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
@@ -61,9 +64,19 @@ Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 
 La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara, `xaciacabe_tempo` tiempo atmosférico y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
 
-Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`.
+Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica`.
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Música, interfaz y rendimiento
+
+- Música original que el propio juego toca, sin archivos de sonido. Hay ocho piezas: calles, río y parques, castillo, tejados, noche, lluvia, bajo el agua y el Secaño. Al cabalgar olas entran el bombo y la pandereta, y en las conversaciones baja.
+- El volumen de la música se ajusta aparte del sonido general.
+- El menú tiene apartados de Opciones y Controles, y en pausa todo queda más a mano.
+- Los botones muestran lo que hacen en cada momento (saltar, ola, planear, bucear) y si el golpe de cola está listo.
+- La partida guarda el lugar exacto y el objetivo del capítulo. Cambiar la calidad recarga el juego y se sigue en el mismo sitio.
+- Al salir de la pestaña o apagar la pantalla, el juego se pausa y calla.
+- La calidad baja dibuja menos a lo lejos, detrás de la niebla. Si el juego va lento, avisa una vez de dónde cambiar la calidad.
 
 ### Diciembre de 2026 · Presentación de la historia
 
@@ -118,9 +131,8 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 - Comprobar en móviles reales la fluidez, el sonido y los controles táctiles. Hasta ahora se ha probado en un navegador automático sin tarjeta gráfica.
 - En callejones muy estrechos la cámara todavía se acerca mucho a la Xacia.
-- La partida guarda el capítulo, no el lugar exacto.
 - La Xacia no puede entrar en los edificios, así que no hay sonido de interiores.
-- Próxima fase: música, interfaz y optimización.
+- Escuchar la música con altavoces y auriculares reales: se ha medido el volumen, pero nadie la ha oído aún.
 
 ## Relieve en el móvil
 

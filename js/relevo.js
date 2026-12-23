@@ -225,8 +225,8 @@ gl_Position = projectionMatrix * mvPosition;`);
     sp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
     if (RELEVO.on && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
     // obxectos pequenos e lonxe da cámara non se debuxan (aforra moitas chamadas de debuxo)
-    // nada máis aló da néboa (≈950 m): o que queda tan lonxe xa non se distingue
-    if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > 950) return false; }
+    // nada máis aló da néboa (QS.lonxe metros, segundo a calidade): o que queda tan lonxe xa non se distingue
+    if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > QS.lonxe) return false; }
     if (sp.radius < 14 && !o.isInstancedMesh && RELEVO.cam) { const c = RELEVO.cam, dx = sp.center.x - c.x, dz = sp.center.z - c.z, lim = 170 + sp.radius * 14; if (dx * dx + dz * dz > lim * lim) return false; }
     return this.intersectsSphere(sp);
   };

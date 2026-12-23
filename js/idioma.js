@@ -28,7 +28,10 @@ const CASTELAN = {
   'Capítulo {0} de {1}': 'Capítulo {0} de {1}', '{0} de 3 anacos': '{0} de 3 fragmentos', 'A sede sen fondo': 'La sed sin fondo', 'Apaga os cinco ollos': 'Apaga los cinco ojos', 'A lenda da': 'La leyenda de la', 'Xacia do Cabe': 'Xacia del Cabe', 'A historia ata aquí': 'La historia hasta aquí', 'Agora: {0}': 'Ahora: {0}', 'En marcha': 'En marcha', 'Praza de España': 'Praza de España',
   'Descubrimentos': 'Descubrimientos', 'Caderno do Cabe': 'Cuaderno del Cabe', 'Mapa · viaxe rápida · descubrimentos': 'Mapa · viaje rápido · descubrimientos', 'Marco': 'Marco', '{0} de {1} descubertos': '{0} de {1} descubiertos', 'A cuncha do pacto': 'La concha del pacto', 'Anaco da Auga': 'Fragmento del Agua', 'Anaco do Ferro': 'Fragmento del Hierro', 'Anaco da Pedra': 'Fragmento de la Piedra', 'Recompensa:': 'Recompensa:', 'Colección completa': 'Colección completa', 'Todos os segredos': 'Todos los secretos', 'Gardiá do Cabe': 'Guardiana del Cabe', 'O río xa non ten nada que che agochar. Agora gardádelo a medias.': 'El río ya no tiene nada que esconderte. Ahora lo guardáis a medias.', 'Algo brilla preto': 'Algo brilla cerca', 'Obxectos, inscricións e criaturas son inventados para este xogo.': 'Los objetos, las inscripciones y las criaturas son inventados para este juego.',
   'Claro': 'Despejado', 'Cambia só': 'Cambia solo', 'Nubrado': 'Nublado', 'Néboa': 'Niebla', 'Escampa': 'Escampa', 'Anúbrase': 'Se nubla', 'Empeza a chover': 'Empieza a llover', 'Baixa a néboa do Cabe': 'Baja la niebla del Cabe', 'Chuvia galega': 'Lluvia gallega', 'Baixa': 'Baja',
-  'A calidade aplícase ao recargar a páxina.': 'La calidad se aplica al recargar la página.',
+  'A calidade cámbiase ao cargar o xogo de novo. A partida queda gardada.': 'La calidad cambia al cargar el juego de nuevo. La partida queda guardada.', 'Aplicar agora': 'Aplicar ahora',
+  'Opcións': 'Opciones', 'Controis': 'Controles', 'Volver': 'Volver', 'Sen música': 'Sin música', 'A partida gárdase soa neste navegador': 'La partida se guarda sola en este navegador', 'Descubrimentos: {0} de {1}': 'Descubrimientos: {0} de {1}',
+  'Subir': 'Subir', 'Soltar': 'Soltar', 'Planear': 'Planear', 'Onda': 'Ola', 'Saltar': 'Saltar', 'Mergullar': 'Bucear', 'Impulso': 'Impulso', 'Cola': 'Cola', 'cola': 'cola',
+  'Vai amodo? En Pausa, Opcións, proba a calidade media': '¿Va lento? En Pausa, Opciones, prueba la calidad media', 'Vai amodo? En Pausa, Opcións, proba a calidade baixa': '¿Va lento? En Pausa, Opciones, prueba la calidad baja',
   'Moverse · trepar polas fachadas': 'Moverse · trepar por las fachadas', 'Espazo': 'Espacio', 'Rato': 'Ratón',
   'Saltar (mantén: máis alto e planear); outra vez no aire e mantén: unha onda lévate': 'Saltar (mantén: más alto y planear); otra vez en el aire y mantén: una ola te lleva',
   'Cámara (clic para capturar); a roda achega e afasta': 'Cámara (clic para capturar); la rueda acerca y aleja', 'Mapa · viaxe rápida': 'Mapa · viaje rápido', 'Panca: moverse e trepar': 'Palanca: moverse y trepar',
@@ -38,8 +41,8 @@ const CASTELAN = {
   '(ODbL). Volumetría dos edificios elaborada a partir de datos da': '(ODbL). Volumetría de los edificios elaborada a partir de datos de la',
   '(CC BY 4.0). Relevo do terreo e alturas dos edificios elaborados a partir do MDT02 e do MDSnE2,5 do PNOA-LiDAR, ©': '(CC BY 4.0). Relieve del terreno y alturas de los edificios elaborados a partir del MDT02 y del MDSnE2,5 del PNOA-LiDAR, ©',
   '(CC BY 4.0). O mapa é unha recreación para xogar: non é información catastral oficial.': '(CC BY 4.0). El mapa es una recreación para jugar: no es información catastral oficial.',
-  'Historia e personaxes inventados: calquera parecido con persoas reais é casual. Cidade recreada a escala reducida.':
-    'Historia y personajes inventados: cualquier parecido con personas reales es casual. Ciudad recreada a escala reducida.',
+  'Historia, personaxes e música orixinais: calquera parecido con persoas reais é casual. Cidade recreada a escala reducida.':
+    'Historia, personajes y música originales: cualquier parecido con personas reales es casual. Ciudad recreada a escala reducida.',
 
   'Impulso da cola; no río, mergullarse (mantén para baixar)': 'Impulso de la cola; en el río, sumergirse (mantén para bajar)', 'Cola: impulso; no río, mergullarse': 'Cola: impulso; en el río, sumergirse',
   'Xiro da cámara': 'Giro de la cámara', 'Amodo': 'Lento', 'Rápido': 'Rápido', 'Son': 'Sonido', 'Baixo': 'Bajo', 'Sen son': 'Sin sonido',

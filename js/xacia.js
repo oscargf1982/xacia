@@ -547,10 +547,13 @@ function updateMenuStats() {
   const x = xaGardada(), n = xaMissions().length;
   $('btnPlay').textContent = trad(!x ? 'Xogar' : x.step >= 99 ? 'Nadar en liberdade' : 'Seguir a historia');
   $('btnNew').hidden = !x || G.started;
-  $('menuStats').textContent = !x ? trad('Unha historia en {0} capítulos', n) : x.step >= 99 ? trad('Historia rematada') : trad('Capítulo {0} de {1}', x.step + 1, n);
+  const L = [[!x ? trad('Unha historia en {0} capítulos', n) : x.step >= 99 ? trad('Historia rematada') : trad('Capítulo {0} de {1}', x.step + 1, n) + ' · ' + trad(xaMissions()[x.step].name)]], d = Object.keys(save.segredos || {}).length;
+  if (d) L.push([trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']);
+  $('menuStats').replaceChildren(...L.map(([t, c]) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; return e; }));
 }
 /* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */
 function idiomaCambiado() {
+  IFZ.salto = IFZ.cola = IFZ.ts = IFZ.tc = '';
   updateMenuStats(); $('btnNew').textContent = trad('Comezar de novo'); delete $('btnNew').dataset.ok; appInstallBtn();
   lastZone = null; $('toast').classList.remove('show'); $('big').classList.remove('show'); if ($('navCard')) $('navCard')._k = null; if (!$('travel').hidden) openTravel();
   for (const n of NPCS) nomeNoLetreiro(n);
@@ -558,11 +561,11 @@ function idiomaCambiado() {
   if (D && D.i >= 0) { const L = D.lines[D.i]; D.full = trad(L.text); D.shown = D.typing ? 0 : D.full.length; $('dlgName').textContent = trad(L.who); $('dlgText').textContent = D.typing ? '' : D.full; }
 }
 function startXacia(fresh) {
-  if (fresh || !xaGardada()) save.xacia = { step: 0, v: XAH_V };
+  if (fresh || !xaGardada()) { save.xacia = { step: 0, v: XAH_V }; delete save.sitio; }
   startGame();
   const p = G.player.ped, i = save.xacia.step; XA.st = 'ground'; XA.vx = XA.vy = XA.vz = 0;
-  p.x = G.startPos.x; p.z = G.startPos.z; p.y = xaFloor(p.x, p.z, 0);
+  if (!volveSitio(p)) { p.x = G.startPos.x; p.z = G.startPos.z; p.y = xaFloor(p.x, p.z, 0); }
   if (i >= 99) { toast('A Xacia do Cabe · modo libre: percorre a vila ao teu xeito', 4); return; }
   if (i === 0 && !save.guia) XA.axuda = { i: 0, t: 0 };
-  setTimeout(() => xaStartMission(i), i === 0 ? 2600 : 600);
+  setTimeout(() => xaStartMission(i, save.xacia.s), i === 0 ? 2600 : 600);
 }
