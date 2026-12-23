@@ -35,7 +35,7 @@ const HERBA = { c: 2.5, m: null, cel: new Map(), px: 1e9, pz: 1e9 };
 const _hq = [];
 /* que chan está cuberto (lousas, asfalto, area, pistas...): lese das propias mallas do chan, casas de 1 m */
 function mascaraChan(scene) {
-  const x0 = MAP.minX - 5, z0 = MAP.minZ - 5, w = Math.ceil(MAP.maxX - MAP.minX + 10), h = Math.ceil(MAP.maxZ - MAP.minZ + 10), M = new Uint8Array(w * h), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], I4 = new THREE.Matrix4();
+  const bb = NORTE_BB || { x1: MAP.maxX, z0: MAP.minZ }, x0 = MAP.minX - 5, z0 = Math.min(MAP.minZ, bb.z0) - 5, w = Math.ceil(Math.max(MAP.maxX, bb.x1) - x0 + 5), h = Math.ceil(MAP.maxZ - z0 + 5), M = new Uint8Array(w * h), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], I4 = new THREE.Matrix4();
   const marca = (x, z) => { const i = Math.floor(x - x0), j = Math.floor(z - z0); if (i >= 0 && j >= 0 && i < w && j < h) M[j * w + i] = 1; };
   scene.updateMatrixWorld(true);
   scene.traverse(o => {

@@ -695,7 +695,8 @@ class Train {
     this.P = P; this.cum = cum; this.L = cum[cum.length - 1];
     const st = G.stationStop || { x: P[0][0], z: P[0][1] }; let bs = 0, bd = 1e9;
     for (let s = 0; s < this.L; s += 1) { const q = this.at(s), d = Math.hypot(q.x - st.x, q.z - st.z); if (d < bd) { bd = d; bs = s; } }
-    this.stopS = bs; this.s = bs - 900; this.v = 0; this.state = 'away'; this.timer = 25; this.dir = 1; this.place();
+    this.stopS = bs; this.lonxe = { '1': Math.min(bs - 20, NORTE ? 1850 : 700), '-1': 700 };   // de onde vén segundo o sentido: polo norte, de máis alá da rotonda
+    this.s = bs - Math.max(900, this.lonxe[1]); this.v = 0; this.state = 'away'; this.timer = 25; this.dir = 1; this.place();
     this.nextDeparture = null;
   }
   at(s) { const P = this.P, C = this.cum; s = clamp(s, 0, this.L); let k = 1; while (k < P.length - 1 && C[k] < s) k++; const a = P[k - 1], b = P[k], L = (C[k] - C[k - 1]) || 1, t = (s - C[k - 1]) / L; return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, ux: (b[0] - a[0]) / L, uz: (b[1] - a[1]) / L }; }
@@ -704,19 +705,19 @@ class Train {
     let ux = q1.x - q0.x, uz = q1.z - q0.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
     this.x = q.x; this.z = q.z; this.yaw = Math.atan2(ux, uz) + (this.dir > 0 ? 0 : Math.PI);
     this.g.position.set(q.x, Math.max(0, terrainH(q.x, q.z)) + 0.38, q.z); this.g.rotation.y = this.yaw;
-    G.trainBox = Math.abs(this.s - this.stopS) < 650 ? { x: q.x, z: q.z, ux, uz, half: this.len / 2 + 1, hw: 1.5 } : null;
+    G.trainBox = Math.abs(this.s - this.stopS) < (this.s < this.stopS && NORTE ? this.lonxe[1] - 60 : 650) ? { x: q.x, z: q.z, ux, uz, half: this.len / 2 + 1, hw: 1.5 } : null;
   }
   update(dt) {
     const S0 = this.stopS;
     switch (this.state) {
-      case 'away': this.timer -= dt; if (this.timer <= 0) { this.dir = R() < 0.5 ? 1 : -1; this.s = S0 - this.dir * 700; this.v = 24; this.state = 'arriving'; if (G.sfx) G.sfx.trainHorn(this); } break;
+      case 'away': this.timer -= dt; if (this.timer <= 0) { this.dir = R() < 0.5 ? 1 : -1; this.s = S0 - this.dir * this.lonxe[this.dir]; this.v = 24; this.state = 'arriving'; if (G.sfx) G.sfx.trainHorn(this); } break;
       case 'arriving': {
         const dist = (S0 - this.s) * this.dir; const vT = Math.sqrt(Math.max(0, 2 * (this.decel || 0.55) * dist));
         this.v = Math.min(this.v, vT); if (dist < 0.3) { this.v = 0; this.decel = 0; this.state = 'stopped'; this.timer = this.holdTime || 30; this.holdTime = 0; }
         break;
       }
       case 'stopped': this.timer -= dt; if (this.timer <= 0) { this.state = 'departing'; if (G.sfx) G.sfx.trainHorn(this); if (G.onTrainDepart) G.onTrainDepart(); } break;
-      case 'departing': this.v = Math.min(30, this.v + 0.7 * dt); if (Math.abs(this.s - S0) > 720) { this.state = 'away'; this.timer = RR(40, 70); } break;
+      case 'departing': this.v = Math.min(30, this.v + 0.7 * dt); if (Math.abs(this.s - S0) > (this.dir < 0 && NORTE ? this.lonxe[1] : 720)) { this.state = 'away'; this.timer = RR(40, 70); } break;
     }
     this.s += this.v * this.dir * dt;
     this.place();
