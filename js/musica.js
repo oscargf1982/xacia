@@ -1,0 +1,140 @@
+'use strict';
+/* ==========================================================
+   A lenda da Xacia do Cabe · a música
+   Pezas orixinais escritas para o xogo, tocadas no momento con
+   sons sintetizados (sen ficheiros): arpa, frauta, notas longas,
+   baixo e percusión. Cada lugar ou momento ten a súa peza e ao
+   moverse axiña entran o bombo e a pandeireta.
+
+   Cada peza: `passo` (segundos por corchea), `acordes` (un por
+   compás de seis corcheas) e `melodia` (seis símbolos por compás:
+   nota, «-» alongar, «.» silencio).
+   ========================================================== */
+const MUS_PEZAS = {
+  // rúas e prazas de día
+  vila: { passo: 0.2, acordes: 'D D G A D C G D  Bm G D C Bm G Am D', harpa: 0.5, longas: 0.35, frauta: 0.5, melodia: `
+    D5 - F#5 A5 - F#5 | G5 F#5 E5 D5 - - | B4 - D5 G5 - F#5 | E5 - - A4 - . | D5 - F#5 A5 - B5 | C6 B5 A5 G5 - E5 | D5 - G5 F#5 - E5 | D5 - - - - .
+    F#5 - B5 B5 A5 F#5 | G5 - B5 A5 - G5 | F#5 - A5 D5 - - | E5 - G5 C5 - - | F#5 - B5 C6 B5 A5 | B5 A5 G5 D5 - - | E5 - C5 A4 B4 C5 | D5 - - - - .` },
+  // beira do Cabe, parques e aforas
+  rio: { passo: 0.27, acordes: 'G D Em C G D C D  Em C G D Am C D G', harpa: 0.5, longas: 0.5, frauta: 0.42, melodia: `
+    B4 - - D5 - - | A4 - - - - . | G4 - B4 E5 - - | D5 - C5 - - . | B4 - - D5 - G5 | F#5 - E5 D5 - - | E5 - D5 C5 - B4 | A4 - - - - .
+    G5 - - E5 - - | G5 - E5 C5 - - | D5 - - B4 - - | A4 - - - - . | C5 - E5 A5 - G5 | E5 - D5 C5 - - | D5 - C5 A4 - F#4 | G4 - - - - .` },
+  // o castelo e o monte: modo antigo sobre unha quinta que non se move
+  castelo: { passo: 0.25, acordes: 'D5 D5 C5 D5 D5 F C5 D5  F C5 D5 Am F G D5 D5', harpa: 0.38, longas: 0.6, frauta: 0.46, melodia: `
+    D5 - E5 F5 - E5 | D5 - C5 A4 - - | C5 - D5 E5 - C5 | D5 - - - - . | A5 - G5 F5 - E5 | F5 - G5 A5 - - | G5 - E5 C5 - E5 | D5 - - - - .
+    A5 - - C6 - A5 | G5 - E5 G5 - - | F5 - E5 D5 - - | E5 - C5 A4 - - | F5 - G5 A5 - F5 | G5 - F5 D5 - E5 | D5 - - A4 - C5 | D5 - - - - .` },
+  // tellados e planeo
+  alto: { passo: 0.23, acordes: 'D A Bm G D A G G  Em D G A Em D A A', harpa: 0.42, oitava: 1, longas: 0.55, frauta: 0.3, melodia: `
+    A5 - - - - F#5 | E5 - - - - . | F#5 - - D5 - - | B4 - - - - . | A5 - - B5 - A5 | E5 - - C#5 - - | D5 - - B4 - - | - - - - - .
+    G5 - - - - B5 | A5 - - F#5 - - | D5 - - G5 - - | E5 - - - - . | G5 - B5 E6 - D6 | A5 - - F#5 - - | E5 - - C#5 - - | A4 - - - - .` },
+  noite: { passo: 0.34, acordes: 'Bm G D A Bm G Em F#m  G D Em Bm G A Bm Bm', harpa: 0.36, longas: 0.6, frauta: 0.32, melodia: `
+    F#5 - - - D5 - | B4 - - - - . | A4 - D5 - F#5 - | E5 - - - - . | D5 - - - C#5 - | B4 - - - G4 - | B4 - - - - - | A4 - - - - .
+    B4 - D5 - G5 - | F#5 - - - - . | E5 - - - G5 - | F#5 - - D5 - . | B4 - - - D5 - | C#5 - - - E5 - | D5 - C#5 - B4 - | - - - - - .` },
+  chuvia: { passo: 0.3, acordes: 'Em C G D Em C Am Bm  C G Am Em C D Em Em', harpa: 0.55, longas: 0.4, frauta: 0.28, melodia: `
+    E5 - - G5 - - | E5 - - - - . | D5 - B4 G4 - - | A4 - - - - . | B4 - E5 G5 - F#5 | E5 - - C5 - - | C5 - B4 A4 - - | B4 - - - - .
+    G5 - - E5 - - | D5 - B4 - - . | C5 - - E5 - - | B4 - - - - . | E5 - G5 C6 - B5 | A5 - F#5 D5 - - | E5 - - - - - | - - - - - .` },
+  // debaixo da auga
+  mergullo: { passo: 0.42, acordes: 'Bm Bm G G Em Em A A', harpa: 0.5, oitava: 1, solta: 0.45, longas: 0.9, frauta: 0, melodia: '' },
+  // o Secaño
+  secano: { passo: 0.19, acordes: 'E5 E5 F E5 E5 Gm F E5', harpa: 0.3, longas: 0.75, frauta: 0.36, bombo: 1, baixo: 1, melodia: `
+    E4 - - F4 - - | E4 - - - - . | A4 - G4 F4 - - | E4 - - - - . | B4 - - A#4 - B4 | D5 - - A#4 - - | A4 - G4 F4 - - | E4 - - - - .` },
+};
+const MUS = { vol: 0.6, peza: '', motor: null, querida: '', cambioT: 0, forza: 0 };
+MUS.vol = clamp(+localLe('xaciacabe_musica', '0.6') || 0, 0, 1);
+
+const MUS_NOTA = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+function musMidi(s) { const m = /^([A-G]#?)(\d)$/.exec(s); return 12 * (+m[2] + 1) + MUS_NOTA[m[1]]; }
+const musHz = m => 440 * Math.pow(2, (m - 69) / 12);
+// «Am» menor, «D5» só quinta, «G» maior; devolve [fundamental, terceira ou oitava, quinta]
+function musAcorde(s) { const m = /^([A-G]#?)(m|5)?$/.exec(s), r = 48 + MUS_NOTA[m[1]], b = r > 55 ? r - 12 : r; return [b, b + (m[2] === 'm' ? 3 : m[2] === '5' ? 12 : 4), b + 7]; }
+function musLe(P) {
+  if (P.lida) return P; P.lida = true; P.ac = P.acordes.trim().split(/\s+/).map(musAcorde); P.notas = [];
+  const T = P.melodia.replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean);
+  T.forEach((t, i) => { if (t === '-' || t === '.') return; let n = 1; while (T[i + n] === '-') n++; P.notas[i] = [musMidi(t), n]; });
+  return P;
+}
+
+/* Motor: escribe notas en calquera contexto de son (o do xogo ou un de proba) */
+function musMotor(ac, saida) {
+  const bus = ac.createGain(), eco = ac.createDelay(1), volta = ac.createGain(), pasa = ac.createBiquadFilter(), envio = ac.createGain();
+  bus.connect(saida); eco.delayTime.value = 0.31; volta.gain.value = 0.34; pasa.type = 'lowpass'; pasa.frequency.value = 2300; envio.gain.value = 0.3;
+  envio.connect(eco); eco.connect(pasa); pasa.connect(volta); volta.connect(eco); pasa.connect(bus);
+  const longa = ac.createBiquadFilter(); longa.type = 'lowpass'; longa.frequency.value = 900; longa.connect(bus); longa.connect(envio);
+  // arpa: unha corda pulsada calculada unha soa vez en tres alturas; as demais notas son variacións de velocidade
+  const cordas = [50, 62, 74, 86].map(m => {
+    const sr = ac.sampleRate, N = Math.round(sr / musHz(m)), L = Math.round(sr * 2.2), b = ac.createBuffer(1, L, sr), d = b.getChannelData(0), az = mulberry32(m), an = [];
+    for (let i = 0; i < N; i++) an.push(az() * 2 - 1);
+    for (let k = 0; k < 2; k++) for (let i = 0; i < N; i++) an[i] = (an[i] + an[(i + 1) % N]) / 2;     // pulsación branda
+    for (let i = 0; i < L; i++) { const a = i % N, v = an[a]; d[i] = v * Math.min(1, (L - i) / 2000); an[a] = 0.4985 * (v + an[(a + 1) % N]); }
+    let p = 0; for (let i = 0; i < L; i++) p = Math.max(p, Math.abs(d[i])); for (let i = 0; i < L; i++) d[i] /= p || 1;
+    return { m, hz: sr / (N + 0.5), b };
+  });
+  const ruido = (() => { const b = ac.createBuffer(1, Math.round(ac.sampleRate * 0.3), ac.sampleRate), d = b.getChannelData(0), az = mulberry32(5); for (let i = 0; i < d.length; i++) d[i] = az() * 2 - 1; return b; })();
+  function harpa(t, m, v) {
+    const c = cordas.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a), s = ac.createBufferSource(), g = ac.createGain();
+    s.buffer = c.b; s.playbackRate.value = musHz(m) / c.hz; g.gain.value = v; s.connect(g); g.connect(bus); g.connect(envio); s.start(t);
+  }
+  function frauta(t, m, dur, v) {
+    const o = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), g = ac.createGain(), vb = ac.createOscillator(), vg = ac.createGain(), f = musHz(m), fin = t + dur;
+    o.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = 0.18; vb.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.006, t + Math.min(0.45, dur)); vb.connect(vg); vg.connect(o.frequency);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.05); g.gain.setTargetAtTime(v * 0.75, t + 0.06, 0.25); g.gain.setTargetAtTime(0, Math.max(t + 0.08, fin - 0.05), 0.05);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus); g.connect(envio); for (const x of [o, o2, vb]) { x.start(t); x.stop(fin + 0.4); }
+  }
+  function notaLonga(t, m, dur, v) {
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * 0.35); g.gain.setValueAtTime(v, t + dur * 0.8); g.gain.linearRampToValueAtTime(0, t + dur * 1.3); g.connect(longa);
+    for (const c of [-4, 4]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = musHz(m); o.detune.value = c; o.connect(g); o.start(t); o.stop(t + dur * 1.32); }
+  }
+  function baixo(t, m, dur, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = musHz(m); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.setTargetAtTime(0, t + dur * 0.5, dur * 0.25); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur * 1.8); }
+  function bombo(t, v) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.3); }
+  function pandeireta(t, v) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; f.type = 'bandpass'; f.frequency.value = 7200; f.Q.value = 1.2; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t + 0.1); }
+  const DEDOS = [0, 2, 3, 4, 3, 2];   // orde na que a arpa percorre o acorde
+  /* unha corchea: i conta desde o comezo da peza; F (0 a 1) é canta acción hai; calma quita a melodía */
+  function corchea(P, t, i, F, calma, az) {
+    const n6 = i % 6, comp = Math.floor(i / 6), A = P.ac[comp % P.ac.length], rolda = Math.floor(comp / P.ac.length), esc = [A[0], A[1], A[2], A[0] + 12, A[1] + 12].sort((a, b) => a - b), D = P.passo;
+    if (P.harpa && (!P.solta || az() < P.solta)) harpa(t + az() * 0.012, (P.solta ? esc[Math.floor(az() * 5)] : esc[DEDOS[n6]]) + 12 * (1 + (P.oitava || 0)), P.harpa * 0.16 * (n6 % 3 ? 0.72 : 1) * (0.85 + az() * 0.3));
+    if (n6 === 0) { if (P.longas) for (const m of A) notaLonga(t, m, D * 6, P.longas * 0.028); }
+    // a melodía soa unha volta si e outra non, para que non canse
+    if (P.frauta && !calma && rolda % 2 === 0) { const q = P.notas[i % (P.ac.length * 6)]; if (q) frauta(t, q[0], q[1] * D, P.frauta * 0.12); }
+    const b = Math.max(F, P.baixo || 0), p = Math.max(F, P.bombo || 0);
+    if (b > 0.15 && n6 % 3 === 0) baixo(t, A[n6 ? 2 : 0] - (A[0] > 45 ? 12 : 0), D * 2.6, 0.1 * b);
+    if (p > 0.3) { if (n6 === 0) bombo(t, 0.17 * p); else if (n6 === 3) bombo(t, 0.1 * p); if (!P.bombo) pandeireta(t, (n6 % 3 === 0 ? 0.05 : 0.02) * p); else if (n6 === 5) bombo(t, 0.07 * p); }
+  }
+  return { bus, corchea };
+}
+
+/* que peza toca agora mesmo */
+function musEscolle() {
+  const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped;
+  if ((S && S.t === 'boss') || XH.boss) return 'secano';
+  if (XA.st === 'dive' || CAM.baixo) return 'mergullo';
+  const h = me.y - groundH(me.x, me.z);
+  if (h > 7 && MUS.peza !== 'alto' || h > 4 && MUS.peza === 'alto') return 'alto';
+  if (TEMPO.chu > 0.5) return 'chuvia';
+  if (G.night > 0.6) return 'noite';
+  if (Math.hypot(me.x - HILL.x, me.z - HILL.z) < HILL.r1) return 'castelo';
+  if (riverDist(me.x, me.z) < 32 || !isUrban(me.x, me.z) || (G.parkCenter && Math.hypot(me.x - G.parkCenter.x, me.z - G.parkCenter.z) < 90)) return 'rio';
+  return 'vila';
+}
+
+let _musT = 0, _musI = 0, _musOlla = 0;
+const _musAz = mulberry32(77);
+function updateMusica(dt, ac, saida) {
+  if (!MUS.motor) { MUS.motor = musMotor(ac, saida); MUS.motor.bus.gain.value = 0; }
+  const M = MUS.motor, now = ac.currentTime;
+  if (dt <= 0 || MUS.vol <= 0) { M.bus.gain.setTargetAtTime(MUS.vol * 1.6, now, 0.2); return; }
+  // a forza sobe nas ondas, no planeo e correndo rápido, e baixa amodo
+  const v = Math.hypot(XA.vx || 0, XA.vz || 0), quer = XA.st === 'onda' ? 1 : XA.st === 'air' && v > 9 ? 0.75 : XA.st === 'wall' ? 0.5 : 0;
+  MUS.forza = quer > MUS.forza ? Math.min(quer, MUS.forza + dt * 0.45) : Math.max(quer, MUS.forza - dt * 0.12);
+  const fala = !!G.dialog, conta = fala || (typeof ESC !== 'undefined' && !!ESC.on);
+  M.bus.gain.setTargetAtTime(MUS.vol * (fala ? 0.8 : 1.6), now, 0.4);
+  if ((_musOlla -= dt) < 0) { _musOlla = 0.3; const q = musEscolle(); if (q !== MUS.querida) { MUS.querida = q; MUS.cambioT = 0; } }
+  MUS.cambioT += dt;
+  if (_musT < now - 0.05) _musT = now + 0.06;                       // comezo, ou volta dunha pausa
+  while (_musT < now + 0.22) {
+    // só se cambia de peza ao empezar compás, e se levamos un pouco no sitio novo
+    if (MUS.querida !== MUS.peza && (_musI % 6 === 0 || !MUS.peza) && (!MUS.peza || MUS.querida === 'secano' || MUS.cambioT > (MUS.querida === 'mergullo' || MUS.peza === 'mergullo' ? 0.4 : 2.5))) { MUS.peza = MUS.querida; _musI = 0; }
+    const P = musLe(MUS_PEZAS[MUS.peza]);
+    M.corchea(P, _musT, _musI, MUS.forza, conta && MUS.peza !== 'secano', _musAz);
+    _musT += P.passo * (1 - 0.06 * MUS.forza); _musI++;
+  }
+}

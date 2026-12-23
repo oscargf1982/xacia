@@ -65,7 +65,7 @@ button, select { font: inherit; }
 #menu.ingame { background: #0b0d10a8; backdrop-filter: blur(3px); }
 .menu-panel { pointer-events: auto; width: min(440px, 100%); padding-block: max(28px, env(safe-area-inset-top, 0px)) 28px; padding-left: max(28px, env(safe-area-inset-left, 0px)); padding-right: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px; overflow-y: auto;
   background: linear-gradient(90deg, #08161bf2 0%, #08161bd9 70%, #08161b00 100%); }
-.menu-panel .wordmark { font-size: clamp(48px, min(7.4vw, 15vh), 92px); text-shadow: 0 4px 30px #000a; }
+.menu-panel .wordmark { font-size: clamp(44px, min(6vw, 15vh), 76px); text-shadow: 0 4px 30px #000a; }
 .osm-credit { font-size: 12px; opacity: .7; margin: 0; } .osm-credit a { color: inherit; }
 .menu-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .menu-top .kicker { letter-spacing: .08em; white-space: nowrap; }
@@ -211,6 +211,21 @@ button, select { font: inherit; }
 #axuda { position: absolute; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: min(460px, 44vw); pointer-events: auto; cursor: pointer; appearance: none; border: 0; border-top: 3px solid var(--ouro); background: #0b1e24e6; color: var(--granite); padding: 9px 16px 8px; font: 600 19px/1.2 var(--hud); letter-spacing: .02em; }
 #axuda small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; color: var(--granite-dim); }
 @media (pointer: coarse) { #axuda { font-size: 16px; max-width: 36vw; padding: 7px 12px 6px; } }
+/* menú por apartados: principal, opcións e controis */
+.sub { display: none; } .sub-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; } .sub h2 { margin: 0; font: 800 32px/1 var(--display); text-transform: uppercase; }
+.volta, #qAplica { appearance: none; border: 0; cursor: pointer; min-height: 44px; padding: 0 16px; font: 700 16px var(--hud); letter-spacing: .03em; color: var(--granite); background: var(--auga); } .volta:hover, #qAplica:hover { background: #1b8398; }
+.menu-panel[data-vista=opc] > :not(#pOpc):not(.menu-top), .menu-panel[data-vista=ctl] > :not(#pCtl):not(.menu-top) { display: none; }
+.menu-panel[data-vista=opc] > #pOpc, .menu-panel[data-vista=ctl] > #pCtl { display: block; }
+.opts select { min-height: 36px; font: 500 16px var(--hud); } #qNote:not([hidden]) { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.btn:focus-visible, .volta:focus-visible, .opts select:focus-visible, .langs button:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
+#menu.ingame:not([hidden]) ~ #capitulo, #menu.ingame:not([hidden]) ~ #escena { visibility: hidden; }
+#menuStats span { display: block; } #menuStats .st-g { color: var(--granite-dim); text-transform: none; letter-spacing: .02em; }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#menu.ingame .lede { display: none; } #menu.ingame .menu-panel { gap: 12px; } #menu.ingame .wordmark { font-size: clamp(34px, 9vh, 56px); } @media (pointer: coarse) { #menu.ingame .wordmark { display: none; } }
+/* que fai cada botón agora mesmo */
+#habil { display: flex; gap: 8px; font: 600 16px var(--hud); color: var(--granite); text-shadow: 0 1px 3px #000; } #habil span { display: flex; align-items: center; gap: 7px; background: linear-gradient(90deg, #14697ab0 var(--c, 100%), #0b1e2490 var(--c, 100%)); padding: 4px 11px 4px 5px; }
+#habil kbd { font: 700 13px var(--hud); background: #0b1e24d9; padding: 3px 7px; text-shadow: none; } #habil .gasta, .tb.gasta { opacity: .45; } #habil b { font-weight: 600; min-width: 52px; }
+@media (pointer: coarse) { #habil { display: none; } } #tbTail i { font-size: 12px; letter-spacing: 0; } .tb i { font-style: normal; } .tbtns .tb { transition: opacity .15s; }
 /* presentación da historia */
 #escena { position: fixed; inset: 0; z-index: 24; cursor: pointer; }
 #escena b { position: absolute; left: 0; right: 0; height: 9vh; background: #000; } #escena b:first-child { top: 0; } #escena b:nth-child(2) { bottom: 0; }
@@ -293,7 +308,12 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
     <button class="btn ghost" id="btnCaderno" hidden>Descubrimentos</button>
     <button class="btn ghost" id="btnFoto" hidden>Modo foto</button>
     <button class="btn ghost" id="btnReset" hidden>Volver á Ponte Vella</button>
+    <div class="par">
+      <button class="btn ghost" id="btnOpc" type="button">Opcións</button>
+      <button class="btn ghost" id="btnCtl" type="button">Controis</button>
+    </div>
     <div id="menuStats"></div>
+    <section id="pOpc" class="sub"><div class="sub-cab"><h2>Opcións</h2><button type="button" class="volta">Volver</button></div>
     <div class="opts">
       <label for="optTime">Hora</label>
       <select id="optTime"><option value="10">Mañá · 10:00</option><option value="18.6" selected>Solpor · 18:36</option><option value="22.5">Noite · 22:30</option></select>
@@ -305,12 +325,15 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
       <select id="optSens"><option value="0.6">Amodo</option><option value="1">Normal</option><option value="1.5">Rápido</option></select>
       <label for="optVol">Son</label>
       <select id="optVol"><option value="1">Alto</option><option value="0.6">Medio</option><option value="0.3">Baixo</option><option value="0">Sen son</option></select>
+      <label for="optMus">Música</label>
+      <select id="optMus"><option value="1">Alta</option><option value="0.6">Media</option><option value="0.3">Baixa</option><option value="0">Sen música</option></select>
       <label for="optEsc">Escenas</label>
       <select id="optEsc"><option value="1">Completas</option><option value="0">Sen escenas</option></select>
       <label for="optTexto">Letra dos diálogos</label>
       <select id="optTexto"><option value="normal">Normal</option><option value="grande">Grande</option></select>
-      <span id="qNote" hidden>A calidade aplícase ao recargar a páxina.</span>
-    </div>
+      <div id="qNote" hidden><span>A calidade cámbiase ao cargar o xogo de novo. A partida queda gardada.</span><button type="button" id="qAplica">Aplicar agora</button></div>
+    </div></section>
+    <section id="pCtl" class="sub"><div class="sub-cab"><h2>Controis</h2><button type="button" class="volta">Volver</button></div>
     <div class="keys desk">
       <span class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Moverse · trepar polas fachadas</span>
       <span class="k"><kbd>Shift</kbd></span><span>Correr</span>
@@ -327,8 +350,9 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
       <span class="k"><kbd>⌖</kbd></span><span>Mapa e viaxe rápida</span>
       <span class="k"><kbd>Arrastrar</kbd></span><span>Xirar a cámara</span>
     </div>
+    </section>
     <p class="osm-credit">Plano da cidade: datos © colaboradores de <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL). Volumetría dos edificios elaborada a partir de datos da <a href="https://www.catastro.hacienda.gob.es/webinspire/index.html" target="_blank" rel="noopener">Dirección General del Catastro</a> (CC BY 4.0). Relevo do terreo e alturas dos edificios elaborados a partir do MDT02 e do MDSnE2,5 do PNOA-LiDAR, © <a href="https://www.ign.es" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> (CC BY 4.0). O mapa é unha recreación para xogar: non é información catastral oficial.</p>
-    <div class="credit">Historia e personaxes inventados: calquera parecido con persoas reais é casual. Cidade recreada a escala reducida.</div>
+    <div class="credit">Historia, personaxes e música orixinais: calquera parecido con persoas reais é casual. Cidade recreada a escala reducida.</div>
   </div>
 </div>
 <div id="tourName"></div>
@@ -339,7 +363,7 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
   <div class="hud-btns"><button id="hbMap" type="button">Mapa <kbd>M</kbd></button><button id="hbTravel" type="button">Viaxe rápida <kbd>Y</kbd></button></div>
   <div class="mm"><canvas id="mini" width="400" height="400"></canvas><button id="mmMap" type="button" title="Mapa (M)">⊞ <kbd>M</kbd></button></div>
   <div id="navCard" hidden></div>
-  <div class="br"><div id="zone"></div></div>
+  <div class="br"><div id="habil"><span id="hbSalto"><kbd>Espazo</kbd><b></b></span><span id="hbCola"><kbd>E</kbd><b></b></span></div><div id="zone"></div></div>
   <button id="axuda" type="button" hidden><span id="axudaTxt" role="status"></span><small>Quitar axuda ✕</small></button>
   <div id="preto" hidden></div>
   <div id="achado" role="status" hidden><div id="achK"></div><div id="achN"></div><div id="achT"></div></div>
@@ -384,7 +408,7 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
 <div id="touch" hidden>
   <div id="joy"><div id="joyKnob"></div></div>
   <div class="tbtop"><button class="tb" id="tbPause">❚❚</button><button class="tb" id="tbMap">⌖</button><button class="tb" id="tbCam">◉</button></div>
-  <div class="tbtns"><button class="tb" id="tbTail"><span><b>➤</b>cola</span></button><button class="tb" id="tbHand"><span><b>≈</b>auga</span></button></div>
+  <div class="tbtns"><button class="tb" id="tbTail"><span><b>➤</b><i>cola</i></span></button><button class="tb" id="tbHand"><span><b>≈</b><i>auga</i></span></button></div>
 </div>
 
 <script>/* diagnóstico: se algo rompe (sobre todo no móbil), amósase en pantalla para poder mandar unha captura */
@@ -392,51 +416,53 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
 window.__diag=show;window.addEventListener('error',function(e){show('Erro: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')});window.addEventListener('unhandledrejection',function(e){show('Erro: '+(e.reason&&e.reason.message||e.reason))});
 var ce=console.error;console.error=function(){try{var t=Array.prototype.join.call(arguments,' ');if(/THREE|WebGL|shader|GL_/i.test(t))show(t.replace(/\n\s*\d+:/g,' ').slice(0,400))}catch(e){}return ce.apply(console,arguments)};
 document.addEventListener('webglcontextlost',function(){show(trad('Perdeuse o contexto WebGL (memoria gráfica esgotada?). Proba calidade Baixa e recarga.'))},true)})();</script>
-<script src="js/idioma.js?v=11"></script>
+<script src="js/idioma.js?v=12"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <!-- a orde importa: datos do mapa, núcleo, escenario, vida da vila, a Xacia e, de último, game.js (arranca o xogo) -->
-<script src="js/osmdata.js?v=11"></script>
-<script src="js/catastro.js?v=11"></script>
-<script src="js/alturas.js?v=11"></script>
-<script src="js/enderezos.js?v=11"></script>
-<script src="js/comercios.js?v=11"></script>
-<script src="js/fachadas.js?v=11"></script>
-<script src="js/ceip.js?v=11"></script>
-<script src="js/osmfix.js?v=11"></script>
-<script src="js/core.js?v=11"></script>
-<script src="js/relevo_data.js?v=11"></script>
-<script src="js/relevo.js?v=11"></script>
-<script src="js/world.js?v=11"></script>
-<script src="js/monuments.js?v=11"></script>
-<script src="js/city.js?v=11"></script>
-<script src="js/places.js?v=11"></script>
-<script src="js/volei.js?v=11"></script>
-<script src="js/fluvial.js?v=11"></script>
-<script src="js/arenal.js?v=11"></script>
-<script src="js/pulperia.js?v=11"></script>
-<script src="js/plazahotels.js?v=11"></script>
-<script src="js/goyanes.js?v=11"></script>
-<script src="js/concello.js?v=11"></script>
-<script src="js/zonas.js?v=11"></script>
-<script src="js/details.js?v=11"></script>
-<script src="js/actors.js?v=11"></script>
-<script src="js/figuras.js?v=11"></script>
-<script src="js/personaxes.js?v=11"></script>
-<script src="js/viaxe.js?v=11"></script>
-<script src="js/guia.js?v=11"></script>
-<script src="js/xacia.js?v=11"></script>
-<script src="js/xaciamodel.js?v=11"></script>
-<script src="js/xaciahistoria.js?v=11"></script>
-<script src="js/camara.js?v=11"></script>
-<script src="js/rio.js?v=11"></script>
-<script src="js/tempo.js?v=11"></script>
-<script src="js/natureza.js?v=11"></script>
-<script src="js/vida.js?v=11"></script>
-<script src="js/segredos.js?v=11"></script>
-<script src="js/escena.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
-<script src="js/game.js?v=11"></script>
+<script src="js/osmdata.js?v=12"></script>
+<script src="js/catastro.js?v=12"></script>
+<script src="js/alturas.js?v=12"></script>
+<script src="js/enderezos.js?v=12"></script>
+<script src="js/comercios.js?v=12"></script>
+<script src="js/fachadas.js?v=12"></script>
+<script src="js/ceip.js?v=12"></script>
+<script src="js/osmfix.js?v=12"></script>
+<script src="js/core.js?v=12"></script>
+<script src="js/relevo_data.js?v=12"></script>
+<script src="js/relevo.js?v=12"></script>
+<script src="js/world.js?v=12"></script>
+<script src="js/monuments.js?v=12"></script>
+<script src="js/city.js?v=12"></script>
+<script src="js/places.js?v=12"></script>
+<script src="js/volei.js?v=12"></script>
+<script src="js/fluvial.js?v=12"></script>
+<script src="js/arenal.js?v=12"></script>
+<script src="js/pulperia.js?v=12"></script>
+<script src="js/plazahotels.js?v=12"></script>
+<script src="js/goyanes.js?v=12"></script>
+<script src="js/concello.js?v=12"></script>
+<script src="js/zonas.js?v=12"></script>
+<script src="js/details.js?v=12"></script>
+<script src="js/actors.js?v=12"></script>
+<script src="js/figuras.js?v=12"></script>
+<script src="js/personaxes.js?v=12"></script>
+<script src="js/viaxe.js?v=12"></script>
+<script src="js/guia.js?v=12"></script>
+<script src="js/xacia.js?v=12"></script>
+<script src="js/xaciamodel.js?v=12"></script>
+<script src="js/xaciahistoria.js?v=12"></script>
+<script src="js/camara.js?v=12"></script>
+<script src="js/rio.js?v=12"></script>
+<script src="js/tempo.js?v=12"></script>
+<script src="js/natureza.js?v=12"></script>
+<script src="js/vida.js?v=12"></script>
+<script src="js/segredos.js?v=12"></script>
+<script src="js/escena.js?v=12"></script>
+<script src="js/musica.js?v=12"></script>
+<script src="js/interface.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
+<script src="js/game.js?v=12"></script>
 
 </body>
 </html>

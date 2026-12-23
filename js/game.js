@@ -5,9 +5,9 @@
    ========================================================== */
 const $ = id => document.getElementById(id);
 const QUALITY = {
-  high: { pr: 1.5, shadow: 2048, peds: 84, traffic: 24, parked: 40, lights: 6, rain: 3500 },
-  med: { pr: 1.0, shadow: 1024, peds: 53, traffic: 16, parked: 26, lights: 3, rain: 2000 },
-  low: { pr: 0.8, shadow: 0, peds: 29, traffic: 10, parked: 14, lights: 0, rain: 1000 },
+  high: { pr: 1.5, shadow: 2048, peds: 84, traffic: 24, parked: 40, lights: 6, rain: 3500, neboa: 0.0016, lonxe: 950 },
+  med: { pr: 1.0, shadow: 1024, peds: 53, traffic: 16, parked: 26, lights: 3, rain: 2000, neboa: 0.0016, lonxe: 950 },
+  low: { pr: 0.8, shadow: 0, peds: 29, traffic: 10, parked: 14, lights: 0, rain: 1000, neboa: 0.0024, lonxe: 680 },
 };
 let Q = 'high', QS = QUALITY.high;
 let renderer, scene, camera, sky, skyScene, pmrem, envRT, sun, moon, hemi;
@@ -170,7 +170,7 @@ function updateSky(dt, focus) {
   // néboa da cor do horizonte
   const sunset = sstep(0.35, -0.02, _sunDir.y) * (1 - sstep(-0.02, -0.22, _sunDir.y));
   _c1.setRGB(0.66, 0.75, 0.84).lerp(_c2.setRGB(0.1, 0.12, 0.18), night).lerp(_c2.setRGB(0.95, 0.6, 0.42), sunset * 0.45).lerp(_c2.setRGB(0.48, 0.5, 0.54).multiplyScalar(lerp(1, 0.12, night)), rain * 0.6).lerp(_c2.setRGB(0.62, 0.66, 0.68).multiplyScalar(lerp(1, 0.16, night)), neb * 0.75);
-  scene.fog.color.copy(_c1); scene.fog.density = 0.0016 + rain * 0.0007 + TEMPO.chu * 0.0024 + neb * 0.0085 + night * 0.0004; u.corNeb.value.copy(_c1);
+  scene.fog.color.copy(_c1); scene.fog.density = QS.neboa + rain * 0.0007 + TEMPO.chu * 0.0024 + neb * 0.0085 + night * 0.0004; u.corNeb.value.copy(_c1);
   // materiais nocturnos
   for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + night * n.k;
   // estrada mollada
@@ -327,7 +327,7 @@ function setupInput() {
   $('btnTravelClose').onclick = () => closeTravel();
   document.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => { const [x, z] = b.dataset.wp.split(',').map(Number); setWaypoint(x, z); toggleMap(false); });
   $('btnReset').onclick = () => { togglePause(false); toggleMap(false); viaxar({ n: 'Ponte Vella', ...G.startPos }); };
-  initFoto(); initOpcions(); initEscena();
+  initFoto(); initOpcions(); initEscena(); initInterface();
   addEventListener('gamepadconnected', () => toast('Mando conectado'));
 }
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -632,13 +632,14 @@ G.sfx = (() => {
   let zonaT = 0; const Z = { verde: 0, urbe: 1 };
   function update(dt) {
     if (!ac) return;
-    if (ac.state === 'suspended') ac.resume();
+    if (ac.state === 'suspended' && !document.hidden) ac.resume();
     const me = G.player.ped, now = ac.currentTime;
     master.gain.setTargetAtTime(G.paused ? 0.0 : 0.8 * VOLUME, now, 0.1);
     amb.river.gain.setTargetAtTime(clamp(1 - (riverDist(me.x, me.z) - 10) / 40, 0, 1) * 0.06, now, 0.3);
     amb.wind.gain.setTargetAtTime(XA.st === 'ground' || XA.st === 'dive' ? 0 : clamp((me.speed || 0) / 30, 0, 1) * 0.07 + clamp((me.y - groundH(me.x, me.z) - 4) / 24, 0, 1) * 0.022, now, 0.2);
     // baixo a auga todo soa apagado
     if (api.filtro) api.filtro.frequency.setTargetAtTime(CAM.baixo ? 480 : 20000, now, 0.08);
+    updateMusica(dt, ac, api.out);
     amb.rain.gain.setTargetAtTime(TEMPO.chu * 0.05, now, 1);
     // cada zona soa ao seu: rúa, verde, tellado
     if ((zonaT -= dt) < 0) { zonaT = 0.7; const pq = G.parkCenter ? Math.hypot(me.x - G.parkCenter.x, me.z - G.parkCenter.z) : 1e9; Z.urbe = isUrban(me.x, me.z) && pq > 90 ? 1 : 0.35; Z.verde = pq < 90 || !isUrban(me.x, me.z) ? 1 : riverDist(me.x, me.z) < 45 ? 0.6 : 0.15; }
@@ -662,7 +663,7 @@ function startGame() {
 }
 function togglePause(force) {
   if (!G.started) return;
-  G.paused = force !== undefined ? force : !G.paused;
+  G.paused = force !== undefined ? force : !G.paused; menuVista(''); if (G.paused) gardaSitio(true);
   $('menu').hidden = !G.paused; $('btnPlay').hidden = $('btnNew').hidden = true; $('btnResume').hidden = $('btnReset').hidden = $('btnFoto').hidden = $('btnCaderno').hidden = false;
   if (G.paused && document.exitPointerLock) document.exitPointerLock();
   updateMenuStats();
@@ -679,6 +680,9 @@ function initOpcions() {
   pon(v, VOLUME); pon(s, CAM.sens);
   v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } };
   s.onchange = () => { CAM.sens = +s.value; camGarda(); };
+  const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); };
+  // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) G.sfx.ac.suspend(); });
 }
 let lastT = 0, fpsAcc = 0, fpsN = 0, lightT = 0;
 const _cc = [];
@@ -694,7 +698,7 @@ function loop(now) {
     simulate(dt, false);
     updateCamera(dt);
     updateSky(dt, G.player.ped); rioAtmosfera(dt);
-    updatePersonaxes(dt); updateXaciaMission(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); drawMinimap();
+    updatePersonaxes(dt); updateXaciaMission(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
   }
   else if (FOTO.on) updateFoto(real);
   G.sfx.update(dt);

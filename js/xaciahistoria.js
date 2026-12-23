@@ -157,23 +157,23 @@ function xhClear(X) {
   if (XA.ringMesh) XA.ringMesh.visible = false;
   G.curTarget = null; xaHud(null);
 }
-function xaStartMission(i) {
+function xaStartMission(i, paso) {   // paso: obxectivo no que quedou a partida gardada
   const L = xaMissions(), M = L[i];
   if (!M) { xaEnd(); return; }
   if (XA.mission) xhClear(XA.mission);
-  save.xacia.step = i; save.xacia.v = XAH_V; persist();
+  const s0 = M.steps[paso] ? paso : 0; save.xacia.step = i; save.xacia.s = s0; save.xacia.v = XAH_V; persist();
   G.hour = M.hour; envTimer = 0; lastEnvHour = -99;
-  const X = XA.mission = { i, def: M, s: 0, t: 0, ring: 0, items: [], done: false, started: false, ready: false };
-  escCapitulo(i, L.length, M, () => { if (XA.mission === X) xaSay(M.intro, () => { X.started = true; }); });
+  const X = XA.mission = { i, def: M, s: s0, t: 0, ring: 0, items: [], done: false, started: false, ready: false };
+  escCapitulo(i, L.length, M, () => { if (XA.mission !== X) return; if (s0) X.started = true; else xaSay(M.intro, () => { X.started = true; }); });
 }
 function xhNextStep() {
   const X = XA.mission; xhClear(X); X.s++; X.ready = false; X.ring = 0; X.t = 0;
   G.sfx.ding(); xamFesta(); { const m = $('mission'); m.classList.remove('feito'); void m.offsetWidth; m.classList.add('feito'); }
-  if (X.s >= X.def.steps.length) xaFinishMission();
+  if (X.s >= X.def.steps.length) xaFinishMission(); else { save.xacia.s = X.s; persist(); }
 }
 function xaFinishMission() {
   const X = XA.mission; if (!X || X.done) return; X.done = true; xhClear(X);
-  const segue = () => { if (XA.mission !== X) return; xaSay(X.def.outro, () => { XA.mission = null; save.xacia.step = X.i + 1; persist(); ESC.espera = { t: 1, f: () => xaStartMission(X.i + 1) }; }); };
+  const segue = () => { if (XA.mission !== X) return; xaSay(X.def.outro, () => { XA.mission = null; save.xacia.step = X.i + 1; save.xacia.s = 0; persist(); ESC.espera = { t: 1, f: () => xaStartMission(X.i + 1) }; }); };
   if (ESC_CAP[X.i].anaco) escAnaco(X.i, segue); else { G.sfx.win(); xamFesta(3); bigMsg('CAPÍTULO SUPERADO', X.def.name); ESC.espera = { t: 1.6, f: segue }; }
 }
 function xaEnd() {
