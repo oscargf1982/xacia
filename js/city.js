@@ -140,7 +140,9 @@ function buildRoadsOSM(B) {
       (marked ? markedB : plainB).add(ribbon(r.pts, r.w, { step: 3, vScale: 12, yFn: yF, yOff: yo(r) }));
     } else if (r.type === 'ped') {
       const w = r.bridge && r.bridge.type === 'vella' ? r.bridge.hw * 2 - 1.25 : r.w;
-      const g = ribbon(r.pts, w, { step: 0.75, vScale: 6, yFn: yF, yOff: 0.055 });
+      // na Ponte Vella vai polo eixo: o trazado do mapa desvíase 1 m no medio, a beira saía do taboleiro e o adoquín colgaba ata o leito, tapando os ollos
+      const vella = r.bridge && r.bridge.type === 'vella';
+      const g = ribbon(vella ? [r.pts[0], r.pts[r.pts.length - 1]] : r.pts, w, { step: 0.75, vScale: 6, yFn: vella ? (x, z) => bridgeDeck(r.bridge, x, z) : yF, yOff: 0.055 });
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       B.cobble.add(g);
     } else if (r.type === 'path') {

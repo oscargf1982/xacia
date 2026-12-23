@@ -271,7 +271,6 @@ function updateDialog(dt) {
 /* ---------- retratos: caras pixeladas de 32×32, debuxadas por código ---------- */
 const PORTRAITS = { 'A Xacia': 'img/xacia-face.png', 'Anxo O dos Contos': 'img/anxo-contos.jpg' }, PORTRAITS_FIXOS = new Set(Object.keys(PORTRAITS));   // os que son unha imaxe non cambian de cara
 const RETRATOS = {
-  'Narrador': { skin: '#5fb8c8', skinD: '#3a8a9a', hairStyle: 'bald', hair: '#3a8a9a', shirt: '#0f2a34', collar: '#d9b566', bg: '#0b1e24', bg2: '#1f5a68' },
   'O Secaño': { skin: '#3a2f28', skinD: '#1d1612', hair: '#0c0a08', shirt: '#14100c', collar: '#ff3b30', angry: true, eye: '#ff3b30', bg: '#1a0f0c', bg2: '#5a2014' },
 };
 // emo: riso, sorpresa, pena ou serio · boca aberta ao falar · ollos pechados ao pestanexar

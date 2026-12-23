@@ -506,6 +506,11 @@ function xaRingMesh() {
   const m = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.32, 10, 36), new THREE.MeshBasicMaterial({ color: 0x5fe0ff, transparent: true, opacity: 0.85 }));
   m.frustumCulled = false; G.scene.add(m); XA.ringMesh = m; return m;
 }
+/* columna de luz sobre un aro, para atopalo dende lonxe */
+function xaRingLuz(k, x, y, z) {
+  let m = XA.ringLuz; if (!m) { if (!k) return; m = XA.ringLuz = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.2, 90, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0x8ff0ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; G.scene.add(m); }
+  m.visible = k > 0.01; m.position.set(x, y + 30, z); m.material.opacity = k * 0.32;
+}
 // panel de obxectivo (arriba á esquerda): capítulo e paso actual
 function xaHud(txt) {
   $('mission').hidden = !txt; if (!txt) return;
@@ -536,7 +541,7 @@ function pechaAxuda() { XA.axuda = null; $('axuda').hidden = true; save.guia = 1
 
 /* ---------- menú e arranque ---------- */
 // quen xa rematara a historia antes de que houbese epílogo aínda o ten por vivir
-const xaGardada = () => { const x = save.xacia; if (!x || x.v !== XAH_V || !(x.step > 0)) return null; if (x.step >= 99 && !x.festa) { x.step = EPI_CAP; x.s = 0; } return x; };
+const xaGardada = () => { const x = save.xacia; if (!x || x.v !== XAH_V || !(x.step > 0 || x.s > 0)) return null; if (x.step >= 99 && !x.festa) { x.step = EPI_CAP; x.s = 0; } return x; };
 function initXaciaMenu() {
   $('axuda').onclick = pechaAxuda;
   $('btnPlay').onclick = () => startXacia(false);

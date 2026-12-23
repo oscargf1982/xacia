@@ -428,6 +428,8 @@ function drawMapLayers(x, P, SC, vis) {
 }
 const mini = { c: null, x: null };
 function drawMinimap() {
+  // hai pasos da historia sen minimapa: guían os aros e o sinal. Se o xogador marca un sitio no mapa grande, volve saír
+  { const X = XA.mission, S = X && !X.done && X.def.steps[X.s], v = !!(S && S.senMapa) && !G.waypoint; if (mini.sen !== v) { mini.sen = v; document.body.classList.toggle('sen-mapa', v); } if (v) return; }
   if (!mini.c) { mini.c = $('mini'); mini.x = mini.c.getContext('2d'); }
   const c = mini.c, x = mini.x, S = c.width, me = G.player.ped, zoom = 1.5;
   const scale = MAPS / zoom * (S / 200);
@@ -797,7 +799,7 @@ function simulate(dt, menu) {
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }
   for (const a of G.anims) a(G.t);
   updateRio(dt);
-  updateNatureza(dt); updateChuvia(dt); updateVida(dt); updateFarois(dt); updateFogos(dt); if (!menu) updateSegredos(dt);
+  updateNatureza(dt); updateChuvia(dt); updateVida(dt); updateFarois(dt); updateFogos(dt); updateSinal(dt); updateLixo(dt); if (!menu) updateSegredos(dt);
 }
 
 boot();

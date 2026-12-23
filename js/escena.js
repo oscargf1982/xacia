@@ -18,7 +18,7 @@ const ESC_CAP = [
     v: [
       ['h', 'Os lemavos eran o pobo destas terras, e o Castro Dactonio adoita situarse no monte de San Vicente. Na revolta irmandiña caeu a torre, e os rebeldes tiveron que reconstruíla.', 'Los lemavos eran el pueblo de estas tierras, y el Castro Dactonio suele situarse en el monte de San Vicente. En la revuelta irmandiña cayó la torre, y los rebeldes tuvieron que reconstruirla.'],
       ['l', 'As xacias viven nos contos da Ribeira Sacra, sobre todo á beira do Miño.', 'Las xacias viven en los cuentos de la Ribeira Sacra, sobre todo a la orilla del Miño.'],
-      ['i', 'O pacto, a cuncha e o Secaño.', 'El pacto, la concha y el Secaño.']] },
+      ['i', 'O pacto, a cuncha, as pingotas e o Secaño.', 'El pacto, la concha, las pingotas y el Secaño.']] },
   { d: 4, r: ['Dona Sabela, neta de lavandeiras, púxolle unha condición: antes de pedirlle algo ao río, facer algo por el.', 'Doña Sabela, nieta de lavanderas, le puso una condición: antes de pedirle algo al río, hacer algo por él.'],
     v: [
       ['h', 'Quedan fotos antigas das lavandeiras traballando baixo a Ponte Vella.', 'Quedan fotos antiguas de las lavanderas trabajando bajo la Ponte Vella.'],
@@ -158,7 +158,7 @@ function escCamara(dt) {
 }
 
 /* ---------- cada fotograma: escenas, caras, xestos e voces ---------- */
-const ESC_TOM = { 'O Secaño': 0.45, 'Narrador': 0.85, 'A Xacia': 1.25, sabela: 1.12, breixo: 1, iago: 1.06, nuno: 0.8, brais: 0.74, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
+const ESC_TOM = { 'O Secaño': 0.45, 'Anxo O dos Contos': 0.78, 'A Xacia': 1.25, sabela: 1.12, breixo: 1, iago: 1.06, nuno: 0.8, brais: 0.74, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
 function updateEscena(dt) {
   const W = ESC.espera; if (W && (W.t -= dt) <= 0) { ESC.espera = null; W.f(); }
   const E = ESC.on; if (E) { XA.malCd = G.t + 1; const de = E.real && dt ? Math.max(dt, G.real || 0) : dt; E.v += de; E.t += de; if (E.t >= E.L[E.i].t) { E.t = 0; if (++E.i >= E.L.length) { E.i = E.L.length - 1; E.t = E.L[E.i].t; escFin(); } } if (CINE.on) { updateCine(de); cineReloxo(); } }
@@ -179,6 +179,8 @@ const escXesto = () => { const D = G.dialog, L = D && D.typing && D.lines[D.i]; 
 function escObxectivo() {
   const X = XA.mission, S = X && X.def.steps[X.s], e = $('mDist'), P = $('mPasos'); if (!X || !S) return; const p = G.player.ped, t = G.curTarget, d = t ? Math.round(Math.hypot(t.x - p.x, t.z - p.z)) : 0, dy = t && t.y !== undefined ? t.y - p.y : 0;
   const tx = t ? `${d} m${dy > 6 ? ' ↑' : dy < -6 ? ' ↓' : ''}` : ''; if (e.textContent !== tx) e.textContent = tx;
+  // capítulo 1: as cinco pingotas tamén aquí, que voando quedan arredor dela
+  const F = $('mForzas'), nf = S.t === 'rings' ? X.ring : 5, f = S.forzas ? String(nf) : ''; if (F.dataset.k !== f) { F.dataset.k = f; F.hidden = !f; F.innerHTML = ''; if (f) { F.setAttribute('aria-label', trad('Pingotas espertas: {0} de {1}', nf, 5)); for (let i = 0; i < 5; i++) { const q = document.createElement('i'); q.className = i < nf ? 'si' : ''; F.append(q); } } }
   const k = X.i + '/' + X.s; if (P.dataset.k !== k) { P.dataset.k = k; P.innerHTML = ''; X.def.steps.forEach((_, i) => { const q = document.createElement('i'); q.className = i < X.s ? 'si' : i === X.s ? 'agora' : ''; P.append(q); }); }
 }
 /* a historia ata aquí, para o caderno */

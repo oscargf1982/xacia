@@ -7,7 +7,7 @@
    as cinco aceas son historia documentada (ver ESC_CAP). As aceas, a fragua e as estadas que se ven
    aquí son decorados inventados: non se sabe como eran exactamente.
    ========================================================== */
-const N_ = 'Narrador', X_ = 'A Xacia', A_ = ANXO_NOME, rX = z => epiRio(z);
+const N_ = ANXO_NOME, X_ = 'A Xacia', A_ = ANXO_NOME, rX = z => epiRio(z);
 
 /* ---------- decorados e bichos ---------- */
 let _greta = null;

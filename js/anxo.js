@@ -158,6 +158,9 @@ async function anxoMonta(gl) {
   // ---- o libro aberto
   { const b = ANXO.libro.base, pg = s => { const g = new THREE.PlaneGeometry(0.2, 0.27, 8, 1), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) { const u = P.getX(i) / 0.2 + 0.5, q = s > 0 ? 1 - u : u; P.setZ(i, Math.sin(q * Math.PI * 0.8) * 0.022 + 0.008); U.setXY(i, (s > 0 ? u * 0.5 : 0.5 + u * 0.5), 1 - lerp(1024, 712, U.getY(i)) / 1024); } g.translate(-s * 0.1, 0, 0); g.computeVertexNormals(); return g; };
     const p = new THREE.Mesh(mergeGeos([pg(1), pg(-1)]), papel), c = new THREE.Mesh(mergeGeos([anxCaixa(-0.104, 0, -0.004, 0.21, 0.29, 0.012, '#7a2a22'), anxCaixa(0.104, 0, -0.004, 0.21, 0.29, 0.012, '#7a2a22'), anxCaixa(-0.1, 0, 0.004, 0.19, 0.265, 0.012, '#f3ead0'), anxCaixa(0.1, 0, 0.004, 0.19, 0.265, 0.012, '#f3ead0')]), mat); const h = ANXO.pax = new THREE.Group(); h.add(p, c); b.add(h); ANXO.lam = p; }
+  // ---- luces de noite: o faro da bici e unha guirnalda de lampadiñas nos paus do remolque
+  { const L = ANXO.luces = [], luz = (pai, px, py, pz, r, h) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: 0xffb850, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); b.position.set(px, py, pz); s.position.copy(b.position); s.scale.setScalar(h); pai.add(b, s); L.push([b, s]); };
+    luz(marco.dir, 1.14, -0.02, 0.98, 0.045, 0.9); for (const s of [-1, 1]) for (const px of [-0.9, -0.52, -0.14]) luz(marco.remol, px, -0.02 + s * 0.31, 1.43, 0.028, 0.5); }
   // cada corpo coas súas articulacións; o mesturador atópaas polo nome
   for (const n of ['joint_hip_-1', 'joint_hip_1', 'joint_shoulder-1', 'joint_shoulder1', 'joint_head', 'joint_spine']) adentro.home.add(J(n));
   adentro.bici.add(marco.bici, RODA.rear, crank); const dir = ANXO.dir = new THREE.Group(); dir.position.set(1.04, 0, 0); const di = new THREE.Group(); di.position.x = -1.04; dir.add(di); di.add(marco.dir, RODA.front); adentro.bici.add(dir);
@@ -170,7 +173,14 @@ async function anxoMonta(gl) {
   ANXO.adentro = adentro; ANXO.mix = new THREE.AnimationMixer(ANXO.g); ANXO.act = {};
   for (const c of gl.animations) { c.tracks = c.tracks.filter(t => !/wheel|crank/.test(t.name)); const a = ANXO.act[c.name.replace('Anxo_', '')] = ANXO.mix.clipAction(c); a.play(); a.setEffectiveWeight(0); }   // as rodas móveas a distancia percorrida
   const bl = new THREE.CircleGeometry(0.5, 18); bl.rotateX(-Math.PI / 2); ANXO.sombra = [[0.42, 1.0], [0.42, 0.6], [0.34, 0.34]].map(([w, h]) => { const m = new THREE.Mesh(bl, new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.26, depthWrite: false })); m.scale.set(w * 1.6, 1, h * 1.9); ANXO.g.add(m); return m; });
-  G.scene.add(ANXO.g); ANXO.ok = true; anxoColoca(...anxoRuta(0), 'monta');
+  ANXO.tag = anxoLetreiro(); ANXO.tagS = ANXO.tag.scale.clone(); ANXO.tag.visible = false; G.scene.add(ANXO.g, ANXO.tag); ANXO.ok = true; anxoColoca(...anxoRuta(0), 'monta');
+}
+
+/* o nome sobre fondo escuro: pola fonte adiante, as letras soltas pérdense entre os chorros */
+function anxoLetreiro() {
+  const s = nameSprite(ANXO_NOME), c = cnv(512, 96), x = c.getContext('2d'), t = toTex(c, false); s.material.map.dispose();
+  x.fillStyle = 'rgba(6,16,22,.78)'; x.fillRect(20, 8, 472, 80); x.fillStyle = '#e8c35a'; x.fillRect(20, 82, 472, 6); x.font = '800 60px "Big Shoulders Display", "Arial Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#ffe9b8'; x.fillText(ANXO_NOME, 256, 47, 448);
+  t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; s.material.map = t; return s;
 }
 
 /* ---------- pose ---------- */
@@ -238,9 +248,10 @@ function anxoPedalea(yaw, v, dt) {
 }
 
 /* ---------- no Parque dos Condes ---------- */
-const ANX_PASEO = [[-272, 518], [-256, 528], [-228, 533], [-211, 533], [-213, 545], [-226, 572], [-240, 590], [-256, 583], [-277, 570], [-299.6, 554.5], [-292, 536], [-281, 520]];
+/* dá voltas polo anel de grava da fonte grande: é onde chega todo o mundo, sen árbores que o tapen */
+const ANX_PASEO = () => Array.from({ length: 24 }, (_, i) => { const a = Math.PI / 2 - i / 24 * Math.PI * 2; return new THREE.Vector3(LM.parkC.x + Math.cos(a) * 21.6, 0, LM.parkC.z + Math.sin(a) * 15.7); });
 function anxoRuta(s) {
-  if (!ANXO.curva) { ANXO.curva = new THREE.CatmullRomCurve3(ANX_PASEO.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal'); ANXO.longo = ANXO.curva.getLength(); }
+  if (!ANXO.curva) { ANXO.curva = new THREE.CatmullRomCurve3(ANX_PASEO(), true, 'centripetal'); ANXO.longo = ANXO.curva.getLength(); }
   const u = (((s / ANXO.longo) % 1) + 1) % 1, p = ANXO.curva.getPointAt(u), t = ANXO.curva.getTangentAt(u); return [p.x, p.z, Math.atan2(t.x, t.z)];
 }
 /* liñas do encontro: unha vez a conversa; despois, só un dito ao pasar */
@@ -263,17 +274,27 @@ Object.assign(CASTELAN, {
   [ANX_DITOS[0]]: 'Un cuento contado dos veces ya tiene dos dueños.', [ANX_DITOS[1]]: 'Shhh... Escucha. El Cabe está contando uno de los largos.', [ANX_DITOS[2]]: 'Los libros también beben: sin río no hay papel, ni sombra donde leer.',
   [ANX_DITOS[3]]: 'Si encuentras basura en la orilla, recógela. Es la manera más corta de contar un buen final.', [ANX_DITOS[4]]: 'Los mayores cuentan, los niños preguntan. Así es como no se pierde nada.',
 });
-const quenFala = nome => nome === ANXO_NOME ? (ANXO.ok && ANXO.g.visible ? ANXO.actor : null) : NPCS.find(q => q.name === nome);
+/* fala el en persoa só na conversa do parque; no resto de diálogos é a voz que narra */
+const anxoConversa = () => !!G.dialog && G.dialog.lines[0].text === ANX_CONVERSA[0][1];
+const quenFala = nome => nome === ANXO_NOME ? (anxoConversa() && ANXO.ok && ANXO.g.visible ? ANXO.actor : null) : NPCS.find(q => q.name === nome);
 ANXO.actor = { id: 'contos', name: ANXO_NOME, p: { scale: 1.12, get x() { return ANXO.pe().x; }, get y() { return ANXO.pe().y + (ANXO.modo === 'monta' ? 0.05 : 0); }, get z() { return ANXO.pe().z; }, get yaw() { return ANXO.home.rotation.y; }, set yaw(v) { } } };
 const _ap = new THREE.Vector3(); ANXO.pe = () => { const h = ANXO.home, f = ANXO.modo === 'monta' ? 0.55 : 0.05; return _ap.set(h.position.x + Math.sin(h.rotation.y) * f, h.position.y, h.position.z + Math.cos(h.rotation.y) * f); };
 ANXO.s = 0; ANXO.descanso = 0; ANXO.ditoT = 0; ANXO.nd = 0;
 const anxoVisto = () => save.xacia && save.xacia.contos;
+function anxoTimbre(b) {
+  const ac = G.sfx.ac; if (!ac) return; try {
+    cineSonsPaso(); const p = cPanner(b.x, b.y + 1, b.z), g = ac.createGain(), t = ac.currentTime; g.gain.value = 1; g.connect(p); p.connect(G.sfx.out);
+    for (const q of [0, 0.17]) for (const [f, v, dur] of [[2093, 0.16, 0.9], [4240, 0.07, 0.5], [5610, 0.03, 0.3]]) { const o = ac.createOscillator(), e = ac.createGain(); o.frequency.value = f; e.gain.setValueAtTime(0, t + q); e.gain.linearRampToValueAtTime(v, t + q + 0.004); e.gain.exponentialRampToValueAtTime(0.0004, t + q + dur); o.connect(e); e.connect(g); o.start(t + q); o.stop(t + q + dur + 0.05); }
+    setTimeout(() => { g.disconnect(); p.disconnect(); }, 1600);
+  } catch (e) { }
+}
 function updateAnxo(dt) {
   if (!ANXO.ok) { if (G.started) anxoLoad(); return; }
-  if (ANXO.cine) { anxoPose(dt); return; }              // lévao unha cinemática
-  const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped, c = camera.position, fóra = S && (S.t === 'chase' || S.t === 'boss') || EPI.on;
-  const b = ANXO.bici.position, dc = Math.hypot(c.x - b.x, c.z - b.z); ANXO.g.visible = G.started && !fóra && !(ESC.on && ESC.on.real) && dc < 140; if (!ANXO.g.visible) { ANXO.fala = 0; return; }
-  const h = ANXO.pe(), d = Math.hypot(me.x - h.x, me.z - h.z), alto = Math.abs(me.y - h.y) < 3, D = G.dialog, el = D && D.i >= 0 && D.lines[D.i].who === ANXO_NOME, conv = D && D.lines.some(l => l.who === ANXO_NOME), livre = !D && !G.cine && !ESC.on && !(X && !X.started) && alto;
+  if (ANXO.cine) { ANXO.tag.visible = false; anxoPose(dt); return; }              // lévao unha cinemática
+  const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped, c = camera.position, fóra = S && S.t === 'boss' || EPI.on;
+  const b = ANXO.bici.position, dc = Math.hypot(c.x - b.x, c.z - b.z); ANXO.g.visible = G.started && !fóra && !(ESC.on && ESC.on.real) && dc < 140; if (!ANXO.g.visible) { ANXO.fala = 0; ANXO.tag.visible = false; return; }
+  const nt = G.night || 0; for (const [q, s] of ANXO.luces) { q.visible = s.visible = nt > 0.05; s.material.opacity = nt * 0.55; }
+  const h = ANXO.pe(), d = Math.hypot(me.x - h.x, me.z - h.z), alto = Math.abs(me.y - h.y) < 3, D = G.dialog, conv = anxoConversa(), el = conv && D.i >= 0 && D.lines[D.i].who === ANXO_NOME, livre = !D && !(S && S.t === 'chase') && !G.cine && !ESC.on && !(X && !X.started) && alto;
   ANXO.fala = el && D.typing ? 1 : 0; ANXO.ditoT -= dt; ANXO.descanso -= dt;
   // pasea amodo; para a ler nun par de sitios e cando alguén se achega
   const para = conv || (d < 5.5 && alto) || ANXO.descanso > 0, quere = para ? 0 : 1.9; let v = lerp(ANXO.v, quere, 1 - Math.exp(-dt * (para ? 2.4 : 1.1))); if (v < 0.04 && !quere) v = 0;
@@ -281,6 +302,9 @@ function updateAnxo(dt) {
   else { ANXO.v = 0; ANXO.modo = 'monta'; anxoSegue(dt); }
   ANXO.xesto = conv ? 'idle' : d < 8 && alto && ANXO.ditoT < 0.1 ? 'saudo' : 'idle'; const ang = angDiff(ANXO.home.rotation.y, Math.atan2(me.x - h.x, me.z - h.z)); ANXO.mira = d < 14 ? ang : Math.sin(G.t * 0.4) * 0.35; ANXO.miraY = 0;
   if (conv && el && D.typing) ANXO.xesto = D.i % 2 ? 'saudo' : 'idle';
+  // tócalle ao timbre de cando en vez, se hai alguén preto: óese de que lado vén
+  if ((ANXO.timbreT = (ANXO.timbreT || 0) - dt) < 0 && d > 7 && d < 70 && !D && !G.cine && !ESC.on) { ANXO.timbreT = 13 + Math.random() * 6; anxoTimbre(b); }
+  ANXO.tag.visible = d < 45 && !conv && !ESC.on && !CINE.on; { const f = Math.max(1, dc / 9); ANXO.tag.scale.copy(ANXO.tagS).multiplyScalar(f); ANXO.tag.position.set(h.x, h.y + 2.05 + 0.3 * f, h.z); }      // o nome, como o resto da xente da historia; de lonxe medra para que se poida ler
   if (d < 1.15 && alto && XA.st === 'ground') { const k = (1.15 - d) / Math.max(d, 0.05); me.x += (me.x - h.x) * k; me.z += (me.z - h.z) * k; }
   // conversa curta, unha soa vez; despois, un dito
   if (livre && d < 3.6 && XA.st === 'ground' && ANXO.ditoT < 0) {
