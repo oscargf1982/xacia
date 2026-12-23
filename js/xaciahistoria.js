@@ -130,7 +130,7 @@ function xaMissions() {
       steps: [
         { t: 'talk', npc: 'brais', musica: 'emocion', label: trad('Pregunta a {0} na estación', nomeDe('brais')), lines: [
           brais('Senta, que o tren vén con retraso e eu veño con contos. Ando recolléndoos pola ribeira: gravadora, botas e tres pares de calcetíns.', 'riso'),
-          brais('Escoita este, de Vilar de Ortelle, á beira do Miño. Un home casou cunha xacia. Tiveron fillos, e os rapaces non saían da auga.'),
+          brais('Escoita este, que o recolleu nun libro un cura da parroquia de Vilar de Ortelle, á beira do Miño. Un home casou cunha xacia. Tiveron fillos, e os rapaces non saían da auga.'),
           brais('Un día, anoxado, berroulles: «Marchade de aquí, fillos dunha xacia!». Ela volveu ao río, e non a viron máis.', 'pena'),
           X('E os fillos?', 'pena'),
           brais('Diso xa ninguén se lembra. Oe, estás ben? Pingas máis ca antes.', 'sorpresa'),
@@ -146,7 +146,7 @@ function xaMissions() {
           herminia('Este? É o mellor pisapapeis de Monforte. Levo anos sen que me voe un xornal.', 'riso'),
           X('É meu.', 'serio'),
           herminia('Xa o sei, muller. Pero aquí cóbrase en historias. E que non sexa a do abade e a coroa de lume, que esa xa ma contaron catro veces.'),
-          X('Hai un conto de Vilar de Ortelle ao que lle falta o final. O dos fillos da xacia... A máis nova son eu.', 'pena'),
+          X('Nun libro da parroquia de Vilar de Ortelle hai un conto ao que lle falta o final. O dos fillos da xacia... A máis nova son eu.', 'pena'),
           X('Baixei polo Miño, subín polo Sil e despois polo Cabe, ata onde ninguén soubese o que me chamaran.', 'pena'),
           herminia('Metade do río e metade da terra. Por iso tes pernas para os tellados e cola para volver. Toma, filla: pagado de sobra.')] },
       ],
@@ -199,7 +199,7 @@ function xaMissions() {
         { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [
           breixo('Cinco aceas, cinco nomes. Hoxe toqueina enteira tres veces.', 'riso'),
           pablo('No meu farol vai a derradeira máquina de vapor que vin marchar.'),
-          herminia('E no meu, un conto de Vilar de Ortelle que xa ten final.', 'riso'),
+          herminia('E no meu, o conto do libro da parroquia de Vilar de Ortelle, que xa ten final.', 'riso'),
           brais('O meu tren saíu hai unha hora. Que vaia. Este conto non o perdo.', 'riso'),
           iago('O meu vai subir máis rápido ca ningún! E sen dar voltas.', 'riso'),
           ramiro('E no meu vai un perdón que chega con douscentos anos de retraso.', 'pena'),
