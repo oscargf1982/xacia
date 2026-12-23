@@ -188,7 +188,7 @@ const MUS_REPERTORIO = {
   poza: { L: ['poza', 'rio', 'g:rio', 'campo'], pausa: [18, 38] },
   malecon: { L: ['malecon', 'rio', 'g:rio', 'poza'], pausa: [18, 38] },
   rio: { L: ['rio', 'g:rio', 'malecon', 'campo'], pausa: [18, 38] },
-  parque: { L: ['parque', 'g:rio', 'rio', 'malecon'], pausa: [18, 36] },
+  parque: { L: ['parque', 'vila2', 'g:rio', 'rio', 'malecon'], pausa: [18, 36] },
   campo: { L: ['campo', 'solpor', 'g:castelo', 'malecon'], pausa: [20, 42] },
   castelo: { L: ['castelo', 'castelo2', 'g:castelo', 'compania'], pausa: [18, 36] },
   alto: { L: ['alto', 'alto2', 'g:alto', 'amencer'], pausa: [14, 28] },

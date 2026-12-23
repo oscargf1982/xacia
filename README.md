@@ -1,6 +1,6 @@
 # A lenda da Xacia do Cabe
 
-Videojuego 3D de aventura en Monforte de Lemos. Una xacia sale de la poza de la Ponte Vella y recorre la villa cabalgando olas que ella misma llama, trepando, planeando y nadando para reunir los tres anacos de su cuncha. Historia en siete capítulos: «A Cuncha do Pacto».
+Videojuego 3D de aventura en Monforte de Lemos. Una xacia sale de la poza de la Ponte Vella y recorre la villa cabalgando olas que ella misma llama, trepando, planeando y nadando para reunir los tres anacos de su cuncha. Historia en siete capítulos y un epílogo: «A Cuncha do Pacto».
 
 El juego está en gallego y en castellano: se cambia en el menú, también en pausa, y recuerda el último idioma. Para enlazar directamente una versión, añade `?lang=es` o `?lang=gl` a la dirección. Funciona en ordenador y en móvil, y se puede instalar como aplicación.
 
@@ -41,7 +41,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 ## Dónde cambiar cada cosa
 
 - **Personajes** (nombre, ropa, colores, retrato): la tabla `ELENCO`, al principio de `js/personaxes.js`. Cambiar `nome` lo cambia también en los objetivos y en el cuadro de diálogo; los nombres escritos dentro de una frase se cambian en `js/xaciahistoria.js`.
-- **Capítulos y diálogos**: `js/xaciahistoria.js`.
+- **Capítulos y diálogos**: `js/xaciahistoria.js`. En un paso, `musica` pide un tono a `js/musica.js` y `voces` es lo que dice la Xacia al apagar cada ojo del Secaño.
+- **Qué es historia, leyenda, naturaleza o invención en cada capítulo**: `ESC_CAP`, en `js/escena.js`. Sale en el Cuaderno, en «Que hai de certo».
 - **Textos en castellano**: `js/idioma.js`. Cada línea empareja la frase gallega con su traducción. Si cambias una frase en gallego, cambia también ahí la clave; si falta, el juego muestra el texto en gallego.
 - **Nombres de los negocios**: `js/comercios.js`. Son inventados. Los rótulos pintados, las calles y las plazas salen en gallego en los dos idiomas.
 - **Colexio da Compañía (Escolapios)**: `js/colexio.js`: edificio, explanada, jardines y luces de noche. Las medidas están en `COLEXIO`, `EXPLANADA`, `XARDIN_FLORES` y `MURO_COLEXIO`.
@@ -77,6 +78,15 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · La historia, reescrita
+
+- Hay un misterio, quién rompió la concha, y una respuesta que cambia a la Xacia. El Secaño nace de esa grieta y bebe lo que nadie recuerda.
+- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Breixo deja las mazas y toca la gaita; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Sabela, Herminia, Iago y Ramiro guardan los fragmentos; Anxo sabe por qué manos pasó el del Hierro.
+- Los descubrimientos dan pistas del misterio. Las escamas son de la propia Xacia y las losas llevan el texto del pacto.
+- El Cuaderno separa, en cada capítulo terminado, historia documentada, leyenda popular, naturaleza e invención.
+- No cambian las mecánicas ni el orden de los pasos: las partidas guardadas siguen donde estaban.
+
 
 ### Diciembre de 2026 · Una melodía para cada sitio
 
@@ -192,6 +202,17 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 ## Relieve en el móvil
 
 En los móviles el juego va sin el relieve detallado del terreno (`js/relevo.js`), porque en algunos daba pantallazos blancos y negros. El monte de San Vicente se conserva. En ordenador el relieve sigue activo. Para comparar en cualquier equipo: `?relevo=on` o `?relevo=off` en la dirección.
+
+## Fuentes de la historia
+
+- Lemavos, Dactonio, irmandiños, el nombre Chalibe, el tren y los talleres: [Historia de Monforte, Concello](https://www.monfortedelemos.es/web/sites/default/files/pdf/Historia_Completa_Gallego.pdf).
+- Las cinco aceñas de 1753: [Monforte a la luz del catastro](https://www.estudioshistoricos.com/wp-content/uploads/2018/11/monforte_a_la_luz_del_catastro.pdf).
+- [Leyenda de las xacias](https://turismo.ribeirasacra.org/en/the-xacias-and-the-fish-men-legend), [corona de fuego](https://turismo.ribeirasacra.org/en/the-crown-of-fire), [Ponte Vella](https://turismo.ribeirasacra.org/en/old-bridge-monforte-de-lemos) y [Colegio](https://turismo.ribeirasacra.org/en/school-of-our-lady-of-la-antigua): Turismo Ribeira Sacra.
+- [Parque dos Condes](https://www.turismo.gal/recurso/-/detalle/31815/parque-dos-condes-e-monte-san-vicente): Turismo de Galicia.
+- [Lavanderas](https://www.elprogreso.es/articulo/ribeira-sacra/parte-pasado-monforte-60-fotografias/202403011138221735353.html), [nutrias y cangrejos](https://www.elprogreso.es/articulo/ribeira-sacra/nutria-buceadora-espectaculo-rio-monforte/202504140919501866372.html) y [recuperación de la ribera](https://www.elprogreso.es/articulo/ribeira-sacra/monforte-crea-recursos-medioambientales/202212081653431623027.html): El Progreso.
+- Muros del cauce: [informe del Ministerio, 2013](https://miteco.gob.es/content/dam/miteco/es/agua/planes-y-estrategias/informes-de-viabilidad-de-obras-hidraulicas/IV_RIO%20CABE_tcm30-81984.PDF).
+
+La basura y la falta de agua de la historia son ficción: no describen el estado real del Cabe.
 
 ## Créditos del mapa
 
