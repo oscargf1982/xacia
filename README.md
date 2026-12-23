@@ -88,6 +88,13 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · La persecución de Iago
+
+- Capítulo 3: Iago ya no da vueltas a la fuente cuando se le persigue. Sale del parque y recorre el centro por la avenida de Galicia, Cardeal, la rúa do Comercio, la plaza del Doutor Goyanes, A Ponte Vella y Santa Clara.
+- La carrera tiene tres tramos. En los dos primeros, al alcanzarlo cansado se escapa con un esprint; en el tercero se rinde. El objetivo cuenta los tramos.
+- No se puede perder: si la Xacia queda muy atrás, Iago se para y toca el timbre hasta que se acerca.
+- Recorrido y ajustes en `js/fuga.js`.
+
 ### Diciembre de 2026 · Parque dos Condes
 
 - Fuera la pista de vóley playa, con sus focos, bancos y pancartas. En su lugar hay césped, y el camino del parque que quedaba tapado se ve entero. Breixo toca en el mismo sitio y Iago da la vuelta completa a la fuente.

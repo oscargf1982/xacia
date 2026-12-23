@@ -97,7 +97,7 @@ function xaMissions() {
           X('Non son vella. Estou conservada en auga. Pero que se che vaia un nome así, de golpe... Iso non é cousa túa.', 'serio')] },
         { t: 'chase', npc: 'iago', label: trad('Alcanza a {0}', nomeDe('iago')) },
         { t: 'talk', npc: 'iago', label: 'Recupera o anaco', lines: [
-          iago('Alcanzáchesme! Por fin! Levo douscentas voltas a esta fonte. Xa soño con ela.', 'sorpresa'),
+          iago('Alcanzáchesme! Por fin! Douscentas voltas á fonte e, enriba, media vila contigo detrás. Xa non sinto as pernas.', 'sorpresa'),
           X('Podías ter parado.', 'riso'),
           iago('Non podía. Cando freo, o anaco apágase. Toma: levamos sete xeracións gardándocho. Sempre as mulleres da casa, ata min. A min tocoume a carreira.'),
           X('Gardándomo? Non mo roubárades?', 'sorpresa'),
@@ -320,9 +320,9 @@ function updateXaciaMission(dt) {
       xaSay(S.lines, () => { X.started = true; xhNextStep(); });
     }
   } else if (S.t === 'chase') {
-    const t = xhNPC(S.npc); if (!t) { xhNextStep(); return; }
-    target(t.x, (t.y || 0) + 3, t.z); hud();
-    if (xhNear(p, t, 3, 4)) xhNextStep();
+    const n = npcDe(S.npc), t = n && n.p, F = n && n.fuga; if (!t) { xhNextStep(); return; }
+    target(t.x, (t.y || 0) + 3, t.z); hud(F ? ` · ${F.treito}/${FUGA_T.length}` : '');
+    if (F && F.para) xhNextStep();
   } else if (S.t === 'items') {
     const rest = X.items.filter(m => m.parent);
     if (!rest.length) { xhNextStep(); return; }
