@@ -216,6 +216,7 @@ function buildAreasOSM(B, scene) {
         if (a.t === 'play') { reserve(P); const r = minRect(P); buildPlayground(B, r.cx, r.cz, -r.ang); }
         break;
       case 'plaza': {
+        if (a.n === 'Praza de Carude') { reserve(P, a.n); break; }   // o chan constrúeo carude.js
         fillPoly(P, B.cobble, { step: 4, yOff: 0.06, uv: 4 }); reserve(P, a.n || null); break;
       }
       case 'parking': {
@@ -532,13 +533,13 @@ function buildOSMBuildings(B, F) {
     if (poi && signEdge) { const { a, c, ox, oz, L } = signEdge; const sx = (a[0] + c[0]) / 2 + ox * 0.08, sz = (a[1] + c[1]) / 2 + oz * 0.08; signs.push({ x: sx, z: sz, y: y0 + 3.35 + (typeof relW === 'function' ? relW(cx, cz) - relW(sx, sz) : 0), yaw: Math.atan2(ox, oz), w: Math.min(L - 0.4, 4.2), text: (poi.n || POI_LABEL[poi.t]).toUpperCase().slice(0, 26), bar: POI_BAR.has(poi.t), t: poi.t }); G.useStats.poi++; }
     // tellado
     const sh = new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)));
-    let hip = b.roof ? hipRoofPoly(P, b.roof, b.rise, y0 + H) : null; if (hip && typeof relRigid === 'function') relRigid(hip, rx, rz);
-    if (hip) { (nave ? B.flat : b.look === 'pedra' || style === 3 && use !== 1 ? B.slate : B.tile).add(hip); G.useStats.hip = (G.useStats.hip || 0) + 1; }
+    let hip = b.roof && b !== CARUDE.casa.pedra && b !== CARUDE.casa.galerias ? hipRoofPoly(P, b.roof, b.rise, y0 + H) : null; if (hip && typeof relRigid === 'function') relRigid(hip, rx, rz);
+    if (hip) { (nave ? B.flat : !enClara(cx, cz) && (b.look === 'pedra' || style === 3 && use !== 1) ? B.slate : B.tile).add(hip); G.useStats.hip = (G.useStats.hip || 0) + 1; }
     else {
     const rg = new THREE.ShapeGeometry(sh); rg.rotateX(-Math.PI / 2); rg.translate(0, y0 + H + 0.02, 0);
     const ru = rg.attributes.uv, rp = rg.attributes.position; for (let i = 0; i < ru.count; i++) ru.setXY(i, rp.getX(i) / 4, rp.getZ(i) / 4);
     if (typeof relRigid === 'function') relRigid(rg, rx, rz);
-    (nave || b.b === 'industrial' || b.b === 'retail' || use === 4 || style === 5 || spF && spF.terraza ? B.flat : B.tile).add(rg);
+    (nave || b.b === 'industrial' || b.b === 'retail' || use === 4 || style === 5 || spF && (spF.terraza || b === CARUDE.casa.pedra || b === CARUDE.casa.galerias) ? B.flat : B.tile).add(rg);
     }
     const r = minRect(P);
     if (b.cat && polyArea(P) < r.w * r.d * 0.82 || spF && spF.centro && polyArea(P) < r.w * r.d * 0.95) { // planta en L/U: colisión parede a parede para non invadir a rúa
@@ -548,6 +549,7 @@ function buildOSMBuildings(B, F) {
     if (b.n) G.namedZones.push({ n: b.n, p: P });
   }
   if (typeof centroFin === 'function') centroFin(G.scene);
+  carudeTellados(B);
   BN.build(G.scene); BA.build(G.scene); BB.build(G.scene); BD.build(G.scene); BP.build(G.scene); for (const b of SBT.values()) b.build(G.scene);
   // rótulos (unha soa textura atlas para todos)
   if (signs.length) {

@@ -51,7 +51,7 @@ function centroPlano() {
   const S = []; for (const r of ROADS) if (r.type === 'ped' && CENTRO.ruas.includes(r.name)) for (let i = 1; i < r.pts.length; i++) S.push([r.pts[i - 1], r.pts[i], r.name]);
   // tiras de menos dun metro que o Catastro pon diante doutras casas (marquesiñas, voos): non se constrúen
   for (const b of OSM.bldgs) if (b.cat && !b.modelo && S.some(s => Math.hypot(b.p[0][0] - s[0][0], b.p[0][1] - s[0][1]) < 90)) { let per = 0; b.p.forEach((q, i) => { const w = b.p[(i + 1) % b.p.length]; per += Math.hypot(w[0] - q[0], w[1] - q[1]); }); if (2 * Math.abs(polyArea(b.p)) / per < 1.1) b.modelo = 1; }
-  const casas = OSM.bldgs.filter(b => (b.cat || CENTRO.publicos.includes(b.n)) && b.p.length > 2 && !b.modelo && S.some(s => Math.min(Math.abs(b.p[0][0] - s[0][0]), Math.abs(b.p[0][0] - s[1][0])) < 90 && Math.min(Math.abs(b.p[0][1] - s[0][1]), Math.abs(b.p[0][1] - s[1][1])) < 90));
+  const casas = OSM.bldgs.filter(b => (b.cat || CENTRO.publicos.includes(b.n)) && b.p.length > 2 && !b.modelo && (enCarude(b.p[0][0], b.p[0][1]) || enClara(b.p[0][0], b.p[0][1]) || S.some(s => Math.min(Math.abs(b.p[0][0] - s[0][0]), Math.abs(b.p[0][0] - s[1][0])) < 90 && Math.min(Math.abs(b.p[0][1] - s[0][1]), Math.abs(b.p[0][1] - s[1][1])) < 90)));
   const dentro = (x, z, b0) => casas.some(b => b !== b0 && inPoly(x, z, b.p));
   const cal = (mx, mz, nx, nz) => {
     let best = null, bd = 14; for (const [p, q, n] of S) { const dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((mx - p[0]) * dx + (mz - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), ex = p[0] + dx * t - mx, ez = p[1] + dz * t - mz, d = Math.hypot(ex, ez); if (d < bd && (ex * nx + ez * nz) / (d || 1) > 0.5) { bd = d; best = n; } }
@@ -77,6 +77,8 @@ function centroAspecto(b) {
   const A = { est: h(1) < 0.45 ? 'soar' : 'cal', carp: h(4) < 0.78 ? '#efece2' : de(['#5a3a24', '#2f4a3a', '#6e2a22'], 5), baixo: h(6) < 0.72 ? 'tenda' : 'portas', arcos: h(7) < 0.2, toldo: h(8) < 0.4 ? de(['#7c1c26', '#1f5a3a', '#c9b98a', '#24425e', '#a86a1c'], 9) : null, nome: Math.floor(h(10) * CENTRO.nomes.length) };
   A.cor = A.est === 'soar' ? Math.floor(h(2) * 3) : de(['#d9d4c6', '#cdb27c', '#c49a80', '#c9a15a', '#93a7b0', '#d5cbb0', '#a9b49a'], 3);
   A.pisos = [de(['balcons', 'balcons', 'corrido', 'fiestras'], 11), de(['galeria', 'balcons', 'fiestras', 'miradoiro', 'galeria'], 12)];
+  if (enCarude(cx, cz)) Object.assign(A, { est: 'cal', liso: 1, arcos: false, toldo: null, carp: '#e2dfd5', marco: '#c4bfb2', cor: de(['#d9d5ca', '#cfc3a8', '#dcdad2', '#c2b08e', '#d2c8b8'], 13), baixo: h(14) < 0.5 ? 'garaxe' : 'vivenda', pisos: [de(['persianas', 'persianas', 'balcons'], 15), 'persianas'] });
+  if (enClara(cx, cz)) Object.assign(A, { baixo: 'portas', toldo: null, arcos: false });
   return b.aspecto = Object.assign(A, fixo && fixo[1]);
 }
 
@@ -85,16 +87,16 @@ function centroPon(SPEC, SEGS, poiOf) {
   const usado = new Set();
   for (const q of centroPlano()) {
     const { b, is, L } = q, prev = SPEC.get(b); if (prev && is.some(i => prev.has(i))) continue; if (prev && ![...prev.values()][0].F.centro) continue;
-    const A = centroAspecto(b), poi = poiOf.get(b), F = { id: 'centro', centro: true, A, q, H: A.H || null, ref: q.m, alza: centroAlza(q.m), poi: poi && !usado.has(b) && L > 3 ? poi : null, medianeira: A.est === 'soar' ? '#8d8472' : { rosado: '#b89a88', branco: '#cfccc2', moderno: '#b9b6ac', cultura: '#b5a88e', amarelo: '#bba06a', peregrino: '#8f7a55' }[A.est] || A.cor, relevo: V => centroRelevo(F, V) };
-    const D = L > 3.4 && (F.poi || A.baixo === 'tenda') && A.est !== 'rosado' && A.est !== 'cultura' && A.est !== 'peregrino'; F.tendas = D ? [0.35, L - 0.7] : null; F.rotulo = A.rotulo ? A.rotulo : F.poi ? F.poi.n.toUpperCase().slice(0, 26) : CENTRO.nomes[(A.nome + (usado.size % 3)) % CENTRO.nomes.length]; F.bar = !!q.bar; for (const [p, t] of CENTRO.rotulos) if (Math.hypot(p[0] - q.m[0], p[1] - q.m[1]) < 3) F.rotulo = t;
+    const A = centroAspecto(b), poi = poiOf.get(b), F = { id: 'centro', centro: true, A, q, H: A.H || null, ref: q.m, alza: centroAlza(q.m), poi: poi && !usado.has(b) && L > 3 ? poi : null, medianeira: A.est === 'soar' ? '#8d8472' : { rosado: '#b89a88', branco: '#cfccc2', moderno: '#b9b6ac', cultura: '#b5a88e', convento: '#9a9079', amarelo: '#bba06a', peregrino: '#8f7a55' }[A.est] || A.cor, relevo: V => centroRelevo(F, V) };
+    const D = L > 3.4 && (F.poi || A.baixo === 'tenda' || A.baixo === 'escaparate') && A.est !== 'rosado' && A.est !== 'cultura' && A.est !== 'peregrino'; F.tendas = D ? [0.35, L - 0.7] : null; F.rotulo = A.rotulo ? A.rotulo : F.poi ? F.poi.n.toUpperCase().slice(0, 26) : CENTRO.nomes[(A.nome + (usado.size % 3)) % CENTRO.nomes.length]; F.bar = !!q.bar; for (const [p, t] of CENTRO.rotulos) if (Math.hypot(p[0] - q.m[0], p[1] - q.m[1]) < 3) F.rotulo = t;
     if (F.poi) usado.add(b); const M = prev || new Map(); let acc = 0; is.forEach((i, k) => { M.set(i, { F, Lt: L, u0: acc / L, u1: (acc + q.Ls[k]) / L }); acc += q.Ls[k]; }); SPEC.set(b, M); SEGS.push({ b, a: q.a, c: q.c }); q.F = F;
   }
 }
 
 /* ---------- reparto da fachada en metros: vale para o debuxo e para o relevo ---------- */
 function centroReparto(F, L, H) {
-  const A = F.A, n = H < 5.2 ? 0 : Math.max(1, Math.round((H - 3.7) / 3.1)), g = n ? Math.min(3.8, H * 0.55) : H, cor = n ? 0.32 : 0.25, fh = n ? (H - g - cor) / n : 0;
-  const nb = Math.max(1, Math.round(L / (A.est === 'branco' ? 3.6 : A.est === 'rosado' ? 3.4 : A.est === 'cultura' ? 2.4 : A.est === 'amarelo' ? 3 : 2.75))), sp = L / nb, pisos = [];
+  const A = F.A, n = H < 5.2 || A.est === 'convento' ? 0 : Math.max(1, Math.round((H - 3.7) / 3.1)), g = n ? Math.min(3.8, H * 0.55) : H, cor = n ? 0.32 : 0.25, fh = n ? (H - g - cor) / n : 0;
+  const nb = Math.max(1, Math.round(L / (A.est === 'branco' ? 3.6 : A.est === 'rosado' ? 3.4 : A.est === 'cultura' ? 2.4 : A.est === 'amarelo' ? 3 : A.pisos.includes('miradores') ? 4.05 : A.liso ? 3.2 : 2.75))), sp = L / nb, pisos = [];
   for (let i = 0; i < n; i++) { let t = { rosado: 'rosado', moderno: 'cintas', cultura: 'cultura', amarelo: 'amarelo', peregrino: i ? 'galarcos' : 'balcons' }[A.est] || (A.est === 'branco' ? (i ? 'altas' : 'balcons') : A.pisos[Math.min(i, A.pisos.length - 1)]); if (L < 3.2 && !['rosado', 'cintas', 'cultura', 'amarelo'].includes(t)) t = L < 1.7 ? 'cego' : t === 'corrido' || t === 'miradoiro' || t === 'balaustres' ? 'balcons' : t; if (t === 'miradoiro' && nb < 2) t = 'galeria'; pisos.push({ t, y: g + i * fh, h: fh }); }
   return { n, g, cor, fh, nb, sp, pisos, mir: Math.floor(nb / 2) };
 }
@@ -107,6 +109,7 @@ function centroRelevo(F, V) {
     if (t === 'balcons' || t === 'abanos') for (let k = 0; k < D.nb; k++) { const w = Math.min(1.75, D.sp - 0.2); balcon((k + 0.5) * D.sp - w / 2, w, y + 0.1); }
     else if (t === 'corrido') balcon(0.3, L - 0.6, y + 0.1, 0.8);
     else if (t === 'balaustres') { const w = Math.min(L * 0.5, 7), u = (L - w) / 2; V.peza(0, u, y - 0.12, w, 0.2, 0.95); V.balaustrada(0, u + 0.08, u + w - 0.08, y + 0.08, 0.72, 0.85); V.peza(0, u, y + 0.8, w, 0.12, 0.95, 0.75); for (const c of [u, u + w - 0.2]) V.peza(0, c, y + 0.08, 0.2, 0.84, 0.95); }
+    else if (t === 'miradores') for (let k = 0; k < D.nb; k++) { const w = D.sp * 0.62; V.saca((k + 0.5) * D.sp - w / 2, y + 0.05, w, h - 0.1, 0.6); }
     else if (t === 'cintas') V.saca(0, y - 0.1, L, 1.05, 0.14);
     else if (t === 'amarelo') { const p = L > 3.2 ? 0.5 : 0.28; for (const u of [0, L - p]) V.saca(u, y, p, h, 0.16); V.peza(0, 0, y - 0.08, L, 0.12, 0.2); if (L > 3.2) for (let k = 0; k < D.nb; k++) fe.push([(k + 0.5) * D.sp - 0.95, 1.9, y + 0.35, 0.22]); }
     else if (t === 'franceses') for (let k = 0; k < D.nb; k++) fe.push([(k + 0.5) * D.sp - 0.58, 1.16, y + 0.2, 0.16]);
@@ -114,6 +117,7 @@ function centroRelevo(F, V) {
     else if (t === 'miradoiro') { const w = Math.min(D.sp * 1.1, 3.2), u = (D.mir + 0.5) * D.sp - w / 2; V.saca(clamp(u, 0.1, L - w - 0.1), y + 0.02, w, h - 0.04, 0.75); V.peza(0, clamp(u, 0.1, L - w - 0.1) - 0.05, y - 0.05, w + 0.1, 0.13, 0.85); }
     else if (t === 'rosado' && L > 3.2) for (let k = 0; k <= D.nb; k++) { const w = 0.62, u = clamp(k * D.sp - w / 2, 0, L - w); V.saca(u, y, w, h, 0.22); }
   }
+  if (A.baixo === 'columnas' && D.n) for (let k = 0; k <= D.nb; k++) { const u = clamp(k * D.sp - 0.3, 0, L - 0.6); V.peza(0, u, 0, 0.6, D.g - 0.1, 0.45); }
   const estreita = F.q.rua === 'Rúa do Doutor Teixeiro';
   if (D.n && A.est === 'rosado') V.peza(3, 0, D.g - 0.55, L, 0.42, 0.95);
   else if (F.tendas && D.n) { V.saca(F.tendas[0], 2.98, F.tendas[1], 0.5, 0.12); if (A.toldo && !F.bar && !estreita) V.toldo(3, F.tendas[0], 2.95, F.tendas[1], 1.2, 0.55); }
@@ -146,11 +150,11 @@ function centroDebuxa(F, L, H, x, e) {
     if (per) { R_(a, b + h * (1 - per), w, h * per, '#c9c3b2'); for (let k = b + h * (1 - per); k < b + h; k += 0.09) R_(a, k, w, 0.02, 'rgba(0,0,0,.22)'); if (lz) R_(a, b + h * (1 - per), w, h * per, '#000', e); }
     if (lz) e.restore(); x.restore(); };
   // galería de madeira branca: antepeito e follas de vidro
-  const galeria = (a, b, w, h, arcos) => { const cb = soar || A.est === 'cal' ? '#e4e1d6' : carp, n = Math.max(2, Math.round(w / (arcos ? 0.95 : 0.7))), q = w / n; R_(a, b, w, h, cb); const lz = az() < 0.45;
-    for (let k = 0; k < n; k++) { R_(a + k * q + 0.08, b + 0.12, q - 0.16, 0.5, '#cfcbbd'); R_(a + k * q + 0.08, b + 0.12, q - 0.16, 0.03, 'rgba(0,0,0,.25)'); vidro(a + k * q + 0.05, b + 0.72, q - 0.1, h - 0.95, { col: '#ebe8de', fol: arcos ? 2 : 1, ban: arcos ? 2 : 4, arco: arcos, lz: lz && az() < 0.8 }); }
+  const galeria = (a, b, w, h, arcos) => { const cb = A.gal || (soar || A.est === 'cal' ? '#e4e1d6' : carp), n = Math.max(2, Math.round(w / (arcos ? 0.95 : 0.7))), q = w / n; R_(a, b, w, h, cb); const lz = az() < 0.45;
+    for (let k = 0; k < n; k++) { R_(a + k * q + 0.08, b + 0.12, q - 0.16, 0.5, A.gal ? '#d6d2c6' : '#cfcbbd'); R_(a + k * q + 0.08, b + 0.12, q - 0.16, 0.03, 'rgba(0,0,0,.25)'); vidro(a + k * q + 0.05, b + 0.72, q - 0.1, h - 0.95, { col: A.gal || '#ebe8de', fol: arcos ? 2 : 1, ban: arcos ? 2 : 4, arco: arcos, lz: lz && az() < 0.8 }); }
     R_(a, b + h - 0.2, w, 0.04, 'rgba(0,0,0,.3)'); R_(a, b + 0.66, w, 0.03, 'rgba(0,0,0,.25)'); };
   // muro
-  if (soar) pedra(0, 0, L, H, tp); else { cal(0, 0, L, H, { rosado: '#bd9a86', branco: '#dedbd0', moderno: '#bdbab0', cultura: '#b5a88e', amarelo: '#c9a653' }[A.est] || A.cor); if (A.zocolo) R_(0, 0, L, 0.8, '#6e5a3a'); else if (!['rosado', 'moderno', 'cultura', 'amarelo'].includes(A.est)) { pedra(0, 0, L, D.n ? D.g : 0.8, tp); if (D.n) for (const u of [0, L - 0.45]) pedra(u, D.g, 0.45, H - D.g, '#a2967c'); } }
+  if (A.est === 'convento') pedra(0, 0, L, H, '#a3987f'); else if (soar) pedra(0, 0, L, H, tp); else { cal(0, 0, L, H, { rosado: '#bd9a86', branco: '#dedbd0', moderno: '#bdbab0', cultura: '#b5a88e', amarelo: '#c9a653' }[A.est] || A.cor); if (A.zocolo) R_(0, 0, L, 0.8, '#6e5a3a'); else if (A.liso) { if (A.perp) pedra(0, 0, L, H, A.cor); if (A.chanCor && D.n) cal(0, 0, L, D.g, A.chanCor); R_(0, 0, L, 0.5, 'rgba(60,54,46,.35)'); } else if (!['rosado', 'moderno', 'cultura', 'amarelo'].includes(A.est)) { pedra(0, 0, L, D.n ? D.g : 0.8, tp); if (D.n) for (const u of [0, L - 0.45]) pedra(u, D.g, 0.45, H - D.g, '#a2967c'); } }
   { const gr = x.createLinearGradient(0, H - 1.1, 0, H); gr.addColorStop(0, 'rgba(35,26,14,0)'); gr.addColorStop(1, 'rgba(35,26,14,.32)'); x.fillStyle = gr; x.fillRect(0, H - 1.1, L, 1.1); const g2 = x.createLinearGradient(0, 0, 0, 0.9); g2.addColorStop(0, 'rgba(30,26,18,.38)'); g2.addColorStop(1, 'rgba(30,26,18,0)'); x.fillStyle = g2; x.fillRect(0, 0, L, 0.9); }
   R_(0, H - D.cor, L, D.cor, mar); R_(0, H - D.cor, L, 0.04, 'rgba(30,20,10,.4)'); if (D.n) { R_(0, D.g - 0.14, L, 0.2, mar); R_(0, D.g - 0.18, L, 0.04, 'rgba(30,20,10,.35)'); }
   if (per) for (const u of [0, L - 0.75]) for (let v = 0, j = 0; v < H - D.cor; v += 0.46, j++) { const w = j % 2 ? 0.55 : 0.75, a = u ? L - w : 0; R_(a, v, w, 0.46, 'rgba(255,240,205,.12)'); R_(a, v, w, 0.05, 'rgba(25,18,8,.55)'); R_(a, v + 0.42, w, 0.03, 'rgba(255,245,220,.3)'); }   // almofadado da esquina
@@ -170,13 +174,15 @@ function centroDebuxa(F, L, H, x, e) {
       if (t === 'miradoiro' && c > mu - 0.5 && c < mu + mw + 0.5) continue;
       if (t === 'altas') { R_(c - 0.5, y + 0.1, 1, h - 0.2, '#f0eee6'); vidro(c - 0.44, y + 0.35, 0.88, h - 0.75, { col: '#e9e7df', fol: 1, ban: 3 }); continue; }
       if (t === 'anchas' || t === 'balaustres') { const an = Math.min(2, D.sp - 0.6), b0 = t === 'anchas' ? 0.85 : 0.75; cerco(c - an / 2, y + b0, an, 1.5, 0.1); vidro(c - an / 2, y + b0, an, 1.5, { col: '#efede6', fol: 3, ban: 1 }); continue; }
+      if (t === 'persianas') { const an = k % 3 === 1 && D.nb > 2 ? 0.95 : Math.min(1.75, D.sp - 0.7), hh = Math.min(1.45, h - 1.2), b0 = y + 0.95, per = az() < 0.45 ? 0.15 + az() * 0.85 : 0; cerco(c - an / 2, b0, an, hh, 0.12); vidro(c - an / 2, b0, an, hh, { col: A.persiana ? '#3a2a22' : carp, fol: an > 1.2 ? 2 : 1, ban: 1 }); if (per) { R_(c - an / 2, b0 + hh * (1 - per), an, hh * per, A.persiana || '#e2dfd6'); for (let v = b0 + hh * (1 - per); v < b0 + hh; v += 0.07) R_(c - an / 2, v, an, 0.015, 'rgba(0,0,0,.25)'); R_(c - an / 2, b0 + hh * (1 - per), an, hh * per, '#000', e); } continue; }
+      if (t === 'miradores') { const w = D.sp * 0.62, a = c - w / 2, tap = (k * 3 + D.pisos.findIndex(q => q.y === y)) % 4 === 1; R_(a, y + 0.05, w, h - 0.1, '#9b9a95'); if (tap) { R_(a + 0.12, y + 0.8, w - 0.24, h - 1.15, '#dddcd6'); for (let v = y + 0.8; v < y + h - 0.35; v += 0.09) R_(a + 0.12, v, w - 0.24, 0.02, 'rgba(0,0,0,.2)'); } else vidro(a + 0.12, y + 0.8, w - 0.24, h - 1.15, { col: '#eceae4', fol: 6, ban: 5 }); for (const u of [a, a + w - 0.06]) R_(u, y + 0.05, 0.06, h - 0.1, '#77766f'); const q = (D.sp - w) / 2 - 0.55; if (q > 0.1) vidro(k * D.sp + 0.12, y + 1.1, 0.4, 1.1, { col: carp, fol: 1, ban: 1 }); continue; }
       if (t === 'franceses') { R_(c - 0.66, y + 0.12, 1.32, h - 0.55, '#ece8dc'); vidro(c - 0.48, y + 0.2, 0.96, h - 0.8, { col: '#e6e3da', fol: 2, ban: 3 }); continue; }
       if (t === 'fiestras' || t === 'miradoiro') { const hh = Math.min(1.65, h - 1.1); cerco(c - w / 2, y + 0.85, w, hh); vidro(c - w / 2, y + 0.85, w, hh, { ban: 3, per: az() < 0.3 ? 0.4 : 0 }); }
       else { const ab = t === 'abanos', br = A.est === 'branco'; cerco(c - w / 2, y + 0.1, w, ab || br ? alto - w / 2 + 0.05 : alto); if (ab || br) { x.fillStyle = mar; x.beginPath(); x.arc(c, y + 0.1 + alto - w / 2, w / 2 + 0.2, 0, Math.PI); x.fill(); } vidro(c - w / 2, y + 0.1, w, alto, { ban: 4, zoc: 0.45, arco: ab || br, per: !ab && !br && az() < 0.25 ? 0.35 : 0 }); } }
     if (t === 'miradoiro') galeria(mu, y + 0.02, mw, h - 0.04, false);
   }
   // planta baixa
-  if (L < 1.7) { /* chafrán estreito: só pedra */ } else if (A.est === 'cultura') { const n = Math.max(1, Math.round(L / 2.6)); for (let k = 0; k < n; k++) { const c = (k + 0.5) * L / n; R_(c - 0.95, 0, 1.9, 2.5, '#5d3320'); for (let u = c - 0.9; u < c + 0.9; u += 0.15) R_(u, 0, 0.02, 2.5, 'rgba(0,0,0,.4)'); R_(c - 0.02, 0, 0.04, 2.5, '#1a0f08'); } if (L > 5) txt(L / 2, 3.1, 0.42, A.rotulo, '#3a3226', L - 0.8); } else if (A.est === 'rosado') { R_(0, 0, L, D.g - 0.1, '#4b4d4e'); for (let u = 0; u < L; u += 0.9) R_(u, 0, 0.02, D.g, 'rgba(255,255,255,.1)'); for (let k = 0; k < D.nb; k++) { const w = Math.min(2.5, D.sp - 0.5), a = (k + 0.5) * D.sp - w / 2; R_(a, 0.1, w, 2.75, '#1b2023'); R_(a + 0.08, 0.2, w - 0.16, 2.55, '#39464d'); R_(a + 0.3, 0.2, w * 0.25, 2.55, 'rgba(255,255,255,.09)'); if (az() < 0.5) R_(a + 0.08, 0.2, w - 0.16, 2.55, 'rgba(255,226,180,.4)', e); } }
+  if (L < 1.7) { /* chafrán estreito: só pedra */ } else if (A.est === 'convento') conventoDebuxa(F, L, H, { R_, x, e, az, vidro, cerco }); else if (['vivenda', 'garaxe', 'columnas', 'escaparate'].includes(A.baixo) && !F.poi) centroBaixo(F, L, H, D, { R_, x, e, az, vidro, cerco, txt, mar, carp }); else if (A.est === 'cultura') { const n = Math.max(1, Math.round(L / 2.6)); for (let k = 0; k < n; k++) { const c = (k + 0.5) * L / n; R_(c - 0.95, 0, 1.9, 2.5, '#5d3320'); for (let u = c - 0.9; u < c + 0.9; u += 0.15) R_(u, 0, 0.02, 2.5, 'rgba(0,0,0,.4)'); R_(c - 0.02, 0, 0.04, 2.5, '#1a0f08'); } if (L > 5) txt(L / 2, 3.1, 0.42, A.rotulo, '#3a3226', L - 0.8); } else if (A.est === 'rosado') { R_(0, 0, L, D.g - 0.1, '#4b4d4e'); for (let u = 0; u < L; u += 0.9) R_(u, 0, 0.02, D.g, 'rgba(255,255,255,.1)'); for (let k = 0; k < D.nb; k++) { const w = Math.min(2.5, D.sp - 0.5), a = (k + 0.5) * D.sp - w / 2; R_(a, 0.1, w, 2.75, '#1b2023'); R_(a + 0.08, 0.2, w - 0.16, 2.55, '#39464d'); R_(a + 0.3, 0.2, w * 0.25, 2.55, 'rgba(255,255,255,.09)'); if (az() < 0.5) R_(a + 0.08, 0.2, w - 0.16, 2.55, 'rgba(255,226,180,.4)', e); } }
   else { const tenda = F.tendas, top = Math.min(2.75, (D.n ? D.g : H) - 0.7), arcos = A.arcos || A.est === 'branco' || per, porta = Math.floor(az() * D.nb), verdes = ['#2e4a36', '#4a3020', '#5c2620', '#3a3f44'], madeira = verdes[Math.floor(az() * 4)];
     for (let k = 0; k < D.nb; k++) { const c = (k + 0.5) * D.sp, portal = per ? false : !tenda || (k === porta && D.nb > 2), w = portal ? Math.min(1.15, D.sp - 0.5) : Math.min(D.sp - 0.55, 2.5), a = c - w / 2, hh = arcos ? Math.min(top + 0.45, D.g - 0.75) : top;
       if (arcos) { const r = w / 2; x.fillStyle = mar; x.beginPath(); x.moveTo(a - 0.25, 0); x.lineTo(a - 0.25, hh - r); x.arc(c, hh - r, r + 0.25, Math.PI, 0, true); x.lineTo(a + w + 0.25, 0); x.fill(); x.strokeStyle = 'rgba(40,28,14,.4)'; x.lineWidth = 0.025; for (let j = 1; j < 9; j++) { const an = Math.PI * j / 9; x.beginPath(); x.moveTo(c + Math.cos(an) * r, hh - r + Math.sin(an) * r); x.lineTo(c + Math.cos(an) * (r + 0.25), hh - r + Math.sin(an) * (r + 0.25)); x.stroke(); } } else cerco(a, 0.02, w, hh, 0.22);
@@ -188,6 +194,17 @@ function centroDebuxa(F, L, H, x, e) {
     if (tenda) { const cat = F.poi && F.poi.t, col = A.banda ? A.banda : cat === 'pharmacy' ? '#1d6b3a' : ['#3a2418', '#1f3f33', '#4e1a20', '#22303f', '#2a2a2a'][Math.floor(az() * 5)]; if (!F.bar) { R_(tenda[0], 2.98, tenda[1], 0.5, col); R_(tenda[0] + 0.04, 3.02, tenda[1] - 0.08, 0.02, '#c9b27a'); R_(tenda[0] + 0.04, 3.42, tenda[1] - 0.08, 0.02, '#c9b27a'); txt(tenda[0] + tenda[1] / 2, 3.23, 0.3, F.rotulo, A.letra || '#f1e6c8', tenda[1] - 0.4); } } }
   // mostras de cor das pezas en relevo
   [mar, '#1a1b1d', '#e4e1d6', A.est === 'rosado' ? '#17181a' : A.toldo || '#7c1c26'].forEach((c, i) => { const w = Math.min(0.6, L / 4); R_(i * 0.6, H, 0.62, 0.6, c); });
+}
+
+/* baixos sinxelos das casas de Carude: portal, xanela con reixa, garaxe, soportal con columnas ou escaparate corrido */
+function centroBaixo(F, L, H, D, { R_, x, e, az, vidro, cerco, txt, mar, carp }) {
+  const A = F.A, top = Math.min(2.6, (D.n ? D.g : H) - 0.65), n = Math.max(1, Math.round(L / 3.2)), sp = L / n, porta = Math.floor(az() * n);
+  if (A.baixo === 'escaparate') { R_(0.3, 0, L - 0.6, D.g - 0.25, '#1d1f21'); for (let k = 0; k < n; k++) { const a = k * sp + 0.45, w = sp - 0.9; const g = x.createLinearGradient(a, 0, a + w, 2.8); g.addColorStop(0, '#22282b'); g.addColorStop(0.5, '#54625f'); g.addColorStop(1, '#262b2e'); x.fillStyle = g; x.fillRect(a, 0.12, w, 2.7); R_(a, 0.12, w, 2.7, 'rgba(255,220,170,.5)', e); R_(a + w / 2 - 0.03, 0.12, 0.06, 2.7, '#141617'); } for (let k = 0; k <= n; k++) { const u = Math.min(L - 0.5, Math.max(0, k * sp - 0.25)); R_(u, 0, 0.5, D.g - 0.2, '#c4bfb4'); R_(u + 0.44, 0, 0.06, D.g - 0.2, 'rgba(0,0,0,.3)'); } if (L > 6) txt(L * 0.5, 3.1, 0.36, F.rotulo, '#e9e6dc', L - 1.4); return; }
+  if (A.baixo === 'columnas') { R_(0, 0, L, D.g - 0.2, 'rgba(40,38,34,.3)'); R_(0, D.g - 0.75, L, 0.55, 'rgba(30,28,24,.35)'); }
+  for (let k = 0; k < n; k++) { const c = (k + 0.5) * sp, gar = A.baixo !== 'vivenda' && k !== porta && sp > 2.4;
+    if (gar) { const w = Math.min(2.7, sp - 0.4), a = c - w / 2, col = A.chanCor ? '#b9683a' : ['#a9a69c', '#8f918e', '#b9b5a8'][Math.floor(az() * 3)]; cerco(a, 0, w, top, 0.08); R_(a, 0, w, top, col); for (let u = a; u < a + w; u += 0.16) R_(u, 0, 0.025, top, 'rgba(0,0,0,.22)'); R_(c - 0.02, 0, 0.04, top, 'rgba(0,0,0,.5)'); }
+    else if (k === porta) { const w = 1.05, a = c - w / 2, m = A.carp === '#8c2f28' ? '#8c2f28' : ['#5a3a26', '#d9d6cc', '#3c4a44'][Math.floor(az() * 3)]; cerco(a, 0, w, 2.35, 0.14); R_(a, 0, w, 2.35, m); R_(a + 0.14, 1.15, w - 0.28, 1, '#46545a'); R_(a + 0.14, 0.2, w - 0.28, 0.75, 'rgba(0,0,0,.18)'); R_(a + w - 0.16, 1, 0.07, 0.07, '#c9a54a'); }
+    else if (sp > 1.6) { const w = Math.min(1.2, sp - 0.6), a = c - w / 2; cerco(a, 0.95, w, 1.25, 0.12); vidro(a, 0.95, w, 1.25, { col: carp, fol: 2, ban: 1 }); for (let u = a + 0.1; u < a + w; u += 0.14) R_(u, 0.95, 0.025, 1.25, '#24282a'); } }
 }
 
 /* ---------- láminas compartidas ---------- */
@@ -272,7 +289,7 @@ function centroCardeal(B, scene) {
 /* farois de parede */
 function centroFarois(B, scene) {
   const luz = new Batch(nightMat(std({ color: 0xf3e6c4, emissive: 0xffc878, emissiveIntensity: 0, roughness: 0.5 }), 0.05, 1.6)); let n = 0;
-  for (const q of centroPlano()) { if (q.L < 5 || cenHash(q.m[0], q.m[1], 70) > 0.45) continue; const u = 0.45, [ox, oz] = q.o, x = q.a[0] + (q.c[0] - q.a[0]) / q.L * u, z = q.a[1] + (q.c[1] - q.a[1]) / q.L * u, y = terrainH(q.m[0], q.m[1]) + 4.15 + (typeof relW === 'function' ? relW(q.m[0], q.m[1]) - relW(x, z) : 0), yaw = Math.atan2(ox, oz), en = (g, d, v, b) => { xform(g, x + ox * d, y + v, z + oz * d, yaw); b.add(g); };
+  for (const q of centroPlano()) { if (q.rua === 'Praza de Carude' || enCarude(...q.m) || q.L < 5 || cenHash(q.m[0], q.m[1], 70) > 0.45) continue; const u = 0.45, [ox, oz] = q.o, x = q.a[0] + (q.c[0] - q.a[0]) / q.L * u, z = q.a[1] + (q.c[1] - q.a[1]) / q.L * u, y = terrainH(q.m[0], q.m[1]) + 4.15 + (typeof relW === 'function' ? relW(q.m[0], q.m[1]) - relW(x, z) : 0), yaw = Math.atan2(ox, oz), en = (g, d, v, b) => { xform(g, x + ox * d, y + v, z + oz * d, yaw); b.add(g); };
     en(boxGeo(0.05, 0.05, 0.75), 0.4, 0, B.metalDark); en(boxGeo(0.04, 0.4, 0.04), 0.1, -0.15, B.metalDark); en(new THREE.CylinderGeometry(0.19, 0.11, 0.4, 4), 0.72, -0.25, luz); en(new THREE.ConeGeometry(0.25, 0.2, 4), 0.72, 0.04, B.metalDark); n++; }
   luz.build(scene); CENTRO.farois = n;
 }
