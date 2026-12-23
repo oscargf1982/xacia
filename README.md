@@ -59,7 +59,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
-- **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). Cuál suena en cada sitio se decide en `musEscolle`.
+- **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). `MUS_REPERTORIO` dice qué piezas pueden sonar en cada zona, hora o momento y cuántos segundos de pausa dejan entre ellas; `MUS_TOCA`, cuánto dura cada una. En qué situación estás se decide en `musEscolle`. Un paso o un capítulo de la historia puede pedir su propio tono con `musica: 'misterio'` (o `'emocion'`, `'festa'`, `'carreira'`, `'secano'`...).
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
 - **Farolillos**: tabla `FAROIS`, al principio de `js/farois.js` (cuántos, viento, zona de la gente). **Fuegos artificiales**: `js/fogos.js` (colores en `FOG_COR`). Si los cambias, no pases de dos por segundo: más de tres destellos por segundo pueden sentar mal a quien es sensible a la luz.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
@@ -75,6 +75,13 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Una melodía para cada sitio
+
+- Veintiuna piezas nuevas, casi todas con melodía propia y siempre originales: la poza (el tema de la Xacia, que vuelve en el final), calles, plazas, la Compañía, la estación, el Malecón, el parque, el campo, San Vicente, tejados, amanecer, atardecer, noche, lluvia, niebla, bajo el agua, las persecuciones, el misterio, la fiesta, las noches de farolillos y la segunda parte del Secaño.
+- Al quedarse en un sitio, las piezas se turnan y entre una y otra queda un rato solo con el sonido ambiente. Una misma pieza tarda unos cinco minutos en volver.
+- Cada vuelta cambia un poco: otro instrumento, otro dibujo del arpa y una segunda voz.
+- Al cambiar de zona, la pieza termina su frase antes de dar paso a la siguiente.
 
 ### Diciembre de 2026 · La noche de los farolillos
 
