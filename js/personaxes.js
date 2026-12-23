@@ -15,8 +15,8 @@ const ELENCO = {
   breixo: {
     nome: 'Breixo o Gaiteiro', dito: 'Unha muiñeira sen río soa a zapato mollado.',
     corpo: { scale: 0.99, fat: 0.88 }, look: { smile: 1, brow: 0.8 },
-    cores: { skin: '#c98e65', hair: '#8a3a1c', shirt: '#6d4a9c', pants: '#c98a2c', shoe: '#2a2a2e', sleeve: true },
-    retrato: { skin: '#c98e65', skinD: '#a06d49', hair: '#8a3a1c', hairStyle: 'curly', shirt: '#6d4a9c', lapel: '#c98a2c', smile: true, bg: '#4a2f1a', bg2: '#a8743a' },
+    cores: { skin: '#c98e65', hair: '#8a3a1c', shirt: '#ece4d2', pants: '#3d4048', shoe: '#3a2a20', sleeve: true },
+    retrato: { skin: '#c98e65', skinD: '#a06d49', hair: '#8a3a1c', hairStyle: 'curly', shirt: '#ece4d2', lapel: '#4a5a3c', smile: true, bg: '#4a2f1a', bg2: '#a8743a' },
   },
   iago: {
     nome: 'Iago Centella', dito: 'Non podo parar! É longo de explicar!',
@@ -123,9 +123,9 @@ const ROUPA = {
     solto(n, (g, m) => { m(cil(0.24, 0.17, 0.2, 18), '#a8793f', 0.62, 0.1, 0.1); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.05 + (i % 4) * 0.045; m(new THREE.IcosahedronGeometry(0.05, 0), pick(['#e8d24a', '#c85a8a', '#8a6ad0', '#f0efe6']), 0.62 + Math.cos(a) * r, 0.24 + (i % 3) * 0.03, 0.1 + Math.sin(a) * r); } });
   },
   breixo(n) { // chaleco, e a gaita: fol baixo o brazo, ronco ao ombreiro, punteiro e soprete
-    for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.075, 0.4, 0.014), s * 0.1, 0.05, 0.133), '#c98a2c');
+    for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.075, 0.4, 0.014), s * 0.1, 0.05, 0.133), '#4a5a3c');
     const pau = (r0, r1, l, x, y, z, rx, rz, cor = '#3a2216') => peza(n, 'torso', xform(cil(r0, r1, l, 10), x, y, z, 0, rx, rz), cor, 0, { roughness: 0.45 });
-    peza(n, 'torso', xform(esf(0.15), 0.13, 0.02, 0.19, 0, 0, 0.35, 1.25, 0.85, 0.72), '#7a1f33', 0, { roughness: 1 });
+    peza(n, 'torso', xform(esf(0.15), 0.12, 0.06, 0.17, 0, 0, 0.45, 1.3, 0.8, 0.7), '#7a1f33', 0, { roughness: 1 });
     pau(0.017, 0.024, 0.72, 0.24, 0.42, 0.02, -0.32, -0.12); pau(0.036, 0.03, 0.09, 0.285, 0.76, -0.1, -0.32, -0.12, '#e8dcc0'); pau(0.03, 0.03, 0.04, 0.225, 0.28, 0.065, -0.32, -0.12, '#e8dcc0');
     pau(0.013, 0.024, 0.3, -0.02, -0.12, 0.27, -0.25, -0.1); pau(0.026, 0.022, 0.03, -0.005, -0.26, 0.31, -0.25, -0.1, '#e8dcc0'); pau(0.009, 0.012, 0.24, 0.045, 0.23, 0.2, -0.35, 0.3);
   },
