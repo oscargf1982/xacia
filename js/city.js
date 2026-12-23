@@ -220,7 +220,7 @@ function buildAreasOSM(B, scene) {
         fillPoly(P, B.cobble, { step: 4, yOff: 0.06, uv: 4 }); reserve(P, a.n || null); break;
       }
       case 'parking': {
-        fillPoly(P, B.asphRoad, { step: 4, yOff: 0.05, uv: 12, skip: (x, z) => !!inRoad(x, z, 0.2) }); reserve(P);
+        if (!a.adro) fillPoly(P, B.asphRoad, { step: 4, yOff: 0.05, uv: 12, skip: (x, z) => !!inRoad(x, z, 0.2) }); reserve(P);
         // prazas: filas ao longo do eixo longo
         const r = minRect(P), c = Math.cos(r.ang), s = Math.sin(r.ang);
         if (r.w > 12 && r.d > 10) {
@@ -228,8 +228,8 @@ function buildAreasOSM(B, scene) {
           for (let j = 0; j < rows; j++) for (let u = -r.w / 2 + 2; u < r.w / 2 - 2; u += 2.6) {
             const v = -r.d / 2 + 3 + j * 5.5, x = r.cx + u * c - v * s, z = r.cz + u * s + v * c;
             if (!inPoly(x, z, P) || inRoad(x, z, 0.5)) continue;
-            if (R() < 0.6) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0) });
-            const ln = new THREE.PlaneGeometry(0.1, 4.8); ln.rotateX(-Math.PI / 2); ln.rotateY(-r.ang); xform(ln, x + 1.3 * c, terrainH(x, z) + 0.07, z + 1.3 * s); B.white.add(ln);
+            if (R() < 0.6 && !a.adro) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0) });
+            if (a.adro) continue; const ln = new THREE.PlaneGeometry(0.1, 4.8); ln.rotateX(-Math.PI / 2); ln.rotateY(-r.ang); xform(ln, x + 1.3 * c, terrainH(x, z) + 0.07, z + 1.3 * s); B.white.add(ln);
           }
         }
         break;
@@ -646,7 +646,7 @@ function buildRailsOSM(B, scene, skipFn) {
 function buildStreetProps(B, scene, Q) {
   const poles = [];
   for (const r of ROADS) {
-    if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge) continue;
+    if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.name === 'Rúa da Costa da Pena' && !r.sw) continue;
     let k = 0;
     for (let s = 8; s < r.len - 4; s += r.major ? 26 : 32, k++) {
       const side = k % 2 ? 1 : -1, p = roadPoint(r, s), nx = -p.uz * side, nz = p.ux * side, off = r.hw + (r.sw > 0 ? Math.min(0.6, r.sw * 0.3) : 0.6);

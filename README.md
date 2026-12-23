@@ -50,6 +50,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Casco antiguo**: `js/centro.js`: Rúa do Cardeal, Praza de España, Rúa do Doutor Teixeiro, Rúa do Comercio y Praza do Doutor Goyanes. `CENTRO.casas` fija el aspecto de los edificios que siguen una foto (estilo, plantas, bajo, rótulo); el resto sale de `centroAspecto`. Los rótulos son inventados. La escalinata está en `ESCADA`.
 - **Praza de Carude**: `js/carude.js`. Las fachadas van en las láminas de `js/centro.js`; `carudeBorde` calcula la explanada a partir de los ejes de las calles.
 - **Ponte Vella y Santa Clara**: `js/pontevella.js`: puente (`VELLA_OLLOS`, `VELLA_ALTO`), barcas, abedules, salida del puente y convento (`conventoDebuxa`).
+- **A Régoa**: `js/regoa.js`: iglesia, atrio, pilares y muro de roca. `REGOA.relevo` aplana el relieve real bajo el atrio.
+- **IES Daviña Rey y Doutor Casares**: `js/davina.js`: tres fachadas en `FACHADAS`, entrada, casas de `CENTRO.casas` y pavimento de la calle.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
@@ -59,7 +61,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
-- **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). Cuál suena en cada sitio se decide en `musEscolle`.
+- **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). `MUS_REPERTORIO` dice qué piezas pueden sonar en cada zona, hora o momento y cuántos segundos de pausa dejan entre ellas; `MUS_TOCA`, cuánto dura cada una. En qué situación estás se decide en `musEscolle`. Un paso o un capítulo de la historia puede pedir su propio tono con `musica: 'misterio'` (o `'emocion'`, `'festa'`, `'carreira'`, `'secano'`...).
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
 - **Farolillos**: tabla `FAROIS`, al principio de `js/farois.js` (cuántos, viento, zona de la gente). **Fuegos artificiales**: `js/fogos.js` (colores en `FOG_COR`). Si los cambias, no pases de dos por segundo: más de tres destellos por segundo pueden sentar mal a quien es sensible a la luz.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
@@ -75,6 +77,13 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Una melodía para cada sitio
+
+- Veintiuna piezas nuevas, casi todas con melodía propia y siempre originales: la poza (el tema de la Xacia, que vuelve en el final), calles, plazas, la Compañía, la estación, el Malecón, el parque, el campo, San Vicente, tejados, amanecer, atardecer, noche, lluvia, niebla, bajo el agua, las persecuciones, el misterio, la fiesta, las noches de farolillos y la segunda parte del Secaño.
+- Al quedarse en un sitio, las piezas se turnan y entre una y otra queda un rato solo con el sonido ambiente. Una misma pieza tarda unos cinco minutos en volver.
+- Cada vuelta cambia un poco: otro instrumento, otro dibujo del arpa y una segunda voz.
+- Al cambiar de zona, la pieza termina su frase antes de dar paso a la siguiente.
 
 ### Diciembre de 2026 · La noche de los farolillos
 
