@@ -648,7 +648,7 @@ function buildRailsOSM(B, scene, skipFn) {
 function buildStreetProps(B, scene, Q) {
   const poles = [];
   for (const r of ROADS) {
-    if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.name === 'Rúa da Costa da Pena' && !r.sw) continue;
+    if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.name === 'Rúa da Costa da Pena' && !r.sw || r.sen) continue;
     let k = 0;
     for (let s = 8; s < r.len - 4; s += r.major ? 26 : 32, k++) {
       const side = k % 2 ? 1 : -1, p = roadPoint(r, s), nx = -p.uz * side, nz = p.ux * side, off = r.hw + (r.sw > 0 ? Math.min(0.6, r.sw * 0.3) : 0.6);

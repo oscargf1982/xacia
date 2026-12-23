@@ -21,7 +21,7 @@ function graniteBench(scene, x, z, ry) {
 function buildCardealDetails(B, scene) {
   const P = LM.cardeal; if (!P.len) return;
   const side = -1;
-  centroCardeal(B, scene); centroFarois(B, scene); centroEspana(B, scene); centroOutrasRuas(B, scene); buildCarude(B, scene); buildSantaClara(B, scene); buildRegoa(B, scene); buildDavina(B, scene); buildBarcas(scene); buildBidueiros(scene);   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
+  centroCardeal(B, scene); centroFarois(B, scene); centroEspana(B, scene); centroOutrasRuas(B, scene); buildCarude(B, scene); buildSantaClara(B, scene); buildRegoa(B, scene); buildDavina(B, scene); buildMuralla(B, scene); buildGaibor(B, scene); buildBarcas(scene); buildBidueiros(scene);   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
   const binM = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.55, metalness: 0.4 });
   for (const s of [5, 6.2, 7.4]) { const p = P.at(s), x = p.x - p.uz * side * 3.1, z = p.z + p.ux * side * 3.1, b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 1.1, 12), binM); b.position.set(x, terrainH(x, z) + 0.55, z); b.castShadow = true; scene.add(b); addCircCol(x, z, 0.32, 1.1, 'colector'); }
   // pancarta de lado a lado da rúa

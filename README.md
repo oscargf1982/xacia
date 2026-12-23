@@ -52,6 +52,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Praza de Carude**: `js/carude.js`. Las fachadas van en las láminas de `js/centro.js`; `carudeBorde` calcula la explanada a partir de los ejes de las calles.
 - **Ponte Vella y Santa Clara**: `js/pontevella.js`: puente (`VELLA_OLLOS`, `VELLA_ALTO`), barcas, abedules, salida del puente y convento (`conventoDebuxa`).
 - **A Régoa**: `js/regoa.js`: iglesia, atrio, pilares y muro de roca. `REGOA.relevo` aplana el relieve real bajo el atrio.
+- **Muralla y puertas**: `js/muralla.js`: `murLenzo` levanta cada tramo a partir de su eje (altura, ruina, almenas, hiedra), `murAlcazaba` y `murPortaNova` son las dos puertas y `MURALLA.chans` allana el paso bajo los arcos. El trazado entre los tramos fotografiados es aproximado.
+- **Casa de los Gaibor**: `js/gaibor.js`: fachada, balcón corrido y la casa baja de al lado.
 - **IES Daviña Rey y Doutor Casares**: `js/davina.js`: tres fachadas en `FACHADAS`, entrada, casas de `CENTRO.casas` y pavimento de la calle.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
@@ -250,6 +252,7 @@ Monumentos del Cuaderno:
 - [Torre](https://turismo.ribeirasacra.org/en/keep-museum), [conjunto de San Vicente](https://turismo.ribeirasacra.org/conjunto-monumental-san-vicente-do-pino) (pazo, incendio de 1672, sepulcro de 1334), [monasterio](https://turismo.ribeirasacra.org/monasterio-san-vicente-do-pino) y [A Régoa](https://turismo.ribeirasacra.org/convento-de-santo-domingo-da-regoa): Turismo Ribeira Sacra. El taller de cañones de 1809, en la historia del Concello, que recoge dos versiones del lugar.
 - Santa Clara: [Museos de Galicia](https://museos.xunta.gal/en/clarisas-monforte) (1622) y [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/museum-of-sacred-art-of-the-clarisas-in-monforte), que da 1662, fecha imposible porque el conde ya había muerto.
 - Ponte Vella, riada de 1909 y Malecón: [El puente viejo y los desbordamientos del Cabe](https://galicia.swred.com/monforte_lemos_puente.htm) y [Jrcasan](http://www.jrcasan.com/MONFORTE/malecon/maleconpgoyanes.htm) (1929).
+- Muralla y puertas: [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/medieval-walls), [Páxinas Galegas](https://www.paxinasgalegas.es/fiestas/la-muralla-de-monforte-de-lemos-4877.html) y [Rede de Xudarías](https://redjuderias.org/wp-content/uploads/2020/03/M.Lemos19320.pdf), que también sitúa las casas de los Gaibor.
 - Estación: [Turismo de Galicia](https://blog.turismo.gal/?p=8969).
 
 La basura y la falta de agua de la historia son ficción: no describen el estado real del Cabe.

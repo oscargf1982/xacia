@@ -73,7 +73,7 @@ const ROADS = OSM.roads.map((o, i) => {
   if (PED_OVERRIDE[o.n]) type = PED_OVERRIDE[o.n];
   const pts = o.p, w = type === 'ped' && o.n === 'A Ponte Vella' ? 7.5 : o.w;
   let len = 0; const cum = [0]; for (let k = 1; k < pts.length; k++) { len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); cum.push(len); }
-  return { id: i, name: o.n, cls: o.c, type, w, hw: w / 2, sw: type === 'car' ? o.sw : 0, pts, cum, len, br: !!o.br, ow: o.ow || 0, steps: !!o.st, major: ['trunk', 'primary', 'secondary', 'tertiary'].includes(o.c) };
+  return { id: i, name: o.n, cls: o.c, type, w, hw: w / 2, sw: type === 'car' ? o.sw : 0, pts, cum, len, br: !!o.br, ow: o.ow || 0, sen: !!o.sen, steps: !!o.st, major: ['trunk', 'primary', 'secondary', 'tertiary'].includes(o.c) };
 });
 /* punto e tanxente a unha distancia s ao longo dunha rúa */
 function roadPoint(r, s) {
@@ -199,7 +199,7 @@ function riverBed(x, z) {
   return h;
 }
 function terrainH(x, z) {
-  let h = Math.max(hillH(x, z), outerH(x, z));
+  let h = Math.max(hillH(x, z), outerH(x, z)); if (typeof MURALLA !== 'undefined') h = MURALLA.chan(x, z, h);
   const dz = riverDist(x, z);
   if (dz < RIVER_HW + 0.5) h = -3.2 * (1 - sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz)) - (riverBed(x, z) - 3.2) * (1 - sstep(RIVER_HW - 8.5, RIVER_HW - 2.2, dz)) + h * sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz);
   return h;

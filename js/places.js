@@ -220,7 +220,7 @@ function buildGround(scene, Q) {
   const p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 3), hL = new Float32Array(p.count); G.groundGrid = { x0: cx0 - size / 2, z0: cz0 - size / 2, c: size / seg, n: seg + 1 };
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i) + cx0, z = p.getZ(i) + cz0; p.setX(i, x); p.setZ(i, z);
-    const h = terrainH(x, z); p.setY(i, h); hL[i] = h;
+    MURALLA.off = true; const h = terrainH(x, z); MURALLA.off = false; p.setY(i, h); hL[i] = h;
     uv.setXY(i, x / 14, z / 14);
     let r = 1, gg = 1, b = 1;
     if (h > 3) { const t = clamp(h / 60, 0, 1); r = lerp(.9, .55, t); gg = lerp(.95, .7, t); b = lerp(.85, .55, t); }
