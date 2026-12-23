@@ -82,7 +82,7 @@ function computeLandmarks() {
     if (bp && bd < 30) { const lx = F.inv(bp[0], bp[1])[0], dl = lx - 348.5; F = makeFrame(F.ox + dl * nx, F.oz + dl * nz, rot); }
     LM.station = F;
     LM.stationOld = (x, z) => F.pt(x + 111, z + 228); // coordenadas antigas do xogo (marco −111, −228)
-    G.monumentZones.push(frameRectPoly(F, 300, -200, 440, 200));
+    G.monumentZones.push(frameRectPoly(F, 300, -200, 440, 200)); G.foraModelo.push(frameRectPoly(F, 319, -66, 336, 66));
     G.namedZones.push({ n: 'Estación de Monforte', p: frameRectPoly(F, 318, -96, 362, 96) });
     G.namedZones.push({ n: 'Praza da Estación', p: frameRectPoly(F, 300, -60, 321, 60) });
     G.namedZones.push({ n: 'Museo do Ferrocarril', p: frameRectPoly(F, 380, -190, 440, -80) });
@@ -459,7 +459,7 @@ function buildTrees(scene, Q) {
   });
   ti.castShadow = ci.castShadow = true; ti.receiveShadow = ci.receiveShadow = true;
   scene.add(ti, ci);
-  const pines = G.hillPines.filter(([x, , z]) => !treeBlocked(x, z, 1)); G.nTreesOff += G.hillPines.length - pines.length; G.hillPines = pines;
+  const pines = G.hillPines.filter(([x, , z]) => !(G.semArbores || []).some(q => inPoly(x, z, q)) && !treeBlocked(x, z, 1)); G.nTreesOff += G.hillPines.length - pines.length; G.hillPines = pines;
   const pc = mergeGeos([xform(new THREE.ConeGeometry(2.2, 5, 8), 0, 6.5, 0), xform(new THREE.ConeGeometry(1.6, 4, 8), 0, 9, 0), xform(new THREE.ConeGeometry(2.6, 4, 8), 0, 4.5, 0)]);
   const pt = new THREE.CylinderGeometry(0.15, 0.28, 6, 6); pt.translate(0, 3, 0);
   const pti = new THREE.InstancedMesh(pt, MAT.trunk, pines.length), pci = new THREE.InstancedMesh(pc, MAT.pine, pines.length);

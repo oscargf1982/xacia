@@ -44,8 +44,9 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Capítulos y diálogos**: `js/xaciahistoria.js`.
 - **Textos en castellano**: `js/idioma.js`. Cada línea empareja la frase gallega con su traducción. Si cambias una frase en gallego, cambia también ahí la clave; si falta, el juego muestra el texto en gallego.
 - **Nombres de los negocios**: `js/comercios.js`. Son inventados. Los rótulos pintados, las calles y las plazas salen en gallego en los dos idiomas.
-- **Colexio da Compañía (Escolapios)**: `js/colexio.js`: edificio, explanada, jardines y luces de noche. Las medidas están en `COLEXIO`, `EXPLANADA` y `XARDIN_FLORES`.
-- **Monte de San Vicente**: `js/castelo.js`: Torre da Homenaxe, monasterio, iglesia, muralla y césped. Las medidas están en `CASTELO`, `ADRO` y `CESPEDE`.
+- **Colexio da Compañía (Escolapios)**: `js/colexio.js`: edificio, explanada, jardines y luces de noche. Las medidas están en `COLEXIO`, `EXPLANADA`, `XARDIN_FLORES` y `MURO_COLEXIO`.
+- **Monte de San Vicente**: `js/castelo.js`: Torre da Homenaxe, monasterio, iglesia, muralla, césped y Pazo dos Condes con su plaza empedrada (`casteloPazo`, `PRAZA_PAZO`). Las medidas están en `CASTELO`, `ADRO` y `CESPEDE`.
+- **Estación**: `js/estacion.js`: edificio y plaza. `ESTACION` lista los siete cuerpos del edificio con sus puertas y ventanas.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
@@ -152,6 +153,12 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - Alrededor: muralla almenada con cubo, puerta en arco, césped con plátanos podados, escalinata y suelo de losas. Ya no hay muralla redonda.
 - Se puede trepar a la torre, al monasterio, a la iglesia y al campanario.
 - Son imaginados la parte trasera del monasterio, el claustro y dos caras de la torre, que las fotos no enseñan.
+
+### Diciembre de 2026 · Estación y muro de los Escolapios
+
+- Estación con sus siete cuerpos según la planta real: paredes blancas, granito, carpintería azul, cuerpo central de tres pisos con chimeneas. Plaza de adoquín, acera con bandas rosadas y farolas azules. Rótulos inventados y sin logotipos.
+- A la izquierda de los Escolapios: portada con frontón curvo, muro de piedra y calle empedrada.
+- El lado de los andenes es imaginado: las fotos solo enseñan la plaza.
 
 ### Pendiente
 
