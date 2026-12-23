@@ -424,8 +424,6 @@ function drawMapLayers(x, P, SC, vis) {
     else if (r.type === 'ped') line(r.pts, '#93a69a', r.w * SC);
     else line(r.pts, r.major ? '#f3f0e4' : '#cdd3c9', Math.max(2, (r.w + (r.sw ? 1.5 : 0)) * SC));
   }
-  // castelo
-  x.strokeStyle = '#8fa08a'; x.lineWidth = 3 * SC; x.beginPath(); x.arc(hx, hz, (HILL.r0 - 1.5) * SC, 0, 7); x.stroke();
 }
 const mini = { c: null, x: null };
 function drawMinimap() {
@@ -685,6 +683,7 @@ function initOpcions() {
   v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } };
   s.onchange = () => { CAM.sens = +s.value; camGarda(); };
   const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); };
+  const e = $('optEstilo'); e.value = MUS.estilo; e.onchange = () => { MUS.estilo = e.value; localPon('xaciacabe_estilo', e.value); };
   // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) G.sfx.ac.suspend(); });
 }

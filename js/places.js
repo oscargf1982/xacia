@@ -246,47 +246,6 @@ function buildGround(scene, Q) {
   mm.position.set(cx0, 0, cz0); scene.add(mm);
 }
 
-/* ---------- Monte e Castelo de San Vicente ---------- */
-function buildCastle(B, scene) {
-  const T = HILL.top, cx = HILL.x, cz = HILL.z;
-  const disc = new THREE.CircleGeometry(HILL.r0 - 1, 48); disc.rotateX(-Math.PI / 2); xform(disc, cx, T + 0.04, cz);
-  const uv = disc.attributes.uv, dp = disc.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, dp.getX(i) / 4, dp.getZ(i) / 4);
-  B.cobble.add(disc);
-  // porta da muralla cara á rúa máis próxima do Barrio de San Vicente
-  let gateA = 0, gd = 1e9;
-  for (const r of ROADS) if (r.type === 'car' && r.name === 'Barrio de San Vicente') for (let s = 0; s <= r.len; s += 2) { const p = roadPoint(r, s), d = Math.hypot(p.x - cx, p.z - cz); if (d < gd) { gd = d; gateA = Math.atan2(p.x - cx, p.z - cz); } }
-  const R0 = HILL.r0 - 1.5, step = 3.2 / R0;
-  for (let a = 0; a < Math.PI * 2; a += step) {
-    if (Math.abs(angDiff(a, gateA)) < 0.13) continue;
-    const x = cx + Math.sin(a) * R0, z = cz + Math.cos(a) * R0;
-    const w = boxGeo(3.4, 9, 2.2, [4, 4]); xform(w, x, T - 2.5, z, a); B.stone.add(w);
-    const m = boxGeo(1.6, 1.2, 2.2, [4, 4]); xform(m, x, T + 2.6, z, a); B.stone.add(m);
-    addCircCol(x, z, 1.5, 6, 'muralla', T - 6);
-  }
-  for (let i = 0; i < 8; i++) {
-    const a = gateA + 0.45 + i * (Math.PI * 2 - 0.9) / 7, x = cx + Math.sin(a) * (R0 + 0.5), z = cz + Math.cos(a) * (R0 + 0.5);
-    const t = new THREE.CylinderGeometry(3, 3.4, 13, 14); xform(t, x, T - 1, z); B.stone.add(t);
-    for (let k = 0; k < 8; k++) { const ka = k / 8 * Math.PI * 2, m = boxGeo(1.1, 1.2, 0.8); xform(m, x + Math.sin(ka) * 2.6, T + 6.1, z + Math.cos(ka) * 2.6, ka); B.stone.add(m); }
-    addCircCol(x, z, 3.2, 12, 'torreon', T - 6);
-  }
-  {
-    const gx = cx + Math.sin(gateA) * R0, gz = cz + Math.cos(gateA) * R0;
-    for (const s of [-1, 1]) { const px = gx + Math.cos(gateA) * s * 5.8, pz = gz - Math.sin(gateA) * s * 5.8; const t = boxGeo(3.6, 12, 4.2, [4, 4]); xform(t, px, T + 1, pz, gateA); B.stone.add(t); addCircCol(px, pz, 2.2, 12, 'porta', T - 6); }
-    const arch = boxGeo(15, 2.6, 4.2, [4, 4]); xform(arch, gx, T + 6.4, gz, gateA); B.stone.add(arch);
-  }
-  const F = LM.castle;
-  inFrame(B, scene, F.ox, F.oz, F.rot, (LB, g) => { buildTorreHomenaxe(LB, g, T); buildMosteiro(LB, g, T); });
-  { const [x, z] = F.pt(G.torre.x, G.torre.z); G.torre.x = x; G.torre.z = z; }
-  for (let i = 0; i < 6; i++) { const a = gateA + 1.2 + i * 0.35, x = cx + Math.sin(a) * 30, z = cz + Math.cos(a) * 30; if (!obbOverlaps(x, z, 1, 1, 0)) bench(B, x, T, z, a + Math.PI); }
-  G.hillPines = [];
-  for (let i = 0; i < 420; i++) {
-    const a = R() * Math.PI * 2, r = RR(HILL.r0 + 5, HILL.r1 - 10), x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r;
-    if (!inStreet(x, z, 3) && !inRoad(x, z, 2, true) && !obbOverlaps(x, z, 1.5, 1.5, 0, 0)) G.hillPines.push([x, terrainH(x, z), z]);
-  }
-  G.castleGate = { x: cx + Math.sin(gateA) * (R0 - 4), z: cz + Math.cos(gateA) * (R0 - 4), yaw: gateA + Math.PI };
-  G.castleOut = { x: cx + Math.sin(gateA) * (R0 + 10), z: cz + Math.cos(gateA) * (R0 + 10) };
-}
-
 /* ---------- Rúa do Cardeal: bares e terrazas ao longo do tramo peonil real ---------- */
 function buildCardealOSM(B, F, scene) {
   const P = LM.cardeal; if (!P.len) return;
