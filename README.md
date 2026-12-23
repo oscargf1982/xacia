@@ -19,6 +19,7 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 | Moverse | WASD o flechas | palanca izquierda |
 | Correr | Mayús | siempre |
 | Saltar | Espacio | botón AUGA |
+| Saltar una escena | mantener Espacio, Intro, Esc o el ratón | mantener pulsada la pantalla |
 | Ola: en el aire, pulsar y mantener; soltar para salir lanzada | Espacio | botón AUGA |
 | Planear | mantener Espacio al caer | mantener AUGA al caer |
 | Golpe de cola: impulso hacia arriba y hacia donde vayas | E | botón COLA |
@@ -87,6 +88,10 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Saltar escenas sin querer
+
+- Las cinemáticas y las escenas cortas ya no se saltan con un toque: hay que mantener pulsado un segundo (pantalla, ratón, teclado o mando) mientras se llena una barra. Un toque suelto solo resalta el aviso, sin tapar los subtítulos. La duración es `ESC_MANTEN`, en `js/escena.js`.
 
 ### Diciembre de 2026 · La persecución de Iago
 

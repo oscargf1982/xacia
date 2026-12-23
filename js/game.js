@@ -288,7 +288,7 @@ function setupInput() {
     if (!G.started) return;
     if (!$('caderno').hidden) { if (['Escape', 'KeyB'].includes(e.code)) { pechaCaderno(); e.preventDefault(); } return; }
     if (G.paused) { if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(false); e.preventDefault(); } return; }
-    if (ESC.on) { if (['Space', 'Enter', 'Escape'].includes(e.code)) { escSalta(); e.preventDefault(); } return; }
+    if (ESC.on) { if (['Space', 'Enter', 'Escape'].includes(e.code)) { escPreme(e.code); e.preventDefault(); } return; }
     if (G.cine) return;
     if (FOTO.on) { if (['Escape', 'KeyV'].includes(e.code)) pechaFoto(); else if (e.code === 'KeyF' || e.code === 'Enter') gardaFoto(); else if (e.code === 'KeyG') $('fotoPose').click(); e.preventDefault(); return; }
     if (!$('travel').hidden) { if (e.code === 'Escape') { closeTravel(); e.preventDefault(); } return; }
@@ -303,7 +303,7 @@ function setupInput() {
     if (e.code === 'KeyB') { abreCaderno(true); e.preventDefault(); }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   });
-  addEventListener('keyup', e => { keys[e.code] = false; });
+  addEventListener('keyup', e => { keys[e.code] = false; escSolta(e.code); });
   addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   const cv = renderer.domElement;
   cv.addEventListener('click', () => { if (G.started && !G.paused && !isTouch && cv.requestPointerLock) { try { const r = cv.requestPointerLock(); if (r && r.catch) r.catch(() => { }); } catch (e) { } } });
@@ -373,7 +373,8 @@ function readInput() {
     if (b[10] && b[10].pressed) IN.run = true;
     if (dz(ax[2]) || dz(ax[3])) { if (FOTO.on) { FOTO.yaw -= dz(ax[2]) * 0.04; FOTO.pit = clamp(FOTO.pit + dz(ax[3]) * 0.03, -0.6, 1.35); } else camXira(dz(ax[2]) * 0.05, dz(ax[3]) * 0.03); }
     const press = (i, fn) => { const p = b[i] && b[i].pressed; if (p && !IN['gp' + i]) fn(); IN['gp' + i] = p; };
-    press(9, () => togglePause()); press(5, cycleCam); press(8, () => { if (!ESC.on && !G.dialog) toggleMap(); }); press(1, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); else if (!epiPreme()) pechaFoto(); }); press(0, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); });
+    press(9, () => togglePause()); press(5, cycleCam); press(8, () => { if (!ESC.on && !G.dialog) toggleMap(); }); press(1, () => { if (ESC.on) escPreme('mando'); else if (G.dialog) dialogAdvance(); else if (!epiPreme()) pechaFoto(); }); press(0, () => { if (ESC.on) escPreme('mando'); else if (G.dialog) dialogAdvance(); });
+    if (!IN.gp0 && !IN.gp1) escSolta('mando');
   }
   // nos diálogos e na viaxe non se move; o botón que pechou o diálogo ten que soltarse antes de volver valer (se non, a Xacia saltaba soa)
   if (G.dialog || G.cine || ESC.on) { IN.muda = true; IN.mx = IN.my = 0; IN.run = false; }

@@ -69,14 +69,29 @@ function escLugar(i) {
 /* ---------- escenas curtas ----------
    L: planos { t: segundos, cam: k => { x, y, z, mx, my, mz, fov } }, con k de 0 a 1 */
 function escena(L, fin, tarxeta) {
-  escFin(true); ESC.on = { L, i: 0, t: 0, v: 0, fin, tarxeta }; IN.muda = true;
+  escFin(true); ESC.on = { L, i: 0, t: 0, v: 0, fin, tarxeta }; IN.muda = true; escSolta(); escDica();
   document.body.classList.add('escena'); $('escena').hidden = false; if (document.exitPointerLock) document.exitPointerLock();
 }
 function escFin(calada) {
-  const E = ESC.on; if (!E) return; ESC.on = null; if (E.cine) cineFin(); document.body.classList.remove('escena'); $('escena').hidden = true; $('capitulo').hidden = true; if (ESC.peza) ESC.peza.visible = false; camera._init = 0;
+  const E = ESC.on; if (!E) return; ESC.on = null; escSolta(); if (E.cine) cineFin(); document.body.classList.remove('escena'); $('escena').hidden = true; $('capitulo').hidden = true; if (ESC.peza) ESC.peza.visible = false; camera._init = 0;
   if (E.fin && !calada) E.fin();
 }
-function escSalta() { if (cineSalta()) return; if (ESC.on && ESC.on.v > 0.35) escFin(); }   // un toque que viña do diálogo anterior non a salta
+const escSalta = () => escFin();
+/* saltar pide manter premido un segundo, para que un toque perdido non coma a escena. Vale igual para
+   dedo, rato, teclado e mando; quen é o dedo, a tecla ou o botón que manda: só soltalo a el o cancela.
+   Unha escena nova sempre pide premer de novo, aínda que se siga apertando dende a anterior. */
+const ESC_MANTEN = 1, MANTEN = { quen: null, t: 0, aviso: 0 };
+function escPreme(quen) { if (!ESC.on || MANTEN.quen !== null) return; MANTEN.quen = quen; MANTEN.t = MANTEN.aviso = 0; escDica(); }
+function escSolta(quen) { // sen dicir quen, sóltao todo
+  if (quen === undefined) { MANTEN.quen = null; MANTEN.t = MANTEN.aviso = 0; escDicaPinta(); return; }
+  if (MANTEN.quen !== quen) return; MANTEN.quen = null; MANTEN.t = 0; MANTEN.aviso = 2.5; escDicaPinta();
+}
+function escMantenPaso(dt) {
+  const M = MANTEN; if (M.aviso > 0 && (M.aviso -= dt) <= 0) escDicaPinta(); if (M.quen === null) return;
+  M.t += Math.min(0.1, Math.max(dt, G.real || 0)); if (M.t >= ESC_MANTEN) escSalta(); else escDicaPinta();   // tempo real, pero un tirón non conta coma un segundo enteiro
+}
+function escDica() { $('escDicaTxt').textContent = trad(MANTEN.quen === 'mando' ? 'Mantén premido o botón para saltar' : isTouch ? 'Mantén premida a pantalla para saltar' : 'Mantén premido Espazo para saltar'); escDicaPinta(); }
+function escDicaPinta() { const d = $('escDica'); d.classList.toggle('preme', MANTEN.quen !== null); d.classList.toggle('aviso', MANTEN.aviso > 0); $('escDicaBarra').style.transform = `scaleX(${MANTEN.t / ESC_MANTEN})`; }
 function escTarxeta(k, t, s, pasos, feitos, agora = true) {
   $('capK').textContent = k; $('capT').textContent = t; $('capS').textContent = s; const P = $('capP'); P.innerHTML = '';
   for (let i = 0; i < pasos; i++) { const e = document.createElement('i'); e.className = i < feitos ? 'si' : agora && i === feitos ? 'agora' : ''; P.append(e); }
@@ -160,6 +175,7 @@ function escCamara(dt) {
 /* ---------- cada fotograma: escenas, caras, xestos e voces ---------- */
 const ESC_TOM = { 'O Secaño': 0.45, 'Anxo O dos Contos': 0.78, 'A Xacia': 1.25, sabela: 1.12, breixo: 1, iago: 1.06, nuno: 0.8, brais: 0.74, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
 function updateEscena(dt) {
+  escMantenPaso(dt);
   const W = ESC.espera; if (W && (W.t -= dt) <= 0) { ESC.espera = null; W.f(); }
   const E = ESC.on; if (E) { XA.malCd = G.t + 1; const de = E.real && dt ? Math.max(dt, G.real || 0) : dt; E.v += de; E.t += de; if (E.t >= E.L[E.i].t) { E.t = 0; if (++E.i >= E.L.length) { E.i = E.L.length - 1; E.t = E.L[E.i].t; escFin(); } } if (CINE.on) { updateCine(de); cineReloxo(); } }
   const D = G.dialog; document.body.classList.toggle('conversa', !!D); if (!D || D.i < 0) return;
@@ -194,7 +210,9 @@ function escHistoria(e) {
   } return s;
 }
 function initEscena() {
-  $('escena').onclick = escSalta; $('dlgSalta').onclick = e => { e.stopPropagation(); const D = G.dialog; if (D) closeDialog(); };
+  $('escena').addEventListener('pointerdown', e => { if (!e.button) escPreme('p' + e.pointerId); }); $('escena').addEventListener('contextmenu', e => e.preventDefault());
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => escSolta('p' + e.pointerId)); addEventListener('blur', () => escSolta());
+  $('dlgSalta').onclick = e => { e.stopPropagation(); const D = G.dialog; if (D) closeDialog(); };
   const a = $('optEsc'), b = $('optTexto'), pon = () => document.body.classList.toggle('letra-grande', ESC.texto === 'grande'); a.value = ESC.escenas ? '1' : '0'; b.value = ESC.texto; pon();
   a.onchange = () => { ESC.escenas = a.value === '1'; localPon('xaciacabe_escenas', a.value); }; b.onchange = () => { ESC.texto = b.value; localPon('xaciacabe_texto', b.value); pon(); };
 }
