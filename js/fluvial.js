@@ -116,6 +116,16 @@ function buildPool(B, g, y0, L, W, lanes, deckL, deckW) {
   return water;
 }
 
+/* ---------- redes das pistas ---------- */
+function netTex() {
+  const c = cnv(512, 64), x = c.getContext('2d');
+  x.clearRect(0, 0, 512, 64); x.strokeStyle = 'rgba(20,20,22,.95)'; x.lineWidth = 2;
+  for (let i = 0; i <= 512; i += 8) { x.beginPath(); x.moveTo(i, 8); x.lineTo(i, 64); x.stroke(); }
+  for (let j = 8; j <= 64; j += 8) { x.beginPath(); x.moveTo(0, j); x.lineTo(512, j); x.stroke(); }
+  x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 512, 9); x.fillStyle = '#1d4fd8'; x.fillRect(0, 56, 512, 8);
+  const t = toTex(c, false); return t;
+}
+
 /* ---------- conxunto ---------- */
 function buildClubFluvial(B, scene) {
   const F = LM.fluvial; if (!F) return;
