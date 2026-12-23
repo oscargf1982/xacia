@@ -33,18 +33,6 @@ function xhTallest(x, z, r) {
   for (const b of xaNear(x, z, r)) { if (!inPoly(b.cx, b.cz, b.poly)) continue; const h = b._top - groundH(b.cx, b.cz); if (h > bh && Math.hypot(b.cx - x, b.cz - z) < r) { bh = h; best = b; } }
   return best ? [[best.cx, best._top + xaRoofH(best, best.cx, best.cz) + 1, best.cz]] : [[x, groundH(x, z) + 8, z]];
 }
-/* lixo flotando no Cabe, no tramo do Malecón */
-/* n puntos repartidos polo Cabe no treito do Malecón: entre a pasarela e a Ponte Vella, sen ter que saltar ningunha ponte */
-function xhRiverPts(n) {
-  const pts = RIVER.filter(([, z]) => z > -5 && z < 150), cum = [0], out = [];
-  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  for (let k = 0; k < n; k++) {
-    const d = (k + 0.5) / n * cum[cum.length - 1]; let i = 1; while (i < cum.length - 1 && cum[i] < d) i++;
-    const f = (d - cum[i - 1]) / (cum[i] - cum[i - 1]);
-    out.push([lerp(pts[i - 1][0], pts[i][0], f) + (k % 2 ? 2 : -2), -0.6, lerp(pts[i - 1][1], pts[i][1], f)]);
-  }
-  return out;
-}
 /* aros dende onde estea ata o destino */
 function xhPath(to, n) {
   const p = G.player.ped, t = xhNPC(to), out = [];
@@ -83,8 +71,9 @@ function xaMissions() {
           X('Busco unha cousa miña. Un anaco de ouro que me roubastes.', 'serio'),
           sabela('Roubar é palabra grande. A miña avoa lavaba baixo a Ponte Vella, e a avoa dela tamén. As lavandeiras tiñan unha regra: quen lle pide algo ao río, antes fai algo por el.'),
           X('Señora, eu son do río.', 'sorpresa'),
-          sabela('Mellor mo pos. Daquela isto que baixa é teu: latas, plásticos e unha zapatilla do corenta e tres. Dálle, que eu miro.', 'riso')] },
-        { t: 'items', label: 'Recolle o lixo do Cabe', n: 6, manchas: 1, pts: () => xhRiverPts(6) },
+          sabela('Mellor mo pos. Daquela isto que baixa é teu: latas, plásticos e unha zapatilla do corenta e tres. Dálle, que eu miro.', 'riso'),
+          sabela('O que aboia, vese. O que foi ao fondo hai que ir buscalo: mira onde soben burbullas e a auga vai turbia. Está todo espallado, dende a Ponte Vella ata pasada a pasarela.')] },
+        { t: 'items', label: 'Recolle o lixo do río e do fondo', n: 6, manchas: 1, pts: lixoSitios },
         { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [
           sabela('Mira alí, onde a auga fai remuíño. Unha lontra! Viven aquí, no medio da vila, pero levaba días sen vela.', 'riso'),
           X('Mergúllase peor ca min. Pero ten estilo.', 'riso'),
@@ -267,7 +256,7 @@ function xaStartMission(i, paso) {   // paso: obxectivo no que quedou a partida 
   if (!cineComezo(i, s0, segue)) escCapitulo(i, L.length, M, segue);     // a cinemática, só a primeira vez; se non, a presentación curta
 }
 function xhNextStep() {
-  const X = XA.mission; xhClear(X); X.s++; X.ready = false; X.ring = 0; X.t = 0;
+  const X = XA.mission; xhClear(X); X.s++; X.ready = false; X.ring = 0; X.t = 0; X.pista = '';
   G.sfx.ding(); xamFesta(); { const m = $('mission'); m.classList.remove('feito'); void m.offsetWidth; m.classList.add('feito'); }
   if (X.s >= X.def.steps.length) xaFinishMission(); else { save.xacia.s = X.s; persist(); }
 }
@@ -333,8 +322,9 @@ function updateXaciaMission(dt) {
     if (!rest.length) { xhNextStep(); return; }
     for (const m of rest) {
       if (S.manchas) lixoAboia(m); else m.position.y = m.userData.y + Math.sin(XA.t * 2 + m.position.x) * 0.12;
-      if (Math.hypot(p.x - m.position.x, p.z - m.position.z) < (S.manchas ? 3 : 2.4) && Math.abs(p.y + 0.8 - m.userData.y) < 2.6) { G.scene.remove(m); if (S.manchas) lixoLimpa(m, p); G.sfx.ding(); xaSplash({ x: m.position.x, z: m.position.z }, 0); }
+      if (Math.hypot(p.x - m.position.x, p.z - m.position.z) < (S.manchas ? 3 : 2.4) && (m.userData.fondo ? p.y - m.userData.y < 2.2 : Math.abs(p.y + 0.8 - m.userData.y) < 2.6)) { G.scene.remove(m); if (S.manchas) lixoLimpa(m, p, rest); G.sfx.ding(); xaSplash({ x: m.position.x, z: m.position.z }, 0); }
     }
+    if (S.manchas) { lixoGuia(X, rest, p, dt, hud, S.n); return; }
     const n = rest.reduce((a, m) => Math.hypot(m.position.x - p.x, m.position.z - p.z) < Math.hypot(a.position.x - p.x, a.position.z - p.z) ? m : a);
     target(n.position.x, n.userData.y + 2.2, n.position.z);
     if (S.n > 1) hud(` · ${S.n - rest.length}/${S.n}`); else hud();

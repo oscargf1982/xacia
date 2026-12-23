@@ -59,12 +59,12 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
-- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
+- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`. Los monumentos (clase `mon`) llevan su historia en la misma tabla, con la leyenda o tradición aparte, y su zona en `segMonumentos`. `segPistas` decide cuándo hay avisos y pistas: solo con la historia terminada.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
 - **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). `MUS_REPERTORIO` dice qué piezas pueden sonar en cada zona, hora o momento y cuántos segundos de pausa dejan entre ellas; `MUS_TOCA`, cuánto dura cada una. En qué situación estás se decide en `musEscolle`. Un paso o un capítulo de la historia puede pedir su propio tono con `musica: 'misterio'` (o `'emocion'`, `'festa'`, `'carreira'`, `'secano'`...).
 - **Señal de la concha**: `js/sinal.js`. En un paso de `js/xaciahistoria.js`, `forzas` hace que las pingotas acompañen a la Xacia, `senMapa` quita el mapa pequeño y `dest` pone la señal sobre un sitio.
-- **Manchas del capítulo 2**: `js/lixo.js` (`LIXO_XOGO` dice qué lleva cada una).
+- **Manchas del capítulo 2**: `js/lixo.js` (`LIXO_SITIOS` dice dónde está cada montón y `LIXO_XOGO` qué lleva).
 - **Anxo O dos Contos**: `js/anxo.js`: arreglos del modelo (`models/anxo.glb`), poses, paseo por el parque (`ANX_PASEO`), conversación (`ANX_CONVERSA`) y frases sueltas (`ANX_DITOS`). Su retrato es `img/anxo-contos.jpg`.
 - **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
@@ -83,13 +83,20 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Los monumentos, tesoros de Monforte
+
+- Diez monumentos reales son ahora tesoros: Torre da Homenaxe, San Vicente do Pino, Pazo dos Condes, Colexio da Antiga, A Ponte Vella, Santa Clara, A Régoa, la estación, el Parque dos Condes y el Malecón. Se descubren al llegar a pie, y el Cuaderno guarda una pequeña historia de cada uno, con la leyenda o la tradición aparte.
+- Durante la historia no hay ninguna pista de los tesoros: ni aviso de distancia, ni sonido, ni lista de lo que falta. Lo que se encuentra por casualidad cuenta y sale en el Cuaderno.
+- Después de la escena final, un mensaje invita a buscar los que quedan y se activan los avisos y las pistas. Quien ya había terminado lo ve al cargar su partida. Al empezar de nuevo se vuelven a ocultar.
+- Al completar los diez: título de Cronista de Monforte, en el Cuaderno y en la postal del modo foto.
+
 ### Diciembre de 2026 · Las fuerzas de la Xacia
 
 - Capítulos 1 y 4: cinco pingotas siguen a la Xacia y cada aro enciende una. No se gastan nunca ni limitan el vuelo. Si se llega a la torre antes de tiempo, el juego avisa de las que faltan y dónde está el siguiente aro.
-- En esos dos capítulos no sale el mapa pequeño: la pingota que toca se adelanta hacia el siguiente aro, y una gota en el borde de la pantalla dice hacia dónde mirar si queda fuera de la vista. El mapa grande y el viaje rápido siguen disponibles.
+- En esos dos capítulos no sale el mapa pequeño: la pingota que toca se pone al costado de la Xacia por donde queda el siguiente aro, y una gotita en el borde izquierdo o derecho avisa si ese aro queda fuera de la vista. El mapa grande y el viaje rápido siguen disponibles.
 - Con las cinco encendidas suben al cielo y dibujan la concha sobre el destino: la torre en el 1 y Nuno en el 4. Se ve de día, de noche y con niebla, no parpadea y se desvanece al acercarse.
 - Capítulo 1: los cinco aros van ahora antes de la torre, que es el destino.
-- Capítulo 2: manchas de suciedad con latas, botellas, bolsas y una zapatilla en lugar de puntos. Se deshacen al recogerlas. Es basura de la historia, inventada: no describe el estado real del río.
+- Capítulo 2: seis montones de basura (latas, botellas, bolsas y una zapatilla) repartidos por unos 260 m de río: dos flotan en manchas de suciedad y cuatro están en el fondo, así que hay que bucear. Encima suben burbujas y el agua va turbia. Es basura de la historia, inventada: no describe el estado real del río.
 - Quien narra se llama siempre Anxo O dos Contos. En el parque da vueltas a la fuente grande, con su nombre encima, timbre y luces de noche.
 - Arreglado: el empedrado de A Ponte Vella se salía del tablero y colgaba hasta el fondo del río.
 
@@ -237,6 +244,13 @@ En los móviles el juego va sin el relieve detallado del terreno (`js/relevo.js`
 - Dedicatoria de Cervantes: [Centro Virtual Cervantes](https://cvc.cervantes.es/literatura/clasicos/quijote/edicion/parte2/portada/default.htm).
 - [Lavanderas](https://www.elprogreso.es/articulo/ribeira-sacra/parte-pasado-monforte-60-fotografias/202403011138221735353.html), [nutrias y cangrejos](https://www.elprogreso.es/articulo/ribeira-sacra/nutria-buceadora-espectaculo-rio-monforte/202504140919501866372.html) y [recuperación de la ribera](https://www.elprogreso.es/articulo/ribeira-sacra/monforte-crea-recursos-medioambientales/202212081653431623027.html): El Progreso.
 - Muros del cauce: [informe del Ministerio, 2013](https://miteco.gob.es/content/dam/miteco/es/agua/planes-y-estrategias/informes-de-viabilidad-de-obras-hidraulicas/IV_RIO%20CABE_tcm30-81984.PDF).
+
+Monumentos del Cuaderno:
+
+- [Torre](https://turismo.ribeirasacra.org/en/keep-museum), [conjunto de San Vicente](https://turismo.ribeirasacra.org/conjunto-monumental-san-vicente-do-pino) (pazo, incendio de 1672, sepulcro de 1334), [monasterio](https://turismo.ribeirasacra.org/monasterio-san-vicente-do-pino) y [A Régoa](https://turismo.ribeirasacra.org/convento-de-santo-domingo-da-regoa): Turismo Ribeira Sacra. El taller de cañones de 1809, en la historia del Concello, que recoge dos versiones del lugar.
+- Santa Clara: [Museos de Galicia](https://museos.xunta.gal/en/clarisas-monforte) (1622) y [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/museum-of-sacred-art-of-the-clarisas-in-monforte), que da 1662, fecha imposible porque el conde ya había muerto.
+- Ponte Vella, riada de 1909 y Malecón: [El puente viejo y los desbordamientos del Cabe](https://galicia.swred.com/monforte_lemos_puente.htm) y [Jrcasan](http://www.jrcasan.com/MONFORTE/malecon/maleconpgoyanes.htm) (1929).
+- Estación: [Turismo de Galicia](https://blog.turismo.gal/?p=8969).
 
 La basura y la falta de agua de la historia son ficción: no describen el estado real del Cabe.
 

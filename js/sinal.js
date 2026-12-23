@@ -39,10 +39,10 @@ function updateSinal(dt) {
   S.col.forEach((m, i) => { m.position.set(S.x, S.y - 1, S.z); m.scale.set(1 + d * 0.0016, (alto + r * 0.75) * e, 1 + d * 0.0016); m.rotation.y = G.t * (i ? -0.12 : 0.18); m.material.opacity = m.userData.f * preto * e * onda; });
   S.cuncha.position.set(S.x, S.cy, S.z); S.cuncha.scale.setScalar(S.r * e * (1 + Math.sin(G.t * 1.1) * 0.025)); S.cuncha.material.opacity = clamp((S.k - 0.35) * 2, 0, 1) * (0.12 + 0.88 * _suave(clamp((d - 24) / 60, 0, 1)));
 }
-/* gota no bordo da pantalla: só cando o seguinte aro (ou o sinal) non se ve */
+/* gotiña no bordo esquerdo ou dereito da pantalla: só cando o seguinte aro (ou o sinal) queda a un lado ou detrás. Nunca vai polo medio */
 function sinalGuia(x, y, z) {
   const e = $('aroGuia'); if (x === undefined || CINE.on || ESC.on || G.dialog || G.mapOpen || G.paused) { e.hidden = true; return; }
-  const c = camera.position, rel = RELEVO.on ? relH(x, z) - relH(c.x, c.z) : 0; _sg.set(x, y + rel, z).applyMatrix4(camera.matrixWorldInverse); const tras = _sg.z > -0.1, f = 1 / Math.tan(camera.fov * Math.PI / 360), w = Math.max(0.1, Math.abs(_sg.z)); let a = _sg.x * f / camera.aspect / w, b = _sg.y * f / w;
-  if (!tras && Math.abs(a) < 0.92 && Math.abs(b) < 0.9) { e.hidden = true; return; } if (tras) { const l = Math.hypot(_sg.x, _sg.y) || 1; a = _sg.x / l; b = Math.min(_sg.y / l, -0.2); if (Math.abs(a) < 0.35) a = a < 0 ? -0.35 : 0.35; }
-  const m = Math.max(Math.abs(a) / 0.86, Math.abs(b) / (b > 0 ? 0.32 : isTouch ? 0.25 : 0.5)), px = a / m, py = b / m; e.hidden = false; e.style.transform = `translate(${((px * 0.5 + 0.5) * innerWidth).toFixed(0)}px,${((0.5 - py * 0.5) * innerHeight).toFixed(0)}px) rotate(${Math.atan2(px * innerWidth, py * innerHeight).toFixed(2)}rad)`;
+  const c = camera.position, rel = RELEVO.on ? relH(x, z) - relH(c.x, c.z) : 0; _sg.set(x, y + rel, z).applyMatrix4(camera.matrixWorldInverse);
+  const f = 1 / Math.tan(camera.fov * Math.PI / 360), a = _sg.x * f / camera.aspect / Math.max(0.1, -_sg.z), v = _sg.z < -0.1 && Math.abs(a) < 0.95; e.hidden = v; if (v) return;
+  const l = _sg.x < 0 ? -1 : 1; e.dataset.lado = l < 0 ? 'e' : 'd';
 }

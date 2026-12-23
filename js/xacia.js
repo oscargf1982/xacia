@@ -535,7 +535,7 @@ function updateAxuda(p, dt) {
   if (XA.mission && !XA.mission.started) { el.hidden = true; return; }        // mentres se conta a historia, agarda
   const d = AXUDAS[A.i]; A.t += dt; const t = trad(d[isTouch ? 1 : 0]); el.hidden = false; if ($('axudaTxt').textContent !== t) $('axudaTxt').textContent = t;
   if (A.t > 0.6 && d[2](p, A)) { A.i++; A.t = 0; G.sfx.ding(); } else if (A.t > 60) { A.i++; A.t = 0; }
-  if (A.i >= AXUDAS.length) pechaAxuda();
+  if (A.i >= (A.ata || AXUDAS.length)) pechaAxuda();
 }
 function pechaAxuda() { XA.axuda = null; $('axuda').hidden = true; save.guia = 1; persist(); }
 
@@ -554,7 +554,7 @@ function updateMenuStats() {
   $('btnPlay').textContent = trad(!x ? 'Xogar' : x.step >= 99 ? 'Nadar en liberdade' : 'Seguir a historia');
   $('btnNew').hidden = !x || G.started;
   const L = [[!x ? trad('Unha historia en {0} capítulos', n) : x.step >= 99 ? trad('Historia rematada') : escNome(x.step, n) + ' · ' + trad(xaMissions()[x.step].name)]], d = Object.keys(save.segredos || {}).length;
-  if (d) L.push([trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']);
+  if (d) L.push([x && x.festa ? trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length) : trad('Achados polo camiño: {0}', d)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']);
   $('menuStats').replaceChildren(...L.map(([t, c]) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; return e; }));
 }
 /* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */

@@ -7,7 +7,13 @@
    o texto do pacto: pistas do misterio da historia. Son INVENTADAS, coma os
    obxectos; hai alusións a lendas populares (campá, mouras, coroa de lume).
    Gárdase en save.segredos (lista de identificadores).
-   Para engadir un: unha liña en SEG_LISTA e o seu sitio en segSitios.
+   Os monumentos (clase 'mon') son o contrario: lugares reais. O que se conta
+   deles leva fonte (README) e o que é lenda ou tradición vai á parte, sinalado.
+   Descóbrense poñendo os pés diante deles.
+   Mentres dura a historia non hai pista ningunha (segPistas): nin aviso, nin son,
+   nin lista do que falta. Todo iso empeza despois da escena final.
+   Para engadir un: unha liña en SEG_LISTA e o seu sitio en segSitios (ou, se é
+   un monumento, en segMonumentos).
    ========================================================== */
 const SEG_CLASES = {
   mar: { n: ['Recordos do río', 'Recuerdos del río'], cor: 0x8ff0ff, premio: ['Ollos de río: ves máis lonxe baixo a auga', 'Ojos de río: ves más lejos bajo el agua'] },
@@ -15,8 +21,9 @@ const SEG_CLASES = {
   esc: { n: ['Escamas dos tellados', 'Escamas de los tejados'], cor: 0xffd54a, premio: ['As ondas vólvense de ouro', 'Las olas se vuelven de oro'] },
   lax: { n: ['Inscricións da auga', 'Inscripciones del agua'], cor: 0x7dffc8, premio: ['Dobre impulso da cola no aire', 'Doble impulso de la cola en el aire'] },
   bic: { n: ['Criaturas amigas', 'Criaturas amigas'], cor: 0xff9ec4, premio: ['As pingotas van contigo por toda a vila', 'Las pingotas te acompañan por toda la villa'] },
+  mon: { n: ['Monumentos de Monforte', 'Monumentos de Monforte'], cor: 0xffe2a0, premio: ['Título de Cronista de Monforte, no Caderno e na túa postal', 'Título de Cronista de Monforte, en el Cuaderno y en tu postal'] },
 };
-// [id, clase, [nome gl, es], [texto gl, es], [pista gl, es]]
+// [id, clase, [nome gl, es], [texto gl, es], [pista gl, es], [lenda ou tradición gl, es] (só monumentos)]
 const SEG_LISTA = [
   ['campa', 'mar', ['A campá asulagada', 'La campana sumergida'], ['En media Galicia contan de vilas asulagadas nas que aínda toca unha campá. Esta toca cando alguén cruza a ponte sen saudar.', 'En media Galicia cuentan de villas sumergidas en las que aún toca una campana. Esta toca cuando alguien cruza el puente sin saludar.'], ['No fondo da poza, baixo a Ponte Vella', 'En el fondo de la poza, bajo la Ponte Vella']],
   ['canica', 'mar', ['A canica azul', 'La canica azul'], ['Un neno botouna á auga para pedir un desexo: ver unha xacia. Ti durmías, pero cumprirse, cumpriuse.', 'Un niño la tiró al agua para pedir un deseo: ver una xacia. Tú dormías, pero cumplirse, se cumplió.'], ['Nunha poza fonda, fronte ao Malecón', 'En una poza honda, frente al Malecón']],
@@ -45,12 +52,24 @@ const SEG_LISTA = [
   ['peixe', 'bic', ['O banco de peixes', 'El banco de peces'], ['Son bogas. Na primavera soben o río para poñer os ovos, e móvense todas á vez porque ningunha quere ser a primeira.', 'Son bogas. En primavera suben el río para poner los huevos, y se mueven todas a la vez porque ninguna quiere ser la primera.'], ['Mergúllate e nada entre os peixes', 'Bucea y nada entre los peces']],
   ['vaga', 'bic', ['Os vagalumes', 'Las luciérnagas'], ['Precisan herba alta e noites escuras. Escriben coa luz, seica sempre a mesma palabra: «aquí».', 'Necesitan hierba alta y noches oscuras. Escriben con la luz, al parecer siempre la misma palabra: «aquí».'], ['Busca luces entre a herba, de noite e sen choiva', 'Busca luces entre la hierba, de noche y sin lluvia']],
   ['pinga', 'bic', ['As pingotas', 'Las pingotas'], ['Gotas que non quixeron chegar ao mar. Bailan se moves a cola.', 'Gotas que no quisieron llegar al mar. Bailan si mueves la cola.'], ['Dá un golpe de cola cando te rodeen, á beira do Cabe', 'Da un golpe de cola cuando te rodeen, a la orilla del Cabe']],
+  ['mtorre', 'mon', ['Torre da Homenaxe', 'Torre del Homenaje'], ['Trinta metros de altura e muros de tres de grosor. Aquí os vasalos xurábanlle fidelidade ao señor: a esa cerimonia, a homenaxe, débelle o nome. Entre 1467 e 1469 os irmandiños, xente farta de abusos, botárona abaixo. Perderon a guerra e tiveron que volver levantala.', 'Treinta metros de altura y muros de tres de grosor. Aquí los vasallos juraban fidelidad al señor: a esa ceremonia, el homenaje, le debe el nombre. Entre 1467 y 1469 los irmandiños, gente harta de abusos, la echaron abajo. Perdieron la guerra y tuvieron que volver a levantarla.'], ['No máis alto do monte de San Vicente', 'En lo más alto del monte de San Vicente']],
+  ['mmost', 'mon', ['Mosteiro de San Vicente do Pino', 'Monasterio de San Vicente do Pino'], ['Os monxes beneditinos xa estaban neste monte no século X. O edificio de hoxe empezouse no XVI, e o claustro ten o chan inclinado para levar a chuvia a un alxibe. Na igrexa está a sepultura dun abade, Diego García, de 1334. Agora o mosteiro é parador.', 'Los monjes benedictinos ya estaban en este monte en el siglo X. El edificio de hoy se empezó en el XVI, y el claustro tiene el suelo inclinado para llevar la lluvia a un aljibe. En la iglesia está la sepultura de un abad, Diego García, de 1334. Ahora el monasterio es parador.'], ['Onde vivían os monxes, a carón da torre', 'Donde vivían los monjes, junto a la torre'], ['Contan que un abade viña ás agachadas ao pazo do conde por un pasadizo. Cando o conde o soubo, convidouno a cear e, de sobremesa, puxéronlle unha coroa de ferro ardendo.', 'Cuentan que un abad iba a escondidas al palacio del conde por un pasadizo. Cuando el conde lo supo, lo invitó a cenar y, de postre, le pusieron una corona de hierro ardiendo.']],
+  ['mpazo', 'mon', ['Pazo dos Condes de Lemos', 'Palacio de los Condes de Lemos'], ['A casa dos condes de Lemos. En 1672 ardeu durante quince días, e co lume foise boa parte dos papeis da familia. A un destes condes, Pedro Fernández de Castro, dedicoulle Cervantes a segunda parte do Quixote. Mira a porta: é de mármore do Incio, a terra onde nace o Cabe.', 'La casa de los condes de Lemos. En 1672 ardió durante quince días, y con el fuego se fue buena parte de los papeles de la familia. A uno de estos condes, Pedro Fernández de Castro, le dedicó Cervantes la segunda parte del Quijote. Mira la puerta: es de mármol de O Incio, la tierra donde nace el Cabe.'], ['No monte de San Vicente, na praza empedrada', 'En el monte de San Vicente, en la plaza empedrada']],
+  ['mcole', 'mon', ['Colexio da Nosa Señora da Antiga', 'Colegio de Nuestra Señora de la Antigua'], ['Chámanlle o Escorial galego. Empezouno en 1593 o cardeal Rodrigo de Castro e levárono os xesuítas, por iso a praza é a da Compañía. Garda dous cadros do Greco. Outro, de Hugo van der Goes, vendeuse en 1913 para poder rematar as obras: tardaran máis de trescentos anos.', 'Lo llaman el Escorial gallego. Lo empezó en 1593 el cardenal Rodrigo de Castro y lo llevaron los jesuitas, por eso la plaza es la de la Compañía. Guarda dos cuadros del Greco. Otro, de Hugo van der Goes, se vendió en 1913 para poder terminar las obras: habían tardado más de trescientos años.'], ['Ten diante a explanada máis grande da vila', 'Tiene delante la explanada más grande de la villa']],
+  ['mponte', 'mon', ['A Ponte Vella', 'A Ponte Vella'], ['Refíxoa a finais do século XVI o mestre Pedro Rodríguez Remberde, e no seu testamento aínda lle reclamaba á vila mil ducados que lle debía. Algúns dos seus arcos quedaron tapados con obras posteriores. Baixo ela lavaban a roupa as lavandeiras.', 'La rehízo a finales del siglo XVI el maestro Pedro Rodríguez Remberde, y en su testamento todavía le reclamaba a la villa mil ducados que le debía. Algunos de sus arcos quedaron tapados con obras posteriores. Bajo ella lavaban la ropa las lavanderas.'], ['Cruza o Cabe a pé, por onde sempre se cruzou', 'Cruza el Cabe a pie, por donde siempre se cruzó'], ['Dise que é romana. Pode que antes houbese alí outra ponte, pero ninguén atopou a proba.', 'Se dice que es romana. Puede que antes hubiera allí otro puente, pero nadie ha encontrado la prueba.'], ['Tradición', 'Tradición']],
+  ['mclara', 'mon', ['Convento de Santa Clara', 'Convento de Santa Clara'], ['Fundouno en 1622 Catalina de la Cerda, condesa de Lemos. Ao quedar viúva, deixou o pazo e fíxose monxa aquí. O museo das clarisas garda arte que reuniron os condes, que tamén foron vicerreis de Nápoles, e está no que era a enfermería.', 'Lo fundó en 1622 Catalina de la Cerda, condesa de Lemos. Al quedar viuda, dejó el palacio y se hizo monja aquí. El museo de las clarisas guarda arte que reunieron los condes, que también fueron virreyes de Nápoles, y está en lo que era la enfermería.'], ['Ao outro lado da Ponte Vella', 'Al otro lado de la Ponte Vella']],
+  ['mregoa', 'mon', ['Igrexa de Santa María da Régoa', 'Iglesia de Santa María da Régoa'], ['Foi a igrexa do convento dominico de San Xacinto, que fundaron no século XVII os mesmos condes de Santa Clara. En 1809, na guerra contra os franceses, disque montaron no adro un taller para facer canóns. O seu órgano ten uns trescentos anos.', 'Fue la iglesia del convento dominico de San Jacinto, que fundaron en el siglo XVII los mismos condes de Santa Clara. En 1809, en la guerra contra los franceses, dicen que montaron en el atrio un taller para hacer cañones. Su órgano tiene unos trescientos años.'], ['Na Costa da Pena, ao pé da muralla', 'En la Costa da Pena, al pie de la muralla']],
+  ['mesta', 'mon', ['Estación de Monforte', 'Estación de Monforte'], ['En 1883 chegou o tren que unía Galicia con Madrid, e Alfonso XII veu inaugurar a liña. Dous anos despois, Monforte era cidade. Arredor da estación medraron os talleres das locomotoras de vapor. Algunhas desas máquinas seguen preto de aquí, no Museo do Ferrocarril.', 'En 1883 llegó el tren que unía Galicia con Madrid, y Alfonso XII vino a inaugurar la línea. Dos años después, Monforte era ciudad. Alrededor de la estación crecieron los talleres de las locomotoras de vapor. Algunas de esas máquinas siguen cerca de aquí, en el Museo del Ferrocarril.'], ['Onde se di adeus con présa', 'Donde se dice adiós con prisa']],
+  ['mparq', 'mon', ['Parque dos Condes', 'Parque dos Condes'], ['Antes de ser parque foi horta: a dos frades do Colexio. Abriuse en 1995, e a auga do seu estanque vén do regueiro das Malloadas. A gran fonte está onde outros plantaban verzas.', 'Antes de ser parque fue huerta: la de los frailes del Colegio. Se abrió en 1995, y el agua de su estanque viene del arroyo de las Malloadas. La gran fuente está donde otros plantaban berzas.'], ['Entre o río e o Colexio, onde salta a auga', 'Entre el río y el Colegio, donde salta el agua']],
+  ['mmale', 'mon', ['Paseo do Malecón', 'Paseo do Malecón'], ['Abriuse en 1929. Para facelo ergueuse un muro na beira do Cabe, e con esa obra quedaron tapados algúns arcos da Ponte Vella. En 1909 o río medrara uns catro metros: foi a maior enchente do século en Monforte.', 'Se abrió en 1929. Para hacerlo se levantó un muro en la orilla del Cabe, y con esa obra quedaron tapados algunos arcos de la Ponte Vella. En 1909 el río había crecido unos cuatro metros: fue la mayor riada del siglo en Monforte.'], ['Un paseo pegado á auga, augas arriba da ponte', 'Un paseo pegado al agua, río arriba del puente']],
 ];
 for (const c of Object.values(SEG_CLASES)) { CASTELAN[c.n[0]] = c.n[1]; CASTELAN[c.premio[0]] = c.premio[1]; }
 for (const q of SEG_LISTA) for (const [g, e] of q.slice(2)) CASTELAN[g] = e;
-const SEG = { L: [], feito: new Set(), cola: [], t: 0, preto: null, abriu: false };
+const SEG = { L: [], mon: [], feito: new Set(), cola: [], t: 0, preto: null, abriu: false };
 const segTen = id => SEG.feito.has(id);
 const segConta = k => { const L = SEG_LISTA.filter(q => !k || q[1] === k); return [L.filter(q => segTen(q[0])).length, L.length]; };
+// rematada a historia e vista a escena final; quen comeza de novo volve xogar sen pistas
+const segPistas = () => festaFeita() && !EPI.on && EPI.t < 0;
 const segPremio = k => { const [a, b] = segConta(k); return a === b; };
 
 /* ---------- onde está cada un ---------- */
@@ -82,6 +101,23 @@ function segSitios() {
   };
 }
 
+/* ---------- monumentos: a que distancia queda cada un ---------- */
+const distPoli = (x, z, P) => { if (inPoly(x, z, P)) return 0; let m = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[j], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); m = Math.min(m, Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z)); } return m; };
+/* [planta, marxe en metros]: conta como visita poñer os pés a esa distancia da planta, ou enriba */
+function segMonumentos() {
+  const casa = (n, m) => [osmBldg(n).p, m], V = LM.vella, P = LM.parkC, ponte = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [V.x + V.ux * V.half * a + V.uz * 2.5 * b, V.z + V.uz * V.half * a - V.ux * 2.5 * b]);
+  return {
+    mtorre: casa('Torre da Homenaxe', 7), mmost: casa('Castelo de Monforte de Lemos', 7), mpazo: casa('Pazo dos Condes de Lemos', 7), mcole: casa('Colexio da Nosa Señora da Antiga', 14), mponte: [ponte, 1],
+    mclara: casa('Convento das Clarisas', 9), mregoa: casa('Igrexa de Santa María da Régoa', 9), mesta: casa('Monforte de Lemos', 10), mparq: [[[P.x, P.z]], 20], mmale: [LM.malecon.poly, 0],
+  };
+}
+const SEG_VISITA = 1.2;   // segundos co pé no sitio: pasar voando ou de camiño non chega
+function segVisita(dt, p) {
+  let near = null, nd = 90; const X = XA.mission, S = X && X.started && X.def.steps[X.s], libre = XA.st === 'ground' && !G.dialog && !G.cine && !ESC.on && !XA.axuda && !EPI.on && !(S && (S.t === 'chase' || S.t === 'boss'));
+  for (const m of SEG.mon) { if (segTen(m.id)) continue; const d = Math.max(0, distPoli(p.x, p.z, m.P) - m.marxe); m.t = libre && d === 0 ? m.t + dt : 0; if (m.t > SEG_VISITA) { segAcha(m.id); return null; } if (d < nd) { nd = d; near = m; } }
+  return near && { m: near, d: nd };
+}
+
 /* ---------- pezas visibles ---------- */
 function segForma(id) { // cada obxecto coa súa forma, feita de pezas sinxelas
   const B = (r, x, y, z, a, b, c) => vBola(r, x, y, z, a, b, c), C = (r1, r2, h, x, y, z, rx = 0, rz = 0) => xform(new THREE.CylinderGeometry(r1, r2, h, 14), x, y, z, 0, rx, rz), T = (R0, r, x, y, z, rx = 0) => xform(new THREE.TorusGeometry(R0, r, 7, 20), x, y, z, 0, rx), K = (a, b, c, x, y, z, ry = 0, rx = 0, rz = 0) => xform(boxGeo(a, b, c), x, y, z, ry, rx, rz);
@@ -110,12 +146,13 @@ function initSegredos(scene) {
   SEG.feito = new Set(Array.isArray(save.segredos) ? save.segredos.filter(id => SEG_LISTA.some(q => q[0] === id)) : []);
   const sit = segSitios(), mat = std({ vertexColors: true, roughness: 0.35, metalness: 0.25, emissive: 0xffffff, emissiveIntensity: 0.07 });
   for (const [id, k] of SEG_LISTA) {
-    if (k === 'bic') continue; const q = sit[id](), g = k === 'lax' ? segLaxe(id) : new THREE.Group(), o = { id, k, x: q.x, y: q.y, z: q.z, g };
+    if (k === 'bic' || k === 'mon') continue; const q = sit[id](), g = k === 'lax' ? segLaxe(id) : new THREE.Group(), o = { id, k, x: q.x, y: q.y, z: q.z, g };
     if (k !== 'lax') { const m = new THREE.Mesh(mergeGeos(segForma(id).map(([a, c]) => colorize(a, c))), mat); m.scale.setScalar(1.25); g.add(m); o.m = m;
       const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: SEG_CLASES[k].cor, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })); h.position.y = 0.5; h.scale.setScalar(2); g.add(h); o.h = h; }
     else { g.rotation.y = q.x * 7 % 6.28; addCircCol(q.x, q.z, 0.55, 1.8, 'laxe', q.y - 0.1); }
     g.position.set(q.x, q.y, q.z); g.visible = false; scene.add(g); SEG.L.push(o);
   }
+  SEG.mon = Object.entries(segMonumentos()).map(([id, [P, marxe]]) => ({ id, P, marxe, t: 0 }));
   $('btnCaderno').onclick = () => abreCaderno(); $('cadPecha').onclick = pechaCaderno; $('fotoMarco').onclick = () => { FOTO.marco = !FOTO.marco; $('fotoMarco').setAttribute('aria-pressed', FOTO.marco); $('marco').hidden = !FOTO.marco; };
   segPremios();
 }
@@ -125,7 +162,7 @@ function segAcha(id) {
   if (segTen(id)) return; const q = SEG_LISTA.find(s => s[0] === id); SEG.feito.add(id); save.segredos = [...SEG.feito]; persist();
   const p = G.player.ped, [a, b] = segConta(q[1]), cor = SEG_CLASES[q[1]].cor; if (XA.st === 'ground') xamFesta(); G.sfx.voz('achado', p, 1);
   for (let i = 0; i < 22; i++) { const t = i / 22 * 6.283; world.smoke.emit(p.x + Math.cos(t) * 0.5, p.y + 0.9, p.z + Math.sin(t) * 0.5, Math.cos(t) * 2.4, 1.2 + Math.random() * 2, Math.sin(t) * 2.4, 0.2, 1, cor, 0.85); }
-  SEG.cola.push({ t: 6, k: trad(SEG_CLASES[q[1]].n[0]) + ` · ${a}/${b}`, n: q[2][0], x: q[3][0] });
+  SEG.cola.push({ t: 6, k: trad(SEG_CLASES[q[1]].n[0]) + (segPistas() ? ` · ${a}/${b}` : ''), n: q[2][0], x: q[1] === 'mon' ? 'A súa historia xa está no Caderno.' : q[3][0] });
   if (a === b) { SEG.cola.push({ t: 7, k: trad('Colección completa'), n: SEG_CLASES[q[1]].n[0], x: SEG_CLASES[q[1]].premio[0], premio: true }); segPremios(); }
   const [c, d] = segConta(); if (c === d) SEG.cola.push({ t: 8, k: trad('Todos os segredos'), n: 'Gardiá do Cabe', x: 'O río xa non ten nada que che agochar. Agora gardádelo a medias.', premio: true });
 }
@@ -137,8 +174,15 @@ function segTarxeta(dt) {
   if (SEG.mostra !== q || SEG.lang !== LANG) { if (SEG.mostra !== q && q.premio) G.sfx.win(); SEG.mostra = q; SEG.lang = LANG; $('achK').textContent = q.k; $('achN').textContent = trad(q.n); $('achT').textContent = trad(q.x); }
   el.hidden = false; q.t -= dt; if (q.t <= 0) { SEG.cola.shift(); el.hidden = true; }
 }
+/* o convite a explorar: unha soa vez, despois da escena final (ou ao cargar unha partida xa rematada) */
+function segConvite(dt) {
+  if (!segPistas() || save.xacia.convite || G.dialog || G.cine || ESC.on || CINE.on || SEG.cola.length) return;
+  if ((SEG.agarda = (SEG.agarda || 0) + dt) < 7.5) return;      // primeiro, o adeus da historia
+  save.xacia.convite = 1; persist(); const [a, b] = segConta(); if (a === b) return;
+  SEG.cola.push({ t: 13, k: trad('Tesouros de Monforte · {0} de {1}', a, b), n: 'Aínda quedan moitos tesouros de Monforte por descubrir', x: 'Dende agora, cando pases preto dun, un aviso dirache a que distancia está. No Caderno do Cabe tes unha pista de cada un.', premio: true });
+}
 function updateSegredos(dt) {
-  if (!SEG.L.length || !G.started || !(dt > 0)) return; segTarxeta(dt); const p = G.player.ped; let near = null, nd = 32; SEG.t += dt;
+  if (!SEG.L.length || !G.started || !(dt > 0)) return; segTarxeta(dt); segConvite(dt); const p = G.player.ped; let near = null, nd = 32; SEG.t += dt;
   for (const o of SEG.L) {
     const feito = segTen(o.id), dx = o.x - p.x, dz = o.z - p.z, dh = Math.hypot(dx, dz); o.g.visible = !CINE.on && dh < 150 && (!feito || o.k === 'lax'); if (!o.g.visible) continue;
     if (o.k === 'lax') { const r = o.g.userData.runas; r.opacity = lerp(r.opacity, feito ? 0.95 : clamp(1.05 - dh / 14, 0.3, 0.95) * (0.8 + 0.2 * Math.sin(SEG.t * 3)), Math.min(1, dt * 4)); if (feito) continue; }
@@ -147,11 +191,12 @@ function updateSegredos(dt) {
     if (G.dialog || G.cine || ESC.on) continue;
     if (o.k === 'lax' ? dh < 2 && Math.abs(dy) < 1.5 && XA.st === 'ground' : dh < 1.5 && dy > -1.6 && dy < 2.2) segAcha(o.id);
   }
-  // aviso discreto cando algo agochado anda preto: distancia e se queda por riba ou por baixo
-  const el = $('preto'), ve = near && !G.dialog && !segTen(near.id); el.hidden = !ve || SEG.cola.length > 0; if (ve) {
-    const dy = near.y - p.y, t = `${trad('Algo brilla preto')} · ${Math.round(nd)} m${dy > 3 ? ' ↑' : dy < -2 ? ' ↓' : ''}`; if (el.textContent !== t) el.textContent = t;
-    SEG.son = (SEG.son || 0) - dt; if (SEG.son < 0) { SEG.son = 0.7 + nd * 0.07; G.sfx.voz('brillo', p, 1 - nd / 40); }
-  }
+  const mon = segVisita(dt, p), el = $('preto');
+  if (near && segTen(near.id)) near = null;
+  // aviso discreto, só despois do convite do final: distancia e, nos tesouros agochados, se quedan por riba ou por baixo
+  const ve = segPistas() && save.xacia.convite && !G.dialog && !ESC.on && !CINE.on && !SEG.cola.length && (near || mon && mon.d > 0); el.hidden = !ve; if (!ve) return;
+  const dy = near ? near.y - p.y : 0, d = near ? nd : mon.d, t = `${trad(near ? 'Algo brilla preto' : 'Un monumento por descubrir')} · ${Math.max(1, Math.round(d))} m${dy > 3 ? ' ↑' : dy < -2 ? ' ↓' : ''}`; if (el.textContent !== t) el.textContent = t;
+  if (near) { SEG.son = (SEG.son || 0) - dt; if (SEG.son < 0) { SEG.son = 0.7 + nd * 0.07; G.sfx.voz('brillo', p, 1 - nd / 40); } }
 }
 /* as criaturas avisan dende vida.js e rio.js cando a Xacia fai o que toca */
 function segCriatura(id) { if (!segTen(id) && !G.dialog && !G.cine && !ESC.on) segAcha(id); }
@@ -159,18 +204,22 @@ function segCriatura(id) { if (!segTen(id) && !G.dialog && !G.cine && !ESC.on) s
 /* ---------- caderno ---------- */
 function abreCaderno(directo) {
   SEG.abriu = !!directo; if (directo) togglePause(true); const c = $('cadLista'); c.innerHTML = ''; const e = (t, cl, tx) => { const n = document.createElement(t); if (cl) n.className = cl; if (tx) n.textContent = tx; return n; };
-  c.append(escHistoria(e)); const paso = save.xacia ? save.xacia.step : 0, [a, b] = segConta(); $('cadSub').textContent = trad('{0} de {1} descubertos', a, b);
+  c.append(escHistoria(e)); const paso = save.xacia ? save.xacia.step : 0, [a, b] = segConta(), pistas = segPistas(); $('cadSub').textContent = pistas ? trad('{0} de {1} descubertos', a, b) : a ? trad('Achados polo camiño: {0}', a) : '';
   { const s = e('section'), l = e('div', 'cad-cuncha'); s.append(e('h3', '', trad('A cuncha do pacto')), l); for (const [n, k] of [['Anaco da Auga', 3], ['Anaco do Ferro', 5], ['Anaco da Pedra', 6]]) l.append(e('span', paso >= k ? 'si' : '', `${paso >= k ? '✓' : '·'} ${trad(n)}`)); c.append(s); }
+  // mentres dura a historia só sae o que xa se atopou: nin ocos, nin pistas, nin cantos faltan
   for (const [k, K] of Object.entries(SEG_CLASES)) {
-    const [f, n] = segConta(k), s = e('section'), h = e('h3', '', trad(K.n[0])); h.append(e('b', '', `${f}/${n}`)); s.append(h, e('p', 'cad-premio' + (f === n ? ' si' : ''), `${f === n ? '✓' : trad('Recompensa:')} ${trad(K.premio[0])}`)); const u = e('ul');
-    for (const q of SEG_LISTA) if (q[1] === k) { const t = segTen(q[0]), li = e('li', t ? 'si' : ''); li.append(e('strong', '', t ? trad(q[2][0]) : '???'), e('span', '', trad(t ? q[3][0] : q[4][0]))); u.append(li); } s.append(u); c.append(s);
+    const [f, n] = segConta(k); if (!f && !pistas) continue; const s = e('section'), h = e('h3', '', trad(K.n[0])); h.append(e('b', '', pistas ? `${f}/${n}` : f)); s.append(h); if (pistas || f === n) s.append(e('p', 'cad-premio' + (f === n ? ' si' : ''), `${f === n ? '✓' : trad('Recompensa:')} ${trad(K.premio[0])}`)); const u = e('ul', k === 'mon' ? 'cad-mon' : '');
+    for (const q of SEG_LISTA) if (q[1] === k) {
+      const t = segTen(q[0]); if (!t && !pistas) continue; const li = e('li', t ? 'si' : ''); li.append(e('strong', '', t ? trad(q[2][0]) : '???'), e('span', '', trad(t ? q[3][0] : q[4][0])));
+      if (t && q[5]) { const l = e('p', 'cad-lenda'); l.append(e('b', '', trad(q[6] ? q[6][0] : 'Lenda')), ' ' + trad(q[5][0])); li.append(l); } u.append(li);
+    } s.append(u); c.append(s);
   }
-  c.append(e('p', 'cad-nota', trad('Os obxectos, as inscricións e as pingotas son inventados. A campá asulagada, as mouras e a coroa de lume veñen de lendas populares.'))); $('caderno').hidden = false; c.scrollTop = 0; $('cadPecha').focus();
+  if (a || pistas) c.append(e('p', 'cad-nota', trad('Os obxectos, as inscricións e as pingotas son inventados. A campá asulagada, as mouras e a coroa de lume veñen de lendas populares. Os monumentos e a súa historia son reais.'))); $('caderno').hidden = false; c.scrollTop = 0; $('cadPecha').focus();
 }
 function pechaCaderno() { $('caderno').hidden = true; if (SEG.abriu) togglePause(false); SEG.abriu = false; }
 /* marco de postal: debúxase sobre unha copia da foto */
 function segMarco(cv) {
   const W = cv.width, H = cv.height, m = Math.round(H * 0.045), c = cnv(W + m * 2, H + m * 2 + Math.round(H * 0.11)), x = c.getContext('2d'); x.fillStyle = '#f3ecd8'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, m, m);
   x.strokeStyle = '#c89a3c'; x.lineWidth = Math.max(2, H * 0.005); x.strokeRect(m, m, W, H); x.fillStyle = '#14414c'; x.textBaseline = 'middle'; x.font = `800 ${Math.round(H * 0.06)}px "Big Shoulders Display", "Arial Narrow", sans-serif`; x.fillText(trad('A lenda da Xacia do Cabe'), m, H + m * 2 + H * 0.05);
-  x.textAlign = 'right'; x.font = `600 ${Math.round(H * 0.038)}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.fillText('Monforte de Lemos', W + m, H + m * 2 + H * 0.05); return c;
+  x.textAlign = 'right'; x.font = `600 ${Math.round(H * 0.038)}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.fillText(segPremio('mon') ? trad('Cronista de Monforte') : 'Monforte de Lemos', W + m, H + m * 2 + H * 0.05); return c;
 }

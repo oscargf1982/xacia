@@ -189,8 +189,9 @@ function vForzas(dt, me) {
   const P = VIDA.ping, on = forzasOn(), X = XA.mission, S = on && X.def.steps[X.s], ceo = on && S.t !== 'rings', n = on ? ceo ? 5 : X.ring : 0, R = on && !ceo && X.rings && X.rings[X.ring];
   if (!on) { if (P.forzas) { P.forzas = false; VIDA.forzas.forEach((f, i) => { const p = P.L[i]; f.s.visible = f.posta = false; f.k = 0; P.b.m.setColorAt(i, _fc.setRGB(1, 1, 1)); Object.assign(p, { x: me.x + Math.sin(i * 1.26) * 1.6, y: me.y + 1.2, z: me.z + Math.cos(i * 1.26) * 1.6, st: 'volve', lim: 0, vy: 0, hx: 0, hz: 0, s: 1 }); }); P.b.m.instanceColor.needsUpdate = true; P.vivas = true; } return; }   // rematado o capítulo, volven ao río
   P.forzas = true; const c = Math.cos(camYaw), s = Math.sin(camYaw), fala = G.dialog || ESC.on;
-  // cara ao seguinte aro: míranlle todas e a que vai espertar adiántase para ensinar o camiño
+  // cara ao seguinte aro: míranlle todas; a que vai espertar ponse, máis pequena, ao costado polo que queda. Nunca diante: taparía o camiño
   const gd = R ? Math.hypot(R[0] - me.x, R[1] - me.z) || 1 : 1, gx = R ? (R[0] - me.x) / gd : 0, gz = R ? (R[1] - me.z) / gd : 0;
+  { const l = c * gx - s * gz; if (!P.lado || Math.abs(l) > 0.25) P.lado = l < 0 ? -1 : 1; }
   P.ceoT = ceo ? X.started ? (P.ceoT || 0) + dt : 0 : 0;
   VIDA.forzas.forEach((f, i) => {
     if (ceo && P.ceoT > 0) {   // co sinal: soben en espiral e quedan dando voltas arredor da cuncha
@@ -200,11 +201,11 @@ function vForzas(dt, me) {
       f.k = 1; f.posta = false; p.x = f.x; p.y = f.y; p.z = f.z; p.yaw = camYaw; o.position.set(f.x, f.y - 0.16 * e, f.z); o.rotation.set(0, p.yaw, 0); o.scale.setScalar(Math.max(0.001, e)); o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix); P.b.m.setColorAt(i, _fc.setRGB(1.5, 1.7, 1.7)); f.s.visible = !CINE.on; f.s.position.set(f.x, f.y, f.z); f.s.scale.setScalar(e * 1.2); f.s.material.opacity = 0.4; return;
     }
     const p = P.L[i], guia = R && i === n && !fala, [a, b] = FORZA_ARCO[i], acesa = i < n, q = 1 - Math.exp(-dt * (6 - Math.abs(i - 2) * 0.7)), t = G.t * 2.2 + i * 1.3;
-    const ida = guia ? 2.7 + Math.max(0, Math.sin(G.t * 3)) * 0.5 : 0, tx = me.x + (guia ? gx * ida : c * a) - XA.vx * 0.03, tz = me.z + (guia ? gz * ida : -s * a) - XA.vz * 0.03, ty = me.y + (guia ? 2.1 : b) + Math.sin(t) * 0.12 - clamp(XA.vy * 0.02, -0.3, 0.3);
+    const ida = guia ? Math.max(0, Math.sin(G.t * 3)) * 0.35 : 0, la = guia ? P.lado * 3.1 : a, tx = me.x + c * la + gx * ida - XA.vx * 0.03, tz = me.z - s * la + gz * ida - XA.vz * 0.03, ty = me.y + (guia ? 1.4 : b) + Math.sin(t) * 0.12 - clamp(XA.vy * 0.02, -0.3, 0.3);
     if (!f.posta || Math.hypot(tx - f.x, ty - f.y, tz - f.z) > 14) { f.x = tx; f.y = ty; f.z = tz; f.posta = true; p.s = 0.05; }
     f.x += (tx - f.x) * q; f.y += (ty - f.y) * q; f.z += (tz - f.z) * q; const L = Math.hypot(XA.vx, XA.vz); if (L > 4) { const m = Math.min(1, dt * L * 0.35); f.x += (tx - f.x) * m; f.y += (ty - f.y) * m; f.z += (tz - f.z) * m; }
     if (acesa && f.k === 0) f.pulo = 1; f.pulo = Math.max(0, f.pulo - dt * 1.4); f.k = acesa ? Math.min(1, f.k + dt * 3) : 0; p.s = Math.min(1, p.s + dt * 2);
-    const cd = Math.hypot(camera.position.x - f.x, camera.position.y - f.y, camera.position.z - f.z), perto = clamp((cd - (fala ? 2.4 : 1.6)) / 0.8, 0.001, 1), e = p.s * perto * (1.05 + f.k * 0.35 + Math.sin(f.pulo * Math.PI) * 0.9), est = 1 + Math.sin(t * 1.6) * 0.05, o = P.b.o;
+    const cd = Math.hypot(camera.position.x - f.x, camera.position.y - f.y, camera.position.z - f.z), perto = clamp((cd - (fala ? 2.4 : 1.6)) / 0.8, 0.001, 1), e = p.s * perto * (guia ? 0.6 : 1) * (1.05 + f.k * 0.35 + Math.sin(f.pulo * Math.PI) * 0.9), est = 1 + Math.sin(t * 1.6) * 0.05, o = P.b.o;
     p.x = f.x; p.y = f.y; p.z = f.z; p.yaw = f.pulo > 0 ? p.yaw + dt * 14 : p.yaw + angDiff(p.yaw, R && !fala ? Math.atan2(gx, gz) : camYaw) * Math.min(1, dt * 6);
     o.position.set(f.x, f.y, f.z); o.rotation.set(0, p.yaw, acesa ? 0 : 0.35); o.scale.set(e / est, e * est * (acesa ? 1 : 0.85), e / est); o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix);
     P.b.m.setColorAt(i, _fc.setRGB(lerp(0.3, 1.5, f.k), lerp(0.34, 1.7, f.k), lerp(0.38, 1.7, f.k)));
