@@ -181,7 +181,7 @@ function vInsectos(dt, me) {
 }
 /* pingotas: saen do río cando pasa a Xacia, bríncanlle arredor e volven á auga */
 function vPingotas(dt, me, v) {
-  const P = VIDA.ping, rd = riverDist(me.x, me.z), sempre = segPremio('bic'), preto = (rd < RIVER_HW + 22 || sempre) && XA.st !== 'dive'; if (preto) VIDA.pT = G.t + 1.2; P.b.m.visible = VIDA.pT > G.t || P.vivas; if (!P.b.m.visible) return;
+  const P = VIDA.ping, rd = riverDist(me.x, me.z), sempre = segPremio('bic'), preto = (rd < RIVER_HW + 22 || sempre) && XA.st !== 'dive'; if (preto) VIDA.pT = G.t + 1.2; P.b.m.visible = (VIDA.pT > G.t || P.vivas) && !CINE.on; if (!P.b.m.visible) return;
   VIDA.pm.emissiveIntensity = lerp(0.25, 1.25, G.night); let vivas = false; const r = { ...riverNear(me.x, me.z) };
   P.L.forEach((p, i) => {
     p.f += dt; p.t -= dt;

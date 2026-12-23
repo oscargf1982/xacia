@@ -140,7 +140,7 @@ function segTarxeta(dt) {
 function updateSegredos(dt) {
   if (!SEG.L.length || !G.started || !(dt > 0)) return; segTarxeta(dt); const p = G.player.ped; let near = null, nd = 32; SEG.t += dt;
   for (const o of SEG.L) {
-    const feito = segTen(o.id), dx = o.x - p.x, dz = o.z - p.z, dh = Math.hypot(dx, dz); o.g.visible = dh < 150 && (!feito || o.k === 'lax'); if (!o.g.visible) continue;
+    const feito = segTen(o.id), dx = o.x - p.x, dz = o.z - p.z, dh = Math.hypot(dx, dz); o.g.visible = !CINE.on && dh < 150 && (!feito || o.k === 'lax'); if (!o.g.visible) continue;
     if (o.k === 'lax') { const r = o.g.userData.runas; r.opacity = lerp(r.opacity, feito ? 0.95 : clamp(1.05 - dh / 14, 0.3, 0.95) * (0.8 + 0.2 * Math.sin(SEG.t * 3)), Math.min(1, dt * 4)); if (feito) continue; }
     else { o.m.rotation.y = SEG.t * 1.1; o.m.position.y = Math.sin(SEG.t * 2 + o.x) * 0.08 + 0.06; o.h.material.opacity = 0.32 + 0.16 * Math.sin(SEG.t * 2.6 + o.z); }
     const dy = o.y - p.y, d = Math.hypot(dx, dy, dz); if (d < nd) { nd = d; near = o; }

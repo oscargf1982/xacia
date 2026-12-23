@@ -61,7 +61,7 @@ function xamFunde(F, chave, dt) {
   for (const n in F.bones) { const b = F.bones[n]; if (w < 1) { _qa.copy(b.quaternion); b.quaternion.copy(F.desde[n]).slerp(_qa, w); } F.vista[n].copy(b.quaternion); }
   if (F.hp) { const h = F.bones.Hips.position; if (w < 1) { _va.copy(h); h.copy(F.hd).lerp(_va, w); } F.hp.copy(h); }
 }
-const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _qr = new THREE.Quaternion();
+const _xe = new THREE.Euler(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _qr = new THREE.Quaternion();
 // apuntar un óso (cara ao seu fillo) nunha dirección en coordenadas do personaxe: x esquerda, y arriba, z adiante
 function xamAim(F, n, child, x, y, z, k) {
   const b = F.bones[n], c = F.bones[child]; if (!b || !c) return;
@@ -111,7 +111,7 @@ function xamOpacidade(o) {   // coa cámara enriba, a Xacia vólvese translúcid
 }
 function updateXaciaModel(dt) {
   if (!XAM.ok) { xamLoad(); return; }
-  const act = xamActive(); XAM.root.visible = XAM.shadow.visible = act; if (!act) return;
+  const act = xamActive() && !(CINE.on && !CINE.xacia); XAM.root.visible = XAM.shadow.visible = act; if (!act) return;
   dt = Math.min(0.05, dt || 0);
   const p = G.player.ped, st = XA.st, T = XA.t, O = XA.off || { x: 0, y: 0, z: 0 }, sp = Math.hypot(XA.vx, XA.vz), sua = k => 1 - Math.exp(-dt * k);
   XAM.festaT = Math.max(0, XAM.festaT - dt); XAM.malT = Math.max(0, XAM.malT - dt); XAM.onda += dt;
@@ -143,6 +143,7 @@ function updateXaciaModel(dt) {
   const wantRoll = st === 'ground' || glide || merg ? clamp(-xiro * Math.min(sp, 12) * (glide ? 0.03 : 0.011), -0.5, 0.5) : 0;
   XAM.pitch = lerp(XAM.pitch, wantPitch, sua(9)); XAM.roll = lerp(XAM.roll, wantRoll, sua(7));
   _qa.setFromAxisAngle(_va.set(0, 1, 0), p.yaw); _qb.setFromAxisAngle(_va.set(1, 0, 0), XAM.pitch); XAM.root.quaternion.copy(_qa).multiply(_qb).multiply(_qb.setFromAxisAngle(_va.set(0, 0, 1), XAM.roll));
+  if (CINE.on && CINE.xacia && CINE.xacia.xiro) XAM.root.quaternion.multiply(_qb.setFromEuler(_xe.set(...CINE.xacia.xiro)));
   // aterrar: flexiona as pernas; canto máis forte a caída, máis baixa
   const flexa = st === 'ground' && !water && XA.landT > 0 ? Math.min(1, XA.landT * 3.2) : 0; XAM.baixa = lerp(XAM.baixa, flexa, sua(flexa > XAM.baixa ? 30 : 10));
   const hip = 0.92; _va.set(0, hip, 0).applyQuaternion(XAM.root.quaternion);

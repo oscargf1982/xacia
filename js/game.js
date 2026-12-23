@@ -692,7 +692,7 @@ function initOpcions() {
 }
 let lastT = 0, fpsAcc = 0, fpsN = 0, lightT = 0;
 const _cc = [];
-function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); relevoEnd(); }
+function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); if (CINE.on) cineDespois(); relevoEnd(); }
 function loop(now) {
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now - lastT) / 1000); G.real = Math.min(0.25, (now - lastT) / 1000); lastT = now;
@@ -751,7 +751,7 @@ function simulate(dt, menu) {
   for (const p of peds) { if (p === pl.ped) continue; pedThink(p, dt, world); }
   if (!menu) {
     updateConcello(dt); updateAbeledos(dt);
-    if (G.cine) updateViaxe(dt); else xaciaFoot(dt);
+    if (G.cine) updateViaxe(dt); else if (CINE.on) XA.t += dt; else xaciaFoot(dt);
   }
   // o modelo 3D da Xacia substitúe ao peón do xogador en canto carga
   const vis = pl.ped.visible; if (xamActive()) pl.ped.visible = false;

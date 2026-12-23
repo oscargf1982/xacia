@@ -72,10 +72,10 @@ function escena(L, fin, tarxeta) {
   document.body.classList.add('escena'); $('escena').hidden = false; if (document.exitPointerLock) document.exitPointerLock();
 }
 function escFin(calada) {
-  const E = ESC.on; if (!E) return; ESC.on = null; document.body.classList.remove('escena'); $('escena').hidden = true; $('capitulo').hidden = true; if (ESC.peza) ESC.peza.visible = false; camera._init = 0;
+  const E = ESC.on; if (!E) return; ESC.on = null; if (E.cine) cineFin(); document.body.classList.remove('escena'); $('escena').hidden = true; $('capitulo').hidden = true; if (ESC.peza) ESC.peza.visible = false; camera._init = 0;
   if (E.fin && !calada) E.fin();
 }
-function escSalta() { if (ESC.on && ESC.on.v > 0.35) escFin(); }   // un toque que viña do diálogo anterior non a salta
+function escSalta() { if (cineSalta()) return; if (ESC.on && ESC.on.v > 0.35) escFin(); }   // un toque que viña do diálogo anterior non a salta
 function escTarxeta(k, t, s, pasos, feitos, agora = true) {
   $('capK').textContent = k; $('capT').textContent = t; $('capS').textContent = s; const P = $('capP'); P.innerHTML = '';
   for (let i = 0; i < pasos; i++) { const e = document.createElement('i'); e.className = i < feitos ? 'si' : agora && i === feitos ? 'agora' : ''; P.append(e); }
@@ -141,7 +141,7 @@ function escPon(q, tremor) {
 function escCamara(dt) {
   const E = ESC.on; if (E) { const P = E.L[E.i]; G.shake *= Math.pow(0.05, dt); escPon(P.cam(CAM.quieta ? 1 : Math.min(1, E.t / P.t)), true); return true; }
   const D = G.dialog; if (!D || !ESC.escenas || XA.st !== 'ground') { ESC.tom = null; return false; }
-  const p = G.player.ped, L = D.lines[Math.max(0, D.i)], eu = L.who === 'A Xacia', n = NPCS.find(q => q.name === L.who), par = n || NPCS.find(q => D.lines.some(l => l.who === q.name) && Math.hypot(q.p.x - p.x, q.p.z - p.z) < 9);
+  const p = G.player.ped, L = D.lines[Math.max(0, D.i)], eu = L.who === 'A Xacia', n = quenFala(L.who), par = n || NPCS.find(q => D.lines.some(l => l.who === q.name) && Math.hypot(q.p.x - p.x, q.p.z - p.z) < 9);
   const chave = eu || n ? L.who : 'fóra'; let T = ESC.tom;
   if (!T || T.D !== D || T.chave !== chave) {
     // a altura dos ollos: na auga a Xacia só saca medio corpo
@@ -157,12 +157,12 @@ function escCamara(dt) {
 }
 
 /* ---------- cada fotograma: escenas, caras, xestos e voces ---------- */
-const ESC_TOM = { 'O Secaño': 0.45, 'Narrador': 0.85, 'A Xacia': 1.25, sabela: 1.12, breixo: 1, iago: 1.06, nuno: 0.8, brais: 0.74, anxo: 0.68, herminia: 1.2, ramiro: 0.72 };
+const ESC_TOM = { 'O Secaño': 0.45, 'Narrador': 0.85, 'A Xacia': 1.25, sabela: 1.12, breixo: 1, iago: 1.06, nuno: 0.8, brais: 0.74, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
 function updateEscena(dt) {
   const W = ESC.espera; if (W && (W.t -= dt) <= 0) { ESC.espera = null; W.f(); }
-  const E = ESC.on; if (E) { XA.malCd = G.t + 1; const de = E.real && dt ? Math.max(dt, G.real || 0) : dt; E.v += de; E.t += de; if (E.t >= E.L[E.i].t) { E.t = 0; if (++E.i >= E.L.length) escFin(); } }
+  const E = ESC.on; if (E) { XA.malCd = G.t + 1; const de = E.real && dt ? Math.max(dt, G.real || 0) : dt; E.v += de; E.t += de; if (E.t >= E.L[E.i].t) { E.t = 0; if (++E.i >= E.L.length) { E.i = E.L.length - 1; E.t = E.L[E.i].t; escFin(); } } if (CINE.on) { updateCine(de); cineReloxo(); } }
   const D = G.dialog; document.body.classList.toggle('conversa', !!D); if (!D || D.i < 0) return;
-  const L = D.lines[D.i], n = NPCS.find(q => q.name === L.who); XA.malCd = G.t + 1;
+  const L = D.lines[D.i], n = quenFala(L.who); XA.malCd = G.t + 1;
   // boca e pestanexo do retrato
   ESC.boca -= dt; ESC.pisco -= dt; if (ESC.pisco < -0.13) ESC.pisco = 2 + Math.random() * 3; if (ESC.boca <= 0) { ESC.boca = 0.1; ESC.aberta = D.typing && !ESC.aberta; }
   if (!PORTRAITS_FIXOS.has(L.who)) { const s = portraitFor(L.who, L.emo, ESC.aberta && D.typing, ESC.pisco < 0), img = $('dlgFace'); if (s && img.dataset.src !== s) { img.src = s; img.dataset.src = s; } }

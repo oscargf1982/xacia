@@ -568,5 +568,5 @@ function startXacia(fresh) {
   if (!volveSitio(p)) { p.x = G.startPos.x; p.z = G.startPos.z; p.y = xaFloor(p.x, p.z, 0); }
   if (i >= 99) { toast('A Xacia do Cabe · modo libre: percorre a vila ao teu xeito', 4); return; }
   if (i === 0 && !save.guia) XA.axuda = { i: 0, t: 0 };
-  setTimeout(() => xaStartMission(i, save.xacia.s), i === 0 ? 2600 : 600);
+  setTimeout(() => xaStartMission(i, save.xacia.s), i === 0 && !cineToca('apertura') ? 2600 : i ? 600 : 60);
 }

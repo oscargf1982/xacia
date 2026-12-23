@@ -206,6 +206,7 @@ THREE.Material.prototype.customProgramCacheKey = function () { return (this.user
 THREE.Material.prototype.onBeforeCompile = function (sh) {
   if (!RELEVO.on || this.isShaderMaterial || (this.userData && this.userData.noRelief)) return;
   Object.assign(sh.uniforms, RELEVO.U);
+  if (this.isSpriteMaterial || this.isPointsMaterial || this.isLineBasicMaterial || this.isMeshDepthMaterial || this.isMeshDistanceMaterial) this.skinning = true;   // three só lles manda a viewMatrix se levan esta marca; sen ela, fume, halos e sombras quedaban sen debuxar
   let v = sh.vertexShader;
   if (v.indexOf('#include <common>') < 0) return;
   v = v.replace('#include <common>', '#include <common>\n' + RELEVO_GLSL);
@@ -221,6 +222,8 @@ gl_Position = projectionMatrix * mvPosition;`);
 #endif`);
   v = v.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );', 'vec4 rwp = modelMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ); rwp.y += relieveH(rwp.xz); vec4 mvPosition = viewMatrix * rwp;');
   sh.vertexShader = v;
+  // as sombras do sol, sen chegar a negras
+  if (sh.fragmentShader.indexOf('#include <shadowmap_pars_fragment>') >= 0) sh.fragmentShader = sh.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replace('return shadow;', 'return mix( 0.34, 1.0, shadow );'));
 };
 /* recorte de visibilidade tendo en conta o relevo */
 (function () {

@@ -358,10 +358,10 @@ function musMotor(ac, saida) {
       const [quen, v, oit, mel] = M, N = mel ? (M.lida || (M.lida = musLe({ acordes: 'D', melodia: mel }))).notas : S.notas, q = N[i]; if (!q) continue;
       const [toca, vb] = VOCES[quen]; toca(t + 0.012, q[0] + 12 * oit + (mel ? up : 0), q[1] * D * 0.96, vb * v * (oit ? 0.6 : 1), 0);
     }
-    const A = S.ac[comp];
+    const A = S.ac[comp % S.ac.length];
     if (S.coro && n6 === 0) for (const m of [A[0] + 12, A[2] + 12, A[1] + 12]) coro(t, m, D * 6, 0.05 * S.coro);
     if (S.bombazo && (n6 === 0 || n6 === 3 || (n6 === 5 && comp % 2))) bombazo(t, 0.3 * S.bombazo * (n6 === 0 ? 1 : n6 === 3 ? 0.6 : 0.4));
-    if (S.medra && comp === 7) { const k = (n6 + 1) / 6; for (let j = 0; j < 2; j++) bodhran(t0 + j * D / 2, 0.16 * S.medra * k, j); if (n6 === 0) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), T = D * 6; s.buffer = ruido; s.loop = true; f.type = 'highpass'; f.frequency.value = 5200; g.gain.setValueAtTime(0.0005, t0); g.gain.exponentialRampToValueAtTime(0.05 * S.medra, t0 + T); g.gain.exponentialRampToValueAtTime(0.0005, t0 + T + 1.6); s.connect(f); f.connect(g); g.connect(bus); g.connect(envio); s.start(t0); s.stop(t0 + T + 1.7); } }     // prato que medra ata o golpe
+    if (S.medra && comp === (S.corch || MUS_COMP) / 6 - 1) { const k = (n6 + 1) / 6; for (let j = 0; j < 2; j++) bodhran(t0 + j * D / 2, 0.16 * S.medra * k, j); if (n6 === 0) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), T = D * 6; s.buffer = ruido; s.loop = true; f.type = 'highpass'; f.frequency.value = 5200; g.gain.setValueAtTime(0.0005, t0); g.gain.exponentialRampToValueAtTime(0.05 * S.medra, t0 + T); g.gain.exponentialRampToValueAtTime(0.0005, t0 + T + 1.6); s.connect(f); f.connect(g); g.connect(bus); g.connect(envio); s.start(t0); s.stop(t0 + T + 1.7); } }     // prato que medra ata o golpe
     if (S === MUS_FINAL[5] && comp === 7 && n6 > 2) harpa(t, 74 + up + [0, 4, 7][n6 - 3], 0.05);
   }
   const acorde = (A, t) => [A[0], A[2], A[0] + 12, A[1] + 12].sort((a, b) => a - b).forEach((m, k) => harpa(t + k * 0.07, m + 12, 0.07));
@@ -414,12 +414,13 @@ function musSeguinte(situ) {
 }
 
 /* A peza do final vai polo reloxo da escena: `t` é o segundo da escena no que estamos. Se o móbil se atasca, a música agarda por ela */
-const MUSF = { on: false, i: 0, base: 0, t: 0 };
-function musFinal(v) { MUSF.on = v; MUSF.i = 0; MUSF.t = 0; MUSF.base = NaN; if (!v) { MUS.peza = ''; MUS.P = null; MUS.pausa = 6; if (MUS.motor) MUS.motor.pechaSala(); } }
+const MUSF = { on: false, i: 0, base: 0, t: 0, L: MUS_FINAL };       // L: a partitura; as cinemáticas teñen a súa
+function musFinal(v, L) { MUSF.L = L || MUS_FINAL; MUSF.on = v; MUSF.i = 0; MUSF.t = 0; MUSF.base = NaN; if (!v) { MUS.peza = ''; MUS.P = null; MUS.pausa = 6; if (MUS.motor) MUS.motor.pechaSala(); } }
 function musFinalPaso(M, now) {
   const b = now - MUSF.t; if (!(Math.abs(b - MUSF.base) < 0.09)) MUSF.base = b;
-  while (MUSF.i < MUS_FINAL.length * MUS_COMP) {
-    const n = Math.floor(MUSF.i / MUS_COMP), S = MUS_FINAL[n], k = MUSF.i % MUS_COMP, t = musFinalT(n) + k * S.passo, a = MUSF.base + 0.12 + t; if (a > now + 0.35) break;
+  for (;;) {
+    let n = 0, k = MUSF.i, t = 0; const L = MUSF.L; while (n < L.length && k >= (L[n].corch || MUS_COMP)) { t += L[n].passo * (L[n].corch || MUS_COMP); k -= L[n++].corch || MUS_COMP; } if (n >= L.length) break;
+    const S = L[n]; t += k * S.passo; const a = MUSF.base + 0.12 + t; if (a > now + 0.35) break;
     if (a > now - 0.02) M.parteFinal(S, Math.max(a, now + 0.005), k, _musAz); MUSF.i++;
   }
 }

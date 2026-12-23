@@ -14,14 +14,14 @@ const festaFeita = () => !!(save.xacia && save.xacia.festa);
 const epiEnPaso = t => { const X = XA.mission, S = X && X.i === EPI_CAP && X.started && !X.done && X.def.steps[X.s]; return !!S && S.t === t; };
 
 /* ---------- os oito, na explanada ---------- */
-const EPI_SITIO = { sabela: -0.35, breixo: 1.75, iago: -1.8, nuno: 1.05, brais: -1.1, anxo: -2.5, herminia: 0.4, ramiro: 2.45 };   // ángulo arredor da Xacia: 0, cara á torre
+const EPI_SITIO = { sabela: -0.35, breixo: 1.75, iago: -1.8, nuno: 1.05, brais: -1.1, pablo: -2.5, herminia: 0.4, ramiro: 2.45 };   // ángulo arredor da Xacia: 0, cara á torre
 const EPI_DITO = {
   sabela: ['Hoxe o río fala alto. Escóitalo?', 'Hoy el río habla alto. ¿Lo oyes?'],
   breixo: ['Cos fogos perdo o compás, pero hoxe ninguén mo vai botar na cara.', 'Con los fuegos pierdo el compás, pero hoy nadie me lo va a echar en cara.'],
   iago: ['Subín en bici. Todo dereito, sen unha soa volta.', 'Subí en bici. Todo recto, sin una sola vuelta.'],
   nuno: ['Trouxen doce placas. Vanme faltar.', 'Traje doce placas. Me van a faltar.'],
   brais: ['Mañá sigo camiño. Vaia conto levo na mochila!', 'Mañana sigo camino. ¡Vaya cuento llevo en la mochila!'],
-  anxo: ['Dende aquí vense chegar os trens. E marchar as penas.', 'Desde aquí se ven llegar los trenes. Y marcharse las penas.'],
+  pablo: ['Dende aquí vense chegar os trens. E marchar as penas.', 'Desde aquí se ven llegar los trenes. Y marcharse las penas.'],
   herminia: ['Hoxe pechei o quiosco. Puxen un letreiro: «Volvo cunha historia».', 'Hoy cerré el quiosco. Puse un letrero: «Vuelvo con una historia».'],
   ramiro: ['O meu bisavó dicía que dende aquí se vía o anaco brillar. Agora vexo por que o puxo alí.', 'Mi bisabuelo decía que desde aquí se veía brillar el fragmento. Ahora veo por qué lo puso allí.'],
 };
