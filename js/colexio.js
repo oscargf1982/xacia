@@ -22,9 +22,9 @@ function matOuro() {
 function colexioMarco(B, scene, Q) {
   const vila = _rng, C = LM.comp; _rng = mulberry32(1593);
   const chan = (base, cor, off) => { const m = base.clone(); m.color.setHex(cor); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = off; return new Batch(m, { cast: false }); };
-  const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), B2 = Object.assign({}, B, { ouro, cobble, paving });
-  inFrame(B2, scene, C.ox, C.oz, C.rot, (LB, g) => { colexioEdificio(LB, g); colexioExplanada(LB, g); colexioXardins(LB, g, Q); });
-  ouro.build(scene); cobble.build(scene); paving.build(scene);
+  const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), cachote = new Batch(std({ ...texLaxas(12, [-4, -24, -50], 0), roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, cobble, paving, cachote });
+  inFrame(B2, scene, C.ox, C.oz, C.rot, (LB, g) => { colexioEdificio(LB, g); colexioExplanada(LB, g); colexioXardins(LB, g, Q); colexioMuro(LB); });
+  ouro.build(scene); cobble.build(scene); paving.build(scene); cachote.build(scene);
   const [sx, sz] = C.pt(COLEXIO.cx, COLEXIO.z0 - 6); G.statue = { x: sx, z: sz };
   // tellado da igrexa, tras o frontón: alí agarda o anaco da Pedra
   const [tx, tz] = C.pt(COLEXIO.cx, COLEXIO.z0 + 6); G.colexioAlto = { x: tx, z: tz };
@@ -199,4 +199,24 @@ function colexioXardins(B, scene, Q) {
   const cb = cnv(128, 128), xb = cb.getContext('2d'); xb.fillStyle = '#2c4d22'; xb.fillRect(0, 0, 128, 128); for (let i = 0; i < 1400; i++) { xb.fillStyle = ['#3d6a2e', '#22401b', '#4c7c38', '#1b3316'][i % 4]; xb.fillRect(R() * 128, R() * 128, 2 + R() * 2, 2 + R() * 2); } const tb = toTex(cb); tb.repeat.set(4, 3);
   const ib = new THREE.InstancedMesh(G2, std({ map: tb, roughness: 1, envMapIntensity: 0.3 }), bx.length); bx.forEach(([u, v, s], i) => { o.position.set(u, 0.62 * s, v); o.scale.set(s, s, s); o.rotation.set(0, i, 0); o.updateMatrix(); ib.setMatrixAt(i, o.matrix); addCircCol(u, v, 0.92 * s, 1.5 * s, 'buxo'); }); ib.castShadow = ib.receiveShadow = true; scene.add(ib);
   for (const [u, v, k] of [[25, 137, 1.5], [26, 153, 1.35], [-91, 139, 1.25]]) G.extraTrees.push([...LM.comp.pt(u, v), k]);   // cedros nos extremos da explanada
+}
+
+/* ---------- á esquerda da fachada: portada das instalacións deportivas e muro de cachotería ao longo da rúa empedrada ---------- */
+const MURO_COLEXIO = [[27.4, 169.8], [70, 173.8], [121.5, 178.6], [118.6, 198]];
+function colexioMuro(B) {
+  const C = LM.comp, pon = (bat, sx, sy, sz, x, y, z, ry = 0) => { const g = boxGeo(sx, sy, sz, bat === 'cachote' ? [2.6, 2.6] : [3, 3]); xform(g, x, y, z, ry); B[bat].add(g); return g; };
+  // muro: tramos curtos para que siga o relevo, cun lixeiro ondulado no remate e herba por riba
+  for (let i = 1; i < MURO_COLEXIO.length; i++) { const [ax, az] = MURO_COLEXIO[i - 1], [bx, bz] = MURO_COLEXIO[i], L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(az - bz, bx - ax), n = Math.round(L / 3.4), s = L / n;
+    for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = ax + (bx - ax) * f, z = az + (bz - az) * f, h = i === 1 && k < 2 ? 3.7 : 2.55 + Math.sin(k * 1.7 + i) * 0.12; pon('cachote', s + 0.05, h + 1, 0.6, x, h / 2 - 0.5, z, ry); pon('cachote', s + 0.05, 0.12, 0.78, x, h + 0.05, z, ry);
+      for (let j = 0; j < 4; j++) { const g = new THREE.ConeGeometry(0.16, 0.3, 4); g.scale(1.6, 1, 1); xform(g, x + Math.cos(ry) * RR(-s / 2, s / 2), h + 0.2, z - Math.sin(ry) * RR(-s / 2, s / 2), RR(0, 3)); B.vcol.add(colorize(g, pick(['#6d7f3c', '#8a8a45', '#55702f']))); } }
+    const [wx, wz] = C.pt((ax + bx) / 2, (az + bz) / 2); addOBB(wx, wz, L / 2, 0.32, C.rot + ry, 7.6, 'muro'); }
+  // portada: pilastras, lintel moldurado, frontón curvo e tres pináculos; a folla dereita, aberta
+  const px = 24, pz = 168.6; for (const s of [-1, 1]) { pon('ouro', 1.05, 4, 0.9, px + s * 2.2, 1.9, pz); pon('ouro', 1.3, 0.5, 1.1, px + s * 2.2, 0.25, pz); pon('ouro', 0.3, 3.6, 1, px + s * 1.6, 1.8, pz); const [wx, wz] = C.pt(px + s * 2.35, pz); addOBB(wx, wz, 0.85, 0.5, C.rot, 10, 'muro'); }
+  pon('ouro', 5.7, 0.55, 1, px, 3.85, pz); pon('ouro', 6.2, 0.22, 1.35, px, 4.22, pz); pon('ouro', 1, 4, 0.7, 20.6, 1.9, pz); pon('cachote', 1.1, 3.7, 0.7, 27.1, 1.8, 169.3);
+  { const s = new THREE.Shape(); s.moveTo(-2.8, 0); s.quadraticCurveTo(-1.6, 1.25, 0, 1.3); s.quadraticCurveTo(1.6, 1.25, 2.8, 0); s.lineTo(-2.8, 0); const g = new THREE.ExtrudeGeometry(s, { depth: 0.7, bevelEnabled: false, curveSegments: 8 }), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 3, u.getY(i) / 3); xform(g, px, 4.3, pz - 0.35); B.ouro.add(g); const a = new THREE.TorusGeometry(2.75, 0.14, 5, 18, Math.PI); a.scale(1, 0.49, 1); xform(a, px, 4.32, pz - 0.4); B.ouro.add(a); }
+  for (const [x, y] of [[-2.6, 4.35], [0, 5.6], [2.6, 4.35]]) { pon('ouro', 0.42, 0.45, 0.42, px + x, y + 0.2, pz); for (const [r, h] of [[0.24, 0.6], [0.16, 0.92]]) { const b = new THREE.SphereGeometry(r, 9, 7); xform(b, px + x, y + h, pz); B.ouro.add(b); } }
+  const folla = (x, z, ry) => { const g = boxGeo(1.42, 2.1, 0.06); xform(g, x, 1.15, z, ry); B.vcol.add(colorize(g, '#6e3a26')); for (let k = 0; k < 8; k++) { const o = -0.62 + k * 0.177, b = boxGeo(0.035, 1.05, 0.035); xform(b, x + Math.cos(ry) * o, 2.7, z - Math.sin(ry) * o, ry); B.metalDark.add(b); } }; folla(px + 0.72, pz, 0); folla(px - 1.42, pz + 0.75, Math.PI / 2);
+  { const [wx, wz] = C.pt(px + 0.72, pz); addOBB(wx, wz, 0.72, 0.15, C.rot, 8, 'muro'); }
+  // rúa empedrada diante do muro
+  { const P = [[23, 161.4], [68.8, 165.6], [125, 171.8], [125, 178.2], [70, 173.6], [27, 169.6], [20, 168.6]], s = new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z))), g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.translate(0, 0.075, 0); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const [x, z] = C.pt(p.getX(i), p.getZ(i)); uv.setXY(i, x / 3, z / 3); } B.cobble.add(g); }
 }

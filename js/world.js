@@ -154,24 +154,10 @@ G.buildingsList = [];
 const BAR_COLORS = ['#ff4f6d', '#ffb347', '#62e0ff', '#9dff7a', '#ff7ae0', '#ffd75e', '#ff8a5c', '#7ab8ff', '#ff5e5e', '#5effc4', '#e0b0ff', '#ffe08a'];
 /* ---------- Estación de tren e Museo do Ferrocarril ---------- */
 function buildStation(B, scene) {
-  const x0 = 321, x1 = 335, zc = 0;
-  const part = (za, zb, h) => { const g = boxGeo(x1 - x0, h, zb - za, [16, 8]); xform(g, (x0 + x1) / 2, h / 2, (za + zb) / 2); B.station.add(g); const r = hipRoof(x1 - x0, zb - za, 3.2, 4, 0.7); xform(r, (x0 + x1) / 2, h, (za + zb) / 2); B.slate.add(r); addBoxCol(x0, za, x1, zb, h + 4, 'estacion'); };
-  part(-56, -14, 8); part(14, 56, 8); part(-14, 14, 12);
-  // cornixa e esquinais
-  for (const z of [-56, -14, 14, 56]) { const q = boxGeo(x1 - x0 + 0.3, z === -14 || z === 14 ? 12 : 8, 0.8, [3, 3]); xform(q, (x0 + x1) / 2, (z === -14 || z === 14 ? 6 : 4), z); B.stone.add(q); }
-  // letreiro
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(16, 1.6), std({ map: textTex('MONFORTE DE LEMOS', { w: 1024, h: 112, bg: '#1d2b3a', fg: '#f4f0e6', size: 82, border: '#c8b68a' }), roughness: .5 }));
-  sign.position.set(x0 - 0.06, 10.4, zc); sign.rotation.y = -Math.PI / 2; scene.add(sign);
-  const sign2 = sign.clone(); sign2.position.set(x1 + 0.06, 10.4, zc); sign2.rotation.y = Math.PI / 2; scene.add(sign2);
-  // reloxo (marca a hora do xogo)
-  const cc = cnv(256, 256); const clockTex = toTex(cc, false);
-  const drawClock = (hh, mm) => { const x = cc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.fillStyle = '#f6f1e2'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#2b2b2b'; x.stroke(); x.fillStyle = '#222'; for (let i = 0; i < 12; i++) { x.save(); x.translate(128, 128); x.rotate(i / 12 * Math.PI * 2); x.fillRect(-3, -110, 6, 18); x.restore(); } const hand = (a, l, w) => { x.save(); x.translate(128, 128); x.rotate(a); x.fillRect(-w / 2, -l, w, l + 10); x.restore(); }; hand((hh % 12 + mm / 60) / 12 * Math.PI * 2, 60, 9); hand(mm / 60 * Math.PI * 2, 95, 6); clockTex.needsUpdate = true; };
-  G.drawClock = drawClock; drawClock(10, 10);
-  const clockMat = nightMat(std({ map: clockTex, emissiveMap: clockTex, emissive: 0xffffff, emissiveIntensity: 0, roughness: .5 }), 0, 0.6);
-  for (const [x, ry] of [[x0 - 0.08, -Math.PI / 2], [x1 + 0.08, Math.PI / 2]]) { const c = new THREE.Mesh(new THREE.CircleGeometry(1.4, 32), clockMat); c.position.set(x, 8.2, zc); c.rotation.y = ry; scene.add(c); }
+  buildEstacion(B, scene); buildReloxoEstacion(scene);   // js/estacion.js
   // andéns
   const plat = (xa, xb, za, zb) => { const g = boxGeo(xb - xa, 1.3, zb - za, [3, 3]); xform(g, (xa + xb) / 2, 0.05, (za + zb) / 2); B.sidewalk.add(g); const e = boxGeo(0.35, 0.02, zb - za); xform(e, xb - 0.5, 0.71, (za + zb) / 2); B.vcol.add(colorize(e, '#e8c22a')); addSidewalkPlat(xa, za, xb, zb); };
-  plat(335, 346.7, -95, 95); plat(352.6, 357.6, -75, 75);
+  plat(333.5, 346.7, -95, 95); plat(352.6, 357.6, -75, 75);
   const e2 = boxGeo(0.35, 0.02, 150); xform(e2, 353.1, 0.71, 0); B.vcol.add(colorize(e2, '#e8c22a'));
   // marquesiñas de ferro fundido
   const canopy = (xa, xb, za, zb) => { const g = boxGeo(xb - xa, 0.18, zb - za); xform(g, (xa + xb) / 2, 4.8, (za + zb) / 2, 0, 0, 0.05); B.metalDark.add(g); for (let z = za + 3; z < zb; z += 9) { const c = new THREE.CylinderGeometry(0.12, 0.16, 4.1, 8); xform(c, (xa + xb) / 2, 2.75, z); B.metalDark.add(c); addCircCol((xa + xb) / 2, z, 0.25, 5, 'columna'); for (const s of [-1, 1]) { const br = boxGeo(0.08, 0.08, 2.2); xform(br, (xa + xb) / 2, 4.3, z + s * 0.9, 0, s * 0.6); B.metalDark.add(br); } } };

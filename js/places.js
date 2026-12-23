@@ -82,7 +82,7 @@ function computeLandmarks() {
     if (bp && bd < 30) { const lx = F.inv(bp[0], bp[1])[0], dl = lx - 348.5; F = makeFrame(F.ox + dl * nx, F.oz + dl * nz, rot); }
     LM.station = F;
     LM.stationOld = (x, z) => F.pt(x + 111, z + 228); // coordenadas antigas do xogo (marco −111, −228)
-    G.monumentZones.push(frameRectPoly(F, 300, -200, 440, 200));
+    G.monumentZones.push(frameRectPoly(F, 300, -200, 440, 200)); G.foraModelo.push(frameRectPoly(F, 319, -66, 336, 66));
     G.namedZones.push({ n: 'Estación de Monforte', p: frameRectPoly(F, 318, -96, 362, 96) });
     G.namedZones.push({ n: 'Praza da Estación', p: frameRectPoly(F, 300, -60, 321, 60) });
     G.namedZones.push({ n: 'Museo do Ferrocarril', p: frameRectPoly(F, 380, -190, 440, -80) });
