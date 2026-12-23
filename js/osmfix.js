@@ -16,6 +16,17 @@
 { const r = OSM.roads.find(q => q.n === 'Rúa da Costa da Pena' && q.p.some(p => p[0] === 20.5 && p[1] === 117.5)); if (r) { const i = r.p.findIndex(p => p[0] === 20.5 && p[1] === 117.5); OSM.roads.push(Object.assign({}, r, { p: r.p.slice(i), sw: 0 })); r.p = r.p.slice(0, i + 1); }
   for (const q of OSM.roads) if (q.n === 'Rúa de Santo Domingo' && q.p.some(p => p[0] === 51.8 && p[1] === 149.3) || q.n === 'Rúa de Abelardo Baanante' && q.k === 'car' && q.p.some(p => p[0] === 40.8 && p[1] === 133.6)) q.sw = 0;
   for (const a of OSM.areas || []) if (a.t === 'parking' && a.p.some(p => p[0] > 14 && p[0] < 60 && p[1] > 110 && p[1] < 135)) a.adro = 1; }
+/* Porta da Alcazaba e Porta Nova: pola primeira pásase a pé, a Rúa de Santo Domingo báixase entre a muralla e o convento e na Porta Nova os torreóns deixan un paso estreito (js/muralla.js) */
+{ const ten = (r, x, z) => r.p.some(p => p[0] === x && p[1] === z), rua = (n, a, b) => OSM.roads.find(r => r.n === n && ten(r, ...a) && ten(r, ...b));
+  let r = rua('Rúa Falagueira', [62.1, 94.2], [72.5, 115.8]); if (r) Object.assign(r, { k: 'ped', w: 3, sw: 0, p: [[62.1, 94.2], [65.9, 97.5], [67.6, 103.2], [70.5, 108.5], [72.8, 112.6], [72.5, 115.8]] });
+  r = rua('Rúa Falagueira', [72.5, 115.8], [92.4, 145.1]); if (r) Object.assign(r, { w: 5, sw: 0, sen: 1 });
+  r = rua('Rúa de Santo Domingo', [62.1, 94.2], [51.8, 149.3]); if (r) Object.assign(r, { w: 3.9, sw: 0, sen: 1, p: [[62.1, 94.2], [59.4, 103], [58.3, 110], [57, 118], [51.8, 149.3], [54.4, 175.9]] });
+  r = rua('Rúa de Santo Domingo', [67.9, 60.2], [62.1, 94.2]); if (r) Object.assign(r, { sw: 0, sen: 1 });
+  r = rua('Rúa da Porta Nova', [339.7, 106.6], [330, 118.4]); if (r) Object.assign(r, { k: 'ped', w: 4, sw: 0 });
+}
+/* Praza do Campo de San Antonio: a praza é toda peonil, sen sendeiros pintados por riba, e a luz vén dos farois das paredes (js/campo.js) */
+OSM.roads = OSM.roads.filter(r => !(r.k === 'path' && r.p.every(([x, z]) => x > -315 && x < -240 && z > 155 && z < 215)));
+for (const r of OSM.roads) if (r.n === 'Praza do Campo de San Antonio') r.sen = 1;
 /* Edificios: substitúense os de OSM sen nome pola volumetría elaborada con
    datos do Catastro (planta real e número de plantas). Mantéñense os edificios
    singulares con nome de OSM (igrexas, Concello, castelo...). */

@@ -51,7 +51,7 @@ function centroPlano() {
   const S = []; for (const r of ROADS) if (r.type === 'ped' && CENTRO.ruas.includes(r.name)) for (let i = 1; i < r.pts.length; i++) S.push([r.pts[i - 1], r.pts[i], r.name]);
   // tiras de menos dun metro que o Catastro pon diante doutras casas (marquesiñas, voos): non se constrúen
   for (const b of OSM.bldgs) if (b.cat && !b.modelo && S.some(s => Math.hypot(b.p[0][0] - s[0][0], b.p[0][1] - s[0][1]) < 90)) { let per = 0; b.p.forEach((q, i) => { const w = b.p[(i + 1) % b.p.length]; per += Math.hypot(w[0] - q[0], w[1] - q[1]); }); if (2 * Math.abs(polyArea(b.p)) / per < 1.1) b.modelo = 1; }
-  const casas = OSM.bldgs.filter(b => (b.cat || CENTRO.publicos.includes(b.n)) && b.p.length > 2 && !b.modelo && (enCarude(b.p[0][0], b.p[0][1]) || enClara(b.p[0][0], b.p[0][1]) || enCasares(b.p[0][0], b.p[0][1]) || S.some(s => Math.min(Math.abs(b.p[0][0] - s[0][0]), Math.abs(b.p[0][0] - s[1][0])) < 90 && Math.min(Math.abs(b.p[0][1] - s[0][1]), Math.abs(b.p[0][1] - s[1][1])) < 90)));
+  const casas = OSM.bldgs.filter(b => (b.cat || CENTRO.publicos.includes(b.n)) && b.p.length > 2 && !b.modelo && (enCarude(b.p[0][0], b.p[0][1]) || enClara(b.p[0][0], b.p[0][1]) || enCasares(b.p[0][0], b.p[0][1]) || enCampo(b.p[0][0], b.p[0][1]) || S.some(s => Math.min(Math.abs(b.p[0][0] - s[0][0]), Math.abs(b.p[0][0] - s[1][0])) < 90 && Math.min(Math.abs(b.p[0][1] - s[0][1]), Math.abs(b.p[0][1] - s[1][1])) < 90)));
   const dentro = (x, z, b0) => casas.some(b => b !== b0 && inPoly(x, z, b.p));
   const cal = (mx, mz, nx, nz) => {
     let best = null, bd = 14; for (const [p, q, n] of S) { const dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((mx - p[0]) * dx + (mz - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), ex = p[0] + dx * t - mx, ez = p[1] + dz * t - mz, d = Math.hypot(ex, ez); if (d < bd && (ex * nx + ez * nz) / (d || 1) > 0.5) { bd = d; best = n; } }
@@ -114,6 +114,7 @@ function centroRelevo(F, V) {
     else if (t === 'cintas') V.saca(0, y - 0.1, L, 1.05, 0.14);
     else if (t === 'amarelo') { const p = L > 3.2 ? 0.5 : 0.28; for (const u of [0, L - p]) V.saca(u, y, p, h, 0.16); V.peza(0, 0, y - 0.08, L, 0.12, 0.2); if (L > 3.2) for (let k = 0; k < D.nb; k++) fe.push([(k + 0.5) * D.sp - 0.95, 1.9, y + 0.35, 0.22]); }
     else if (t === 'franceses') for (let k = 0; k < D.nb; k++) fe.push([(k + 0.5) * D.sp - 0.58, 1.16, y + 0.2, 0.16]);
+    else if (A.soportal && t === 'galeria' && y === D.g) { const n = Math.max(2, Math.round(L / 2.6)); V.saca(0.04, y + 0.04, L - 0.08, h - 0.08, 1.6); V.peza(0, 0, y - 0.22, L, 0.26, 1.7); V.peza(0, 0, y + h - 0.1, L, 0.12, 1.72); for (let k = 0; k <= n; k++) V.peza(0, k * (L - 0.24) / n, 0, 0.24, y - 0.2, 1.6, 1.36); }
     else if (t === 'galeria' || t === 'galarcos') { V.saca(0.12, y + 0.04, L - 0.24, h - 0.08, 0.55); V.peza(0, 0.06, y + h - 0.1, L - 0.12, 0.1, 0.66); V.peza(0, 0.06, y - 0.02, L - 0.12, 0.12, 0.62); }
     else if (t === 'miradoiro') { const w = Math.min(D.sp * 1.1, 3.2), u = (D.mir + 0.5) * D.sp - w / 2; V.saca(clamp(u, 0.1, L - w - 0.1), y + 0.02, w, h - 0.04, 0.75); V.peza(0, clamp(u, 0.1, L - w - 0.1) - 0.05, y - 0.05, w + 0.1, 0.13, 0.85); }
     else if (t === 'rosado' && L > 3.2) for (let k = 0; k <= D.nb; k++) { const w = 0.62, u = clamp(k * D.sp - w / 2, 0, L - w); V.saca(u, y, w, h, 0.22); }
