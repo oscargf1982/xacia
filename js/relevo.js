@@ -46,6 +46,7 @@ function relevoPrep() {
     const lx = clamp(x, MAP.minX - M, MAP.maxX + M), lz = clamp(z, MAP.minZ - M, MAP.maxZ + M);
     w[j * D.nx + i] = q[j * D.nx + i] / 10 - Math.max(hillH(lx, lz), outerH(lx, lz));
   }
+  if (typeof REGOA !== 'undefined') REGOA.relevo(w, RELEVO_DATA);   // adro da Régoa, case chairo
   RELEVO.w = w;
 }
 function relevoGPUtest() {
@@ -101,6 +102,10 @@ function relevoInit() {
       p.setY(i, p.getY(i) + c - k * 1.2 - 0.05); }
     p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
     G.groundMesh.material.userData.noRelief = true;
+  } else if (G.groundMesh) { // sen relevo: nas ladeiras do monte a malla grosa tapaba as rúas; báixase só ao pé delas
+    const g = G.groundMesh.geometry, p = g.attributes.position, sp = G.groundGrid.c * 0.6;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), c = hillH(x, z); if (!inStreet(x, z, G.groundGrid.c)) continue; let k = 0; for (const [dx, dz] of [[sp, 0], [0, sp], [sp * .7, sp * .7], [sp * .7, -sp * .7]]) k = Math.max(k, (hillH(x + dx, z + dz) + hillH(x - dx, z - dz)) / 2 - c); if (k > 0.005) p.setY(i, p.getY(i) - k * 1.2 - 0.03); }
+    p.needsUpdate = true; g.computeVertexNormals();
   }
   // mallas instanciadas estáticas (árbores, travesas, arbustos, postes...): por zonas, cada unha coa súa esfera, para que se descarten as que non se ven
   if (G.scene) { const ims = []; G.scene.traverse(o => { if (o.isInstancedMesh && o.parent === G.scene) ims.push(o); });

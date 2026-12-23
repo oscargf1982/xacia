@@ -51,7 +51,7 @@ function centroPlano() {
   const S = []; for (const r of ROADS) if (r.type === 'ped' && CENTRO.ruas.includes(r.name)) for (let i = 1; i < r.pts.length; i++) S.push([r.pts[i - 1], r.pts[i], r.name]);
   // tiras de menos dun metro que o Catastro pon diante doutras casas (marquesiñas, voos): non se constrúen
   for (const b of OSM.bldgs) if (b.cat && !b.modelo && S.some(s => Math.hypot(b.p[0][0] - s[0][0], b.p[0][1] - s[0][1]) < 90)) { let per = 0; b.p.forEach((q, i) => { const w = b.p[(i + 1) % b.p.length]; per += Math.hypot(w[0] - q[0], w[1] - q[1]); }); if (2 * Math.abs(polyArea(b.p)) / per < 1.1) b.modelo = 1; }
-  const casas = OSM.bldgs.filter(b => (b.cat || CENTRO.publicos.includes(b.n)) && b.p.length > 2 && !b.modelo && (enCarude(b.p[0][0], b.p[0][1]) || enClara(b.p[0][0], b.p[0][1]) || S.some(s => Math.min(Math.abs(b.p[0][0] - s[0][0]), Math.abs(b.p[0][0] - s[1][0])) < 90 && Math.min(Math.abs(b.p[0][1] - s[0][1]), Math.abs(b.p[0][1] - s[1][1])) < 90)));
+  const casas = OSM.bldgs.filter(b => (b.cat || CENTRO.publicos.includes(b.n)) && b.p.length > 2 && !b.modelo && (enCarude(b.p[0][0], b.p[0][1]) || enClara(b.p[0][0], b.p[0][1]) || enCasares(b.p[0][0], b.p[0][1]) || S.some(s => Math.min(Math.abs(b.p[0][0] - s[0][0]), Math.abs(b.p[0][0] - s[1][0])) < 90 && Math.min(Math.abs(b.p[0][1] - s[0][1]), Math.abs(b.p[0][1] - s[1][1])) < 90)));
   const dentro = (x, z, b0) => casas.some(b => b !== b0 && inPoly(x, z, b.p));
   const cal = (mx, mz, nx, nz) => {
     let best = null, bd = 14; for (const [p, q, n] of S) { const dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((mx - p[0]) * dx + (mz - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), ex = p[0] + dx * t - mx, ez = p[1] + dz * t - mz, d = Math.hypot(ex, ez); if (d < bd && (ex * nx + ez * nz) / (d || 1) > 0.5) { bd = d; best = n; } }
@@ -78,6 +78,7 @@ function centroAspecto(b) {
   A.cor = A.est === 'soar' ? Math.floor(h(2) * 3) : de(['#d9d4c6', '#cdb27c', '#c49a80', '#c9a15a', '#93a7b0', '#d5cbb0', '#a9b49a'], 3);
   A.pisos = [de(['balcons', 'balcons', 'corrido', 'fiestras'], 11), de(['galeria', 'balcons', 'fiestras', 'miradoiro', 'galeria'], 12)];
   if (enCarude(cx, cz)) Object.assign(A, { est: 'cal', liso: 1, arcos: false, toldo: null, carp: '#e2dfd5', marco: '#c4bfb2', cor: de(['#d9d5ca', '#cfc3a8', '#dcdad2', '#c2b08e', '#d2c8b8'], 13), baixo: h(14) < 0.5 ? 'garaxe' : 'vivenda', pisos: [de(['persianas', 'persianas', 'balcons'], 15), 'persianas'] });
+  if (enCasares(cx, cz)) Object.assign(A, { arcos: false, toldo: null });
   if (enClara(cx, cz)) Object.assign(A, { baixo: 'portas', toldo: null, arcos: false });
   return b.aspecto = Object.assign(A, fixo && fixo[1]);
 }
