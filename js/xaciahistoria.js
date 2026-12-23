@@ -11,6 +11,7 @@
    ESC_CAP (escena.js), e as fontes están no README.
    Cada capítulo é unha lista de pasos: rings · talk · items · chase · boss
    (musica: situación de musica.js · voces: o que di a Xacia en cada ollo).
+   chega: o que di a Xacia, parada, ao poñer o pé nunha zona durante ese paso.
    O derradeiro da lista é o epílogo; os seus pasos (noite, farol) e a escena final están en epilogo.js
    ========================================================== */
 const XH = { marker: null, boss: null };
@@ -84,9 +85,10 @@ function xaMissions() {
       outro: [X('Unha avoa que me pon a limpar e un neto que me vai fuxir. E aínda por riba caeume ben. Estou perdendo facultades.', 'riso')] },
 
     { name: 'Auga que non para', hour: 17,
-      intro: [X('Din que isto foi horta de frades antes ca parque. Teño que atopar un gaiteiro. Non debe de ser difícil: os gaiteiros non saben agocharse.', 'riso')],
+      intro: [X('Ao Parque dos Condes, entón. Teño que atopar un gaiteiro. Non debe de ser difícil: os gaiteiros non saben agocharse.', 'riso')],
       steps: [
-        { t: 'talk', npc: 'breixo', label: trad('Fala con {0}', nomeDe('breixo')), lines: [
+        { t: 'talk', npc: 'breixo', label: trad('Fala con {0}', nomeDe('breixo')),
+          chega: { zona: () => LM.parkPoly, lines: [X('Así que este é o Parque dos Condes. Din que isto foi horta de frades antes ca parque.', 'riso')] }, lines: [
           breixo('Agarda, que acabo a volta... Xa. Esta muiñeira tocábase na acea do meu bisavó, mentres moía. De aí lle vén o nome: do muíño.', 'riso'),
           X('Moi bonita. Busco un rapaz en bicicleta, neto de lavandeira.'),
           breixo('Iago leva o teu anaco na mochila. O Secaño bebe todo o que queda quedo, así que el non para: pedalea dende onte. A auga que non corre, morre.', 'serio'),
@@ -289,6 +291,10 @@ function updateXaciaMission(dt) {
   const target = (x, y, z) => { G.curTarget = { x, y, z }; mk.visible = true; mk.position.set(x, y + Math.sin(XA.t * 3) * 0.25, z); mk.rotation.y = XA.t * 2; };
 
   if (S.dest && S.t !== 'rings') { const D = S.dest(); if (D) { sinalPon(D[0], D[2] - 2, D[1], D[3]); sinalGuia(D[0], SINAL.cy || D[2] + 30, D[1]); } }
+  if (S.chega && !X.chegou && XA.st === 'ground' && inPoly(p.x, p.z, S.chega.zona())) {   // só no chan: se vén polo aire, agarda a que pouse
+    X.chegou = true; X.started = false; XA.vx = XA.vz = 0; mk.visible = false; xaHud(null);
+    xaSay(S.chega.lines, () => { X.started = true; }); return;
+  }
   if (S.t === 'noite' || S.t === 'farol') epiPaso(X, S, dt, target, hud);
   else if (S.t === 'rings') {
     if (X.ring >= X.rings.length) { xhNextStep(); return; }
