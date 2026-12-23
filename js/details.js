@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================
    A lenda da Xacia do Cabe · detalles tirados das vistas aéreas e de Street View
-   (xardín da Compañía, laranxeiras do Cardeal, quiosco no Malecón)
+   (xardín da Compañía, magnolios do Cardeal, quiosco no Malecón)
    ========================================================== */
 G.extraTrees = [];
 function boxM(w, h, d, mat, x, y, z, ry = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; m.receiveShadow = true; return m; }
@@ -17,38 +17,11 @@ function graniteBench(scene, x, z, ry) {
   G.seats.push({ x: x + Math.sin(ry) * 0.05, z: z + Math.cos(ry) * 0.05, yaw: ry, y: 0, sit: true });
 }
 
-/* ---------- Rúa do Cardeal: laranxeiras, bancos de granito, colectores e pancarta ---------- */
+/* ---------- Rúa do Cardeal: magnolios, bancos de granito, colectores e pancarta ---------- */
 function buildCardealDetails(B, scene) {
   const P = LM.cardeal; if (!P.len) return;
-  const off = 2.55, side = -1; // fila de laranxeiras nun lado, coma na foto
-  const trees = [];
-  for (let s = 10; s < P.len - 6; s += 7) {
-    const p = P.at(s), x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
-    if (G.seats.some(q => Math.hypot(q.x - x, q.z - z) < 1.8) || G.bars.some(b => Math.hypot(b.door.x - x, b.door.z - z) < 2.5)) continue;
-    if (typeof FACHADAS !== 'undefined' && FACHADAS.some(F => F.id === 'farmaciaCardeal' && Math.hypot(F.at[0] - x, F.at[1] - z) < 11)) continue; // diante da farmacia non hai laranxeira
-    if (typeof treeInBuilding === 'function' && treeInBuilding(x, z, 0.5)) continue;
-    trees.push([x, z, s]);
-  }
-  const trunk = new THREE.CylinderGeometry(0.09, 0.14, 2.2, 7); trunk.translate(0, 1.1, 0);
-  const crown = new THREE.IcosahedronGeometry(1.15, 1); crown.scale(1, 0.9, 1); crown.translate(0, 2.9, 0);
-  const crownM = new THREE.MeshStandardMaterial({ color: new THREE.Color('#244d1f'), roughness: 0.85, flatShading: true });
-  const orangeG = new THREE.SphereGeometry(0.07, 6, 5), orangeM = new THREE.MeshStandardMaterial({ color: new THREE.Color('#f08a12'), roughness: 0.5 });
-  const ti = new THREE.InstancedMesh(trunk, MAT.trunk, trees.length), ci = new THREE.InstancedMesh(crown, crownM, trees.length), oi = new THREE.InstancedMesh(orangeG, orangeM, trees.length * 12), o = new THREE.Object3D();
-  let k = 0;
-  trees.forEach(([x, z], i) => {
-    const y = terrainH(x, z);
-    o.position.set(x, y, z); o.rotation.set(0, R() * 6, 0); o.scale.set(1, 1, 1); o.updateMatrix(); ti.setMatrixAt(i, o.matrix); ci.setMatrixAt(i, o.matrix);
-    for (let j = 0; j < 12; j++) { const a = R() * 6.28, e = RR(-0.6, 0.9); o.position.set(x + Math.cos(a) * Math.cos(e) * 1.1, y + 2.9 + Math.sin(e) * 0.95, z + Math.sin(a) * Math.cos(e) * 1.1); o.rotation.set(0, 0, 0); o.updateMatrix(); oi.setMatrixAt(k++, o.matrix); }
-    addCircCol(x, z, 0.2, 2.5, 'laranxeira');
-    const pit = boxGeo(1.2, 0.06, 1.2); xform(pit, x, y + 0.06, z); B.gravel.add(pit);
-  });
-  ti.castShadow = ci.castShadow = true; scene.add(ti, ci, oi);
-  for (let i = 0; i < trees.length - 1; i += 2) {
-    const s = (trees[i][2] + trees[i + 1][2]) / 2; if (trees[i + 1][2] - trees[i][2] > 9) continue;
-    const p = P.at(s), x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
-    if (G.seats.some(q => Math.hypot(q.x - x, q.z - z) < 1.8)) continue;
-    graniteBench(scene, x, z, Math.atan2(p.ux, p.uz) + Math.PI / 2);
-  }
+  const side = -1;
+  centroCardeal(B, scene); centroFarois(B, scene); centroEspana(B, scene); centroOutrasRuas(B, scene);   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
   const binM = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.55, metalness: 0.4 });
   for (const s of [5, 6.2, 7.4]) { const p = P.at(s), x = p.x - p.uz * side * 3.1, z = p.z + p.ux * side * 3.1, b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 1.1, 12), binM); b.position.set(x, terrainH(x, z) + 0.55, z); b.castShadow = true; scene.add(b); addCircCol(x, z, 0.32, 1.1, 'colector'); }
   // pancarta de lado a lado da rúa

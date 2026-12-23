@@ -484,7 +484,7 @@ function pinceisPedra(P, x) {
     if (o.persiana) { const y = b + h * (1 - o.persiana); P.rect(a, y, w, h * o.persiana, '#d9d5ca'); for (let k = y; k < b + h; k += 0.07) P.rect(a, k, w, 0.018, 'rgba(0,0,0,.2)'); }
     P.rect(a, b + h - 0.12, w, 0.12, sombra + '.35)'); };
 }
-const fachadaExtra = F => F.mostras ? 0.6 : 0;
+const fachadaExtra = F => F.mostras || F.centro ? 0.6 : 0;
 
 /* ---------- pezas en relevo ----------
    F.relevo(V) engade volume diante da parede, en metros: u ao longo da fachada,
@@ -502,6 +502,8 @@ function fachadaRelevo(F, L, H, E) {
     fronton(cx, y, w, h, d) { const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [0, h]].map(q => new THREE.Vector2(cx + q[0], y + q[1]))), g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); return poñer(g, (px, py) => [px, py]); },
     balaustrada(i, a, b, y, h, d) { const n = Math.max(1, Math.round((b - a) / 0.24)), r = [[0.05, 0], [0.05, 0.1], [0.03, 0.16], [0.07, 0.38], [0.03, 0.74], [0.05, 0.86], [0.05, 1]].map(q => new THREE.Vector2(q[0], q[1] * h));
       for (let k = 0; k < n; k++) { const g = new THREE.LatheGeometry(r, 6); g.translate(a + (k + 0.5) * (b - a) / n, y, d); poñer(g, mostra(i)); } },
+    // toldo inclinado: cae h metros en d de voo
+    toldo(i, u, y, w, d, h) { const g = new THREE.BoxGeometry(w, 0.05, d); g.translate(u + w / 2, y, d / 2); const p = g.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) + h * (1 - p.getZ(k) / d) - 0.02); g.computeVertexNormals(); poñer(g, mostra(i)); V.peza(i, u, y - 0.2, w, 0.2, d, d - 0.03); },
     // varanda de ferro, fronte e costados; con=true engade aneis de forxa
     varanda(i, a, b, y, h, d, con, d0 = 0) { V.peza(i, a, y + h - 0.05, b - a, 0.05, d, d - 0.05); V.peza(i, a, y + 0.06, b - a, 0.03, d, d - 0.03);
       const n = Math.round((b - a) / 0.14); for (let k = 0; k <= n; k++) V.peza(i, a + (b - a - 0.02) * k / n, y, 0.02, h, d, d - 0.02);

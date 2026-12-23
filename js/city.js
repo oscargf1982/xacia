@@ -416,6 +416,7 @@ function buildOSMBuildings(B, F) {
     const edges = taken || new Map(); let acc = 0; ord.forEach((i, k) => { edges.set(i, { F, Lt, u0: acc / Lt, u1: (acc + lens[k]) / Lt }); acc += lens[k]; });
     SPEC.set(b, edges); G.fachadasOK = (G.fachadasOK || 0) + 1; for (const i of ord) SPEC_SEGS.push({ b, a: P[i], c: P[(i + 1) % P.length] }); (G.specDbg = G.specDbg || {})[F.id] = { b, list };
   }
+  if (typeof centroPon === 'function') centroPon(SPEC, SPEC_SEGS, poiOf);   // casco antigo (centro.js)
   const tenis = AREAS.filter(a => a.t === 'pitch' && a.sp === 'tennis').map(a => a.p);
   const onTennis = (P, cx, cz) => tenis.some(q => { const [a, b] = polyCentroid(q); return inPoly(cx, cz, q) || inPoly(a, b, P); });
   for (const b of OSM.bldgs) {
@@ -437,7 +438,7 @@ function buildOSMBuildings(B, F) {
     let y0 = 1e9; for (const [x, z] of P) y0 = Math.min(y0, terrainH(x, z)); y0 = Math.max(0, y0);
     // fachada propia: F.H fixa a altura, F.ref o punto de apoio común das casas pegadas, F.muro a cor das outras paredes
     const spF = SPEC.has(b) ? [...SPEC.get(b).values()][0].F : null, [rx, rz] = spF && spF.ref || [cx, cz];
-    if (spF && spF.H) H = spF.H; if (spF && spF.ref) y0 = Math.max(0, terrainH(rx, rz));
+    if (spF && spF.H) H = spF.H; if (spF && spF.ref) y0 = Math.max(0, terrainH(rx, rz)) + (spF.alza || 0);
     // aspecto segundo o uso
     const use = b.use || (b.b === 'industrial' ? 3 : 0);
     const nave = use === 3 || (use === 0 && b.b === 'industrial'), alpendre = use === 2;
@@ -466,6 +467,7 @@ function buildOSMBuildings(B, F) {
     const geo = { wall: { pos: [], uv: [], idx: [] }, shop: { pos: [], uv: [], idx: [] }, bar: { pos: [], uv: [], idx: [] }, baixo: { pos: [], uv: [], idx: [] }, door: { pos: [], uv: [], idx: [] }, plate: { pos: [], uv: [], idx: [] }, muro: { pos: [], uv: [], idx: [] } };
     const spB = SPEC.get(b), specG = new Map();
     const quad = (g, a, c, yA, yB, u0, u1, vA, vB) => { const v = g.pos.length / 3; g.pos.push(a[0], yA, a[1], c[0], yA, c[1], c[0], yB, c[1], a[0], yB, a[1]); g.uv.push(u0, vA, u1, vA, u1, vB, u0, vB); g.idx.push(v, v + 1, v + 2, v, v + 2, v + 3); };
+    const toGeo = g => { const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); w.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); w.setIndex(g.idx); w.computeVertexNormals(); return typeof relRigid === 'function' ? relRigid(w, rx, rz) : w; };
     let acc = 0, shopEdge = null, bestL = 0, signEdge = null;
     // vivendas: planta baixa de granito con portal na fachada que dá á rúa (ou na máis longa)
     const resid = !nave && !alpendre && !b.look && b.b !== 'church' && b.b !== 'chapel' && use !== 6;
@@ -491,11 +493,12 @@ function buildOSMBuildings(B, F) {
       const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
       const ox = -dz / L, oz = dx / L, mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2;
       if (!spB && SPEC_SEGS.length && underSpec(b, a, c)) { acc += L; continue; }
-      if (spB && spB.has(i)) { const sp = spB.get(i); let sg = specG.get(sp.F); if (!sg) specG.set(sp.F, sg = { pos: [], uv: [], idx: [], Lt: sp.Lt }); quad(sg, [a[0] + ox * 0.06, a[1] + oz * 0.06], [c[0] + ox * 0.06, c[1] + oz * 0.06], yb, y0 + H, sp.u0, sp.u1, (yb - y0) / (H + fachadaExtra(sp.F)), H / (H + fachadaExtra(sp.F)));
+      if (spB && spB.has(i)) { const sp = spB.get(i); let sg = specG.get(sp.F); if (!sg) specG.set(sp.F, sg = { pos: [], uv: [], idx: [], Lt: sp.Lt }); if (sp.F.centro) quad(sg, [a[0] + ox * 0.06, a[1] + oz * 0.06], [c[0] + ox * 0.06, c[1] + oz * 0.06], yb, y0, sp.u0, sp.u1, 0.001, 0.001); quad(sg, [a[0] + ox * 0.06, a[1] + oz * 0.06], [c[0] + ox * 0.06, c[1] + oz * 0.06], sp.F.centro ? y0 : yb, y0 + H, sp.u0, sp.u1, sp.F.centro ? 0 : (yb - y0) / (H + fachadaExtra(sp.F)), H / (H + fachadaExtra(sp.F)));
         (G.fachadaEdge = G.fachadaEdge || {})[sp.F.id] = { ax: a[0], az: a[1], ux: dx / L, uz: dz / L, ox, oz, L, mx, mz, door: L * 0.875, H, y0 };
-        if (sp.F.relevo && sp.u0 === 0) sg.vol = fachadaRelevo(sp.F, sp.Lt, H, { ax: a[0], az: a[1], ux: dx / L, uz: dz / L, ox, oz, y0 });
+        if (sp.F.relevo && sp.u0 === 0) sg.vol = fachadaRelevo(sp.F, sp.Lt, H, sg.E = { ax: a[0], az: a[1], ux: dx / L, uz: dz / L, ox, oz, y0 });
         acc += L; continue; }
       if (spF && spF.muro) { quad(geo.muro, a, c, yb, y0 + H, 0, L, yb - y0, H); acc += L; continue; }
+      if (spF && spF.centro && b.medianeiras.has(i)) { const w = { pos: [], uv: [], idx: [] }; quad(w, a, c, yb, y0 + H, 0, L, 0, 1); G.scene && B.vcol.add(colorize(toGeo(w), spF.medianeira)); acc += L; continue; }
       let street = null; if (shopMode && L >= 2.5) { const pr = poi ? 6 : 3, px = mx + ox * pr, pz = mz + oz * pr; street = inStreet(px, pz, 1) || inRoad(px, pz, 1, true); if (street && !poi && use === 1 && !SHOP_STREETS.has(street.name)) street = null; }
       const fu0 = acc / FAC_TILE[0], fu1 = (acc + L) / FAC_TILE[0];
       if (street && H > 4.5) {
@@ -517,14 +520,14 @@ function buildOSMBuildings(B, F) {
       } else quad(geo.wall, a, c, yb, y0 + H, fu0, fu1, (yb - y0) / FAC_TILE[1], H / FAC_TILE[1]);
       acc += L;
     }
-    const toGeo = g => { const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); w.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); w.setIndex(g.idx); w.computeVertexNormals(); return typeof relRigid === 'function' ? relRigid(w, rx, rz) : w; };
     if (geo.wall.idx.length) wallBatch.add(toGeo(geo.wall));
     if (geo.shop.idx.length) { shopBatch(shopMode, shopOld).add(toGeo(geo.shop)); if (shopMode === 'bar') G.useStats.bar++; else G.useStats.shop++; (G.useStats.cat = G.useStats.cat || {})[shopMode] = (G.useStats.cat[shopMode] || 0) + 1; }
     if (geo.baixo.idx.length) BB.add(toGeo(geo.baixo));
     if (geo.door.idx.length) BD.add(toGeo(geo.door));
     if (geo.plate.idx.length) BP.add(toGeo(geo.plate));
     if (geo.muro.idx.length) { const m = new THREE.Mesh(toGeo(geo.muro), std({ color: new THREE.Color(spF.muro).convertSRGBToLinear(), roughness: 0.9 })); m.castShadow = m.receiveShadow = true; G.scene.add(m); }
-    for (const [F, sg] of specG) { let map; if (F.mapa) map = F.mapa; else if (F.img) { map = new THREE.TextureLoader().load(F.img); map.magFilter = THREE.NearestFilter; map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping; } else map = fachadaTex(F, sg.Lt, H); if (F.tramos) F.mapa = map; let ge = toGeo(sg); if (sg.vol) { ge = mergeGeos([ge, typeof relRigid === 'function' ? relRigid(sg.vol, rx, rz) : sg.vol]); ge.userData.noTess = true; } const m = new THREE.Mesh(ge, std({ map, roughness: 0.8 })); m.castShadow = m.receiveShadow = true; G.scene.add(m); }
+    for (const [F, sg] of specG) { if (F.centro) { const g = toGeo(sg), v = sg.vol && (typeof relRigid === 'function' ? relRigid(sg.vol, rx, rz) : sg.vol), t = v ? mergeGeos([g, v]) : g; t.userData.noTess = true; centroMalla(F, sg, H, y0, t, rx, rz); continue; }
+      let map; if (F.mapa) map = F.mapa; else if (F.img) { map = new THREE.TextureLoader().load(F.img); map.magFilter = THREE.NearestFilter; map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping; } else map = fachadaTex(F, sg.Lt, H); if (F.tramos) F.mapa = map; let ge = toGeo(sg); if (sg.vol) { ge = mergeGeos([ge, typeof relRigid === 'function' ? relRigid(sg.vol, rx, rz) : sg.vol]); ge.userData.noTess = true; } const m = new THREE.Mesh(ge, std({ map, roughness: 0.8 })); m.castShadow = m.receiveShadow = true; G.scene.add(m); }
     // rótulo co nome do comercio (inventado, comercios.js)
     if (poi && signEdge) { const { a, c, ox, oz, L } = signEdge; const sx = (a[0] + c[0]) / 2 + ox * 0.08, sz = (a[1] + c[1]) / 2 + oz * 0.08; signs.push({ x: sx, z: sz, y: y0 + 3.35 + (typeof relW === 'function' ? relW(cx, cz) - relW(sx, sz) : 0), yaw: Math.atan2(ox, oz), w: Math.min(L - 0.4, 4.2), text: (poi.n || POI_LABEL[poi.t]).toUpperCase().slice(0, 26), bar: POI_BAR.has(poi.t), t: poi.t }); G.useStats.poi++; }
     // tellado
@@ -538,12 +541,13 @@ function buildOSMBuildings(B, F) {
     (nave || b.b === 'industrial' || b.b === 'retail' || use === 4 || style === 5 || spF && spF.terraza ? B.flat : B.tile).add(rg);
     }
     const r = minRect(P);
-    if (b.cat && polyArea(P) < r.w * r.d * 0.82) { // planta en L/U: colisión parede a parede para non invadir a rúa
+    if (b.cat && polyArea(P) < r.w * r.d * 0.82 || spF && spF.centro && polyArea(P) < r.w * r.d * 0.95) { // planta en L/U: colisión parede a parede para non invadir a rúa
       for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.3) continue; addOBB((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, L / 2, 0.25, -Math.atan2(c[1] - a[1], c[0] - a[0]), H + 4, 'edif', y0 - 2); }
     } else addOBB(r.cx, r.cz, r.w / 2, r.d / 2, -r.ang, H + 2, b.b === 'church' ? 'igrexa' : 'edif', y0 - 2);
     G.buildingsList.push({ cx, cz, poly: P, H, y0, name: b.n, use, shop: shopMode, roof: b.roof, rise: b.rise });
     if (b.n) G.namedZones.push({ n: b.n, p: P });
   }
+  if (typeof centroFin === 'function') centroFin(G.scene);
   BN.build(G.scene); BA.build(G.scene); BB.build(G.scene); BD.build(G.scene); BP.build(G.scene); for (const b of SBT.values()) b.build(G.scene);
   // rótulos (unha soa textura atlas para todos)
   if (signs.length) {
