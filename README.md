@@ -56,7 +56,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Muralla y puertas**: `js/muralla.js`: `murLenzo` levanta cada tramo a partir de su eje (altura, ruina, almenas, hiedra), `murAlcazaba` y `murPortaNova` son las dos puertas y `MURALLA.chans` allana el paso bajo los arcos. El trazado entre los tramos fotografiados es aproximado.
 - **Casa de los Gaibor**: `js/gaibor.js`: fachada, balcón corrido y la casa baja de al lado.
 - **Praza do Campo de San Antonio**: `js/campo.js`: cruceiro, plátanos podados, quiosco, casas con soportales y mobiliario.
-- **Casa do Concello**: `js/concello.js`: planta en U del Catastro, fachadas dibujadas a medida, patio, escalera y rampa a la plaza.
+- **Casa do Concello**: `js/concello.js`: planta en U del Catastro, fachadas dibujadas a medida, patio, escalera y rampa a la plaza, explanada trasera con coches fijos en batería (`concAparcadoiro`) y seto con muro al oeste.
 - **Museo do Ferrocarril y rotonda**: `js/museo.js`: naves (`museoNaves`, `museoFachada`), explanada, jardín con el tren pequeño (`museoTrenNeno`), puerta y valla (`museoPorta`), rotonda (`museoRotonda`) y vagones (`museoCoche`, `museoVapor`). Las medidas están en `MUSEO`; `MUSEO.relevo` aplana el terreno.
 - **Zona norte del mapa** (Rúa Padre Feijóo, vías y casas hasta la rotonda): `js/norte.js`. Lleva sus datos aparte y los suma a los del mapa; `poly` es el límite. Usa su propio azar (`azar` en `js/core.js`), así que el resto de Monforte no cambia.
 - **IES Daviña Rey y Doutor Casares**: `js/davina.js`: tres fachadas en `FACHADAS`, entrada, casas de `CENTRO.casas` y pavimento de la calle.
