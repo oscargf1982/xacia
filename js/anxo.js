@@ -9,7 +9,7 @@
    e engádeselle o que falta (ollos, lentes redondas, andel de libros...). O ficheiro non se toca.
    Eixos do modelo: X adiante, Y esquerda, Z arriba. Todo o de aquí dentro vai neses eixos; ANX_BASE pásao aos do xogo.
    ========================================================== */
-const ANXO = { ok: false, loading: false, g: null, falou: false, modo: 'monta', xesto: 'idle', v: 0, dist: 0, fala: 0, mira: 0, miraY: 0, volante: 0, cine: false, pisco: 2, peso: {}, sitios: null };
+const ANXO = { ok: false, loading: false, volta: 0, g: null, falou: false, modo: 'monta', xesto: 'idle', v: 0, dist: 0, fala: 0, mira: 0, miraY: 0, volante: 0, cine: false, pisco: 2, peso: {}, sitios: null };
 const ANXO_NOME = 'Anxo O dos Contos', ANX_K = 0.8;             // o modelo mide 2,33 co sombreiro: queda en 1,86 m
 const ANX_BASE = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)).scale(new THREE.Vector3(ANX_K, ANX_K, ANX_K));
 const ANX_EIXO = 0.35, ANX_SELA = [0.62, 0, 0.06], ANX_REM = -0.3;   // eixe traseiro · onde vai sentado · canto se recúa o remolque
@@ -65,8 +65,9 @@ const anxTapa = (w, h, i) => anxLamina(w, h, i % 4 * 256, (i >> 2) * 256, i % 4 
 
 /* ---------- montaxe ---------- */
 function anxoLoad() {
-  if (ANXO.loading || typeof THREE.GLTFLoader !== 'function') return; ANXO.loading = true;
-  new THREE.GLTFLoader().load('models/anxo.glb?v=1', gl => anxoMonta(gl).catch(e => console.warn('anxo 3D', e)), undefined, e => console.warn('anxo 3D', e));
+  if (ANXO.ok || ANXO.loading || performance.now() < ANXO.volta) return; ANXO.loading = true;
+  // se non chega, a historia segue sen el e vólvese probar ao cabo dun anaco
+  modeloTrae('models/anxo.glb?v=1').then(anxoMonta).catch(e => { console.warn('anxo 3D', e); ANXO.volta = performance.now() + 20000; }).then(() => { ANXO.loading = false; });
 }
 async function anxoMonta(gl) {
   const sc = gl.scene, N = {}; sc.traverse(o => { N[o.name] = o; }); sc.updateMatrixWorld(true);
