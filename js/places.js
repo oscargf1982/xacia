@@ -459,7 +459,7 @@ function buildTrees(scene, Q) {
   });
   ti.castShadow = ci.castShadow = true; ti.receiveShadow = ci.receiveShadow = true;
   scene.add(ti, ci);
-  const pines = G.hillPines.filter(([x, , z]) => !treeBlocked(x, z, 1)); G.nTreesOff += G.hillPines.length - pines.length; G.hillPines = pines;
+  const pines = G.hillPines.filter(([x, , z]) => !(G.semArbores || []).some(q => inPoly(x, z, q)) && !treeBlocked(x, z, 1)); G.nTreesOff += G.hillPines.length - pines.length; G.hillPines = pines;
   const pc = mergeGeos([xform(new THREE.ConeGeometry(2.2, 5, 8), 0, 6.5, 0), xform(new THREE.ConeGeometry(1.6, 4, 8), 0, 9, 0), xform(new THREE.ConeGeometry(2.6, 4, 8), 0, 4.5, 0)]);
   const pt = new THREE.CylinderGeometry(0.15, 0.28, 6, 6); pt.translate(0, 3, 0);
   const pti = new THREE.InstancedMesh(pt, MAT.trunk, pines.length), pci = new THREE.InstancedMesh(pc, MAT.pine, pines.length);

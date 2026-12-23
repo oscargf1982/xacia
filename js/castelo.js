@@ -33,14 +33,16 @@ function castelo(B, scene, Q) {
   const vila = _rng, T = HILL.top, C = LM.castle; _rng = mulberry32(1104);
   LM.mosteiro = frameAt(0, 0, ...C.pt(-90.6, -151), C.rot - 1.2222); const M = LM.mosteiro;
   const chan = off => ({ polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off });
+  const adoquin = new Batch(std({ ...texLaxas(11, [10, 0, -18], 0.12), color: 0xb9ae9c, roughness: 0.95, ...chan(-2) }), { cast: false });
   const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false });
   const seca = new Batch(std({ map: TEX.grass, color: new THREE.Color(2.1, 1.15, 0.75), roughness: 1, ...chan(-2) }), { cast: false });
-  const cal = new Batch(std({ color: 0xcbb698, roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal });
+  const cal = new Batch(std({ color: 0xcbb698, roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin });
   casteloChan(B2, T, C, M);
   rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T));
   rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); });
+  casteloPazo(B2, scene, C);
   casteloMuralla(B2, scene, T, C); inFrame(B2, scene, M.ox, M.oz, M.rot, (LB, g) => casteloXardin(LB, g, T));
-  for (const b of [ouro, laxa, seca, cal]) b.build(scene);
+  for (const b of [ouro, laxa, seca, cal, adoquin]) b.build(scene);
   { const [x, z] = C.pt(...CASTELO.torre); G.torre = { x, z, top: T + CASTELO.th }; }
   casteloMonte(B, T, C, M);
   _rng = vila; for (let i = CASTELO.azar(Q); i > 0; i--) R();
@@ -162,6 +164,8 @@ function casteloChan(B, T, C, M) {
   plano(M, ADRO, 'laxa', 0.13, 5);
   cinta([[-124.4, -129.7], [-117.6, -127.7], [-110.5, -129.1], [-105.5, -123], [-100.2, -116.9], [-84, -108.5], [-71.1, -102.5], [-64.5, -99.9], [-57.4, -98.7]], 2.7, 'laxa', 0.14);
   cinta([[-110.5, -129.1], [-112, -136.9], [-110.2, -142.5], [-106.1, -147.2], [-95.3, -152.2]], 2.5, 'laxa', 0.15); cinta([[-95.3, -152.2], [-91.5, -158], [-89.8, -164.2], [-90, -181]], 1.5, 'laxa', 0.14);
+  chanCosta(C, PRAZA_PAZO, B.adoquin, 0.16, 3.2); (G.semArbores = G.semArbores || []).push(PRAZA_PAZO.map(q => C.pt(...q)));
+  for (const L of [[[-46.5, -66.5], [-66.5, -90]], [[-40.5, -72], [-57, -91.5]], [[-59.4, -79.1], [-42, -93.8]], [[-52, -70.6], [-36.5, -83.7]]]) { const [a, b] = L, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l * 0.45, (b[0] - a[0]) / l * 0.45]; chanCosta(C, [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]], B.laxa, 0.19, 5); }
   plano(C, [[-115.8, -137.5], [-121, -134], [-131, -143], [-131.5, -158], [-126, -169], [-117, -176], [-104, -178], [-106, -153], [-109.5, -150], [-113.6, -144]], 'seca', 0.08, 9);
 }
 
@@ -225,4 +229,66 @@ function casteloMonte(B, T, C, M) {
   let ga = 0, gd = 1e9; for (const r of ROADS) if (r.type === 'car' && r.name === 'Barrio de San Vicente') for (let s = 0; s <= r.len; s += 2) { const p = roadPoint(r, s), d = Math.hypot(p.x - cx, p.z - cz); if (d < gd) { gd = d; ga = Math.atan2(p.x - cx, p.z - cz); } }
   const [x, z] = M.pt(45, 6.5); G.castleGate = { x, z, yaw: M.yaw(-Math.PI / 2) }; G.castleOut = { x: cx + Math.sin(ga) * (HILL.r0 + 8.5), z: cz + Math.cos(ga) * (HILL.r0 + 8.5) };
   const [ax, az] = M.pt(47, 8.2); bench(B, ax, T, az, M.yaw(Math.PI));
+}
+
+/* chan que segue a costa do outeiro: pártese en triángulos pequenos e cada vértice baixa ao terreo */
+function chanCosta(F, P, batch, y, uvm, lado = 3) {
+  const g0 = new THREE.ShapeGeometry(new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)))), a = g0.attributes.position, ix = g0.index.array;
+  let T = []; for (let i = 0; i < ix.length; i += 3) T.push([0, 1, 2].map(k => [a.getX(ix[i + k]), -a.getY(ix[i + k])]));
+  const med = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], largo = () => T.reduce((m, [p, q, r]) => Math.max(m, Math.hypot(p[0] - q[0], p[1] - q[1]), Math.hypot(q[0] - r[0], q[1] - r[1]), Math.hypot(r[0] - p[0], r[1] - p[1])), 0);
+  while (largo() > lado) T = T.flatMap(([p, q, r]) => { const m = med(p, q), n = med(q, r), o = med(r, p); return [[p, m, o], [m, q, n], [o, n, r], [m, n, o]]; });
+  const pos = [], uv = []; for (const t of T) for (const q of t) { const [x, z] = F.pt(...q); pos.push(x, terrainH(x, z) + y, z); uv.push(x / uvm, z / uvm); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); batch.add(g);
+}
+const PRAZA_PAZO = [[-74.5, -96.6], [-76.1, -98.7], [-87.1, -105.2], [-84.7, -107.4], [-72.3, -103.5], [-64.5, -101], [-58.2, -98.5], [-48.8, -98.4], [-36, -92.6], [-34, -89], [-32.4, -82.3], [-32.4, -75.5], [-34.1, -70.6], [-37.7, -64.5], [-42.4, -59.9], [-52.9, -71.8]];
+/* ---------- Pazo dos Condes: corpo alto con catro balcóns, corpo baixo coa portada en arco e o escudo ---------- */
+function casteloPazo(B, scene, C) {
+  const P0 = LM.pazo = frameAt(0, 0, ...C.pt(-53.1, -71.7), C.rot + 2.277), T = terrainH(...P0.pt(26, 0)), W1 = 20, W2 = 12.2, D1 = 26, D2 = 8.5, H1 = 10.4, H2 = 7.6;
+  const pedras = texLaxas(13, [44, 16, -28], 0), escuras = texLaxas(12, [8, -14, -44], 0.07);
+  const cachote = t => std({ ...t, roughness: 0.95 }), claro = cachote(pedras), escuro = new Batch(cachote(escuras)), base = new Batch(claro), F = P0;
+  const fondo = (x, P, w, h, t, k) => { const q = x.createPattern(t.map.image, 'repeat'), e = P.S(3.4) / 512; q.setTransform(new DOMMatrix([e * 1.35, 0, 0, e, 0, 0])); x.fillStyle = q; x.fillRect(0, 0, P.W, P.H); blotches(x, P.W, P.H, 40, 10, 70, k, 0.04, 0.14); };
+  const marco = (x, P, c, b, w, h, g = 0.3) => { ashlar(x, P, c - w / 2 - g, b - g, w + 2 * g, h + 2 * g, [158, 138, 106], 0.45); x.strokeStyle = 'rgba(50,36,18,.5)'; x.lineWidth = P.S(0.05); x.strokeRect(P.X(c - w / 2 - g), P.Y(b + h + g), P.S(w + 2 * g), P.S(h + 2 * g)); };
+  const van = (x, ex, P, c, b, w, h, reixa, luz) => { marco(x, P, c, b, w, h); x.fillStyle = '#23292c'; x.fillRect(P.X(c - w / 2), P.Y(b + h), P.S(w), P.S(h)); if (luz) { ex.fillStyle = `rgba(255,214,150,${luz})`; ex.fillRect(P.X(c - w / 2), P.Y(b + h), P.S(w), P.S(h)); }
+    for (const q of [x, ex]) { q.fillStyle = q === x ? '#d9d6cb' : '#000'; const t = P.S(0.07); for (const k of [0, 0.5, 1]) q.fillRect(P.X(c - w / 2 + w * k) - t / 2, P.Y(b + h), t, P.S(h)); for (let y = 0; y <= h + 0.01; y += h / Math.round(h / 0.55)) q.fillRect(P.X(c - w / 2), P.Y(b + y) - t / 2, P.S(w), t); if (reixa) { q.fillStyle = '#15171a'; for (let u = 0.12; u < w; u += 0.16) q.fillRect(P.X(c - w / 2 + u), P.Y(b + h), P.S(0.03), P.S(h)); } } };
+  const esquinas = (x, P, w, h, a = 1) => { for (let y = 0, i = 0; y < h; y += 0.5, i++) { const q = i % 2 ? 0.55 : 0.95; if (a & 1) ashlar(x, P, 0, y, q, 0.5, [160, 142, 112], 0.5); if (a & 2) ashlar(x, P, w - q, y, q, 0.5, [160, 142, 112], 0.5); } };
+  const vans = [4.3, 8.4, 11.9, 15.6];
+  const alto = elevMat(elevTex(W1, H1, 26, (x, P, ex) => { fondo(x, P, W1, H1, pedras, '#a07a48'); esquinas(x, P, W1, H1, 3); for (const c of vans) { van(x, ex, P, c, 1.7, 1.25, 1.6, true, R() < 0.4 ? 0.8 : 0); van(x, ex, P, c, 4.75, 1.2, 2.5, false, R() < 0.5 ? 0.85 : 0); } x.fillStyle = 'rgba(74,58,34,.35)'; x.fillRect(0, 0, P.W, P.S(0.2)); }, { emissive: true, normal: 1.6 }), 0.9);
+  const baixo = elevMat(elevTex(W2, H2, 28, (x, P, ex) => { fondo(x, P, W2, H2, escuras, '#4c3a24'); esquinas(x, P, W2, H2, 2); van(x, ex, P, 1.7, 5.05, 0.5, 1.15, false, 0.7); van(x, ex, P, 4.6, 5.05, 0.5, 1.15, false, 0); marco(x, P, 8.4, 5, 1.45, 1.2); for (const s of [-1, 1]) van(x, ex, P, 8.4 + s * 0.48, 5.05, 0.48, 1.15, false, s > 0 ? 0.8 : 0);
+    // portada de sillares claros, arco e escudo
+    x.fillStyle = '#b3a78f'; x.beginPath(); x.moveTo(P.X(2.4), P.Y(0)); x.lineTo(P.X(2.4), P.Y(3.9)); x.lineTo(P.X(7), P.Y(3.9)); x.lineTo(P.X(7), P.Y(0)); x.fill(); x.strokeStyle = 'rgba(60,46,26,.45)'; x.lineWidth = P.S(0.04); for (let k = 0; k <= 8; k++) { const a = Math.PI * k / 8; x.beginPath(); x.moveTo(P.X(4.7 + Math.cos(a) * 1.05), P.Y(1.75 + Math.sin(a) * 1.05)); x.lineTo(P.X(4.7 + Math.cos(a) * 2.2), P.Y(1.75 + Math.sin(a) * 2.1)); x.stroke(); }
+    x.fillStyle = '#3d2015'; archPath(x, P, 4.7, 0, 2.1, 2.8); x.fill(); x.fillStyle = '#17110d'; x.fillRect(P.X(4.75), P.Y(2.4), P.S(0.95), P.S(2.4)); shield(x, P, 4.45, 3.4, 0.8, '#8f836c'); shield(x, P, 5.15, 3.4, 0.6, '#988c74'); }, { emissive: true, normal: 1.6 }), 0.9);
+  const lado = elevMat(elevTex(D2, H2, 26, (x, P, ex) => { fondo(x, P, D2, H2, pedras, '#54401f'); esquinas(x, P, D2, H2, 3); van(x, ex, P, 2.9, 5, 0.7, 1.4, false, 0); van(x, ex, P, 6.4, 5, 0.6, 1.4, false, 0.6); }, { emissive: true, normal: 1.6 }), 0.9);
+  // lados e costas do corpo alto: máis sobrios, con poucas fiestras
+  const costas = (w, cs) => elevMat(elevTex(w, H1, 20, (x, P, ex) => { fondo(x, P, w, H1, pedras, '#a07a48'); esquinas(x, P, w, H1, 3); for (const c of cs) { van(x, ex, P, c, 5.2, 1.1, 1.7, false, R() < 0.4 ? 0.8 : 0); if (R() < 0.6) van(x, ex, P, c, 1.8, 0.9, 1.1, true, 0); } }, { emissive: true, normal: 1.6 }), 0.9);
+  const tras = costas(W1, [3.5, 8, 12.5, 16.8]), flanco = costas(D1, [11, 15.5, 20, 23.6]);
+  rixido(Object.assign({}, B, { escuro, base }), scene, F, 24, -4, (LB, g) => {
+    const pon = (bat, sx, sy, sz, x, y, z, ry = 0, rz = 0) => { const q = boxGeo(sx, sy, sz, [3, 3]); xform(q, x, T + y, z, ry, 0, rz); LB[bat].add(q); };
+    elevBox(g, W1, H1, D1, { pz: alto, nz: tras, nx: flanco, px: flanco }, W1 / 2, T, -D1 / 2, 0, claro); elevBox(g, W2, H2, D2, { pz: baixo, px: lado }, W1 + W2 / 2, T, -D2 / 2, 0, claro);
+    pon('base', W1 - 0.04, 12, D1 - 0.04, W1 / 2, -5.98, -D1 / 2); pon('escuro', W2 - 0.04, 8, D2 - 0.04, W1 + W2 / 2, -3.98, -D2 / 2);
+    { const r = hipRoof(W1, D1, 2.6, 4, 0.55); xform(r, W1 / 2, T + H1, -D1 / 2); LB.tile.add(r); const q = hipRoof(W2 + 0.6, D2, 1.7, 4, 0.5); xform(q, W1 + W2 / 2 - 0.3, T + H2, -D2 / 2); LB.tile.add(q); }
+    pon('ouro', W1 + 0.5, 0.2, 0.5, W1 / 2, H1 - 0.1, 0.15); pon('ouro', W2 + 0.3, 0.16, 0.4, W1 + W2 / 2, H2 - 0.08, 0.12); pon('ouro', W2 + 0.3, 0.2, 0.42, W1 + W2 / 2 + 0.1, 4.25, 0.12);
+    pon('tile', W1 + 1, 0.14, 0.5, W1 / 2, H1 + 0.06, 0.36); pon('tile', W2 + 0.9, 0.13, 0.45, W1 + W2 / 2 + 0.1, H2 + 0.05, 0.32);
+    // farol con hedra entre os balcóns do medio
+    for (let k = 0; k < 13; k++) { const q = new THREE.IcosahedronGeometry(RR(0.2, 0.42), 0); q.scale(1, 1, 0.5); xform(q, 10.15 + RR(-0.35, 0.35), T + RR(5.6, 7.9), 0.08, RR(-0.4, 0.4)); LB.vcol.add(colorize(q, pick(['#3f6a26', '#527f30', '#2f5420']))); }
+    { const q = boxGeo(0.05, 0.05, 0.7), l = boxGeo(0.3, 0.45, 0.3), t = new THREE.ConeGeometry(0.28, 0.22, 4); xform(q, 10.15, T + 8.2, 0.35); xform(l, 10.15, T + 7.9, 0.7); xform(t, 10.15, T + 8.25, 0.7, Math.PI / 4); LB.metalDark.add(q); LB.metalDark.add(t); LB.vcol.add(colorize(l, '#e9dcb8')); }
+    // balcóns de forxa sobre repisa de pedra
+    for (const c of vans) { pon('ouro', 2, 0.16, 0.6, c, 4.6, 0.3); for (let k = 0; k <= 12; k++) { const b = boxGeo(0.03, 1, 0.03); xform(b, c - 0.95 + k * 1.9 / 12, T + 5.18, 0.56); LB.metalDark.add(b); } for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const b = boxGeo(0.03, 1, 0.03); xform(b, c + s * 0.95, T + 5.18, 0.1 + k * 0.17); LB.metalDark.add(b); } for (const y of [4.72, 5.68]) { const b = boxGeo(1.96, 0.05, 0.05); xform(b, c, T + y, 0.56); LB.metalDark.add(b); for (const s of [-1, 1]) { const q = boxGeo(0.04, 0.04, 0.56); xform(q, c + s * 0.95, T + y, 0.28); LB.metalDark.add(q); } } }
+    // anexo baixo á esquerda, coa cheminea vella
+    pon('escuro', 8.6, 12, 6, -4.3, -6.2, -3.2); { const r = hipRoof(8.8, 6, 1.5, 4, 0.3); xform(r, -4.3, T - 0.2, -3.2); LB.tile.add(r); } pon('escuro', 2.6, 3.4, 2.4, -6.4, 1.1, -2); pon('escuro', 1.9, 0.7, 1.8, -6.2, 3.1, -2); { const p = boxGeo(0.95, 2.1, 0.08); xform(p, -2, T - 1.75, -0.17); LB.vcol.add(colorize(p, '#c9c6bc')); }
+    // hedra na esquina e no muro
+    for (let k = 0; k < 46; k++) { const a = R(), s = RR(0.35, 0.8), q = new THREE.IcosahedronGeometry(s, 0); q.scale(1, 1, 0.55); const arriba = k < 24; xform(q, arriba ? W1 + W2 + RR(0, 0.5) : W1 + W2 + RR(-0.1, 0.35), T + (arriba ? 3.4 + a * 3.6 : 1.4 + a * 2.6), arriba ? -RR(0.3, 2.6) : -RR(2, D2 - 0.6), Math.PI / 2 + RR(-0.4, 0.4)); LB.vcol.add(colorize(q, pick(['#3f6a26', '#527f30', '#2f5420', '#5f8a38']))); }
+    addBoxCol(0, -D1, W1, 0, H1 + 4, 'mosteiro', T - 5); addBoxCol(W1, -D2, W1 + W2, 0, H2 + 4, 'mosteiro', T - 5); addBoxCol(-8.6, -6.2, 0, -0.2, 3.8, 'mosteiro', T - 5);
+  });
+  escuro.build(scene); base.build(scene);
+  // muro da dereita con reixa de lanzas; o adro de laxas chega ata a fachada
+  const mur = new Batch(cachote(escuras)); inFrame(Object.assign({}, B, { mur }), scene, F.ox, F.oz, F.rot, LB => { const chan = (x, z) => terrainH(...F.pt(x, z)), pon = (bat, sx, sy, sz, x, y, z, ry) => { const q = boxGeo(sx, sy, sz, [3, 3]); xform(q, x, y, z, ry); LB[bat].add(q); };
+    pon('mur', 3.2, 7, 0.7, 33.7, chan(33.7, 0) + 0.3, -0.45, 0); pon('ouro', 0.6, 5.4, 0.8, 35.3, chan(35.3, 0) + 0.2, -0.45, 0);
+    const a = [35.6, -0.5], b = [47.5, -4.4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = Math.atan2(a[1] - b[1], b[0] - a[0]), n = 4; for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = lerp(a[0], b[0], f), z = lerp(a[1], b[1], f), y = chan(x, z); pon('mur', L / n + 0.05, 4.4, 0.6, x, y - 0.8, z, ry); pon('ouro', L / n + 0.05, 0.14, 0.8, x, y + 1.45, z, ry); pon('metalDark', L / n, 0.05, 0.05, x, y + 2.65, z, ry); pon('metalDark', L / n, 0.05, 0.05, x, y + 1.65, z, ry);
+      for (let j = 0; j < 12; j++) { const o = (j + 0.5) / 12 - 0.5, px = x + Math.cos(ry) * o * L / n, pz = z - Math.sin(ry) * o * L / n; pon('metalDark', 0.035, 1.25, 0.035, px, y + 2.1, pz, ry); const p = new THREE.ConeGeometry(0.06, 0.2, 4); xform(p, px, y + 2.83, pz); LB.metalDark.add(p); } }
+    { const [x, z] = F.pt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); addOBB(x, z, L / 2, 0.35, F.rot + ry, 7.7, 'muralla', T - 5); const [u, v] = F.pt(33.8, -0.45); addOBB(u, v, 1.8, 0.4, F.rot, 8.8, 'muralla', T - 5); }
+    // varanda baixa de ferro ao pé do corpo alto
+    for (let k = 0; k < 64; k++) { const x = 0.4 + k * 0.3; pon('metalDark', 0.03, 0.85, 0.03, x, chan(x, 1.1) + 0.5, 1.1, 0); if (k % 8 === 4) pon('metalDark', 2.42, 0.05, 0.05, x - 0.15, chan(x, 1.1) + 0.93, 1.1, 0); }
+    // maceteiros con arbustos xunto á portada
+    for (const x of [22, 27.4]) { const y = chan(x, 1); pon('metalDark', 0.55, 0.9, 0.55, x, y + 0.45, 0.8, 0); const s = new THREE.SphereGeometry(0.42, 9, 7); xform(s, x, y + 1.2, 0.8); LB.vcol.add(colorize(s, '#3f6a2a')); addCircCol(x, 0.8, 0.4, 6, 'macetón', T - 5); } });
+  mur.build(scene);
 }

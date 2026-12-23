@@ -16,7 +16,7 @@
 (function () {
   if (typeof CATASTRO === 'undefined') return;
   const named = OSM.bldgs.filter(b => b.n);
-  { const p = named.find(b => b.n === 'Pazo dos Condes de Lemos'); if (p) Object.assign(p, { a: 'manor', lv: 2, ladeira: 1 }); }   // casa de pedra ao pé do mosteiro
+  { const p = named.find(b => b.n === 'Pazo dos Condes de Lemos'); if (p) Object.assign(p, { a: 'manor', lv: 2, modelo: 1 }); }   // constrúeo js/castelo.js
   // edificios singulares que o xogo modela á man: os anacos do Catastro que non pise o modelo constrúense coa súa estética
   const LOOKS = { 'Colexio Privado Ferroviario': 'colegio', 'Colexio da Nosa Señora da Antiga': 'pedra', 'Convento das Clarisas': 'pedra', 'Castelo de Monforte de Lemos': 'pedra', 'Igrexa de San Vicente do Pino': 'pedra', 'Torre da Homenaxe': 'pedra', 'Torre Pequena': 'pedra', 'Monforte de Lemos': 'estacion', 'Edificio Multiúsos de Monforte de Lemos': 'moderno' };
   const lookAt = (x, z) => { for (const b of named) if (LOOKS[b.n] && pip(x, z, b.p)) return LOOKS[b.n]; return null; };
