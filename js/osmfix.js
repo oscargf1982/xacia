@@ -10,6 +10,8 @@
 { const i = OSM.roads.findIndex(r => r.k === 'path' && r.p.length === 2 && [[-238.5, 746.2], [-262.2, 728.1]].every(([x, z]) => r.p.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.5))); if (i >= 0) OSM.roads.splice(i, 1); }
 /* o sendeiro en diagonal dá un rodeo para que os dous macizos de flores sexan igual de longos */
 { const r = OSM.roads.find(r => r.k === 'path' && r.p.length === 2 && [[-228.1, 682], [-238.5, 746.2]].every(([x, z]) => r.p.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.5))); if (r) r.p = [[-228.1, 682], [-234.5, 721.5], [-228.7, 726.8], [-238.5, 746.2]]; }
+/* Praza de Carude: a rúa peonil do medio é a propia explanada (js/carude.js) */
+{ const i = OSM.roads.findIndex(r => r.k === 'ped' && !r.n && r.p.some(p => Math.hypot(p[0] + 523.7, p[1] - 912.5) < 0.5)); if (i >= 0) OSM.roads.splice(i, 1); }
 /* Edificios: substitúense os de OSM sen nome pola volumetría elaborada con
    datos do Catastro (planta real e número de plantas). Mantéñense os edificios
    singulares con nome de OSM (igrexas, Concello, castelo...). */

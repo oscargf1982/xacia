@@ -11,7 +11,7 @@
 const VELLA_OLLOS = [[5.1, 8.4], [14.2, 6.4]], VELLA_CEGOS = [[20.2, 3.4]], VELLA_AUGA = -1.35;
 function vellaLotes(B) {
   const tex = toTex(centroPinceis().pedra);
-  return Object.assign({}, B, { vellaPedra: new Batch(nightMat(std({ map: tex, color: new THREE.Color(0.62, 0.52, 0.38), roughness: 0.95, emissive: new THREE.Color(1, 0.42, 0.12), emissiveMap: tex, emissiveIntensity: 0 }), 0, 0.34)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
+  return Object.assign({}, B, { vellaPedra: new Batch(nightMat(std({ map: tex, color: new THREE.Color(0.47, 0.4, 0.3), roughness: 0.95, emissive: new THREE.Color(1, 0.32, 0.01), emissiveMap: tex, emissiveIntensity: 0 }), 0, 0.13)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
 }
 function VELLA_VANS() { return VELLA_OLLOS; }
 const vellaDeck = (half, z) => VELLA_ALTO * Math.max(0, 1 - (z / (half - 0.5)) ** 2);
@@ -25,10 +25,10 @@ function buildPonteVella(B, b) {
   const g = new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: false, curveSegments: 18 }), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
   for (let i = 0; i < p.count; i++) if (Math.abs(n.getZ(i)) > 0.5) u.setXY(i, p.getX(i) / 4, p.getY(i) / 4); else u.setXY(i, p.getZ(i) / 4, (Math.abs(n.getY(i)) > Math.abs(n.getX(i)) ? p.getX(i) : p.getY(i)) / 4);
   g.rotateY(Math.PI / 2); g.translate(-W / 2, 0, 0); pedra.add(g);
-  const bloco = (w, a, d, x, y, z, rx = 0, ry = 0) => { const q = boxGeo(w, a, d, [4, 4]), v = q.attributes.uv, o = h(x + y, z); for (let i = 0; i < v.count; i++) v.setXY(i, v.getX(i) * 0.5 + o, v.getY(i) * 0.5 + o * 3); if (rx) q.rotateX(rx); if (ry) q.rotateY(ry); q.translate(x, y, z); pedra.add(q); };
+  const bloco = (w, a, d, x, y, z, rx = 0, cis = 0) => { const q = boxGeo(w, a, d, [4, 4]), v = q.attributes.uv, o = h(x + y, z); for (let i = 0; i < v.count; i++) v.setXY(i, v.getX(i) * 0.5 + o, v.getY(i) * 0.5 + o * 3); if (rx) q.rotateX(rx); if (cis) { const t = q.attributes.position; for (let i = 0; i < t.count; i++) t.setY(i, t.getY(i) + t.getZ(i) * cis); } q.translate(x, y, z); pedra.add(q); };
   // dovelas: unha a unha, arredor de cada ollo, e ollos cegados dos extremos
   for (const [c, l, cego] of [...vans, ...[-1, 1].flatMap(k => VELLA_CEGOS.map(([c, l]) => [c * k, l, 1]))]) { const r = l / 2, f = Math.max(0.5, fre(c, l)), nd = Math.max(9, Math.round(Math.PI * r / 0.52)) | 1;
-    for (const k of [-1, 1]) { for (let i = 0; i < nd; i++) { const a = Math.PI * (i + 0.5) / nd, e = 0.62, y = SPR + Math.sin(a) * (f + e / 2), z = -c - Math.cos(a) * (r + e / 2); bloco(0.2, e, Math.PI * (r + e / 2) / nd - 0.035, k * (W / 2 + 0.03 + h(i, c) * 0.03), y, z, Math.atan2(Math.cos(a) / (r || 1), -Math.sin(a) / f) + Math.PI); }
+    for (const k of [-1, 1]) { for (let i = 0; i < nd; i++) { const a = Math.PI * (i + 0.5) / nd, e = 0.62, y = SPR + Math.sin(a) * (f + e / 2), z = -c - Math.cos(a) * (r + e / 2); bloco(0.2, e, Math.PI * (r + e / 2) / nd - 0.035, k * (W / 2 + 0.03 + h(i, c) * 0.03), y, z, Math.atan2(-Math.cos(a) / r, Math.sin(a) / f)); }
       if (cego) { const q = new THREE.CircleGeometry(r, 14, 0, Math.PI); q.scale(1, f / r, 1); q.rotateY(k * Math.PI / 2); q.translate(k * (W / 2 + 0.015), SPR, -c); B.vcol.add(colorize(q, '#4a4136')); } } }
   // tallamares: rematan en punta e soben ata o pretil
   const pias = [0, 10.15, -10.15, 17.95, -17.95];
@@ -36,7 +36,7 @@ function buildPonteVella(B, b) {
       for (let i = 0; i < v.count; i++) if (Math.abs(m.getZ(i)) < 0.5) v.setXY(i, (o.getX(i) + o.getY(i)) / 4, o.getZ(i) / 4); else v.setXY(i, o.getX(i) / 4, o.getY(i) / 4);
       e.rotateX(-Math.PI / 2); e.rotateY(k > 0 ? Math.PI / 2 * -1 : Math.PI / 2); e.translate(k * (W / 2 - 0.05), FONDO, -c); pedra.add(e); addCircCol(k * (W / 2 + 0.75), -c, 0.95 * an, top - 0.9 + 8, 'pía', -8); } }
   // pretís: perpiaños que seguen o lombo, algo desiguais, e lousa por riba
-  const np = Math.round(len / 1.35); for (const k of [-1, 1]) { for (let i = 0; i < np; i++) { const z0 = -len / 2 + len * i / np, z1 = z0 + len / np, zc = (z0 + z1) / 2, a = Math.atan2(dk(z1) - dk(z0), z1 - z0), y = (dk(z0) + dk(z1)) / 2, w = 0.5 + h(i, k) * 0.06; bloco(w, 1.2, len / np + 0.03, k * (W / 2 - 0.28), y + 0.38, zc, -a); bloco(w + 0.14, 0.16, len / np - 0.03, k * (W / 2 - 0.28), y + 1.03 + h(i, k + 5) * 0.03, zc, -a); }
+  const np = Math.round(len / 1.35); for (const k of [-1, 1]) { for (let i = 0; i < np; i++) { const z0 = -len / 2 + len * i / np, z1 = z0 + len / np, zc = (z0 + z1) / 2, a = (dk(z1) - dk(z0)) / (z1 - z0), y = (dk(z0) + dk(z1)) / 2, w = 0.5 + h(i, k) * 0.06; bloco(w, 1.2, len / np + 0.03, k * (W / 2 - 0.28), y + 0.38, zc, 0, a); bloco(w + 0.14, 0.16, len / np - 0.03, k * (W / 2 - 0.28), y + 1.03 + h(i, k + 5) * 0.03, zc, 0, a); }
     const nc = 8; for (let i = 0; i < nc; i++) { const z0 = -half + 2 * half * i / nc, z1 = z0 + 2 * half / nc; addBoxCol(k > 0 ? W / 2 - 0.6 : -W / 2 - 0.1, z0, k > 0 ? W / 2 + 0.1 : -W / 2 + 0.6, z1, Math.max(2.7, Math.max(dk(z0), dk(z1), i === 3 || i === 4 ? VELLA_ALTO : 0) + 1.2) + 5, 'rail', -5); } }
   // herbas e hedras nas xuntas
   for (let i = 0; i < 46; i++) { const k = i % 2 ? 1 : -1, c = pias[i % 5] + (h(i, 1) - 0.5) * 5, y = -0.6 + h(i, 2) * (dk(c) + 0.9), q = new THREE.IcosahedronGeometry(0.16 + h(i, 3) * 0.26, 0); q.scale(0.5, 0.9, 1.2); q.translate(k * (W / 2 + 0.1 + (Math.abs(c - pias[i % 5]) < 1 ? 1.3 : 0)), y, -c); if (!vans.some(([a, l]) => Math.abs(c - a) < l / 2 + 0.3 && y < SPR + fre(a, l) + 0.5)) B.vcol.add(colorize(q, ['#5d7a34', '#7c8f3c', '#4c6a2e', '#8a8a44'][i % 4])); }
@@ -79,7 +79,7 @@ const enClara = (x, z) => x > -236 && x < -168 && z > 84 && z < 205;
   cal(-195, 179.5, { cor: '#b9ad93', pisos: ['galeria', 'galeria'], baixo: 'portas' }); cal(-194, 186, { cor: '#b3a78c', pisos: ['galeria', 'balcons'], baixo: 'portas' });
   cal(-183.5, 153, { liso: 1, cor: '#dedbd2', pisos: ['galeria'], gal: '#7e2822', carp: '#7e2822', marco: '#7e2822', baixo: 'vivenda', H: 6.4, todo: 1 });
   cal(-176, 155, { liso: 1, cor: '#dedbd2', pisos: ['fiestras'], carp: '#7e2822', marco: '#7e2822', baixo: 'vivenda', H: 3.7, todo: 1 });
-  for (const [x, z, H, t] of [[-212, 150, 6.2], [-202, 128.5, 6.2], [-240, 120, 7.6], [-190, 105, 10], [-223, 166, 6.2]]) CENTRO.casas.push([[x, z], { est: 'convento', H, toldo: null, arcos: false }]);
+  for (const [x, z, H, t] of [[-216, 150, 6.2], [-202, 128.5, 6.2], [-240, 120, 7.6], [-190, 105, 10], [-223, 166, 6.2]]) CENTRO.casas.push([[x, z], { est: 'convento', H, toldo: null, arcos: false }]);
 })();
 /* portas, cruces e fiestras do convento, segundo a parede; u e y en metros */
 function conventoDebuxa(F, L, H, { R_, x, e, az, vidro, cerco }) {
@@ -97,7 +97,7 @@ function buildSantaClara(B, scene) {
   // adro e patio da taberna de lousas; calzadas de adoquín
   chanCosta(F0, [[-181.5, 97], [-183.7, 100.8], [-194.9, 121.6], [-193.7, 122.5], [-201.6, 137.5], [-207, 145.2], [-215, 160.2], [-213, 163], [-205, 155.5], [-193.5, 158.5], [-193.2, 141], [-187, 114.5], [-183.4, 99]], lo, 0.06, 4, 4);
   chanCosta(F0, [[-174, 167.5], [-190.5, 167], [-186.6, 171.4], [-180.3, 175.3], [-183.6, 186.5], [-180, 187.5], [-175.5, 176]], lo, 0.05, 4, 4);
-  const calzada = P => { const p = pathOf(P); centroTira(p, 0, 6, ad); }; calzada([[-172.8, 164.9], [-189.6, 162]]); calzada([[-189.6, 162], [-193.3, 163.8], [-205.5, 179.4], [-213.5, 188], [-224, 199]]); calzada([[-189.6, 162], [-190.6, 158.4], [-188.7, 140.6], [-182.7, 114.2], [-179, 98.3]]); calzada([[-208.4, 152.8], [-189.6, 162]]);
+  const calzada = P => { const p = pathOf(P); centroTira(p, 0, 12, ad); }; calzada([[-172.8, 164.9], [-189.6, 162]]); calzada([[-189.6, 162], [-193.3, 163.8], [-205.5, 179.4], [-213.5, 188], [-224, 199]]); calzada([[-189.6, 162], [-190.6, 158.4], [-188.7, 140.6], [-182.7, 114.2], [-179, 98.3]]); calzada([[-208.4, 152.8], [-189.6, 162]]);
   // murete, cruceiro, magnolio e xardineira
   const muro = (a, b, h, w) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 1.5), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]); for (let i = 0; i < n; i++) { const f = (i + 0.5) / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f, g = boxGeo(L / n + 0.01, h + 0.4, w, [4, 4]), t = boxGeo(L / n - 0.02, 0.14, w + 0.1, [4, 4]); xform(g, x, T(x, z) + h / 2 - 0.2, z, ry); xform(t, x, T(x, z) + h + 0.05, z, ry); pe.add(g); pe.add(t); } const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; addOBB(mx, mz, L / 2, w / 2, ry, h + 1.1, 'murete', T(mx, mz) - 1); };
   muro([-196.6, 154.4], [-195.4, 142.8], 0.72, 0.42); muro([-176.4, 169.6], [-181, 169], 1, 0.5);
@@ -108,7 +108,7 @@ function buildSantaClara(B, scene) {
   for (const [a, b] of [[[-193.1, 140.6], [-187.1, 114.4]], [[-187.1, 114.4], [-183.6, 100]]]) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let s = 0; s < L; s += 1.9) { const x = a[0] + (b[0] - a[0]) * s / L, z = a[1] + (b[1] - a[1]) * s / L, g = new THREE.CylinderGeometry(0.07, 0.07, 0.95, 10); xform(g, x, T(x, z) + 0.48, z); B.metal.add(g); addCircCol(x, z, 0.12, 1.1, 'bolardo', T(x, z) - 0.1); } }
   { const x = -194.9, z = 149, y = T(x, z), g = boxGeo(0.6, 0.95, 0.6), t = boxGeo(0.66, 0.1, 0.7); xform(g, x, y + 0.55, z, 0.1); xform(t, x, y + 1.08, z, 0.1); B.vcol.add(colorize(g, '#2f6a45')); B.vcol.add(colorize(t, '#3a7a50')); addCircCol(x, z, 0.4, 1.2, 'colector', y - 0.1); }
   // escalinata da igrexa e espadana, no marco da fachada (x cara ao norte, z cara á rúa)
-  const C = { ox: -193.7, oz: 122.5, rot: 1.077 }, LB = Object.assign({}, B, { pe }), casa = OSM.bldgs.find(b => b.cat && inPoly(-240, 120, b.p)), ref = centroPlano().find(q => q.b === casa && q.F), y0 = T(C.ox, C.oz);
+  const C = { ox: -193.7, oz: 122.5, rot: 1.077 }, LB = Object.assign({}, B, { pe }), casa = OSM.bldgs.find(b => b.cat && inPoly(-240, 120, b.p)), ref = centroPlano().find(q => q.b === casa), y0 = T(C.ox, C.oz);
   inFrame(LB, scene, C.ox, C.oz, C.rot, L => {
     for (let k = 0; k < 4; k++) { const d = 2.9 - k * 0.42, h = 0.2 * (k + 1), g = boxGeo(20.5 - k * 0.7, h + 0.4, d, [4, 4]); xform(g, 11.4, y0 + h / 2 - 0.2, -1.5 + d / 2); L.pe.add(g); addSWRect(11.4 - 10.25 + k * 0.35, -1.5, 11.4 + 10.25 - k * 0.35, -1.5 + d, h); }
     for (const x of [1.5, 21.4]) for (let k = 0; k < 4; k++) { const p = boxGeo(0.05, 0.95, 0.05); xform(p, x, y0 + 0.95 - k * 0.2, k * 0.42 - 0.2); L.metalDark.add(p); }
@@ -117,7 +117,7 @@ function buildSantaClara(B, scene) {
     const cx = (a, h, d, x, y) => { const q = boxGeo(a, h, d, [4, 4]); q.translate(x, y, -0.47); e.push(q); }; cx(w + 0.4, 0.22, 1.35, 0, 1.6); cx(w + 0.4, 0.22, 1.35, 0, 4.72); cx(2.7, 0.16, 1.2, 0, 6); for (const s of [-1, 1]) { const p = new THREE.ConeGeometry(0.2, 0.8, 6); p.translate(s * (w / 2 - 0.25), 5.25, -0.47); e.push(p); } cx(0.1, 0.9, 0.1, 0, 7.45); cx(0.5, 0.1, 0.1, 0, 7.55);
     const fin = (q, b) => { q.translate(-2.4, y0 + H0 - 0.05, 0); const M = new THREE.Matrix4().makeRotationY(C.rot).setPosition(C.ox, 0, C.oz), I = M.clone().invert(); if (typeof relRigid === 'function' && ref) { q.applyMatrix4(M); relRigid(q, ...ref.m); q.applyMatrix4(I); } L[b].add(q); }; e.forEach(q => fin(q, 'pe'));
     for (const s of [-0.95, 0.95]) { const b = new THREE.CylinderGeometry(0.16, 0.42, 0.66, 12); b.translate(s, 2.95, -0.47); fin(b, 'bronze'); }
-    addBoxCol(-2.4 - w / 2, -1, -2.4 + w / 2, 0.05, H0 + 4.8 + 5, 'clarisas', y0 - 5);
+    addBoxCol(-2.4 - w / 2, -1, -2.4 + w / 2, 0.05, H0 + 4.8 + 5, 'igrexa', y0 - 5);
   });
   // parra da taberna sobre esteos de madeira
   { const a = [-180.3, 175.3], b = [-183.3, 185.6], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, nx = -uz * -1, nz = -ux, y = T(...a), ry = -Math.atan2(uz, ux); for (let s = 0.4; s < L; s += 2.9) { const x = a[0] + ux * s + nx * 3, z = a[1] + uz * s + nz * 3, p = boxGeo(0.13, 2.6, 0.13), v = boxGeo(0.1, 0.12, 3.2); xform(p, x, y + 1.3, z, ry); xform(v, x - nx * 1.5, y + 2.62, z - nz * 1.5, ry); B.wood.add(p); B.wood.add(v); addCircCol(x, z, 0.12, 2.6, 'esteo', y - 0.1); }

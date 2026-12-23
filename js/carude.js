@@ -11,7 +11,7 @@ const CARUDE = {
   zona: [[-560, 953], [-549, 958], [-545, 970], [-536, 966], [-500, 942], [-486, 929], [-494, 920], [-531, 896], [-539, 897], [-541, 914]],
   chan: [[-561, 955.5], [-556.5, 947.7], [-547.6, 932.5], [-540, 918], [-535.2, 906], [-534.6, 895], [-530, 896], [-496.8, 921], [-491, 925], [-485, 926], [-487, 938], [-502, 947], [-534, 965], [-541, 973], [-550, 962]],
   eixos: { sur: [[-493.3, 930.6], [-514, 946.4], [-541.4, 964.2]], oeste: [[-549.9, 949.4], [-547.8, 941.9], [-531.3, 904]], norte: [[-531.3, 904], [-493.3, 930.6]] },
-  alto: 0.16, casa: {},
+  alto: 0.3, casa: {},
 };
 (function () {
   const de = (x, z) => OSM.bldgs.find(b => b.cat && inPoly(x, z, b.p)), C = CARUDE.casa, move = (b, L) => { if (b) for (const [a, c] of L) { const i = b.p.findIndex(q => Math.hypot(q[0] - a[0], q[1] - a[1]) < 0.3); if (i >= 0) b.p.splice(i, 1, ...c); } };
@@ -21,8 +21,6 @@ const CARUDE = {
   move(C.pedra, [[[-552.2, 930.3], [[-547.9, 932.8], [-555.7, 947.7], [-560.1, 945.4]]]]);
   move(C.branca, [[[-495.8, 919.8], [[-497.3, 921.6]]], [[-505.3, 912.2], [[-506.9, 914.3]]]]);
   move(de(-500, 903), [[[-509.4, 910.2], [[-510.6, 911.7]]], [[-505.9, 913], [[-506.9, 914.3]]]]);
-  // a rúa peonil do medio é a propia explanada
-  { const i = OSM.roads.findIndex(r => r.k === 'ped' && !r.n && r.p.some(p => Math.hypot(p[0] + 523.7, p[1] - 912.5) < 0.5)); if (i >= 0) OSM.roads.splice(i, 1); }
   CENTRO.prazas['Praza de Carude'] = CARUDE.zona;
   const cal = (x, z, o) => CENTRO.casas.push([[x, z], Object.assign({ est: 'cal', liso: 1, baixo: 'vivenda', arcos: false, toldo: null, marco: '#cfccc2', carp: '#e6e4dc' }, o)]);
   cal(-558, 963, { cor: '#cb9680', pisos: ['persianas'], marco: '#c9b8a4', H: 15.4, todo: 1, banda: '#8f5a46', rotulo: 'BAR O BALNEARIO' });
@@ -38,14 +36,14 @@ const CARUDE = {
   cal(-545, 910, { cor: '#cfc5ae', pisos: ['persianas'] }); cal(-540, 906, { cor: '#b9a98a', pisos: ['balcons'] }); cal(-536, 902, { cor: '#dcd9d0', pisos: ['persianas'] });
 })();
 const enCarude = (x, z) => x > -600 && x < -455 && z > 870 && z < 1000;
-/* corta tres rectas paralelas aos eixos das rúas: vértices da explanada, metida `m` metros */
-function carudeBorde(m) {
+/* corta tres rectas paralelas aos eixos das rúas: vértices da explanada, metida `m` metros. O = distancias ao eixo: [sur, oeste, norte] */
+function carudeBorde(m, O = [6.6, 5.4, 4.9], romo = [5, 2.5, 3]) {
   const E = CARUDE.eixos, off = ([a, b], d, C) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]); let nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L; if ((C[0] - a[0]) * nx + (C[1] - a[1]) * nz < 0) { nx = -nx; nz = -nz; } return [[a[0] + nx * d, a[1] + nz * d], [b[0] + nx * d, b[1] + nz * d]]; };
   const X = ([a, b], [c, d]) => { const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / (r[0] * s[1] - r[1] * s[0]); return [a[0] + r[0] * t, a[1] + r[1] * t]; };
-  const C = [-522, 931], s1 = off([E.sur[0], E.sur[1]], 6.6 + m, C), s2 = off([E.sur[1], E.sur[2]], 6.6 + m, C), w1 = off([E.oeste[0], E.oeste[1]], 5.4 + m, C), w2 = off([E.oeste[1], E.oeste[2]], 5.4 + m, C), n = off(E.norte, 3.4 + m, C);
+  const C = [-522, 931], s1 = off([E.sur[0], E.sur[1]], O[0] + m, C), s2 = off([E.sur[1], E.sur[2]], O[0] + m, C), w1 = off([E.oeste[0], E.oeste[1]], O[1] + m, C), w2 = off([E.oeste[1], E.oeste[2]], O[1] + m, C), n = off(E.norte, O[2] + m, C);
   const corta = (p, a, b, d) => { const f = q => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (q[0] - p[0]) * d / l, p[1] + (q[1] - p[1]) * d / l]; }; return [f(a), f(b)]; };   // esquinas romas
   const A = X(n, s1), B = X(s1, s2), D = X(s2, w1), F = X(w1, w2), H = X(w2, n);
-  return [...corta(A, H, B, 5), B, ...corta(D, B, F, 2.5), F, ...corta(H, F, A, 3)];
+  return [...corta(A, H, B, romo[0]), B, ...corta(D, B, F, romo[1]), F, ...corta(H, F, A, romo[2])];
 }
 function carudePlatanos(scene, L) {
   // plátanos de copa podada, casca clara e nós escuros
@@ -63,8 +61,9 @@ function buildCarude(B, scene) {
   const lo = new Batch(std({ ...texLousas([112, 106, 96], 6, 95, 185), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { cast: false }), cen = new Batch(nightMat(std({ color: 0xf1ead6, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.5 }), 0.05, 1.5));
   const chanRua = new Batch(std({ ...texLousas([104, 101, 95], 8, 80, 150), roughness: 0.9 }), { cast: false }); chanCosta(F0, CARUDE.chan, chanRua, 0.022, 4, 4);   // sen polygonOffset: o asfalto das rúas queda por riba
   chanCosta(F0, P, lo, A + 0.01, 4, 3);
-  P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 4), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]); for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f, g = boxGeo(L / n + 0.06, A + 0.2, 0.2); xform(g, x, T(x, z) + A / 2 - 0.08, z, ry); B.concrete.add(g); } });
-  for (let z = 890; z < 970; z += 0.5) { const xs = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if ((a[1] > z + 0.25) !== (b[1] > z + 0.25)) xs.push(a[0] + (z + 0.25 - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }); if (xs.length === 2) { xs.sort((u, v) => u - v); addSWRect(xs[0], z, xs[1], z + 0.5, A); } }
+  const R0 = carudeBorde(0, [4.04, 3.04, 3.04], [3, 2.2, 2.4]), bei = new Batch(std({ ...texLousas([120, 115, 106], 8, 60, 110), roughness: 0.9 }), { cast: false }); chanCosta(F0, R0, bei, 0.175, 4, 3); bei.build(scene);   // beirarrúa e aparcadoiro arredor da explanada
+  for (const [Q, alto] of [[P, A], [R0, 0.165]]) Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / 4), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]); for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = a[0] + (b[0] - a[0]) * f, z = a[1] + (b[1] - a[1]) * f, g = boxGeo(L / n + 0.06, alto + 0.2, 0.2); xform(g, x, T(x, z) + alto / 2 - 0.08, z, ry); B.concrete.add(g); } });
+  for (const [Q, alto] of [[P, A], [R0, 0.165]]) for (let z = 890; z < 970; z += 0.5) { const xs = []; Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length]; if ((a[1] > z + 0.25) !== (b[1] > z + 0.25)) xs.push(a[0] + (z + 0.25 - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }); if (xs.length === 2) { xs.sort((u, v) => u - v); addSWRect(xs[0], z, xs[1], z + 0.5, alto); } }
   (G.semArbores = G.semArbores || []).push(CARUDE.chan);
   // franxa de céspede con sebes e plátanos ao longo da estrada
   const nor = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let n = [-u[1], u[0]]; if ((-522 - a[0]) * n[0] + (931 - a[1]) * n[1] < 0) n = [-n[0], -n[1]]; return { L, u, n, at: (s, q) => [a[0] + u[0] * s + n[0] * q, a[1] + u[1] * s + n[1] * q], yaw: Math.atan2(n[0], n[1]) }; };
