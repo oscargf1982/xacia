@@ -208,7 +208,10 @@ En los móviles el juego va sin el relieve detallado del terreno (`js/relevo.js`
 - Lemavos, Dactonio, irmandiños, el nombre Chalibe, el tren y los talleres: [Historia de Monforte, Concello](https://www.monfortedelemos.es/web/sites/default/files/pdf/Historia_Completa_Gallego.pdf).
 - Las cinco aceñas de 1753: [Monforte a la luz del catastro](https://www.estudioshistoricos.com/wp-content/uploads/2018/11/monforte_a_la_luz_del_catastro.pdf).
 - [Leyenda de las xacias](https://turismo.ribeirasacra.org/en/the-xacias-and-the-fish-men-legend), [corona de fuego](https://turismo.ribeirasacra.org/en/the-crown-of-fire), [Ponte Vella](https://turismo.ribeirasacra.org/en/old-bridge-monforte-de-lemos) y [Colegio](https://turismo.ribeirasacra.org/en/school-of-our-lady-of-la-antigua): Turismo Ribeira Sacra.
-- [Parque dos Condes](https://www.turismo.gal/recurso/-/detalle/31815/parque-dos-condes-e-monte-san-vicente): Turismo de Galicia.
+- [Parque dos Condes](https://www.turismo.gal/recurso/-/detalle/31815/parque-dos-condes-e-monte-san-vicente): Turismo de Galicia, y [Galicia pueblo a pueblo](https://galiciapuebloapueblo.blogspot.com/2022/06/parque-de-los-condes-monforte-de-lemos.html) (1995).
+- Rúa dos Ferreiros en 1316: [Do burgo do Pino á vila de Monforte, Cuadernos de Estudios Gallegos](https://estudiosgallegos.revistas.csic.es/index.php/estudiosgallegos/article/download/416/423/424).
+- Venta del cuadro en 1913: [College of Nosa Señora da Antiga, Wikipedia](https://en.wikipedia.org/wiki/College_of_Nosa_Se%C3%B1ora_da_Antiga).
+- Dedicatoria de Cervantes: [Centro Virtual Cervantes](https://cvc.cervantes.es/literatura/clasicos/quijote/edicion/parte2/portada/default.htm).
 - [Lavanderas](https://www.elprogreso.es/articulo/ribeira-sacra/parte-pasado-monforte-60-fotografias/202403011138221735353.html), [nutrias y cangrejos](https://www.elprogreso.es/articulo/ribeira-sacra/nutria-buceadora-espectaculo-rio-monforte/202504140919501866372.html) y [recuperación de la ribera](https://www.elprogreso.es/articulo/ribeira-sacra/monforte-crea-recursos-medioambientales/202212081653431623027.html): El Progreso.
 - Muros del cauce: [informe del Ministerio, 2013](https://miteco.gob.es/content/dam/miteco/es/agua/planes-y-estrategias/informes-de-viabilidad-de-obras-hidraulicas/IV_RIO%20CABE_tcm30-81984.PDF).
 

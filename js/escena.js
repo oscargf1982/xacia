@@ -26,22 +26,25 @@ const ESC_CAP = [
       ['i', 'A regra das lavandeiras e o lixo que baixa nesta historia.', 'La regla de las lavanderas y la basura que baja en esta historia.']] },
   { d: 5, anaco: ['Anaco da Auga', 1], r: ['Alcanzou a Iago, que pedaleaba sen parar para que o anaco da Auga non secase. Non llo roubaran: gardábanllo.', 'Alcanzó a Iago, que pedaleaba sin parar para que el fragmento del Agua no se secara. No se lo habían robado: se lo guardaban.'],
     v: [
-      ['h', 'O Parque dos Condes ocupa unha antiga horta de frades. A muiñeira é un baile tradicional galego, ligado polo nome aos muíños.', 'El Parque dos Condes ocupa una antigua huerta de frailes. La muiñeira es un baile tradicional gallego, ligado por el nombre a los molinos.'],
+      ['h', 'O Parque dos Condes, de 1995, ocupa unha antiga horta de frades. A muiñeira é un baile tradicional galego, ligado polo nome aos muíños.', 'El Parque dos Condes, de 1995, ocupa una antigua huerta de frailes. La muiñeira es un baile tradicional gallego, ligado por el nombre a los molinos.'],
       ['n', 'A auga que corre leva osíxeno. Sen el, moitos peixes e insectos do río non poden vivir.', 'El agua que corre lleva oxígeno. Sin él, muchos peces e insectos del río no pueden vivir.'],
       ['i', 'Breixo, Iago e a proba da carreira.', 'Breixo, Iago y la prueba de la carrera.']] },
   { npc: 'nuno', r: ['Nunha placa de Nuno aparecía ela, durmida baixo a ponte. Media vila sabíao e calou. Noutra, un ferreiro tiña o anaco do Ferro.', 'En una placa de Nuno aparecía ella, dormida bajo el puente. Media villa lo sabía y calló. En otra, un herrero tenía el fragmento del Hierro.'],
     v: [
       ['h', 'Un treito do Cabe vai entre muros de formigón. Nos últimos anos plantouse de novo vexetación de ribeira.', 'Un tramo del Cabe va entre muros de hormigón. En los últimos años se ha vuelto a plantar vegetación de ribera.'],
+      ['h', 'Na vila vella viviu unha importante comunidade xudía, dedicada ao comercio de sedas e panos e á prataría.', 'En la villa vieja vivió una importante comunidad judía, dedicada al comercio de sedas y paños y a la platería.'],
       ['n', 'Ameneiros, salgueiros e freixos suxeitan a beira coas raíces, refrescan a auga coa sombra e dan abeiro aos animais.', 'Alisos, sauces y fresnos sujetan la orilla con las raíces, refrescan el agua con la sombra y dan refugio a los animales.'],
       ['i', 'Nuno, o seu avó e as súas placas.', 'Nuno, su abuelo y sus placas.']] },
   { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Brais contoulle a lenda de Vilar de Ortelle sen saber que era a dela. Dona Herminia cobroulle o anaco do Ferro cunha historia: a verdadeira.', 'Brais le contó la leyenda de Vilar de Ortelle sin saber que era la suya. Doña Herminia le cobró el fragmento del Hierro con una historia: la verdadera.'],
     v: [
-      ['h', 'O tren uniu Monforte coa Meseta en 1883, e en 1885 a vila recibiu o título de cidade. Tivo talleres, que logo marcharon. Ao Cabe chamábanlle Chalibe, e tiña sona a súa auga para temperar espadas.', 'El tren unió Monforte con la Meseta en 1883, y en 1885 la villa recibió el título de ciudad. Tuvo talleres, que luego se fueron. Al Cabe lo llamaban Chalibe, y tenía fama su agua para templar espadas.'],
+      ['h', 'O tren uniu Monforte coa Meseta en 1883, e en 1885 a vila recibiu o título de cidade. Tivo talleres, que logo marcharon a León.', 'El tren unió Monforte con la Meseta en 1883, y en 1885 la villa recibió el título de ciudad. Tuvo talleres, que luego se fueron a León.'],
+      ['h', 'En 1316 xa había na vila unha rúa dos Ferreiros. Ao Cabe chamáronlle Chalibe, e a súa auga tiña sona para temperar espadas.', 'En 1316 ya había en la villa una calle de los Herreros. Al Cabe lo llamaron Chalibe, y su agua tenía fama para templar espadas.'],
       ['l', 'O home que casou cunha xacia recolleuno o crego Ramón Castro, de Vilar de Ortelle, nun libro de 1929. A coroa de lume é outra lenda, a dun abade de San Vicente e un conde.', 'El hombre que se casó con una xacia lo recogió el cura Ramón Castro, de Vilar de Ortelle, en un libro de 1929. La corona de fuego es otra leyenda, la de un abad de San Vicente y un conde.'],
       ['i', 'Que a nosa Xacia sexa filla dese conto.', 'Que nuestra Xacia sea hija de ese cuento.']] },
-  { d: 0, anaco: ['Anaco da Pedra', 3], r: ['No alto do Colexio agardaba o anaco da Pedra, e con el a verdade: a cuncha rachouna ela.', 'En lo alto del Colegio esperaba el fragmento de la Piedra, y con él la verdad: la concha la rompió ella.'],
+  { d: 0, anaco: ['Anaco da Pedra', 3], r: ['No alto do Colexio agardaba o anaco da Pedra, e con el a verdade: a cuncha rachouna ela. O home que lle berrara recolleu os anacos e repartiunos.', 'En lo alto del Colegio esperaba el fragmento de la Piedra, y con él la verdad: la concha la rompió ella. El hombre que le había gritado recogió los fragmentos y los repartió.'],
     v: [
-      ['h', 'O cardeal Rodrigo de Castro fundou o Colexio, que se empezou en 1593 e se rematou en 1913. A Ponte Vella que vemos refíxoa o mestre Pedro Rodríguez Remberde a finais do século XVI.', 'El cardenal Rodrigo de Castro fundó el Colegio, que se empezó en 1593 y se terminó en 1913. La Ponte Vella que vemos la rehízo el maestro Pedro Rodríguez Remberde a finales del siglo XVI.'],
+      ['h', 'O cardeal Rodrigo de Castro fundou o Colexio, que se empezou en 1593. En 1913 vendeuse un cadro de Hugo van der Goes para poder rematar as obras.', 'El cardenal Rodrigo de Castro fundó el Colegio, que se empezó en 1593. En 1913 se vendió un cuadro de Hugo van der Goes para poder terminar las obras.'],
+      ['h', 'A Ponte Vella que vemos refíxoa o mestre Pedro Rodríguez Remberde a finais do século XVI. A tradición di que antes houbo alí unha ponte romana.', 'La Ponte Vella que vemos la rehízo el maestro Pedro Rodríguez Remberde a finales del siglo XVI. La tradición dice que antes hubo allí un puente romano.'],
       ['n', 'As follas que caen, ao apodreceren, devólvenlle alimento ao chan.', 'Las hojas que caen, al pudrirse, devuelven alimento al suelo.'],
       ['i', 'Ramiro, os seus canteiros e o berro da ponte.', 'Ramiro, sus canteros y el grito del puente.']] },
   { d: 2, r: ['A Xacia chamou polo seu nome as cinco aceas do Cabe, e os cinco ollos do Secaño apagáronse.', 'La Xacia llamó por su nombre a las cinco aceñas del Cabe, y los cinco ojos del Secaño se apagaron.'],
@@ -51,6 +54,7 @@ const ESC_CAP = [
       ['i', 'O Secaño e os seus ollos.', 'El Secaño y sus ojos.']] },
   { d: 1, r: ['A vila enteira subiu a San Vicente e soltou farois polo río. O primeiro foi o da filla da xacia.', 'La villa entera subió a San Vicente y soltó farolillos por el río. El primero fue el de la hija de la xacia.'],
     v: [
+      ['h', 'O pazo de San Vicente foi dos condes de Lemos. A un deles, Pedro Fernández de Castro, dedicoulle Cervantes a segunda parte do Quixote.', 'El palacio de San Vicente fue de los condes de Lemos. A uno de ellos, Pedro Fernández de Castro, le dedicó Cervantes la segunda parte del Quijote.'],
       ['i', 'A noite dos farois. Coidar o Cabe, en cambio, pódese facer calquera día.', 'La noche de los farolillos. Cuidar el Cabe, en cambio, se puede hacer cualquier día.']] },
 ];
 for (const c of ESC_CAP) { CASTELAN[c.r[0]] = c.r[1]; for (const [, g, e] of c.v) CASTELAN[g] = e; }
