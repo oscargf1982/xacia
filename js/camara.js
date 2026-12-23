@@ -74,6 +74,7 @@ function camHueco(yaw, pitch, d) { const q = camPunto(yaw, clamp(pitch, -0.4, 1.
 const CAM_ALT = [[0, 0.4], [0, 0.8], [0.6, 0.25], [-0.6, 0.25], [1.1, 0.3], [-1.1, 0.3], [0, 1.1], [1.6, 0.4], [-1.6, 0.4]];
 
 function updateCamera(dt) {
+  if (escCamara(dt)) return;
   const p = G.player.ped, off = XA.off || CAM, st = XA.st, sp = Math.hypot(XA.vx, XA.vy, XA.vz), novo = !camera._init;
   camIdle += dt; const auto = sstep(0.8, 2.2, camIdle), sua = k => 1 - Math.exp(-dt * k);
   // o que pide cada situación
@@ -136,7 +137,7 @@ CAM.quieta = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FOTO = { on: false, yaw: 0, pit: 0, d: 5, x: 0, y: 0, z: 0, fov: 50, pose: 0 };
 const FOTO_POSES = [null, 'saudo', 'festa', 'brazos'];
 function abreFoto() {
-  if (FOTO.on || !G.started || G.cine) return;
+  if (FOTO.on || !G.started || G.cine || ESC.on || G.dialog) return;
   if (G.mapOpen) toggleMap(false); if (G.paused) togglePause(false);
   const p = G.player.ped; Object.assign(FOTO, { on: true, yaw: camYaw + CAM.ay, pit: clamp(camPitch + CAM.ap, -0.3, 1.2), d: clamp(CAM.d, 2, 12), x: 0, y: XA.st === 'dive' ? 0.6 : 1.1, z: 0, fov: 50, pose: 0 });
   if (document.exitPointerLock) document.exitPointerLock();

@@ -40,7 +40,7 @@ function buildRiverOSM(scene) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aRio', new THREE.Float32BufferAttribute(A, 3)); g.setIndex(I);
   g.userData.noTess = true;
   RIO.U.uOndas = { value: TEX.waterN };
-  MAT.rio = parcheMaterial(std({ color: 0xffffff, roughness: 0.09, metalness: 0, transparent: true, side: THREE.DoubleSide, depthWrite: false }), 'rio', sh => {
+  MAT.rio = parcheMaterial(std({ color: 0xffffff, roughness: 0.09, metalness: 0, transparent: true, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 0.4 }), 'rio', sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRio; varying vec3 vRio; varying vec2 vXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRio = aRio; vXZ = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vRio; varying vec2 vXZ; uniform sampler2D uOndas; uniform float uT, uChuvia, uNoite; uniform vec4 uXac;

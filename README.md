@@ -51,6 +51,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
 - **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
+- **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
+- **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
 
 Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
@@ -59,7 +61,18 @@ Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 
 La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara, `xaciacabe_tempo` tiempo atmosférico y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
 
+Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`.
+
 ## Registro de cambios
+
+### Diciembre de 2026 · Presentación de la historia
+
+- Cada capítulo se abre con una tarjeta (número, título y recuerdo de lo anterior) y una escena corta. Hay escenas propias para los fragmentos de la concha, la aparición del Secaño y el final.
+- En las conversaciones la cámara encuadra a los dos personajes, la Xacia gesticula y los retratos cambian de expresión, parpadean y mueven la boca.
+- El diálogo muestra cuántas frases quedan y se puede saltar entero. Las escenas también se saltan.
+- El objetivo muestra los pasos del capítulo y la distancia.
+- Opciones nuevas en pausa: escenas sí o no, y letra de los diálogos normal o grande.
+- Corregido: los reflejos del cielo se perdían al alejarse del centro del mapa, y con ellos la luz de las paredes en sombra. Ahora son iguales en toda la villa.
 
 ### Diciembre de 2026 · Olas en lugar de cuerda
 
@@ -107,7 +120,7 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 - En callejones muy estrechos la cámara todavía se acerca mucho a la Xacia.
 - La partida guarda el capítulo, no el lugar exacto.
 - La Xacia no puede entrar en los edificios, así que no hay sonido de interiores.
-- Próximas fases: presentación de la historia, música y optimización.
+- Próxima fase: música, interfaz y optimización.
 
 ## Relieve en el móvil
 

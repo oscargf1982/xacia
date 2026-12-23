@@ -226,8 +226,8 @@ function updateBreixo(n) {
 }
 const _pm = new THREE.Matrix4();
 function updatePersonaxes(dt) {
-  updateDialog(dt);
-  const me = G.player.ped, X = XA.mission, conta = !G.dialog && !G.cine && !(X && !X.started);
+  updateDialog(dt); updateEscena(dt);
+  const me = G.player.ped, X = XA.mission, conta = !G.dialog && !G.cine && !ESC.on && !(X && !X.started);
   for (const n of NPCS) {
     const p = n.p; if (n.id === 'iago') updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
     const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), ve = p.visible && d < 130;
@@ -251,7 +251,8 @@ function nextLine() {
   if (++D.i >= D.lines.length) return closeDialog();
   const L = D.lines[D.i], eu = L.who === 'A Xacia';
   $('dlgName').textContent = trad(L.who); $('dlgName').dataset.who = $('dlgFace').dataset.who = eu ? 'me' : 'npc';
-  const src = portraitFor(L.who), img = $('dlgFace'); img.hidden = !src; if (src && img.dataset.src !== src) { img.src = src; img.dataset.src = src; }
+  $('dlgConta').textContent = D.lines.length > 1 ? `${D.i + 1}/${D.lines.length}` : ''; $('dlgSalta').hidden = D.lines.length < 2;
+  const src = portraitFor(L.who, L.emo), img = $('dlgFace'); img.hidden = !src; if (src && img.dataset.src !== src) { img.src = src; img.dataset.src = src; }
   D.full = trad(L.text); D.shown = 0; D.typing = true; $('dlgText').textContent = ''; $('dlgHint').hidden = true;
   for (const n of NPCS) n.p.talking = L.who === n.name;
 }
@@ -261,8 +262,8 @@ function dialogAdvance() {
   nextLine();
 }
 function closeDialog() {
-  const D = G.dialog; G.dialog = null; $('dialog').hidden = true;
-  for (const n of NPCS) n.p.talking = false;
+  const D = G.dialog; G.dialog = null; $('dialog').hidden = true; camIdle = 0; camYaw = G.player.ped.yaw + Math.PI; document.body.classList.remove('conversa');
+  for (const n of NPCS) { n.p.talking = false; n.p.armUp = 0; }
   if (D && D.onEnd) D.onEnd();
 }
 function updateDialog(dt) {
@@ -272,15 +273,17 @@ function updateDialog(dt) {
 }
 
 /* ---------- retratos: caras pixeladas de 32×32, debuxadas por código ---------- */
-const PORTRAITS = { 'A Xacia': 'img/xacia-face.png' };
+const PORTRAITS = { 'A Xacia': 'img/xacia-face.png' }, PORTRAITS_FIXOS = new Set(Object.keys(PORTRAITS));   // os que son unha imaxe non cambian de cara
 const RETRATOS = {
   'Narrador': { skin: '#5fb8c8', skinD: '#3a8a9a', hairStyle: 'bald', hair: '#3a8a9a', shirt: '#0f2a34', collar: '#d9b566', bg: '#0b1e24', bg2: '#1f5a68' },
   'O Secaño': { skin: '#3a2f28', skinD: '#1d1612', hair: '#0c0a08', shirt: '#14100c', collar: '#ff3b30', angry: true, eye: '#ff3b30', bg: '#1a0f0c', bg2: '#5a2014' },
 };
-function portraitFor(who) {
-  if (PORTRAITS[who]) return PORTRAITS[who];
+// emo: riso, sorpresa, pena ou serio · boca aberta ao falar · ollos pechados ao pestanexar
+function portraitFor(who, emo, boca, pisco) {
+  if (PORTRAITS_FIXOS.has(who)) return PORTRAITS[who];
+  const k = [who, emo || '', boca ? 1 : 0, pisco ? 1 : 0].join('|'); if (PORTRAITS[k]) return PORTRAITS[k];
   const id = Object.keys(ELENCO).find(k => ELENCO[k].nome === who), D = id ? ELENCO[id].retrato : RETRATOS[who];
-  return D ? PORTRAITS[who] = pixelFace(D) : null;
+  return D ? PORTRAITS[k] = pixelFace({ ...D, emo, boca, pisco }) : null;
 }
 function pixelFace(o) {
   const c = cnv(32, 32), x = c.getContext('2d'), px = (X, Y, w, h, col) => { x.fillStyle = col; x.fillRect(X, Y, w, h); }, brow = o.brow || '#2a1d14', mouth = '#7a2a24';
@@ -305,10 +308,15 @@ function pixelFace(o) {
   if (o.cap) { px(9, 3, 14, 4, o.cap); px(10, 7, 12, 1, o.hatBand); px(9, 8, 14, 1, '#0e0f12'); }
   if (o.beret) { px(8, 4, 15, 4, o.beret); px(7, 6, 4, 2, o.beret); px(15, 3, 2, 1, o.beret); }
   // cellas, ollos, nariz e boca
-  px(12, 12, 3, 1, brow); px(17, 12, 3, 1, brow); px(13, 14, 2, 2, '#f6f2ea'); px(17, 14, 2, 2, '#f6f2ea'); px(13, 14, 1, 2, o.eye || '#1b1b1d'); px(18, 14, 1, 2, o.eye || '#1b1b1d');
+  const cy = o.emo === 'sorpresa' ? 11 : 12; px(12, cy, 3, 1, brow); px(17, cy, 3, 1, brow); if (o.emo === 'pena') { px(12, 12, 1, 1, o.skin); px(19, 12, 1, 1, o.skin); px(12, 13, 1, 1, brow); px(19, 13, 1, 1, brow); } if (o.emo === 'serio') { px(14, 12, 1, 1, o.skin); px(17, 12, 1, 1, o.skin); px(14, 13, 1, 1, brow); px(17, 13, 1, 1, brow); }
+  if (o.pisco) { px(13, 15, 2, 1, brow); px(17, 15, 2, 1, brow); } else {
+  px(13, 14, 2, 2, '#f6f2ea'); px(17, 14, 2, 2, '#f6f2ea'); px(13, 14, 1, 2, o.eye || '#1b1b1d'); px(18, 14, 1, 2, o.eye || '#1b1b1d'); }
   if (o.glasses) for (const X of [11, 16]) { px(X, 13, 5, 1, o.glasses); px(X, 16, 5, 1, o.glasses); px(X, 13, 1, 4, o.glasses); px(X + 4, 13, 1, 4, o.glasses); }
   px(15, 16, 2, 3, o.skinD); if (o.moustache) px(12, 19, 8, 1, o.moustache);
-  px(o.smile ? 13 : 14, 20, o.smile ? 6 : 4, 1, mouth); if (o.smile && !o.moustache) { px(13, 19, 1, 1, mouth); px(18, 19, 1, 1, mouth); }
+  const ri = o.emo ? o.emo === 'riso' : o.smile;
+  if (o.emo === 'sorpresa') px(14, 19, 4, 3, mouth); else if (o.boca) { px(ri ? 13 : 14, 20, ri ? 6 : 4, 2, mouth); if (ri) px(14, 20, 4, 1, '#f6f2ea'); } else px(ri ? 13 : 14, 20, ri ? 6 : 4, 1, mouth);
+  if (o.emo === 'pena' && !o.boca) { px(13, 21, 1, 1, mouth); px(18, 21, 1, 1, mouth); }
+  if (ri && !o.moustache) { px(13, 19, 1, 1, mouth); px(18, 19, 1, 1, mouth); }
   if (o.angry) { px(12, 11, 1, 1, brow); px(19, 11, 1, 1, brow); }
   x.strokeStyle = '#0d1013'; x.lineWidth = 1; x.strokeRect(0.5, 0.5, 31, 31);
   const big = cnv(128, 128), b = big.getContext('2d'); b.imageSmoothingEnabled = false; b.drawImage(c, 0, 0, 128, 128);

@@ -7,7 +7,7 @@
 const FT_DESTS = [];
 G.cine = null;
 function openTravel() {
-  if (G.dialog || G.cine) return;
+  if (G.dialog || G.cine || ESC.on) return;
   const box = $('travelList'), me = G.player.ped; box.innerHTML = '';
   for (const d of FT_DESTS) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ft-dest';
@@ -17,10 +17,10 @@ function openTravel() {
   }
   $('travel').hidden = false;
 }
-function quickTravel() { if (G.cine || G.dialog) return; toggleMap(true); openTravel(); }
+function quickTravel() { if (G.cine || G.dialog || ESC.on) return; toggleMap(true); openTravel(); }
 function closeTravel() { $('travel').hidden = true; }
 function viaxar(d) {
-  if (G.cine || G.dialog) return;
+  if (G.cine || G.dialog || ESC.on) return;
   G.cine = { t: 0, d, feito: false }; $('fade').classList.add('on'); G.sfx.splash(G.player.ped); xaSplash(G.player.ped, 18);
 }
 function updateViaxe(dt) {

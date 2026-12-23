@@ -94,6 +94,10 @@ const XAM_POSES = {
   saudo: f => [null, null, [-0.65, 0.65, 0.2], [-0.25 + f, 1, 0.15], null, null, null, null],
   festa: f => [[0.45, 1, 0.1], [0.15 - f, 1, 0.1], [-0.45, 1, 0.1], [-0.15 - f, 1, 0.1], null, null, null, null],
   brazos: () => [[0.8, -0.62, -0.2], [-0.72, -0.5, 0.42], [-0.8, -0.62, -0.2], [0.72, -0.5, 0.42], null, null, null, null],
+  conta: f => [[0.5, -0.75, 0.45], [0.35 + f, 0.1 + f, 0.9], [-0.5, -0.75, 0.45], [-0.35 - f, 0.1 - f, 0.9], null, null, null, null],
+  abre: f => [[0.75, -0.55, 0.3], [0.7, 0.45 + f, 0.5], [-0.75, -0.55, 0.3], [-0.7, 0.45 + f, 0.5], null, null, null, null],
+  peito: f => [null, null, [-0.4, -0.85, 0.35], [0.75, 0.35 + f * 0.3, 0.55], null, null, null, null],
+  sinala: f => [null, null, [-0.35, -0.35, 0.85], [-0.15, 0.12 + f * 0.5, 1], null, null, null, null],
   fala: f => [null, null, [-0.35, -0.9, 0.25], [-0.25 + f, 0.15 + f, 0.9], null, null, null, null],
   mal: f => [[0.9, 0.2 + f, 0.3], [0.5, 0.8, 0.4], [-0.9, 0.3 - f, 0.3], [-0.5, 0.7, 0.4], [0.2, -0.95, 0.25], [0, -0.95, -0.3], [-0.2, -0.95, -0.1], [0, -0.95, -0.35]],
 };
@@ -117,7 +121,7 @@ function updateXaciaModel(dt) {
   const glide = st === 'air' && XA.glide, cola = XA.colaT > 0 && (st === 'air' || st === 'ground') && !water;
 
   // que está a facer: clip de base e pose por riba
-  let clip = 'Idle', vel = 1, pose = null, forza = 1;
+  const xesto = escXesto(); let clip = 'Idle', vel = 1, pose = null, forza = 1;
   if (water) { clip = sp > 0.6 || Math.abs(XA.vy) > 1.5 ? 'Swim' : 'SwimIdle'; vel = clip === 'Swim' ? clamp((sp + Math.abs(XA.vy) * 0.5) / 4.5, 0.8, 2.2) : 1; if (XAM.atk) { clip = 'Attack'; vel = 1; } }
   else if (XAM.atk) clip = 'Attack';
   else if (XAM.malT > 0) pose = XAM_POSES.mal(Math.sin(T * 30) * 0.2);
@@ -128,8 +132,8 @@ function updateXaciaModel(dt) {
   else if (sp > 0.35) { clip = sp < 3.2 ? 'Walk' : 'Run'; vel = sp < 3.2 ? clamp(sp / 1.6, 0.6, 1.9) : clamp(sp / 5, 0.8, 2); }
   else if (XAM.pose) pose = XAM_POSES[XAM.pose](Math.sin(XAM.onda * 9) * 0.28);
   else if (XAM.festaT > 0) pose = XAM_POSES.festa(Math.sin(XAM.onda * 12) * 0.2);
-  else if (G.dialog && G.dialog.typing && G.dialog.i >= 0 && G.dialog.lines[G.dialog.i].who === 'A Xacia') pose = XAM_POSES.fala(Math.sin(XAM.onda * 4) * 0.16);
-  const chave = pose ? (st === 'ground' ? 'p' + (XAM.pose || (XAM.malT > 0 ? 'mal' : cola ? 'cola' : XAM.festaT > 0 ? 'festa' : 'fala')) : XAM.malT > 0 ? 'mal' : st + (glide ? 'g' : cola ? 'c' : '')) : clip;
+  else if (xesto) pose = XAM_POSES[xesto](Math.sin(XAM.onda * 4) * 0.16);
+  const chave = pose ? (st === 'ground' ? 'p' + (XAM.pose || (XAM.malT > 0 ? 'mal' : cola ? 'cola' : XAM.festaT > 0 ? 'festa' : xesto)) : XAM.malT > 0 ? 'mal' : st + (glide ? 'g' : cola ? 'c' : '')) : clip;
 
   // inclinación do corpo: planear, balancearse, mergullarse; ao correr, tómbase nas curvas e bótase adiante ao arrincar
   const k1 = Math.max(dt, 1e-3), xiro = dt ? clamp(angDiff(XAM.yawA, p.yaw) / k1, -6, 6) : 0, ac = dt ? clamp((sp - XAM.spA) / k1, -40, 40) : 0; XAM.yawA = p.yaw; XAM.spA = sp;

@@ -200,7 +200,8 @@ function vPingotas(dt, me, v) {
     if (noChan) { p.y = chan; p.apl = lerp(p.apl || 0, 0, Math.min(1, dt * 12)); p.pau = (p.pau || 0) - dt; const festa = XA.colaT > 0.3 && l < 6; if (p.pau < 0 || festa) { const w = Math.min(1, l / 2.4); if (festa) segCriatura('pinga'); p.vy = festa ? 6.5 : 2.4 + w * 1.9; const tv = p.vy / 9; p.hx = dx / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.hz = dz / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.pau = l > 2.5 ? 0.04 : vRnd(0.15, 0.7); } else { p.vy = 0; p.hx = p.hz = 0; } }
     p.vy -= 18 * dt; const nx = p.x + (p.hx || 0) * dt, nz = p.z + (p.hz || 0) * dt; if (vLibre(nx, nz, p.y)) { p.x = nx; p.z = nz; } p.y += p.vy * dt; const c2 = riverDist(p.x, p.z) < RIVER_HW - 1 ? XA_AUGA : groundH(p.x, p.z); if (p.y < c2) { if (p.vy < -2) p.apl = 1; p.y = c2; p.vy = 0; }
     p.yaw += angDiff(p.yaw, l > 2.5 ? Math.atan2(dx, dz) : Math.atan2(me.x - p.x, me.z - p.z)) * Math.min(1, dt * 7);
-    const e = clamp(1 + p.vy * 0.05 - (p.apl || 0) * 0.3, 0.65, 1.3) * (1 + Math.sin(p.f * 4) * 0.025), o = P.b.o; o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.yaw, 0); o.scale.set(p.s / Math.sqrt(e), p.s * e, p.s / Math.sqrt(e)); o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix);
+    const e = clamp(1 + p.vy * 0.05 - (p.apl || 0) * 0.3, 0.65, 1.3) * (1 + Math.sin(p.f * 4) * 0.025), o = P.b.o; const lado = p.s * (G.dialog || ESC.on ? clamp((Math.hypot(camera.position.x - p.x, camera.position.y - p.y, camera.position.z - p.z) - 2.4) / 0.8, 0.001, 1) : 1); o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.yaw, 0); o.scale.set(lado / Math.sqrt(e), lado * e, lado / Math.sqrt(e));   // nas conversas non tapan a cámara
+    o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix);
   }); P.vivas = vivas; P.b.listo();
 }
 function updateVida(dt) {
