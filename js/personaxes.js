@@ -217,7 +217,7 @@ function updateIago(n, dt) {
   p.look = preto ? clamp(angDiff(yaw, Math.atan2(me.x - p.x, me.z - p.z)), -1, 1) : 0;
 }
 function updateBreixo(n) {
-  const p = n.p, T = 1.5, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), xoga = !p.talking; p.armUp = xoga ? 0.35 : 0;
+  const p = n.p, T = 1.5, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), xoga = !p.talking && !n.festa; p.armUp = xoga ? 0.35 : 0;
   n.mazas.forEach((m, i) => {
     if (!xoga) { m.position.set(p.x + rx * (0.45 + i * 0.14), p.y + 0.2, p.z + rz * (0.45 + i * 0.14)); m.rotation.set(0, 0, 0); return; }
     const u = (G.t / T + i / 3) % 1, s = Math.floor(G.t / T + i / 3) % 2 ? 1 : -1, lat = s * lerp(-0.28, 0.28, u);
@@ -229,13 +229,13 @@ function updatePersonaxes(dt) {
   updateDialog(dt); updateEscena(dt);
   const me = G.player.ped, X = XA.mission, conta = !G.dialog && !G.cine && !ESC.on && !(X && !X.started);
   for (const n of NPCS) {
-    const p = n.p; if (n.id === 'iago') updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
+    const p = n.p; if (n.id === 'iago' && !n.festa) updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
     const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), ve = p.visible && d < 130;
     for (const q of n.props) { q.m.visible = ve; if (ve) { pedMatrix(q.parte, q.i, _pm); q.m.matrix.copy(_pm); q.m.matrixWorldNeedsUpdate = true; } }
-    n.tag.visible = d < 40; n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
+    n.tag.visible = d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && n.festa); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto
     n.ditoT -= dt; const S = X && X.def.steps[X.s];
-    if (conta && n.ditoT < 0 && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(ELENCO[n.id].dito)}»`, 4); }
+    if (conta && n.ditoT < 0 && !(n.festa && X && S && S.t === 'farol') && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(n.festa ? EPI_DITO[n.id][0] : ELENCO[n.id].dito)}»`, 4); }
   }
 }
 

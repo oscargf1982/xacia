@@ -56,7 +56,7 @@ function boot() {
       setLoad(0.75, 'Chamando aos veciños e ao tráfico…');
       setTimeout(() => {
         vehicleMats();
-        spawnActors(); initVida(scene); initSegredos(scene);
+        spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene);
         buildMinimapBase();
         setupInput();
         setLoad(1, 'Listo');
@@ -279,6 +279,7 @@ function setupInput() {
     if (G.mapOpen) { if (['Escape', 'KeyM'].includes(e.code)) { toggleMap(false); e.preventDefault(); } else if (e.code === 'KeyY') quickTravel(); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(true); e.preventDefault(); return; }
     if (G.dialog) { if (['Space', 'Enter'].includes(e.code)) { dialogAdvance(); e.preventDefault(); } return; }
+    if (e.code === 'Enter' && epiPreme()) { e.preventDefault(); return; }
     if (e.code === 'KeyC') cycleCam();
     if (e.code === 'KeyM') toggleMap();
     if (e.code === 'KeyY') quickTravel();
@@ -331,7 +332,7 @@ function setupInput() {
   $('btnTravelClose').onclick = () => closeTravel();
   document.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => { const [x, z] = b.dataset.wp.split(',').map(Number); setWaypoint(x, z); toggleMap(false); });
   $('btnReset').onclick = () => { togglePause(false); toggleMap(false); viaxar({ n: 'Ponte Vella', ...G.startPos }); };
-  initFoto(); initOpcions(); initEscena(); initInterface();
+  initFoto(); initOpcions(); initEscena(); initEpilogo(); initInterface();
   addEventListener('gamepadconnected', () => toast('Mando conectado'));
 }
 const isTouch = matchMedia('(pointer: coarse)').matches;
@@ -356,7 +357,7 @@ function readInput() {
     if (b[10] && b[10].pressed) IN.run = true;
     if (dz(ax[2]) || dz(ax[3])) { if (FOTO.on) { FOTO.yaw -= dz(ax[2]) * 0.04; FOTO.pit = clamp(FOTO.pit + dz(ax[3]) * 0.03, -0.6, 1.35); } else camXira(dz(ax[2]) * 0.05, dz(ax[3]) * 0.03); }
     const press = (i, fn) => { const p = b[i] && b[i].pressed; if (p && !IN['gp' + i]) fn(); IN['gp' + i] = p; };
-    press(9, () => togglePause()); press(5, cycleCam); press(8, () => { if (!ESC.on && !G.dialog) toggleMap(); }); press(1, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); else pechaFoto(); }); press(0, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); });
+    press(9, () => togglePause()); press(5, cycleCam); press(8, () => { if (!ESC.on && !G.dialog) toggleMap(); }); press(1, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); else if (!epiPreme()) pechaFoto(); }); press(0, () => { if (ESC.on) escSalta(); else if (G.dialog) dialogAdvance(); });
   }
   // nos diálogos e na viaxe non se move; o botón que pechou o diálogo ten que soltarse antes de volver valer (se non, a Xacia saltaba soa)
   if (G.dialog || G.cine || ESC.on) { IN.muda = true; IN.mx = IN.my = 0; IN.run = false; }
@@ -626,6 +627,8 @@ G.sfx = (() => {
     else if (k === 'capitulo') { [220, 330, 440].forEach((f, i) => tone(f, 1.6, 'sine', 0.05, null, i * 0.16)); burst(1.4, 500, 0.04, 'lowpass'); }
     else if (k === 'secano') { tone(52, 2.6, 'sawtooth', 0.09, 34); burst(2.4, 160, 0.14, 'lowpass'); }
     else if (k === 'brillo') { tone(1760, 0.35, 'sine', 0.022 * a); tone(2637, 0.3, 'sine', 0.012 * a, null, 0.07); }
+    else if (k === 'fogo') { tone(74, 0.7, 'sine', 0.2 * a, 38); burst(0.9, 230, 0.3 * a, 'lowpass'); }                       // fogo de artificio, lonxe e redondo
+    else if (k === 'chispas') burst(1.3, 5200, 0.035 * a, 'highpass');
     else if (k === 'miau') { tone(520, 0.22, 'triangle', 0.05 * a, 860); tone(860, 0.32, 'triangle', 0.045 * a, 470, 0.2); }
     else if (k === 'ronron') for (let i = 0; i < 16; i++) tone(i % 8 < 4 ? 52 : 46, 0.055, 'sawtooth', 0.05 * a, null, i * 0.07);
     else if (k === 'pinga') { const f = 700 + Math.random() * 500; tone(f, 0.09, 'sine', 0.06 * a, f * 1.9); tone(f * 1.5, 0.08, 'sine', 0.035 * a, f * 2.6, 0.09); }
@@ -692,7 +695,7 @@ const _cc = [];
 function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); relevoEnd(); }
 function loop(now) {
   requestAnimationFrame(loop);
-  let dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  let dt = Math.min(0.05, (now - lastT) / 1000); G.real = Math.min(0.25, (now - lastT) / 1000); lastT = now;
   const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
   if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); draw(); return; }
@@ -701,7 +704,7 @@ function loop(now) {
     simulate(dt, false);
     updateCamera(dt);
     updateSky(dt, G.player.ped); rioAtmosfera(dt);
-    updatePersonaxes(dt); updateXaciaMission(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
+    updatePersonaxes(dt); updateXaciaMission(dt); updateEpilogo(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
   }
   else if (FOTO.on) updateFoto(real);
   G.sfx.update(dt);
@@ -794,7 +797,7 @@ function simulate(dt, menu) {
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }
   for (const a of G.anims) a(G.t);
   updateRio(dt);
-  updateNatureza(dt); updateChuvia(dt); updateVida(dt); if (!menu) updateSegredos(dt);
+  updateNatureza(dt); updateChuvia(dt); updateVida(dt); updateFarois(dt); updateFogos(dt); if (!menu) updateSegredos(dt);
 }
 
 boot();
