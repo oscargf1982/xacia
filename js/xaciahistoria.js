@@ -5,6 +5,7 @@
    apóiase en datos de Monforte: os lemavos e o Castro Dactonio en San Vicente,
    a Ponte Vella, a chegada do tren e o Colexio do cardeal Rodrigo de Castro (1593).
    Cada capítulo é unha lista de pasos: rings · talk · items · chase · boss
+   O derradeiro da lista é o epílogo; os seus pasos (noite, farol) e a escena final están en epilogo.js
    ========================================================== */
 const XH = { marker: null, boss: null };
 const XAH_V = 2;   // versión da historia (partidas antigas comezan de novo)
@@ -122,6 +123,20 @@ function xaMissions() {
       outro: [secano('Se volven esquecer... volverei...'), X('Entón haberá que contalo moitas veces.', 'riso'),
         N('O Cabe volveu baixar cheo. Din que de noite, na Ponte Vella, aínda se ve unha cola turquesa entre os arcos.'),
         X('Din ben. Debaixo da ponte, como sempre.', 'riso')] },
+
+    { name: 'A noite dos farois', hour: 19,
+      intro: [N('Ao día seguinte, a nova correu de porta en porta: o Secaño marchou, e o río baixa san.'),
+        X('Dona Sabela mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
+      steps: [
+        { t: 'talk', npc: 'sabela', label: 'Sobe a San Vicente', lines: [sabela('Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.', 'riso'), X('Todos estes viñeron polo río?', 'sorpresa'),
+          sabela('Polo río e por ti. Cada un trouxo un farol de papel. En canto caia a noite, soltámolos xuntos.')] },
+        { t: 'noite', label: 'Agarda a que caia a noite' },
+        { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [anxo('No meu farol vai o primeiro tren que vin chegar.', 'riso'), herminia('E no meu, todas as historias que me quedan por escoitar.', 'riso'), iago('O meu vai subir máis rápido ca ningún!', 'riso'),
+          brais('Pois o meu que non teña présa. Xa chegará.'), nuno('Quietos un momento... Esta foto si que non sae tremida.', 'riso'), sabela('Falta o teu, Xacia. Toma. Sóltao ti primeiro e nós imos detrás.'),
+          X('Douscentos anos gardando o río eu soa. Hoxe gárdao unha vila enteira.', 'riso')] },
+        { t: 'farol', label: 'Solta o teu farol' },
+      ],
+      outro: [] },
   ];
 }
 
@@ -177,9 +192,9 @@ function xaFinishMission() {
   if (ESC_CAP[X.i].anaco) escAnaco(X.i, segue); else { G.sfx.win(); xamFesta(3); bigMsg('CAPÍTULO SUPERADO', X.def.name); ESC.espera = { t: 1.6, f: segue }; }
 }
 function xaEnd() {
-  save.xacia.step = 99; save.xacia.v = XAH_V; persist(); xaHud(null);
-  if (!ESC.escenas) bigMsg('A XACIA DO CABE', 'Fin · o río segue a correr');
-  escFinal(() => toast('Podes seguir cabalgando ondas por Monforte canto queiras.', 6));
+  save.xacia.step = 99; save.xacia.festa = 1; save.xacia.v = XAH_V; persist(); xaHud(null); gardaSitio(true);
+  if (!EPI.filme) bigMsg('A XACIA DO CABE', 'Fin · o río segue a correr');
+  toast('Podes seguir cabalgando ondas por Monforte canto queiras. Os farois volverán cada noite.', 7);
 }
 const xhNear = (p, t, d, dy) => Math.hypot(p.x - t.x, p.z - t.z) < d && Math.abs(p.y - (t.y || 0)) < dy;
 function updateXaciaMission(dt) {
@@ -193,12 +208,13 @@ function updateXaciaMission(dt) {
     if (S.t === 'rings') X.rings = typeof S.rings === 'function' ? S.rings() : S.rings;
     if (S.t === 'items') X.items = S.pts().map(pt => xhItem(pt, S.color));
     if (S.t === 'boss') { XH.boss = xhBoss(); X.hits = 0; toast(S.label, 3); escSecano(XH.boss); return; }
-    toast(S.label, 3);
+    if (S.t !== 'noite') toast(S.label, 3);
   }
   const mk = xhMarker(); mk.visible = false;
   const target = (x, y, z) => { G.curTarget = { x, y, z }; mk.visible = true; mk.position.set(x, y + Math.sin(XA.t * 3) * 0.25, z); mk.rotation.y = XA.t * 2; };
 
-  if (S.t === 'rings') {
+  if (S.t === 'noite' || S.t === 'farol') epiPaso(X, S, dt, target, hud);
+  else if (S.t === 'rings') {
     if (X.ring >= X.rings.length) { xhNextStep(); return; }
     const [rx, rz, tag] = X.rings[X.ring], ry = xaRingY(rx, rz, tag), ring = xaRingMesh();
     ring.visible = true; ring.position.set(rx, ry, rz); ring.rotation.y = XA.t * 1.2; ring.material.opacity = 0.65 + Math.sin(XA.t * 5) * 0.2;

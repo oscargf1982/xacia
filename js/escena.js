@@ -14,12 +14,13 @@ function localPon(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 /* ---------- onde pasa cada capítulo, e o resumo que queda no caderno ---------- */
 const ESC_CAP = [
   { d: 1, r: ['A Xacia espertou con sede. Subiu á Torre da Homenaxe e viu o Secaño reptar río arriba.', 'La Xacia despertó con sed. Subió a la Torre del Homenaje y vio al Secaño reptar río arriba.'] },
-  { d: 4, r: ['Axudou a Dona Sabela a limpar o Cabe. O anaco da Auga levárao un ciclista.', 'Ayudó a Dona Sabela a limpiar el Cabe. El fragmento del Agua se lo había llevado un ciclista.'] },
+  { d: 4, r: ['Axudou a Dona Sabela a limpar o Cabe. O anaco da Auga levárao un ciclista.', 'Ayudó a Doña Sabela a limpiar el Cabe. El fragmento del Agua se lo había llevado un ciclista.'] },
   { d: 5, anaco: ['Anaco da Auga', 1], r: ['Alcanzou a Iago Centella no parque e recuperou o anaco da Auga.', 'Alcanzó a Iago Centella en el parque y recuperó el fragmento del Agua.'] },
   { npc: 'nuno', r: ['Na foto de Nuno Flash aparecía un punto dourado, alá pola estación.', 'En la foto de Nuno Flash aparecía un punto dorado, allá por la estación.'] },
-  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Tres pingas de lembranza levárona ata o quiosco de Dona Herminia, onde agardaba o anaco do Ferro.', 'Tres gotas de recuerdo la llevaron hasta el quiosco de Dona Herminia, donde esperaba el fragmento del Hierro.'] },
+  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Tres pingas de lembranza levárona ata o quiosco de Dona Herminia, onde agardaba o anaco do Ferro.', 'Tres gotas de recuerdo la llevaron hasta el quiosco de Doña Herminia, donde esperaba el fragmento del Hierro.'] },
   { d: 0, anaco: ['Anaco da Pedra', 3], r: ['Ramiro vira un resplandor no máis alto da Compañía: era o anaco da Pedra.', 'Ramiro había visto un resplandor en lo más alto de la Compañía: era el fragmento de la Piedra.'] },
   { d: 2, r: ['Coa cuncha enteira, a Xacia apagou os ollos do Secaño e o Cabe volveu baixar cheo.', 'Con la concha entera, la Xacia apagó los ojos del Secaño y el Cabe volvió a bajar lleno.'] },
+  { d: 1, r: ['A vila enteira subiu a San Vicente e soltou farois polo río. O primeiro foi o da Xacia.', 'La villa entera subió a San Vicente y soltó farolillos por el río. El primero fue el de la Xacia.'] },
 ];
 for (const c of ESC_CAP) CASTELAN[c.r[0]] = c.r[1];
 function escLugar(i) {
@@ -54,10 +55,12 @@ function escVoo(c, r, h, xiro = 0.4, fov = 52) {
   const a0 = escMirador(c, r, h); return k => { const e = k * k * (3 - 2 * k), a = a0 + (e - 0.5) * xiro, R0 = r * (1.12 - 0.12 * e), x = c.x + Math.sin(a) * R0, z = c.z + Math.cos(a) * R0; return { x, y: Math.max(c.y + h * (1.15 - 0.15 * e), groundH(x, z) + 1.5), z, mx: c.x, my: c.y, mz: c.z, fov }; };
 }
 const escHora = h => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')}`;
+const escNome = (i, n) => i === EPI_CAP ? trad('Epílogo') : trad('Capítulo {0} de {1}', i + 1, n);
 function escCapitulo(i, n, M, fin) {
-  const l = escLugar(i), c = { x: l.x, y: l.y ? l.y - 8 : groundH(l.x, l.z) + 2.5, z: l.z }, tar = () => escTarxeta(trad('Capítulo {0} de {1}', i + 1, n), trad(M.name), `${trad(l.n)} · ${escHora(M.hour)}`, n, i);
+  n = Math.min(n, EPI_CAP);
+  const l = escLugar(i), c = { x: l.x, y: l.y ? l.y - 8 : groundH(l.x, l.z) + 2.5, z: l.z }, tar = () => escTarxeta(escNome(i, n), trad(M.name), `${trad(l.n)} · ${escHora(M.hour)}`, n, i);
   G.sfx.voz('capitulo', G.player.ped, 1);
-  if (!ESC.escenas) { bigMsg(trad('CAPÍTULO {0} DE {1}', i + 1, n), M.name); ESC.espera = { t: 1.4, f: fin }; return; }
+  if (!ESC.escenas) { bigMsg(escNome(i, n).toUpperCase(), M.name); ESC.espera = { t: 1.4, f: fin }; return; }
   escena([{ t: 4.4, cam: i === 0 ? escVoo(c, 62, 20, 0.45) : i === 6 ? escVoo({ ...c, y: 2 }, 34, 9, -0.5) : escVoo(c, 30, 15, 0.4) }], fin, tar); tar();
 }
 /* a cuncha recupera un anaco: xira diante da Xacia e engádese ás outras partes */
@@ -93,11 +96,6 @@ function escSecano(B) { // o Secaño érguese do río
   const tar = () => escTarxeta(trad('A sede sen fondo'), trad('O Secaño'), trad('Apaga os cinco ollos'), 0, 0);
   escena([{ t: 3.6, cam: k => { B.body.position.y = -1 - (1 - Math.min(1, k * 1.7)) ** 2 * 17; G.shake = Math.max(G.shake, 0.5 * (1 - k)); return v(k); } }], () => { B.body.position.y = -1; }, tar); tar();
 }
-function escFinal(fin) {
-  if (!ESC.escenas) return fin(); const V = FT_DESTS[2], T = G.torre, tar = () => escTarxeta(trad('A lenda da'), trad('Xacia do Cabe'), trad('Fin · o río segue a correr'), ESC_CAP.length, ESC_CAP.length); G.sfx.win();
-  const b = LM.vella; escena([{ t: 5, cam: escVoo({ x: b.x, y: 2, z: b.z }, 34, 9, 0.6) }, { t: 5, cam: escVoo({ x: T.x, y: groundH(T.x, T.z) + 20, z: T.z }, 85, 30, 0.5) }], fin, tar); tar();
-}
-
 /* ---------- cámara: devolve true se a leva a presentación ---------- */
 const _es = new THREE.Vector3();
 function escPon(q, tremor) {
@@ -126,7 +124,7 @@ function escCamara(dt) {
 const ESC_TOM = { 'O Secaño': 0.45, 'Narrador': 0.85, 'A Xacia': 1.25, sabela: 1.12, breixo: 1, iago: 1.06, nuno: 0.8, brais: 0.74, anxo: 0.68, herminia: 1.2, ramiro: 0.72 };
 function updateEscena(dt) {
   const W = ESC.espera; if (W && (W.t -= dt) <= 0) { ESC.espera = null; W.f(); }
-  const E = ESC.on; if (E) { XA.malCd = G.t + 1; E.v += dt; E.t += dt; if (E.t >= E.L[E.i].t) { E.t = 0; if (++E.i >= E.L.length) escFin(); } }
+  const E = ESC.on; if (E) { XA.malCd = G.t + 1; const de = E.real && dt ? Math.max(dt, G.real || 0) : dt; E.v += de; E.t += de; if (E.t >= E.L[E.i].t) { E.t = 0; if (++E.i >= E.L.length) escFin(); } }
   const D = G.dialog; document.body.classList.toggle('conversa', !!D); if (!D || D.i < 0) return;
   const L = D.lines[D.i], n = NPCS.find(q => q.name === L.who); XA.malCd = G.t + 1;
   // boca e pestanexo do retrato
@@ -149,7 +147,8 @@ function escObxectivo() {
 /* a historia ata aquí, para o caderno */
 function escHistoria(e) {
   const s = e('section'), u = e('ul', 'cad-historia'), M = xaMissions(), paso = save.xacia ? save.xacia.step : 0; s.append(e('h3', '', trad('A historia ata aquí')), u);
-  M.forEach((m, i) => { if (i > paso) return; const f = i < paso, li = e('li', f ? 'si' : ''), S = !f && XA.mission && XA.mission.i === i && m.steps[XA.mission.s]; li.append(e('strong', '', `${i + 1}. ${trad(m.name)}`), e('span', '', f ? trad(ESC_CAP[i].r[0]) : S ? trad('Agora: {0}', trad(S.label)) : trad('En marcha'))); u.append(li); }); return s;
+  M.forEach((m, i) => { if (i > paso) return; const f = i < paso, li = e('li', f ? 'si' : ''), S = !f && XA.mission && XA.mission.i === i && m.steps[XA.mission.s]; li.append(e('strong', '', i === EPI_CAP ? `${trad('Epílogo')} · ${trad(m.name)}` : `${i + 1}. ${trad(m.name)}`), e('span', '', f ? trad(ESC_CAP[i].r[0]) : S ? trad('Agora: {0}', trad(S.label)) : trad('En marcha'))); u.append(li); });
+  if (festaFeita()) { const b = e('button', 'cad-festa', trad('Volver ver a noite dos farois')); b.type = 'button'; b.onclick = epiRepite; s.insertBefore(b, u); } return s;
 }
 function initEscena() {
   $('escena').onclick = escSalta; $('dlgSalta').onclick = e => { e.stopPropagation(); const D = G.dialog; if (D) closeDialog(); };
