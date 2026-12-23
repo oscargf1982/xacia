@@ -24,6 +24,9 @@
   r = rua('Rúa de Santo Domingo', [67.9, 60.2], [62.1, 94.2]); if (r) Object.assign(r, { sw: 0, sen: 1 });
   r = rua('Rúa da Porta Nova', [339.7, 106.6], [330, 118.4]); if (r) Object.assign(r, { k: 'ped', w: 4, sw: 0 });
 }
+/* Praza do Campo de San Antonio: a praza é toda peonil, sen sendeiros pintados por riba, e a luz vén dos farois das paredes (js/campo.js) */
+OSM.roads = OSM.roads.filter(r => !(r.k === 'path' && r.p.every(([x, z]) => x > -315 && x < -240 && z > 155 && z < 215)));
+for (const r of OSM.roads) if (r.n === 'Praza do Campo de San Antonio') r.sen = 1;
 /* Edificios: substitúense os de OSM sen nome pola volumetría elaborada con
    datos do Catastro (planta real e número de plantas). Mantéñense os edificios
    singulares con nome de OSM (igrexas, Concello, castelo...). */

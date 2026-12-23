@@ -218,7 +218,7 @@ function buildAreasOSM(B, scene) {
         if (a.t === 'play') { reserve(P); const r = minRect(P); buildPlayground(B, r.cx, r.cz, -r.ang); }
         break;
       case 'plaza': {
-        if (a.n === 'Praza de Carude') { reserve(P, a.n); break; }   // o chan constrúeo carude.js
+        if (a.n === 'Praza de Carude' || a.n === 'Praza do Campo de San Antonio') { reserve(P, a.n); break; }   // o chan constrúeno carude.js e campo.js
         fillPoly(P, B.cobble, { step: 4, yOff: 0.06, uv: 4 }); reserve(P, a.n || null); break;
       }
       case 'parking': {

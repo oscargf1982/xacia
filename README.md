@@ -54,6 +54,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **A Régoa**: `js/regoa.js`: iglesia, atrio, pilares y muro de roca. `REGOA.relevo` aplana el relieve real bajo el atrio.
 - **Muralla y puertas**: `js/muralla.js`: `murLenzo` levanta cada tramo a partir de su eje (altura, ruina, almenas, hiedra), `murAlcazaba` y `murPortaNova` son las dos puertas y `MURALLA.chans` allana el paso bajo los arcos. El trazado entre los tramos fotografiados es aproximado.
 - **Casa de los Gaibor**: `js/gaibor.js`: fachada, balcón corrido y la casa baja de al lado.
+- **Praza do Campo de San Antonio**: `js/campo.js`: cruceiro, plátanos podados, quiosco, casas con soportales y mobiliario.
+- **Casa do Concello**: `js/concello.js`: planta en U del Catastro, fachadas dibujadas a medida, patio, escalera y rampa a la plaza.
 - **IES Daviña Rey y Doutor Casares**: `js/davina.js`: tres fachadas en `FACHADAS`, entrada, casas de `CENTRO.casas` y pavimento de la calle.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
