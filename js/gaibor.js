@@ -46,6 +46,7 @@ function buildGaibor(B, scene) {
     for (const [u, w] of [[L + 0.18, 0.055], [L + 0.42, 0.045]]) { const l = h0 + H2 - h0 + 0.2, g = new THREE.CylinderGeometry(w, w, l, 8); xform(g, u, y2 + l / 2 - 0.3, 0.12); LB.vcol.add(colorize(g, u < L + 0.2 ? cobre : '#4a4a48')); }
     addBoxCol(L, -D, L + L2, 0, h0 + H2 + 4, 'edificio', y0 - 5);
   });
+  (G.tesouros = G.tesouros || {}).mgaib = [[[2, 0], [L, 0], [L, 5.5], [2, 5.5]].map(q => F.pt(...q)), 1];
   pe.build(scene); _rng = vila; GAIBOR.punto = { x: F.pt(L / 2, 3)[0], z: F.pt(L / 2, 3)[1] };
 }
 /* folla de madeira escura con cuarteróns */

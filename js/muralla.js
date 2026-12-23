@@ -145,6 +145,8 @@ function buildMuralla(B, scene) {
   murLenzo(M, [[334.2, 130], [338.6, 131.5], [338.4, 146], [328.5, 169], [312.5, 191], [293.5, 210.5], [271.5, 224.5], [250, 231.5], [228, 233.5]], { t: 1.4, h: f => 4.6 - f * 1.6, ruina: 0.62, hedra: 0.45, fendas: 0.3 });
   murLenzo(M, [[322, 111.6], [315.5, 109.6], [308, 108.4]], { t: 1.4, h: f => 6 - f * 3.4, ruina: 0.45, hedra: 0.5 });
   (G.semArbores = G.semArbores || []).push([[57, 60], [80, 52], [80, 112], [58, 150], [55, 100]], [[56, 125], [64, 125], [64, 150], [74, 222], [66, 222], [56, 150]], [[318, 104], [342, 104], [344, 135], [318, 135]]);
+  // tesouros do Caderno: zona e marxe en metros
+  Object.assign(G.tesouros = G.tesouros || {}, { malca: [[[64.6, 98.5], [70, 99.5], [73.6, 109], [71.4, 111.6], [67.5, 106]], 1], mnova: [[LM.portanova.pt(2, -1), LM.portanova.pt(-2, -1), LM.portanova.pt(-7, 12), LM.portanova.pt(7, 12)], 2] });
   for (const k in M) M[k].build(scene); _rng = vila;
 }
 /* torreta cadrada ameada */
