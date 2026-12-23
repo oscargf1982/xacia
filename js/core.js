@@ -12,6 +12,9 @@ const G = { t: 0 };
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 let _rng = mulberry32(27400);
+/* azar(o): as cousas da zona norte (o.norte) tiran doutro dado, para que a vila de sempre quede exactamente igual */
+const _rngVila = _rng, _rngNorte = mulberry32(1883);
+function azar(o) { _rng = o && o.norte ? _rngNorte : _rngVila; }
 const R = () => _rng();
 const RR = (a, b) => a + (b - a) * R();
 const RI = (a, b) => Math.floor(RR(a, b + 1));
@@ -73,7 +76,7 @@ const ROADS = OSM.roads.map((o, i) => {
   if (PED_OVERRIDE[o.n]) type = PED_OVERRIDE[o.n];
   const pts = o.p, w = type === 'ped' && o.n === 'A Ponte Vella' ? 7.5 : o.w;
   let len = 0; const cum = [0]; for (let k = 1; k < pts.length; k++) { len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); cum.push(len); }
-  return { id: i, name: o.n, cls: o.c, type, w, hw: w / 2, sw: type === 'car' ? o.sw : 0, pts, cum, len, br: !!o.br, ow: o.ow || 0, sen: !!o.sen, steps: !!o.st, major: ['trunk', 'primary', 'secondary', 'tertiary'].includes(o.c) };
+  return { id: i, name: o.n, cls: o.c, type, w, hw: w / 2, sw: type === 'car' ? o.sw : 0, pts, cum, len, br: !!o.br, ow: o.ow || 0, norte: o.norte, sen: !!o.sen, steps: !!o.st, major: ['trunk', 'primary', 'secondary', 'tertiary'].includes(o.c) };
 });
 /* punto e tanxente a unha distancia s ao longo dunha rúa */
 function roadPoint(r, s) {
@@ -114,7 +117,8 @@ function endTrim(r, end) { let m = 0; for (const o of juncAt(r, end)) if (o.r !=
 
 /* zona urbana (onde hai edificios ao longo das rúas) — contorno debuxado sobre o plano */
 const URBAN = [[-1090, 1330], [-1000, 1060], [-760, 1010], [-600, 880], [-560, 640], [-600, 420], [-470, 260], [-360, -20], [-170, -230], [60, -380], [330, -600], [560, -760], [930, -760], [930, -280], [760, 60], [600, 330], [500, 600], [300, 760], [0, 840], [-280, 990], [-560, 1180], [-760, 1360]];
-function isUrban(x, z) { return inPoly(x, z, URBAN); }
+const URBAN_N = [[430, -721], [930, -721], [935, -1050], [1090, -1000], [1095, -1060], [1010, -1080], [975, -1200], [1120, -1270], [1125, -1300], [1010, -1330], [1005, -1405], [930, -1420], [935, -1530], [880, -1700], [960, -1890], [1000, -2105], [905, -2105], [800, -1750], [625, -1235], [520, -960]];
+function isUrban(x, z) { return inPoly(x, z, URBAN) || z < -720 && inPoly(x, z, URBAN_N); }
 for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.x, m.z); if (!r.urban) r.sw = 0; }
 
 /* Pontes: rúas marcadas como ponte en OSM que cruzan o Cabe */
@@ -183,13 +187,21 @@ function hillRaw(x, z) {
 function hillH(x, z) { return hillRaw(x, z); }
 const TRAIN_PATH = OSM.train;
 function trainDist(x, z) { let bd = 1e12; for (let i = 0; i < TRAIN_PATH.length - 1; i++) { const a = TRAIN_PATH[i], b = TRAIN_PATH[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const px = a[0] + dx * t - x, pz = a[1] + dz * t - z; bd = Math.min(bd, px * px + pz * pz); } return Math.sqrt(bd); }
+/* distancia ao mapa (0 dentro): o rectángulo de sempre máis o polígono do norte. Garda en _fora o punto do bordo do norte máis próximo */
+const NORTE = OSM.norte || null, NORTE_BB = NORTE && polyBox(NORTE), _fora = { x: 0, z: 0, n: false };
+function foraD(x, z) {
+  const dx = Math.max(MAP.minX - x, 0, x - MAP.maxX), dz = Math.max(MAP.minZ - z, 0, z - MAP.maxZ); let d = Math.hypot(dx, dz); _fora.n = false;
+  if (d <= 0 || !NORTE || NORTE_BB.x0 - x > d || x - NORTE_BB.x1 > d || NORTE_BB.z0 - z > d || z - NORTE_BB.z1 > d) return d;
+  if (inPoly(x, z, NORTE)) return 0;
+  for (let i = 0, j = NORTE.length - 1; i < NORTE.length; j = i++) { const a = NORTE[j], b = NORTE[i], ex = b[0] - a[0], ez = b[1] - a[1], t = clamp(((x - a[0]) * ex + (z - a[1]) * ez) / (ex * ex + ez * ez || 1), 0, 1), px = a[0] + ex * t, pz = a[1] + ez * t, q = Math.hypot(px - x, pz - z); if (q < d) { d = q; _fora.x = px; _fora.z = pz; _fora.n = true; } }
+  return d;
+}
 function outerH(x, z) {
   // fóra da cidade o terreo sobe cara ás montañas da Ribeira Sacra (agás o corredor do tren)
-  const dx = Math.max(MAP.minX - x, 0, x - MAP.maxX), dz = Math.max(MAP.minZ - z, 0, z - MAP.maxZ);
-  const d = Math.hypot(dx, dz);
+  const d = foraD(x, z);
   if (d <= 0) return 0;
   const h = Math.pow(d, 1.25) * 0.12 + Math.max(0, noise2(x, z)) * Math.min(d, 60) * 0.25;
-  return h * sstep(10, 40, trainDist(x, z));
+  return h * (z < -1900 ? sstep(50, 130, trainDist(x, z)) : sstep(10, 40, trainDist(x, z)));   // ao norte da rotonda seguen moitas vías en paralelo
 }
 /* fondo do Cabe (m baixo a rúa): de 3,6 nos treitos baixos a 6,5 nas pozas; a máis fonda é a da Ponte Vella */
 const POZAS = [];   // {x, z, r, h}: énchense en computeLandmarks

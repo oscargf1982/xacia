@@ -402,19 +402,21 @@ function updateMenuCam(dt) {
    HUD, minimapa e mapa completo
    ========================================================== */
 let mapBase, MAPS = 1.2; // px por metro
-const MAPO = { x: MAP.minX - 20, z: MAP.minZ - 20, w: (MAP.maxX - MAP.minX) + 40, h: (MAP.maxZ - MAP.minZ) + 40 };
+/* o mapa debúxase en dúas follas, a vila e o norte, para non gastar memoria no oco que queda entre elas. MAPO é o conxunto */
+const mapFolla = (x0, z0, x1, z1) => ({ x: x0, z: z0, w: x1 - x0, h: z1 - z0 });
+const MAPF = [mapFolla(MAP.minX - 20, MAP.minZ - 20, MAP.maxX + 20, MAP.maxZ + 20)]; if (NORTE) MAPF.push(mapFolla(NORTE_BB.x0 - 20, NORTE_BB.z0 - 20, NORTE_BB.x1 + 20, MAP.minZ - 20));
+const MAPO = NORTE ? mapFolla(MAP.minX - 20, NORTE_BB.z0 - 20, Math.max(MAP.maxX, NORTE_BB.x1) + 20, MAP.maxZ + 20) : MAPF[0];
 function buildMinimapBase() {
-  const c = cnv(Math.ceil(MAPO.w * MAPS), Math.ceil(MAPO.h * MAPS)), x = c.getContext('2d');
-  x.fillStyle = '#17221e'; x.fillRect(0, 0, c.width, c.height);
-  drawMapLayers(x, (wx, wz) => [(wx - MAPO.x) * MAPS, (wz - MAPO.z) * MAPS], MAPS);
-  mapBase = c;
+  mapBase = MAPF.map(f => { const c = cnv(Math.ceil(f.w * MAPS), Math.ceil(f.h * MAPS)), x = c.getContext('2d');
+    x.fillStyle = '#17221e'; x.fillRect(0, 0, c.width, c.height);
+    drawMapLayers(x, (wx, wz) => [(wx - f.x) * MAPS, (wz - f.z) * MAPS], MAPS, { x0: f.x, x1: f.x + f.w, z0: f.z, z1: f.z + f.h }); return { c, f }; });
 }
 /* capas vectoriais do mapa (minimapa e mapa grande con zoom) */
 function drawMapLayers(x, P, SC, vis) {
   const inView = pts => { if (!vis) return true; for (let i = 0; i < pts.length; i += Math.max(1, pts.length >> 3)) { const [a, b] = pts[i]; if (a > vis.x0 && a < vis.x1 && b > vis.z0 && b < vis.z1) return true; } const [a, b] = pts[0], [c2, d] = pts[pts.length - 1]; return (Math.min(a, c2) < vis.x1 && Math.max(a, c2) > vis.x0 && Math.min(b, d) < vis.z1 && Math.max(b, d) > vis.z0); };
   const poly = (pts, fill) => { if (!inView(pts)) return; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(...P(a, b)) : x.moveTo(...P(a, b))); x.closePath(); x.fillStyle = fill; x.fill(); };
   const line = (pts, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.lineJoin = 'round'; x.lineCap = 'round'; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(...P(a, b)) : x.moveTo(...P(a, b))); x.stroke(); };
-  poly(URBAN, '#1f2d28');
+  poly(URBAN, '#1f2d28'); if (NORTE) poly(URBAN_N, '#1f2d28');
   // monte
   const [hx, hz] = P(HILL.x, HILL.z); const g = x.createRadialGradient(hx, hz, 10, hx, hz, HILL.r1 * SC); g.addColorStop(0, '#2c4433'); g.addColorStop(1, 'rgba(31,45,40,0)'); x.fillStyle = g; x.beginPath(); x.arc(hx, hz, HILL.r1 * SC, 0, 7); x.fill();
   // áreas de OSM
@@ -426,7 +428,7 @@ function drawMapLayers(x, P, SC, vis) {
   for (let i = 0; i < RIVER.length - 1; i++) line([RIVER[i], RIVER[i + 1]], '#3f7d9c', Math.max(2, (RIVER_W[i] + RIVER_W[i + 1] - 3) * SC));
   // edificios
   x.fillStyle = '#34483f';
-  for (const b of G.buildingsList) if (b.poly) { if (!inView(b.poly)) continue; x.beginPath(); b.poly.forEach(([a, c2], i) => i ? x.lineTo(...P(a, c2)) : x.moveTo(...P(a, c2))); x.closePath(); x.fill(); }
+  for (const b of [...G.buildingsList, ...(MUSEO.plantas || []).map(poly => ({ poly }))]) if (b.poly) { if (!inView(b.poly)) continue; x.beginPath(); b.poly.forEach(([a, c2], i) => i ? x.lineTo(...P(a, c2)) : x.moveTo(...P(a, c2))); x.closePath(); x.fill(); }
   for (const z of G.monumentZones) poly(z, '#556650');
   for (const [z, c] of (G.mapExtra || [])) poly(z, c);
   // vías do tren
@@ -454,7 +456,7 @@ function drawMinimap() {
   const rot = camYaw;
   x.translate(S / 2, S / 2); x.rotate(rot);
   const sc = scale / MAPS;
-  x.drawImage(mapBase, -(me.x - MAPO.x) * MAPS * sc, -(me.z - MAPO.z) * MAPS * sc, mapBase.width * sc, mapBase.height * sc);
+  for (const { c: m, f } of mapBase) x.drawImage(m, -(me.x - f.x) * MAPS * sc, -(me.z - f.z) * MAPS * sc, m.width * sc, m.height * sc);
   const W = (wx, wz) => [(wx - me.x) * MAPS * sc, (wz - me.z) * MAPS * sc];
   // ruta GPS
   const GT = G.waypoint || G.curTarget;
@@ -536,7 +538,7 @@ function drawFullMap() {
   x.fillStyle = '#131c19'; x.fillRect(0, 0, c.width, c.height);
   const [x0, z0] = mapS2W(0, 0), [x1, z1] = mapS2W(c.width, c.height);
   // base rápida cando o zoom é pequeno; vectorial cando te achegas
-  if (s / dpr < 1.4) { const k = s / MAPS, [ox, oy] = mapW2S(MAPO.x, MAPO.z); x.imageSmoothingEnabled = true; x.drawImage(mapBase, ox, oy, mapBase.width * k, mapBase.height * k); }
+  if (s / dpr < 1.4) { const k = s / MAPS; x.imageSmoothingEnabled = true; { const [ox, oy] = mapW2S(MAPO.x, MAPO.z); x.fillStyle = '#17221e'; x.fillRect(ox, oy, MAPO.w * s, MAPO.h * s); } for (const { c: m, f } of mapBase) { const [ox, oy] = mapW2S(f.x, f.z); x.drawImage(m, ox, oy, m.width * k, m.height * k); } }
   else { x.fillStyle = '#17221e'; const [ox, oy] = mapW2S(MAPO.x, MAPO.z); x.fillRect(ox, oy, MAPO.w * s, MAPO.h * s); drawMapLayers(x, mapW2S, s, { x0: x0 - 30, x1: x1 + 30, z0: z0 - 30, z1: z1 + 30 }); }
   // ruta GPS
   const GT = G.waypoint || G.curTarget; if (G.route && G.route.length > 0 && GT) { const me = G.player.ped; const path = () => { x.beginPath(); x.moveTo(...mapW2S(me.x, me.z)); for (const n of G.route) x.lineTo(...mapW2S(n.x, n.z)); x.lineTo(...mapW2S(GT.x, GT.z)); }; x.lineJoin = 'round'; x.lineCap = 'round'; path(); x.strokeStyle = 'rgba(8,14,12,.85)'; x.lineWidth = Math.max(8 * dpr, 2.6 * s + 3 * dpr); x.stroke(); path(); x.strokeStyle = '#ffd23a'; x.lineWidth = Math.max(5 * dpr, 2.6 * s); x.stroke(); }

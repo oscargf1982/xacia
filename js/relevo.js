@@ -33,20 +33,35 @@ function relRigid(g, cx, cz) {
   for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + w0 - relW(p.getX(i), p.getZ(i)));
   g.userData.noTess = true; return g;
 }
+/* engade ao relevo a zona norte (js/norte.js): a grella medra cara ao norte e ao leste; onde non hai medidas repítese o bordo, e na costura mestúranse os dous */
+function relevoNorte(D, q) {
+  if (typeof RELEVO_NORTE === 'undefined' || D.norte) return q;
+  const N = RELEVO_NORTE, bin = atob(N.b64), n = new Int16Array(N.nx * N.nz), st = D.step; for (let k = 0; k < n.length; k++) { const v = bin.charCodeAt(2 * k) | (bin.charCodeAt(2 * k + 1) << 8); n[k] = v > 32767 ? v - 65536 : v; }
+  const ci = (N.x0 - D.x0) / st, cj = (D.z0 - N.z0) / st, nx = ci + N.nx, nz = D.nz + cj, o = new Int16Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const v = q[Math.max(0, j - cj) * D.nx + Math.min(i, D.nx - 1)]; let r = v;
+    if (j < cj && i >= ci) r = lerp(v, n[j * N.nx + i - ci], Math.min(sstep(0, 10, i - ci), sstep(0, i < D.nx ? 4 : 14, cj - j)));
+    o[j * nx + i] = Math.round(r);
+  }
+  D.nx = nx; D.nz = nz; D.z0 = N.z0; D.norte = true; return o;
+}
 function relevoPrep() {
   if (RELEVO.w || typeof RELEVO_DATA === 'undefined') return;
-  const D = RELEVO_DATA, bin = atob(D.b64), q = new Int16Array(D.nx * D.nz);
+  const D = RELEVO_DATA, bin = atob(D.b64); let q = new Int16Array(D.nx * D.nz);
   for (let k = 0; k < q.length; k++) { const v = bin.charCodeAt(2 * k) | (bin.charCodeAt(2 * k + 1) << 8); q[k] = v > 32767 ? v - 65536 : v; }
+  q = relevoNorte(D, q);
   Object.assign(RELEVO, { nx: D.nx, nz: D.nz, x0: D.x0, z0: D.z0, st: D.step });
   // w = relevo real − terreo lóxico (o monte e as montañas de fóra xa están no terreo do xogo)
   const w = new Float32Array(q.length);
   const M = 60; // fóra do mapa avalíase no bordo para que o desprazamento siga liso
   for (let j = 0; j < D.nz; j++) for (let i = 0; i < D.nx; i++) {
     const x = D.x0 + i * D.step, z = D.z0 + j * D.step;
-    const lx = clamp(x, MAP.minX - M, MAP.maxX + M), lz = clamp(z, MAP.minZ - M, MAP.maxZ + M);
+    let lx = clamp(x, MAP.minX - M, MAP.maxX + M), lz = clamp(z, MAP.minZ - M, MAP.maxZ + M);
+    if (z < MAP.minZ || x > MAP.maxX) { const d = foraD(x, z); if (d <= M) { lx = x; lz = z; } else if (_fora.n) { lx = _fora.x + (x - _fora.x) * M / d; lz = _fora.z + (z - _fora.z) * M / d; } }
     w[j * D.nx + i] = q[j * D.nx + i] / 10 - Math.max(hillH(lx, lz), outerH(lx, lz));
   }
   if (typeof REGOA !== 'undefined') REGOA.relevo(w, RELEVO_DATA);   // adro da Régoa, case chairo
+  if (typeof MUSEO !== 'undefined') MUSEO.relevo(w, RELEVO_DATA);   // explanada do museo e rotonda, chairas
   RELEVO.w = w;
 }
 function relevoGPUtest() {

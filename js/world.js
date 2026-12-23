@@ -123,6 +123,7 @@ function buildWorld(scene, Q) {
   if (typeof buildCEIP === 'function') buildCEIP(B, scene);
   if (LM.volei) { const V = LM.volei; inFrame(B, scene, V.ox, V.oz, V.rot, (LB, g) => buildVoleiCourt(LB, g)); }
   buildRailsOSM(B, scene, (x, z) => { const [lx, lz] = LM.station.inv(x, z); return lx > 330 && lx < 432 && Math.abs(lz) < 176; });
+  buildMuseo(B, scene, Q);   // js/museo.js
   lap('monuments');
   buildParkOSM(B, scene);
   buildCardealOSM(B, F, scene);
@@ -151,7 +152,7 @@ function bench(B, x, y, z, yaw) {
 G.buildingsList = [];
 /* ---------- Rúa do Cardeal: bares, terrazas, galerías ---------- */
 const BAR_COLORS = ['#ff4f6d', '#ffb347', '#62e0ff', '#9dff7a', '#ff7ae0', '#ffd75e', '#ff8a5c', '#7ab8ff', '#ff5e5e', '#5effc4', '#e0b0ff', '#ffe08a'];
-/* ---------- Estación de tren e Museo do Ferrocarril ---------- */
+/* ---------- Estación de tren (o Museo do Ferrocarril está no seu sitio, en js/museo.js) ---------- */
 function buildStation(B, scene) {
   buildEstacion(B, scene); buildReloxoEstacion(scene);   // js/estacion.js
   // andéns
@@ -172,35 +173,6 @@ function buildStation(B, scene) {
   }
   const sm = new THREE.InstancedMesh(boxGeo(2.6, 0.14, 0.28), MAT.concrete, sleepers.length); const o = new THREE.Object3D();
   sleepers.forEach(([x, z], i) => { o.position.set(x, 0.24, z); o.updateMatrix(); sm.setMatrixAt(i, o.matrix); }); sm.receiveShadow = true; scene.add(sm);
-  // vagóns históricos aparcados (colección do museo)
-  // Museo do Ferrocarril (antigas cocheiras do depósito de vapor)
-  const mx0 = 396, mx1 = 428, mz0 = -178, mz1 = -110;
-  const mg = boxGeo(mx1 - mx0, 9, mz1 - mz0, FAC_TILE); xform(mg, (mx0 + mx1) / 2, 4.5, (mz0 + mz1) / 2);
-  const brick = new Batch(MAT.facades[5]); brick.add(mg);
-  const mr = boxGeo(mx1 - mx0 + 1, 0.6, mz1 - mz0 + 1); xform(mr, (mx0 + mx1) / 2, 9.3, (mz0 + mz1) / 2); B.slate.add(mr);
-  for (let i = 0; i < 4; i++) { const d = boxGeo(0.3, 6, 5); xform(d, mx0 - 0.1, 3, mz0 + 10 + i * 15); B.glass.add(d); }
-  brick.build(scene);
-  addBoxCol(mx0, mz0, mx1, mz1, 12, 'museo');
-  const ms = new THREE.Mesh(new THREE.PlaneGeometry(14, 1.4), std({ map: textTex('MUSEO DO FERROCARRIL DE GALICIA', { w: 1024, h: 100, bg: '#5a1a1a', fg: '#f4ead2', size: 56 }), roughness: .6 }));
-  ms.position.set(mx0 - 0.25, 7.3, (mz0 + mz1) / 2); ms.rotation.y = -Math.PI / 2; scene.add(ms);
-  // locomotora de vapor exposta
-  const loco = makeSteamLoco(); loco.position.set(392.5, 0.35, -95); scene.add(loco);
-  addBoxCol(391, -103, 394, -87, 4, 'loco');
-  const st = boxGeo(3, 0.3, 24); xform(st, 392.5, 0.1, -95); B.ballast.add(st);
-  for (const s of [-1, 1]) { const rl = boxGeo(0.08, 0.16, 24); xform(rl, 392.5 + s * 0.834, 0.33, -95); B.rail.add(rl); }
 }
 function addSidewalkPlat(x0, z0, x1, z1) { const s = addSWRect(x0, z0, x1, z1, 0.7); G.platforms = G.platforms || []; G.platforms.push(s); }
-function makeSteamLoco() {
-  const g = new THREE.Group(), blk = std({ color: 0x15161a, roughness: .45, metalness: .6 }), red = std({ color: 0x8c1d18, roughness: .5, metalness: .3 }), brass = std({ color: 0xb08d3a, roughness: .3, metalness: .9 });
-  const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 7, 20), blk); boiler.rotation.x = Math.PI / 2; boiler.position.set(0, 2.1, 1); g.add(boiler);
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 2.4), blk); cab.position.set(0, 2.6, -3.4); g.add(cab);
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.15, 2.8), blk); roof.position.set(0, 3.95, -3.4); g.add(roof);
-  const chim = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 1.2, 12), blk); chim.position.set(0, 3.4, 3.6); g.add(chim);
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), brass); dome.position.set(0, 3, 0.8); g.add(dome);
-  const frame = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.5, 9.5), red); frame.position.set(0, 0.9, 0); g.add(frame);
-  for (const z of [-1.8, 0, 1.8]) for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.16, 20), red); w.rotation.z = Math.PI / 2; w.position.set(s * 1.0, 0.75, z); g.add(w); }
-  const buf = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.3, 0.3), red); buf.position.set(0, 1.0, 4.8); g.add(buf);
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return g;
-}
 
