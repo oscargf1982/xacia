@@ -70,6 +70,11 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Música celta
+
+- Melodías nuevas, todas originales, con aire de jiga, muiñeira, marcha y canción lenta. Las llevan por turnos la flauta, el violín y la gaita con su ronco, con los adornos propios de esos instrumentos.
+- El bodhrán marca el ritmo con la gaita, en el castillo, ante el Secaño y al cabalgar olas.
+
 ### Diciembre de 2026 · Música, interfaz y rendimiento
 
 - Música original que el propio juego toca, sin archivos de sonido. Hay ocho piezas: calles, río y parques, castillo, tejados, noche, lluvia, bajo el agua y el Secaño. Al cabalgar olas entran el bombo y la pandereta, y en las conversaciones baja.

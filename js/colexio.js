@@ -180,7 +180,7 @@ function colexioExplanada(B, scene) {
 }
 
 /* ---------- os xardíns: céspede, buxos en bóla e macizos de flores fucsias a ambos os lados do paseo ---------- */
-const XARDIN_FLORES = [[-45.5, -39.6, 85.5, 101.6], [-30.4, -24.5, 78.5, 102.4], [-64, -47.5, 97.6, 100.2], [-22.5, 12, 101.6, 104]];
+const XARDIN_FLORES = [[-45.5, -39.6, 78.5, 101.9], [-30.4, -24.5, 78.5, 102.4], [-64, -47.5, 97.6, 100.2], [-22.5, 12, 101.6, 104]];
 function colexioXardins(B, scene, Q) {
   const cx = COLEXIO.cx, borde = (x0, x1, z0, z1) => { for (const [w, d, x, z] of [[x1 - x0 + 0.3, 0.3, (x0 + x1) / 2, z0], [x1 - x0 + 0.3, 0.3, (x0 + x1) / 2, z1], [0.3, z1 - z0, x0, (z0 + z1) / 2], [0.3, z1 - z0, x1, (z0 + z1) / 2]]) { const k = boxGeo(w, 0.2, d, [3, 3]); xform(k, x, 0.1, z); B.stone.add(k); } };
   const paseo = new THREE.PlaneGeometry(7.6, 26.5); paseo.rotateX(-Math.PI / 2); xform(paseo, cx, 0.1, 91.6); { const a = paseo.attributes.position, b = paseo.attributes.uv; for (let i = 0; i < a.count; i++) b.setXY(i, a.getX(i) / 3, a.getZ(i) / 3); } B.paving.add(paseo);
