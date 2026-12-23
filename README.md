@@ -58,6 +58,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
 - **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). Cuál suena en cada sitio se decide en `musEscolle`.
+- **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
+- **Farolillos**: tabla `FAROIS`, al principio de `js/farois.js` (cuántos, viento, zona de la gente). **Fuegos artificiales**: `js/fogos.js` (colores en `FOG_COR`). Si los cambias, no pases de dos por segundo: más de tres destellos por segundo pueden sentar mal a quien es sensible a la luz.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
 - **Calidades gráficas**: tabla `QUALITY`, al principio de `js/game.js`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
@@ -71,6 +73,14 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · La noche de los farolillos
+
+- Epílogo después del Secaño: la villa se reúne en San Vicente, cae la noche (se puede esperar o adelantar) y la Xacia suelta el primer farolillo. Están los ocho personajes de la historia.
+- Escena final hecha con el propio juego y acompasada con una pieza celta nueva y original: los farolillos subiendo, la villa, los fuegos sobre el Parque dos Condes, el Cabe con las luces reflejadas y la Xacia de vuelta a su poza. Se puede saltar y volver a ver desde el Cuaderno.
+- Desde entonces, cada noche despejada hay farolillos en la Torre da Homenaxe y, a ratos, fuegos artificiales. Antes del final no aparecen.
+- Quien ya había terminado la historia entra directamente en el epílogo.
+- Los fuegos se encienden poco a poco, sin destellos a pantalla completa.
 
 ### Diciembre de 2026 · Las dos músicas
 

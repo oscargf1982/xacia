@@ -64,7 +64,7 @@ function casteloTorre(B, scene, T) {
       x.fillStyle = CREMA; archPath(x, P, w / 2, 17.2, 3.4, 4.6); x.fill(); for (const s of [-1, 1]) { x.fillStyle = '#17130e'; archPath(x, P, w / 2 + s * 0.68, 17.6, 1.1, 3); x.fill(); ex.fillStyle = 'rgba(255,190,120,.6)'; archPath(ex, P, w / 2 + s * 0.68, 17.6, 1.1, 3); ex.fill(); } shield(x, P, w / 2, 21.05, 0.7, '#8d7650'); }
     if (k === 3) { van(w * 0.35, 24, 0.9, 2); x.fillStyle = CREMA; archPath(x, P, w * 0.7, 5.6, 1.9, 3.2); x.fill(); x.fillStyle = '#2b1c12'; archPath(x, P, w * 0.7, 5.6, 1.3, 2.7); x.fill(); }
   }, [1, w / 2, w - 1]);
-  const m = [0, 1, 2, 3].map(k => elevMat(cara(k), 0.95));
+  const m = [0, 1, 2, 3].map(k => elevMat(cara(k), 0.95)); G.torreMats = m;
   elevBox(scene, w, th, w, { pz: m[0], px: m[1], nx: m[2], nz: m[3] }, tx, T, tz, 0, MAT.ouro);
   pon(w + 0.5, 9, w + 0.5, tx, -3.7, tz);
   // canzorros, antepeito e ameas

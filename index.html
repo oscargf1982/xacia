@@ -218,7 +218,7 @@ button, select { font: inherit; }
 .menu-panel[data-vista=opc] > #pOpc, .menu-panel[data-vista=ctl] > #pCtl { display: block; }
 .opts select { min-height: 36px; font: 500 16px var(--hud); } #qNote:not([hidden]) { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .btn:focus-visible, .volta:focus-visible, .opts select:focus-visible, .langs button:focus-visible { outline: 3px solid var(--ouro); outline-offset: 2px; }
-#menu.ingame:not([hidden]) ~ #capitulo, #menu.ingame:not([hidden]) ~ #escena { visibility: hidden; }
+#menu.ingame:not([hidden]) ~ #capitulo, #menu.ingame:not([hidden]) ~ #escena, #menu.ingame:not([hidden]) ~ #escTexto { visibility: hidden; }
 #menuStats span { display: block; } #menuStats .st-g { color: var(--granite-dim); text-transform: none; letter-spacing: .02em; }
 .par { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #menu.ingame .lede { display: none; } #menu.ingame .menu-panel { gap: 12px; } #menu.ingame .wordmark { font-size: clamp(34px, 9vh, 56px); } @media (pointer: coarse) { #menu.ingame .wordmark { display: none; } }
@@ -247,6 +247,12 @@ button, select { font: inherit; }
 body.letra-grande #dlgText { font-size: 23px; } @media (pointer: coarse) { body.letra-grande #dlgText { font-size: 19px; } }
 body.escena #hud, body.escena #touch, body.conversa #hud, body.conversa .tbtns, body.conversa #joy { opacity: 0; pointer-events: none; } body.escena #hud *, body.escena #touch *, body.conversa #hud *, body.conversa .tbtns *, body.conversa #joy * { pointer-events: none; }
 #caderno .cad-historia { grid-template-columns: 1fr; }
+/* epílogo: botón de acción e os textos da escena final */
+#accion { position: absolute; left: 50%; bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 70px)); transform: translateX(-50%); pointer-events: auto; cursor: pointer; appearance: none; border: 0; min-height: 52px; padding: 10px 26px; background: var(--ouro); color: #1d1405; font: 700 21px/1.1 var(--hud); letter-spacing: .02em; white-space: nowrap; }
+#accion:hover, #accion:focus-visible { background: #ffd98a; } #accion kbd { margin-left: 12px; font: 700 13px var(--hud); background: #1d140526; color: inherit; padding: 3px 7px; }
+@media (pointer: coarse) { #accion kbd { display: none; } }
+#escTexto { position: fixed; z-index: 25; left: 50%; bottom: calc(9vh + 16px); transform: translateX(-50%); width: min(760px, 84vw); text-align: center; pointer-events: none; font: 600 clamp(17px, 3.1vh, 25px)/1.3 var(--hud); color: #fff; text-shadow: 0 1px 3px #000, 0 0 14px #000c; animation: textoIn 1.2s; } @keyframes textoIn { from { opacity: 0; } }
+.cad-festa { appearance: none; border: 0; cursor: pointer; min-height: 46px; margin: 4px 0 12px; padding: 10px 20px; background: var(--ouro); color: #1d1405; font: 700 17px var(--hud); }
 /* descubrimentos */
 #preto { position: absolute; left: 50%; top: 27%; transform: translateX(-50%); font: 600 16px var(--hud); letter-spacing: .04em; color: #fff2c4; background: #0b1e24cc; padding: 4px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #achado { position: absolute; left: 50%; top: max(16px, env(safe-area-inset-top, 0px)); transform: translateX(-50%); width: min(440px, 62vw); box-sizing: border-box; background: #0b1e24f2; border-top: 4px solid var(--ouro); padding: 10px 16px 12px; text-align: center; }
@@ -367,12 +373,14 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
   <div id="navCard" hidden></div>
   <div class="br"><div id="habil"><span id="hbSalto"><kbd>Espazo</kbd><b></b></span><span id="hbCola"><kbd>E</kbd><b></b></span></div><div id="zone"></div></div>
   <button id="axuda" type="button" hidden><span id="axudaTxt" role="status"></span><small>Quitar axuda ✕</small></button>
+  <button id="accion" type="button" hidden><span id="accTxt"></span><kbd>Intro</kbd></button>
   <div id="preto" hidden></div>
   <div id="achado" role="status" hidden><div id="achK"></div><div id="achN"></div><div id="achT"></div></div>
   <div id="toast"></div>
   <div id="big"><div id="bigA"></div><div id="bigB"></div></div>
 </div>
 <div id="escena" hidden><b></b><b></b><div id="escDica">Toca ou preme Espazo para saltar</div></div>
+<div id="escTexto" role="status" hidden></div>
 <div id="capitulo" hidden><div id="capK"></div><div id="capT"></div><div id="capS"></div><div id="capP" class="pasos"></div></div>
 <div id="dialog" hidden><div class="dlg-inner"><img id="dlgFace" alt="" hidden><div class="dlg-body"><div id="dlgName"></div><p id="dlgText"></p><div class="dlg-pe"><button type="button" id="dlgSalta">Saltar conversa</button><span id="dlgConta"></span><div id="dlgHint" hidden>Espazo / toque para continuar ▸</div></div></div></div></div>
 
@@ -418,57 +426,60 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
 window.__diag=show;window.addEventListener('error',function(e){show('Erro: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')});window.addEventListener('unhandledrejection',function(e){show('Erro: '+(e.reason&&e.reason.message||e.reason))});
 var ce=console.error;console.error=function(){try{var t=Array.prototype.join.call(arguments,' ');if(/THREE|WebGL|shader|GL_/i.test(t))show(t.replace(/\n\s*\d+:/g,' ').slice(0,400))}catch(e){}return ce.apply(console,arguments)};
 document.addEventListener('webglcontextlost',function(){show(trad('Perdeuse o contexto WebGL (memoria gráfica esgotada?). Proba calidade Baixa e recarga.'))},true)})();</script>
-<script src="js/idioma.js?v=18"></script>
+<script src="js/idioma.js?v=19"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <!-- a orde importa: datos do mapa, núcleo, escenario, vida da vila, a Xacia e, de último, game.js (arranca o xogo) -->
-<script src="js/osmdata.js?v=18"></script>
-<script src="js/catastro.js?v=18"></script>
-<script src="js/alturas.js?v=18"></script>
-<script src="js/enderezos.js?v=18"></script>
-<script src="js/comercios.js?v=18"></script>
-<script src="js/fachadas.js?v=18"></script>
-<script src="js/ceip.js?v=18"></script>
-<script src="js/osmfix.js?v=18"></script>
-<script src="js/core.js?v=18"></script>
-<script src="js/relevo_data.js?v=18"></script>
-<script src="js/relevo.js?v=18"></script>
-<script src="js/world.js?v=18"></script>
-<script src="js/monuments.js?v=18"></script>
-<script src="js/city.js?v=18"></script>
-<script src="js/places.js?v=18"></script>
-<script src="js/volei.js?v=18"></script>
-<script src="js/fluvial.js?v=18"></script>
-<script src="js/arenal.js?v=18"></script>
-<script src="js/pulperia.js?v=18"></script>
-<script src="js/plazahotels.js?v=18"></script>
-<script src="js/goyanes.js?v=18"></script>
-<script src="js/concello.js?v=18"></script>
-<script src="js/zonas.js?v=18"></script>
-<script src="js/details.js?v=18"></script>
-<script src="js/colexio.js?v=18"></script>
-<script src="js/castelo.js?v=18"></script>
-<script src="js/estacion.js?v=18"></script>
-<script src="js/centro.js?v=18"></script>
-<script src="js/actors.js?v=18"></script>
-<script src="js/figuras.js?v=18"></script>
-<script src="js/personaxes.js?v=18"></script>
-<script src="js/viaxe.js?v=18"></script>
-<script src="js/guia.js?v=18"></script>
-<script src="js/xacia.js?v=18"></script>
-<script src="js/xaciamodel.js?v=18"></script>
-<script src="js/xaciahistoria.js?v=18"></script>
-<script src="js/camara.js?v=18"></script>
-<script src="js/rio.js?v=18"></script>
-<script src="js/tempo.js?v=18"></script>
-<script src="js/natureza.js?v=18"></script>
-<script src="js/vida.js?v=18"></script>
-<script src="js/segredos.js?v=18"></script>
-<script src="js/escena.js?v=18"></script>
-<script src="js/musica.js?v=18"></script>
-<script src="js/interface.js?v=18"></script>
-<script src="js/app.js?v=18"></script>
-<script src="js/game.js?v=18"></script>
+<script src="js/osmdata.js?v=19"></script>
+<script src="js/catastro.js?v=19"></script>
+<script src="js/alturas.js?v=19"></script>
+<script src="js/enderezos.js?v=19"></script>
+<script src="js/comercios.js?v=19"></script>
+<script src="js/fachadas.js?v=19"></script>
+<script src="js/ceip.js?v=19"></script>
+<script src="js/osmfix.js?v=19"></script>
+<script src="js/core.js?v=19"></script>
+<script src="js/relevo_data.js?v=19"></script>
+<script src="js/relevo.js?v=19"></script>
+<script src="js/world.js?v=19"></script>
+<script src="js/monuments.js?v=19"></script>
+<script src="js/city.js?v=19"></script>
+<script src="js/places.js?v=19"></script>
+<script src="js/volei.js?v=19"></script>
+<script src="js/fluvial.js?v=19"></script>
+<script src="js/arenal.js?v=19"></script>
+<script src="js/pulperia.js?v=19"></script>
+<script src="js/plazahotels.js?v=19"></script>
+<script src="js/goyanes.js?v=19"></script>
+<script src="js/concello.js?v=19"></script>
+<script src="js/zonas.js?v=19"></script>
+<script src="js/details.js?v=19"></script>
+<script src="js/colexio.js?v=19"></script>
+<script src="js/castelo.js?v=19"></script>
+<script src="js/estacion.js?v=19"></script>
+<script src="js/centro.js?v=19"></script>
+<script src="js/actors.js?v=19"></script>
+<script src="js/figuras.js?v=19"></script>
+<script src="js/personaxes.js?v=19"></script>
+<script src="js/viaxe.js?v=19"></script>
+<script src="js/guia.js?v=19"></script>
+<script src="js/xacia.js?v=19"></script>
+<script src="js/xaciamodel.js?v=19"></script>
+<script src="js/xaciahistoria.js?v=19"></script>
+<script src="js/camara.js?v=19"></script>
+<script src="js/rio.js?v=19"></script>
+<script src="js/tempo.js?v=19"></script>
+<script src="js/natureza.js?v=19"></script>
+<script src="js/vida.js?v=19"></script>
+<script src="js/farois.js?v=19"></script>
+<script src="js/fogos.js?v=19"></script>
+<script src="js/segredos.js?v=19"></script>
+<script src="js/escena.js?v=19"></script>
+<script src="js/musica.js?v=19"></script>
+<script src="js/epilogo.js?v=19"></script>
+<script src="js/interface.js?v=19"></script>
+<script src="js/app.js?v=19"></script>
+<script src="js/game.js?v=19"></script>
 
 </body>
 </html>
