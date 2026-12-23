@@ -14,14 +14,14 @@ const festaFeita = () => !!(save.xacia && save.xacia.festa);
 const epiEnPaso = t => { const X = XA.mission, S = X && X.i === EPI_CAP && X.started && !X.done && X.def.steps[X.s]; return !!S && S.t === t; };
 
 /* ---------- os oito, na explanada ---------- */
-const EPI_SITIO = { sabela: -0.35, breixo: 1.75, iago: -1.8, nuno: 1.05, brais: -1.1, anxo: -2.5, herminia: 0.4, ramiro: 2.45 };   // ángulo arredor da Xacia: 0, cara á torre
+const EPI_SITIO = { sabela: -0.35, breixo: 1.75, iago: -1.8, nuno: 1.05, brais: -1.1, pablo: -2.5, herminia: 0.4, ramiro: 2.45 };   // ángulo arredor da Xacia: 0, cara á torre
 const EPI_DITO = {
   sabela: ['Hoxe o río fala alto. Escóitalo?', 'Hoy el río habla alto. ¿Lo oyes?'],
   breixo: ['Cos fogos perdo o compás, pero hoxe ninguén mo vai botar na cara.', 'Con los fuegos pierdo el compás, pero hoy nadie me lo va a echar en cara.'],
   iago: ['Subín en bici. Todo dereito, sen unha soa volta.', 'Subí en bici. Todo recto, sin una sola vuelta.'],
   nuno: ['Trouxen doce placas. Vanme faltar.', 'Traje doce placas. Me van a faltar.'],
   brais: ['Mañá sigo camiño. Vaia conto levo na mochila!', 'Mañana sigo camino. ¡Vaya cuento llevo en la mochila!'],
-  anxo: ['Dende aquí vense chegar os trens. E marchar as penas.', 'Desde aquí se ven llegar los trenes. Y marcharse las penas.'],
+  pablo: ['Dende aquí vense chegar os trens. E marchar as penas.', 'Desde aquí se ven llegar los trenes. Y marcharse las penas.'],
   herminia: ['Hoxe pechei o quiosco. Puxen un letreiro: «Volvo cunha historia».', 'Hoy cerré el quiosco. Puse un letrero: «Vuelvo con una historia».'],
   ramiro: ['O meu bisavó dicía que dende aquí se vía o anaco brillar. Agora vexo por que o puxo alí.', 'Mi bisabuelo decía que desde aquí se veía brillar el fragmento. Ahora veo por qué lo puso allí.'],
 };
@@ -133,7 +133,8 @@ function epiComeza(repite) {
   if (filme) { Object.assign(XA, { st: 'ground', vx: 0, vy: 0, vz: 0, onda: null, wall: null, glide: false, salto: false }); p.x = cx; p.z = cz; p.y = groundH(cx, cz); p.yaw = 0; }
   if (repite) faroisCero(); updateEpilogo(0); if (!EPI.man.length) { epiFarol(null); for (const n of NPCS) if (n.festa) epiFarol(n.p); for (const m of EPI.man) m.t0 = G.t; }
   musFinal(true); fogosPrograma(epiFogos()); FOGOS.son = filme ? 0.5 : 0.9;
-  if (filme) { escena(epiPlanos(), epiRemata); ESC.on.real = true; }
+  // despois dos farois, Anxo pecha o conto; quen salte a escena salta tamén o colofón
+  if (filme) { escena(epiPlanos(), () => { const C = EPI.t > EPI_DURA - 1.5 && cineColofon(); musFinal(false); if (C) cineProba(() => C, epiRemata); else epiRemata(); }); ESC.on.real = true; }
 }
 /* cousas que pasan na escena, por orde: [segundo, que] */
 const EPI_FEITOS = [
@@ -146,7 +147,7 @@ const EPI_FEITOS = [
   [musFinalT(4), () => { if (EPI.filme) faroisCeo(FAROIS.cap * 0.6 | 0, 5, 100); }],
   [(musFinalT(4) + musFinalT(5)) / 2, () => { if (EPI.filme) faroisCampo(FAROIS.cap * 0.6 | 0, -95, -190, 120, 290, 16, 62); }],
   [musFinalT(5) - 0.05, () => { if (EPI.filme) { epiPonte(G.player.ped); EPI.nada = true; } }],
-  [musFinalT(6) - 7.5, () => { if (EPI.filme) escTarxeta(trad('A lenda da'), trad('Xacia do Cabe'), trad('Fin · o río segue a correr'), EPI_CAP, EPI_CAP); }],
+  [musFinalT(6) - 7.5, () => { if (EPI.filme) escTarxeta(trad('A lenda da'), trad('Xacia do Cabe'), '', EPI_CAP, EPI_CAP); }],
   [musFinalT(6) - 5.2, () => { if (EPI.filme) { EPI.nada = false; XA.vx = XA.vz = 0; xaMergulla(G.player.ped); } }],
 ];
 function epiRemata() {
@@ -165,13 +166,15 @@ function updateEpilogo(dt) {
   if (cap && !X.started || G.dialog) epiBoton('');
   if (cap && X.s >= 2 && G.night < 0.95 && EPI.t < 0) { G.hour = 21; envTimer = 0; lastEnvHour = -99; }                    // partida retomada a medio epílogo, ou xa ía amencer
   if (cap && TEMPO.chu > 0.05) tempoPon('claro');
-  epiMans(dt); if (EPI.t < 0) return;
+  epiMans(dt); if (EPI.t < 0 || CINE.on) return;
   const E = ESC.on; if (EPI.filme && E) { let t = E.t; for (let i = 0; i < E.i; i++) t += E.L[i].t; EPI.t = t; } else EPI.t += Math.max(dt, dt && G.real || 0);
   const t = MUSF.t = EPI.t; while (EPI.feito < EPI_FEITOS.length && EPI_FEITOS[EPI.feito][0] <= t) EPI_FEITOS[EPI.feito++][1]();
   for (const m of EPI.man) { if (m.sae && G.t >= m.sae) epiSolta(m); if (!m.quen) m.alza = sstep(musFinalT(1) - 1.6, musFinalT(1) + 0.8, t); }
   if (EPI.filme && t < musFinalT(2)) XAM.pose = t < musFinalT(1) - 0.8 ? 'ofrece' : 'ergue'; else if (!EPI.filme) XAM.pose = null; else if (t < musFinalT(3)) XAM.pose = null;
   if (EPI.nada) { const p = G.player.ped, v = 1.55; XA.vx = clamp(epiRio(p.z + 1) - p.x, -1, 1) * 0.8; XA.vz = v; p.yaw = Math.atan2(XA.vx, v); }
-  const L = EPI_TEXTO.find(q => t >= q[0] && t < q[0] + q[1]), el = $('escTexto'); el.hidden = !L || !ESC.on; if (L) { const s = trad(L[2]); if (el.textContent !== s) el.textContent = s; }
+  // cóntao Anxo, coa mesma voz de letras ca nas cinemáticas
+  const L = ESC.on && EPI_TEXTO.find(q => t >= q[0] && t < q[0] + q[1]), el = $('escTexto'); el.hidden = !L; if (L && EPI.dito !== L) cineSubtitulo(el, [0, 0, ANXO_NOME, L[2]]); EPI.dito = L;
+  if (L && dt && t < L[0] + L[2].length * 0.062 && (EPI.son = (EPI.son || 0) - dt) <= 0) { EPI.son = 0.1; G.sfx.voz('fala', null, ESC_TOM.contos); }
   if (!EPI.filme && t > EPI_DURA) epiRemata();
 }
 function epiRepite() { if (!festaFeita() || EPI.on || G.dialog || ESC.on) return; pechaCaderno(); togglePause(false); closeTravel(); epiComeza(true); }

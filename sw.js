@@ -1,7 +1,7 @@
 /* A lenda da Xacia do Cabe · service worker: rede primeiro (sempre a última versión) e,
    se non hai conexión, o que quedou gardado da última partida */
 // GTA Lemos vive no mesmo enderezo (github.io): só se tocan as cachés que comezan por este prefixo
-const PREFIXO = 'xacia-cabe-', CACHE = PREFIXO + 'v23';
+const PREFIXO = 'xacia-cabe-', CACHE = PREFIXO + 'v24';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json', './manifest.es.json', './img/app/icon-192.png', './img/app/icon-512.png']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIXO) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const vale = u => u.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);

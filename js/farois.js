@@ -2,7 +2,7 @@
 /* ==========================================================
    A lenda da Xacia do Cabe · farois ao ceo
    Desde que remata a historia, cada noite a xente xúntase na
-   explanada da Torre da Homenaxe, prende farois de papel e sóltaos.
+   explanada da Torre da Homenaxe, prende farois de luz e sóltaos.
    O voo calcúlao a tarxeta gráfica a partir da hora en que se soltou
    cada un, así que non custa case nada, e vense dende toda a vila.
    Antes do epílogo non hai ningún: son a sorpresa do final.
@@ -30,8 +30,8 @@ vec3 farVoo(out float esc, out float abre){
   abre = smoothstep(-7., -2., a);
   float pisca = .9 + .1 * sin(uT * (7. + s * 5.) + s * 90.) * sin(uT * 3.1 + s * 20.);
   float usa = aVoo.w > 1.5 ? smoothstep(3., 10., sobe) : aVoo.w;
-  vLuz = usa * smoothstep(-6.5, -2.5, a) * (1. - smoothstep(uVida - 22., uVida - 2., a)) * pisca; vAz = s;
-  esc = usa * aVoo.z * step(-7., a) * step(a, uVida);
+  vLuz = usa * smoothstep(-6.5, -2.5, a) * (1. - smoothstep(uVida - 5., uVida - .5, a)) * pisca; vAz = s;
+  esc = usa * aVoo.z * step(-7., a) * (1. - smoothstep(uVida - 14., uVida, a));     // son de luz: esváense no aire e non cae nada
   return p;
 }`;
 /* Os reflexos na auga: pintar só onde está a lámina do Cabe */
@@ -42,7 +42,7 @@ function initFarois(scene) {
   const F = FAROIS, vello = _rng; _rng = mulberry32(2412);       // azar propio: o resto da vila non cambia
   const nG = F.grupos[Q], cap = F.cap = F.ceo[Q];
   F.U.uVento.value.set(...F.vento); F.U.uVida = { value: F.vida };
-  // faroliño: saco de papel aberto por abaixo, algo máis ancho arriba
+  // faroliño: saco de luz aberto por abaixo, algo máis ancho arriba
   const perfil = [[0.27, -0.52], [0.32, -0.34], [0.355, -0.05], [0.365, 0.18], [0.34, 0.36], [0.24, 0.47], [0.02, 0.5]].map(p => new THREE.Vector2(...p));
   const corpo = new THREE.LatheGeometry(perfil, Q === 'low' ? 8 : 12), plano = new THREE.PlaneGeometry(1, 1);
   F.orixe = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); F.voo = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);

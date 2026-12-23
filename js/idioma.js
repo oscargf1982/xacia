@@ -33,7 +33,7 @@ const CASTELAN = {
   'Ao día seguinte, a nova correu de porta en porta: o Secaño marchou, e o río baixa san.': 'Al día siguiente, la noticia corrió de puerta en puerta: el Secaño se ha ido, y el río baja sano.',
   'Dona Sabela mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.': 'Doña Sabela me mandó recado: al caer la noche, todos a San Vicente. Nunca me habían invitado a una fiesta.',
   'Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.': '¡Has llegado! Mira cuánta gente. Hoy nadie quiso quedarse en casa.', 'Todos estes viñeron polo río?': '¿Todos estos han venido por el río?',
-  'Polo río e por ti. Cada un trouxo un farol de papel. En canto caia a noite, soltámolos xuntos.': 'Por el río y por ti. Cada uno trajo un farolillo de papel. En cuanto caiga la noche, los soltamos juntos.',
+  'Polo río e por ti. Son farois de luz e de lembranza: nin papel, nin arame, nin nada que quede no río. En canto caia a noite, soltámolos xuntos.': 'Por el río y por ti. Son farolillos de luz y de recuerdo: ni papel, ni alambre, ni nada que quede en el río. En cuanto caiga la noche, los soltamos juntos.',
   'Podes seguir cabalgando ondas por Monforte canto queiras. Os farois volverán cada noite.': 'Puedes seguir cabalgando olas por Monforte cuanto quieras. Los farolillos volverán cada noche.',
   'Na Torre da Homenaxe están soltando farois': 'En la Torre da Homenaxe están soltando farolillos',
   'Opcións': 'Opciones', 'Controis': 'Controles', 'Volver': 'Volver', 'Sen música': 'Sin música', 'Estilo da música': 'Estilo de la música', 'As dúas, por quendas': 'Las dos, por turnos', 'Celta': 'Celta', 'Galega': 'Gallega', 'A partida gárdase soa neste navegador': 'La partida se guarda sola en este navegador', 'Descubrimentos: {0} de {1}': 'Descubrimientos: {0} de {1}',
@@ -48,8 +48,8 @@ const CASTELAN = {
   '(ODbL). Volumetría dos edificios elaborada a partir de datos da': '(ODbL). Volumetría de los edificios elaborada a partir de datos de la',
   '(CC BY 4.0). Relevo do terreo e alturas dos edificios elaborados a partir do MDT02 e do MDSnE2,5 do PNOA-LiDAR, ©': '(CC BY 4.0). Relieve del terreno y alturas de los edificios elaborados a partir del MDT02 y del MDSnE2,5 del PNOA-LiDAR, ©',
   '(CC BY 4.0). O mapa é unha recreación para xogar: non é información catastral oficial.': '(CC BY 4.0). El mapa es una recreación para jugar: no es información catastral oficial.',
-  'Historia, personaxes e música orixinais: calquera parecido con persoas reais é casual. Cidade recreada a escala reducida.':
-    'Historia, personajes y música originales: cualquier parecido con personas reales es casual. Ciudad recreada a escala reducida.',
+  'Historia, personaxes e música orixinais. Anxo O dos Contos é un personaxe inventado, en homenaxe a quen leva os contos de vila en vila. Cidade recreada a escala reducida.':
+    'Historia, personajes y música originales. Anxo O dos Contos es un personaje inventado, en homenaje a quienes llevan los cuentos de pueblo en pueblo. Ciudad recreada a escala reducida.',
 
   'Impulso da cola; no río, mergullarse (mantén para baixar)': 'Impulso de la cola; en el río, sumergirse (mantén para bajar)', 'Cola: impulso; no río, mergullarse': 'Cola: impulso; en el río, sumergirse',
   'Xiro da cámara': 'Giro de la cámara', 'Amodo': 'Lento', 'Rápido': 'Rápido', 'Son': 'Sonido', 'Baixo': 'Bajo', 'Sen son': 'Sin sonido',
@@ -97,7 +97,7 @@ const CASTELAN = {
   'Muíño de Acea de Covas': 'Molino de Acea de Covas', 'Muíño de Acea da Pena': 'Molino de Acea da Pena', 'Aparcadoiro da Estación': 'Aparcamiento de la Estación', 'Área Recreativa do Río Cabe': 'Área Recreativa del Río Cabe', 'Parque da Gardería': 'Parque de la Guardería', 'Parque do Hospital': 'Parque del Hospital', 'Instalacións Deportivas Álex Blanco Regalado': 'Instalaciones Deportivas Álex Blanco Regalado',
 
   /* ---- personaxes ---- */
-  'A Xacia': 'La Xacia', 'O Secaño': 'El Secaño', 'Dona Sabela': 'Doña Sabela', 'Breixo o Gaiteiro': 'Breixo el Gaitero', 'Nuno o Retratista': 'Nuno el Retratista', 'Brais o Recolledor': 'Brais el Recolector', 'Anxo o Ferroviario': 'Anxo el Ferroviario', 'Dona Herminia': 'Doña Herminia',
+  'A Xacia': 'La Xacia', 'O Secaño': 'El Secaño', 'Dona Sabela': 'Doña Sabela', 'Breixo o Gaiteiro': 'Breixo el Gaitero', 'Nuno o Retratista': 'Nuno el Retratista', 'Brais o Recolledor': 'Brais el Recolector', 'Pablo O Ferroviario': 'Pablo O Ferroviario', 'Anxo O dos Contos': 'Anxo O dos Contos', 'Dona Herminia': 'Doña Herminia',
   'O río fala baixiño, pero fala.': 'El río habla bajito, pero habla.', 'Unha muiñeira sen río soa a zapato mollado.': 'Una muiñeira sin río suena a zapato mojado.', 'Non podo parar! É longo de explicar!': '¡No puedo parar! ¡Es largo de explicar!',
   'Unha foto é un río que se está quedo. Por iso hai que mirala amodo.': 'Una foto es un río que se está quieto. Por eso hay que mirarla despacio.', 'Un conto que non se conta dúas veces xa vai camiño de perderse.': 'Un cuento que no se cuenta dos veces ya va camino de perderse.',
   'As vías lembran todos os trens que pasaron.': 'Las vías recuerdan todos los trenes que han pasado.', 'Xornal, caramelos ou conversa? A conversa págase con outra.': '¿Periódico, caramelos o conversación? La conversación se paga con otra.', 'De noite varro as follas. De día volven caer.': 'De noche barro las hojas. De día vuelven a caer.',

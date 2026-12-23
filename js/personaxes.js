@@ -36,8 +36,8 @@ const ELENCO = {
     cores: { skin: '#f1c9a5', hair: '#b5562a', shirt: '#35507a', pants: '#77705f', shoe: '#4a3426', sleeve: false },
     retrato: { skin: '#f1c9a5', skinD: '#d09f7c', hair: '#b5562a', shirt: '#35507a', beard: '#b5562a', beanie: '#4f7a3f', smile: true, bg: '#3a3440', bg2: '#7d7288' },
   },
-  anxo: {
-    nome: 'Anxo o Ferroviario', dito: 'As vías lembran todos os trens que pasaron.',
+  pablo: {
+    nome: 'Pablo O Ferroviario', dito: 'As vías lembran todos os trens que pasaron.',
     corpo: { scale: 0.97, fat: 1.1 }, look: { old: 1, smile: 1, browCol: '#e6e2da' },
     cores: { skin: '#dba17c', hair: '#e6e2da', shirt: '#2c4a78', pants: '#2c4a78', shoe: '#1a1a1a', sleeve: false },
     retrato: { skin: '#dba17c', skinD: '#b87f5c', hair: '#e6e2da', shirt: '#2c4a78', collar: '#b8322e', beard: '#e6e2da', brow: '#e6e2da', cap: '#1c1e24', hatBand: '#b8322e', smile: true, bg: '#3a2a22', bg2: '#8a6a50' },
@@ -76,7 +76,7 @@ function lugarDe(id) {
     case 'iago': return [LM.parkC.x + RONDA.r, LM.parkC.z, 0];
     case 'nuno': return [28, 267, -Math.PI / 2];
     case 'brais': { const [x, z] = LM.stationOld(229.5, -222); return [x, z, S.yaw(-Math.PI / 2)]; }
-    case 'anxo': { const [x, z] = S.pt(313, -9); return [x, z, S.yaw(-Math.PI / 2)]; }
+    case 'pablo': { const [x, z] = S.pt(313, -9); return [x, z, S.yaw(-Math.PI / 2)]; }
     case 'herminia': { const q = G.quiosco; return [q.x + Math.sin(q.yaw) * 1.3 + Math.cos(q.yaw) * 2.3, q.z + Math.cos(q.yaw) * 1.3 - Math.sin(q.yaw) * 2.3, q.yaw]; }
     case 'ramiro': { const [x, z] = LM.compOld(18, 104); return [x, z, LM.comp.yaw(Math.PI)]; }
   }
@@ -145,7 +145,7 @@ const ROUPA = {
     peza(n, 'head', barba(0.02), '#b5562a', 0, { roughness: 1 });
     mochila(n, 0.36, 0.62, 0.22, '#a8482c', '#3a2a20'); peza(n, 'torso', xform(cil(0.085, 0.085, 0.42, 14), 0, 0.42, -0.23, 0, 0, Math.PI / 2), '#5a7a9c');
   },
-  anxo(n) { // ferroviario xubilado da época do vapor: pucha con viseira, pano e farol
+  pablo(n) { // ferroviario xubilado da época do vapor: pucha con viseira, pano e farol
     peza(n, 'head', xform(cil(0.145, 0.13, 0.07, 24), 0, 0.1, -0.005, 0, -0.06), '#1c1e24'); peza(n, 'head', xform(cil(0.132, 0.132, 0.02, 24), 0, 0.072, -0.004, 0, -0.06), '#b8322e'); peza(n, 'head', xform(cil(0.09, 0.09, 0.012, 18), 0, 0.066, 0.085, 0, 0.12), '#0e0f12');
     peza(n, 'head', barba(0.07), '#e6e2da', 0, { roughness: 1 });
     peza(n, 'torso', xform(new THREE.TorusGeometry(0.075, 0.026, 8, 20), 0, 0.31, 0.012, 0, Math.PI / 2), '#b8322e');
@@ -209,26 +209,26 @@ function rondaPt(a) {
 }
 function updateIago(n, dt) {
   const p = n.p, me = G.player.ped, preto = Math.hypot(me.x - p.x, me.z - p.z) < 7.5, X = XA.mission, S = X && X.started && X.def.steps[X.s];
-  const quere = S && S.t === 'chase' && S.npc === 'iago' ? 7.5 : preto || p.talking ? 0 : 3.6;
+  const quere = S && S.t === 'chase' && S.npc === 'iago' ? 7.5 : CINE.on ? 5 : preto || p.talking ? 0 : 3.6;
   n.vel = lerp(n.vel, quere, Math.min(1, dt * 2)); n.ang += dt * n.vel / RONDA.r;
   const [x, z] = rondaPt(n.ang), [x2, z2] = rondaPt(n.ang + 0.02), yaw = Math.atan2(x2 - x, z2 - z), y = groundH(x, z);
   n.bici.position.set(x, y, z); n.bici.rotation.set(0, yaw, n.vel < 0.3 ? 0.12 : 0); for (const w of n.bici.userData.wheels) w.rotation.x += dt * n.vel / 0.34;
   p.x = x - Math.sin(yaw) * 0.16; p.z = z - Math.cos(yaw) * 0.16; p.y = y + 0.3; p.yaw = yaw;
   p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0.45;
-  p.look = preto ? clamp(angDiff(yaw, Math.atan2(me.x - p.x, me.z - p.z)), -1, 1) : 0;
+  p.look = preto && !CINE.on ? clamp(angDiff(yaw, Math.atan2(me.x - p.x, me.z - p.z)), -1, 1) : 0;
 }
 function updateBreixo(n) { // toca: os brazos na gaita e a cabeza levando o compás
   if (n.festa) return; const p = n.p, toca = !p.talking; p.armUp = toca ? 0.4 : 0.12; p.nod = toca ? Math.sin(G.t * 4.6) * 0.06 : 0;
 }
 const _pm = new THREE.Matrix4();
 function updatePersonaxes(dt) {
-  updateDialog(dt); updateEscena(dt);
+  updateDialog(dt); updateEscena(dt); updateAnxo(dt);
   const me = G.player.ped, X = XA.mission, conta = !G.dialog && !G.cine && !ESC.on && !(X && !X.started);
   for (const n of NPCS) {
     const p = n.p; if (n.id === 'iago' && !n.festa) updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
     const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), ve = p.visible && d < 130;
     for (const q of n.props) { q.m.visible = ve; if (ve) { pedMatrix(q.parte, q.i, _pm); q.m.matrix.copy(_pm); q.m.matrixWorldNeedsUpdate = true; } }
-    n.tag.visible = d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && n.festa); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
+    n.tag.visible = d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto
     n.ditoT -= dt; const S = X && X.def.steps[X.s];
     if (conta && n.ditoT < 0 && !(n.festa && X && S && S.t === 'farol') && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(n.festa ? EPI_DITO[n.id][0] : ELENCO[n.id].dito)}»`, 4); }
@@ -269,7 +269,7 @@ function updateDialog(dt) {
 }
 
 /* ---------- retratos: caras pixeladas de 32×32, debuxadas por código ---------- */
-const PORTRAITS = { 'A Xacia': 'img/xacia-face.png' }, PORTRAITS_FIXOS = new Set(Object.keys(PORTRAITS));   // os que son unha imaxe non cambian de cara
+const PORTRAITS = { 'A Xacia': 'img/xacia-face.png', 'Anxo O dos Contos': 'img/anxo-contos.jpg' }, PORTRAITS_FIXOS = new Set(Object.keys(PORTRAITS));   // os que son unha imaxe non cambian de cara
 const RETRATOS = {
   'Narrador': { skin: '#5fb8c8', skinD: '#3a8a9a', hairStyle: 'bald', hair: '#3a8a9a', shirt: '#0f2a34', collar: '#d9b566', bg: '#0b1e24', bg2: '#1f5a68' },
   'O Secaño': { skin: '#3a2f28', skinD: '#1d1612', hair: '#0c0a08', shirt: '#14100c', collar: '#ff3b30', angry: true, eye: '#ff3b30', bg: '#1a0f0c', bg2: '#5a2014' },

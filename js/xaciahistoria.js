@@ -57,7 +57,7 @@ function xaMissions() {
   const T = G.torre || { x: 164, z: 40 };
   // segundo dato, opcional: como o di (riso, sorpresa, pena, serio); cambia a cara, os xestos e nada máis
   const X = (t, e) => ['A Xacia', t, e], N = t => ['Narrador', t], P = id => (t, e) => [ELENCO[id] ? ELENCO[id].nome : id, t, e];
-  const sabela = P('sabela'), breixo = P('breixo'), iago = P('iago'), nuno = P('nuno'), brais = P('brais'), anxo = P('anxo'), herminia = P('herminia'), ramiro = P('ramiro'), secano = P('O Secaño');
+  const sabela = P('sabela'), breixo = P('breixo'), iago = P('iago'), nuno = P('nuno'), brais = P('brais'), pablo = P('pablo'), herminia = P('herminia'), ramiro = P('ramiro'), secano = P('O Secaño');
   return [
     { name: 'A cuncha rachada', hour: 11,
       intro: [X('Douscentos anos durmindo na poza da Ponte Vella, e espértame a sede. A unha xacia! No medio dun río!', 'sorpresa'),
@@ -140,11 +140,11 @@ function xaMissions() {
           X('É auga. Que é o que brilla alá, nos tellados?', 'serio'),
           brais('Tres pingas azuis. E se poñes a orella, falan. Eu xa o intentei, pero o meu non son os tellados.')] },
         { t: 'items', label: 'Colle as pingas de lembranza dos tellados', n: 3, color: 0x6fdcff, pts: () => { const t = xhNPC('brais'); return xhRoofs(t.x - 30, t.z, 3, 130); } },
-        { t: 'talk', npc: 'anxo', label: trad('Ensínalle as pingas a {0}', nomeDe('anxo')), lines: [
-          anxo('Déixame escoitar. Nesta hai unha máquina de vapor. Nesta, unha muller que canta unha muiñeira: «...e a de Covas, a derradeira».', 'serio'),
+        { t: 'talk', npc: 'pablo', label: trad('Ensínalle as pingas a {0}', nomeDe('pablo')), lines: [
+          pablo('Déixame escoitar. Nesta hai unha máquina de vapor. Nesta, unha muller que canta unha muiñeira: «...e a de Covas, a derradeira».', 'serio'),
           X('Covas! A acea que lle falta ao gaiteiro.', 'sorpresa'),
-          anxo('E nesta soa ferro contra ferro. Antes ca de trens, isto foi terra de ferreiros. Os antigos chamábanlle ao Cabe Chalibe, e dicían que a súa auga temperaba as espadas coma ningunha.'),
-          anxo('O teu anaco pasou dos ferreiros aos talleres, de man en man. Cando os talleres marcharon, deillo a Herminia. Non o ía deixar onde xa non quedaba ninguén.', 'pena')] },
+          pablo('E nesta soa ferro contra ferro. Antes ca de trens, isto foi terra de ferreiros. Os antigos chamábanlle ao Cabe Chalibe, e dicían que a súa auga temperaba as espadas coma ningunha.'),
+          pablo('O teu anaco pasou dos ferreiros aos talleres, de man en man. Cando os talleres marcharon, deillo a Herminia. Non o ía deixar onde xa non quedaba ninguén.', 'pena')] },
         { t: 'talk', npc: 'herminia', musica: 'emocion', label: trad('Visita o quiosco de {0}', nomeDe('herminia')), lines: [
           herminia('Este? É o mellor pisapapeis de Monforte. Levo anos sen que me voe un xornal.', 'riso'),
           X('É meu.', 'serio'),
@@ -196,12 +196,12 @@ function xaMissions() {
         X('Dona Sabela mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
       steps: [
         { t: 'talk', npc: 'sabela', label: 'Sobe a San Vicente', lines: [sabela('Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.', 'riso'), X('Todos estes viñeron polo río?', 'sorpresa'),
-          sabela('Polo río e por ti. Cada un trouxo un farol de papel. En canto caia a noite, soltámolos xuntos.'),
+          sabela('Polo río e por ti. Son farois de luz e de lembranza: nin papel, nin arame, nin nada que quede no río. En canto caia a noite, soltámolos xuntos.'),
           X('Neste monte din que se fixo o primeiro pacto.'), sabela('Iso contan. Este de hoxe, polo menos, vímolo todos.', 'riso')] },
         { t: 'noite', label: 'Agarda a que caia a noite' },
         { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [
           breixo('Cinco aceas, cinco nomes. Hoxe toqueina enteira tres veces.', 'riso'),
-          anxo('No meu farol vai a derradeira máquina de vapor que vin marchar.'),
+          pablo('No meu farol vai a derradeira máquina de vapor que vin marchar.'),
           herminia('E no meu, un conto de Vilar de Ortelle que xa ten final.', 'riso'),
           brais('O meu tren saíu hai unha hora. Que vaia. Este conto non o perdo.', 'riso'),
           iago('O meu vai subir máis rápido ca ningún! E sen dar voltas.', 'riso'),
@@ -257,7 +257,8 @@ function xaStartMission(i, paso) {   // paso: obxectivo no que quedou a partida 
   const s0 = M.steps[paso] ? paso : 0; save.xacia.step = i; save.xacia.s = s0; save.xacia.v = XAH_V; persist();
   G.hour = M.hour; envTimer = 0; lastEnvHour = -99;
   const X = XA.mission = { i, def: M, s: s0, t: 0, ring: 0, items: [], done: false, started: false, ready: false };
-  escCapitulo(i, L.length, M, () => { if (XA.mission !== X) return; if (s0) X.started = true; else xaSay(M.intro, () => { X.started = true; }); });
+  const segue = () => { if (XA.mission !== X) return; if (s0) X.started = true; else xaSay(M.intro, () => { X.started = true; }); };
+  if (!cineComezo(i, s0, segue)) escCapitulo(i, L.length, M, segue);     // a cinemática, só a primeira vez; se non, a presentación curta
 }
 function xhNextStep() {
   const X = XA.mission; xhClear(X); X.s++; X.ready = false; X.ring = 0; X.t = 0;
@@ -267,6 +268,7 @@ function xhNextStep() {
 function xaFinishMission() {
   const X = XA.mission; if (!X || X.done) return; X.done = true; xhClear(X);
   const segue = () => { if (XA.mission !== X) return; xaSay(X.def.outro, () => { XA.mission = null; save.xacia.step = X.i + 1; save.xacia.s = 0; persist(); ESC.espera = { t: 1, f: () => xaStartMission(X.i + 1) }; }); };
+  if (cineFinal(X.i, segue)) return;
   if (ESC_CAP[X.i].anaco) escAnaco(X.i, segue); else { G.sfx.win(); xamFesta(3); bigMsg('CAPÍTULO SUPERADO', X.def.name); ESC.espera = { t: 1.6, f: segue }; }
 }
 function xaEnd() {
