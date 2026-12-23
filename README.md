@@ -57,6 +57,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Casa de los Gaibor**: `js/gaibor.js`: fachada, balcón corrido y la casa baja de al lado.
 - **Praza do Campo de San Antonio**: `js/campo.js`: cruceiro, plátanos podados, quiosco, casas con soportales y mobiliario.
 - **Casa do Concello**: `js/concello.js`: planta en U del Catastro, fachadas dibujadas a medida, patio, escalera y rampa a la plaza.
+- **Museo do Ferrocarril y rotonda**: `js/museo.js`: naves (`museoNaves`, `museoFachada`), explanada, jardín con el tren pequeño (`museoTrenNeno`), puerta y valla (`museoPorta`), rotonda (`museoRotonda`) y vagones (`museoCoche`, `museoVapor`). Las medidas están en `MUSEO`; `MUSEO.relevo` aplana el terreno.
+- **Zona norte del mapa** (Rúa Padre Feijóo, vías y casas hasta la rotonda): `js/norte.js`. Lleva sus datos aparte y los suma a los del mapa; `poly` es el límite. Usa su propio azar (`azar` en `js/core.js`), así que el resto de Monforte no cambia.
 - **IES Daviña Rey y Doutor Casares**: `js/davina.js`: tres fachadas en `FACHADAS`, entrada, casas de `CENTRO.casas` y pavimento de la calle.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
@@ -89,6 +91,15 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · El Museo do Ferrocarril en su sitio
+
+- El mapa crece 1,4 km hacia el norte, siguiendo las vías: unos 1.150 edificios y 150 tramos de calle con su trazado y su relieve reales.
+- Museo en la Rúa Padre Feijóo, copiado de fotos: naves amarillas, puerta con arco, valla de traviesas, barrera, automotor amarillo, jardín y apeadero. El tren pequeño da vueltas y para en el apeadero. Se entra a pie por el hueco junto a la puerta.
+- Rotonda con 38 vías, puente giratorio, locomotora de vapor y vagones en las cocheras.
+- El museo cuenta como tesoro de Monforte, sale en el mapa y tiene dos paradas de viaje rápido. La nave de adorno que había junto a la estación desaparece.
+- El tren grande llega ahora desde más allá de la rotonda.
+- Sin escudos, logotipos ni marcas. El interior, los laterales, la trasera y el exterior de la rotonda son imaginados: no salen en las fotos.
+
 ### Diciembre de 2026 · Saltar escenas sin querer
 
 - Las cinemáticas y las escenas cortas ya no se saltan con un toque: hay que mantener pulsado un segundo (pantalla, ratón, teclado o mando) mientras se llena una barra. Un toque suelto solo resalta el aviso, sin tapar los subtítulos. La duración es `ESC_MANTEN`, en `js/escena.js`.
@@ -113,7 +124,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - Diez monumentos reales son ahora tesoros: Torre da Homenaxe, San Vicente do Pino, Pazo dos Condes, Colexio da Antiga, A Ponte Vella, Santa Clara, A Régoa, la estación, el Parque dos Condes y el Malecón. Se descubren al llegar a pie, y el Cuaderno guarda una pequeña historia de cada uno, con la leyenda o la tradición aparte.
 - Durante la historia no hay ninguna pista de los tesoros: ni aviso de distancia, ni sonido, ni lista de lo que falta. Lo que se encuentra por casualidad cuenta y sale en el Cuaderno.
 - Después de la escena final, un mensaje invita a buscar los que quedan y se activan los avisos y las pistas. Quien ya había terminado lo ve al cargar su partida. Al empezar de nuevo se vuelven a ocultar.
-- Al completar los diez: título de Cronista de Monforte, en el Cuaderno y en la postal del modo foto.
+- Al completarlos todos: título de Cronista de Monforte, en el Cuaderno y en la postal del modo foto.
 
 ### Diciembre de 2026 · Las fuerzas de la Xacia
 
@@ -141,7 +152,6 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - Los descubrimientos dan pistas del misterio. Las escamas son de la propia Xacia y las losas llevan el texto del pacto.
 - El Cuaderno separa, en cada capítulo terminado, historia documentada, leyenda popular, naturaleza e invención.
 - No cambian las mecánicas ni el orden de los pasos: las partidas guardadas siguen donde estaban.
-
 
 ### Diciembre de 2026 · Una melodía para cada sitio
 

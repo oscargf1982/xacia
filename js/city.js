@@ -208,7 +208,7 @@ function pitchTex(L, W, color = '#3f8a3a') {
 }
 function buildAreasOSM(B, scene) {
   for (const a of AREAS) {
-    const P = a.p; if (P.length < 3) continue;
+    azar(a); const P = a.p; if (P.length < 3) continue;
     const bb = polyBox(P), cx = (bb.x0 + bb.x1) / 2, cz = (bb.z0 + bb.z1) / 2;
     if (a.skip) continue;
     switch (a.t) {
@@ -254,6 +254,7 @@ function buildAreasOSM(B, scene) {
       case 'wood': fillPoly(P, B.park, { step: 6, yOff: 0.03, uv: 10 }); for (let i = 0; i < polyArea(P) / 120; i++) { const x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1); if (inPoly(x, z, P) && !inStreet(x, z, 1)) G.extraTrees.push([x, z, RR(0.9, 1.3)]); } break;
     }
   }
+  azar();
 }
 function buildPlayground(B, cx, cz, rot) {
   const c = Math.cos(rot), s = Math.sin(rot), P = (lx, lz) => [cx + lx * c + lz * s, cz - lx * s + lz * c];
@@ -423,7 +424,7 @@ function buildOSMBuildings(B, F) {
   const tenis = AREAS.filter(a => a.t === 'pitch' && a.sp === 'tennis').map(a => a.p);
   const onTennis = (P, cx, cz) => tenis.some(q => { const [a, b] = polyCentroid(q); return inPoly(cx, cz, q) || inPoly(a, b, P); });
   for (const b of OSM.bldgs) {
-    const P = b.p; if (P.length < 3) continue;
+    azar(b); const P = b.p; if (P.length < 3) continue;
     const [cx, cz] = polyCentroid(P);
     if (OSM_SKIP.has(b.n)) continue;
     if (Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r0 + 3) continue;
@@ -550,6 +551,7 @@ function buildOSMBuildings(B, F) {
     G.buildingsList.push({ cx, cz, poly: P, H, y0, name: b.n, use, shop: shopMode, roof: b.roof, rise: b.rise });
     if (b.n) G.namedZones.push({ n: b.n, p: P });
   }
+  azar();
   if (typeof centroFin === 'function') centroFin(G.scene);
   carudeTellados(B);
   BN.build(G.scene); BA.build(G.scene); BB.build(G.scene); BD.build(G.scene); BP.build(G.scene); for (const b of SBT.values()) b.build(G.scene);
@@ -631,14 +633,14 @@ function buildRailsOSM(B, scene, skipFn) {
       if (cur.length > 1) {
         const bal = ribbon(cur, 3.2, { step: 4, vScale: 4, yFn: (x, z) => Math.max(terrainH(x, z), 0), yOff: 0.12 }); B.ballast.add(bal);
         for (const s of [-1, 1]) { const l2 = offsetLine(cur, s * 0.834); B.rail.add(wallStrip(l2, 0.22, 0.36, (x, z) => Math.max(terrainH(x, z), 0))); }
-        for (let i = 0; i < cur.length - 1; i++) { const a = cur[i], b = cur[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < L; t += 0.9) { const x = lerp(a[0], b[0], t / L), z = lerp(a[1], b[1], t / L); if (x > MAP.minX - 300 && x < MAP.maxX + 300 && z > MAP.minZ - 300 && z < MAP.maxZ + 300) sleepers.push([x, Math.max(terrainH(x, z), 0), z, yaw]); } }
+        for (let i = 0; i < cur.length - 1; i++) { const a = cur[i], b = cur[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < L; t += 0.9) { const x = lerp(a[0], b[0], t / L), z = lerp(a[1], b[1], t / L); if (foraD(x, z) < 300) sleepers.push([x, Math.max(terrainH(x, z), 0), z, yaw]); } }
       }
       cur = [];
     };
     for (const p of rl.p) { if (skipFn(p[0], p[1])) flush(); else cur.push(p); }
     flush();
   }
-  if (sleepers.length > 60000) sleepers.length = 60000;
+  if (sleepers.length > 90000) sleepers.length = 90000;
   const sm = new THREE.InstancedMesh(boxGeo(2.6, 0.14, 0.28), MAT.concrete, sleepers.length), o = new THREE.Object3D();
   sleepers.forEach(([x, y, z, yaw], i) => { o.position.set(x, y + 0.24, z); o.rotation.set(0, yaw, 0); o.updateMatrix(); sm.setMatrixAt(i, o.matrix); });
   sm.receiveShadow = true; scene.add(sm);
@@ -648,7 +650,7 @@ function buildRailsOSM(B, scene, skipFn) {
 function buildStreetProps(B, scene, Q) {
   const poles = [];
   for (const r of ROADS) {
-    if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.name === 'Rúa da Costa da Pena' && !r.sw || r.sen) continue;
+    azar(r); if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.name === 'Rúa da Costa da Pena' && !r.sw || r.sen) continue;
     let k = 0;
     for (let s = 8; s < r.len - 4; s += r.major ? 26 : 32, k++) {
       const side = k % 2 ? 1 : -1, p = roadPoint(r, s), nx = -p.uz * side, nz = p.ux * side, off = r.hw + (r.sw > 0 ? Math.min(0.6, r.sw * 0.3) : 0.6);
@@ -666,6 +668,7 @@ function buildStreetProps(B, scene, Q) {
       G.parking.push({ x, z, yaw: Math.atan2(p.ux, p.uz) + (side > 0 ? Math.PI : 0) });
     }
   }
+  azar();
   for (const [x, z] of (G.parkLampPts || [])) { poles.push([x, terrainH(x, z), z, 0, 'park']); G.lamps.push({ x, y: terrainH(x, z) + 4, z }); }
   const pole = mergeGeos([xform(new THREE.CylinderGeometry(0.08, 0.13, 8, 8), 0, 4, 0), xform(boxGeo(0.1, 0.1, 1.8), 0, 7.85, 0.9)]);
   const head = boxGeo(0.5, 0.18, 0.9); head.translate(0, 7.75, 1.7);
