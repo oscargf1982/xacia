@@ -12,6 +12,10 @@
 { const r = OSM.roads.find(r => r.k === 'path' && r.p.length === 2 && [[-228.1, 682], [-238.5, 746.2]].every(([x, z]) => r.p.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.5))); if (r) r.p = [[-228.1, 682], [-234.5, 721.5], [-228.7, 726.8], [-238.5, 746.2]]; }
 /* Praza de Carude: a rúa peonil do medio é a propia explanada (js/carude.js) */
 { const i = OSM.roads.findIndex(r => r.k === 'ped' && !r.n && r.p.some(p => Math.hypot(p[0] + 523.7, p[1] - 912.5) < 0.5)); if (i >= 0) OSM.roads.splice(i, 1); }
+/* Adro da Régoa: a Costa da Pena cruza o adro sen beirarrúas e o aparcadoiro é o propio adro (js/regoa.js) */
+{ const r = OSM.roads.find(q => q.n === 'Rúa da Costa da Pena' && q.p.some(p => p[0] === 20.5 && p[1] === 117.5)); if (r) { const i = r.p.findIndex(p => p[0] === 20.5 && p[1] === 117.5); OSM.roads.push(Object.assign({}, r, { p: r.p.slice(i), sw: 0 })); r.p = r.p.slice(0, i + 1); }
+  for (const q of OSM.roads) if (q.n === 'Rúa de Santo Domingo' && q.p.some(p => p[0] === 51.8 && p[1] === 149.3) || q.n === 'Rúa de Abelardo Baanante' && q.k === 'car' && q.p.some(p => p[0] === 40.8 && p[1] === 133.6)) q.sw = 0;
+  for (const a of OSM.areas || []) if (a.t === 'parking' && a.p.some(p => p[0] > 14 && p[0] < 60 && p[1] > 110 && p[1] < 135)) a.adro = 1; }
 /* Edificios: substitúense os de OSM sen nome pola volumetría elaborada con
    datos do Catastro (planta real e número de plantas). Mantéñense os edificios
    singulares con nome de OSM (igrexas, Concello, castelo...). */
