@@ -6,15 +6,23 @@
    Trepar, planear, caer, a cola, aterrar, saudar... non teñen clip: esas poses fanse por código
    por riba do clip de repouso, e todo cambio de movemento pasa por xamFunde para que non haxa saltos.
    ========================================================== */
-const XAM = { forms: {}, loading: false, ok: false, cur: null, root: null, shadow: null, tilt: 0, pitch: 0, atk: 0, wantAtk: false, ph: 0, roll: 0, baixa: 0, pose: null, festaT: 0, malT: 0, opa: 1, yawA: 0, spA: 0, onda: 0 };
+const XAM = { forms: {}, loading: false, ok: false, fallo: false, amodo: false, baixado: {}, cur: null, root: null, shadow: null, tilt: 0, pitch: 0, atk: 0, wantAtk: false, ph: 0, roll: 0, baixa: 0, pose: null, festaT: 0, malT: 0, opa: 1, yawA: 0, spA: 0, onda: 0 };
 
-function xamLoad() {
-  if (XAM.loading || typeof THREE.GLTFLoader !== 'function') return;
-  XAM.loading = true;
-  const L = new THREE.GLTFLoader();
-  const one = (k, url) => L.load(url, gl => { XAM.forms[k] = xamForm(gl); if (XAM.forms.terra && XAM.forms.auga) xamBuild(); }, undefined, e => { console.warn('xacia 3D', e); XAM.loading = false; });
-  one('terra', 'models/xacia_terra.gltf.json?v=2'); one('auga', 'models/xacia_auga.gltf.json?v=2');
+const XAM_FICHAS = { terra: ['models/xacia_terra.gltf.json?v=2', 2836015], auga: ['models/xacia_auga.gltf.json?v=2', 2775385] };   // dirección e bytes
+/* a descarga comeza co arranque; a partida non se abre ata que XAM.ok (agardaXacia en game.js) */
+async function xamLoad() {
+  if (XAM.loading || XAM.ok) return; XAM.loading = true; XAM.fallo = XAM.amodo = false;
+  try {
+    await Promise.all(Object.entries(XAM_FICHAS).map(async ([k, [url]]) => {
+      if (XAM.forms[k]) return; const m = await modeloTrae(url, { avance: n => { XAM.baixado[k] = n; }, tropezo: () => { XAM.amodo = true; } });
+      if (!XAM.forms[k]) XAM.forms[k] = xamForm(m);      // se dúas quendas coinciden, vale a primeira: xa pode estar en escena
+    }));
+    xamMonta();
+  } catch (e) { console.warn('xacia 3D', e); XAM.fallo = true; }
+  XAM.loading = false;
 }
+function xamMonta() { if (!XAM.ok && G.vilaLista && XAM.forms.terra && XAM.forms.auga) xamBuild(); }   // a escena ten que estar feita
+function xamAvance() { let n = 0, t = 0; for (const k in XAM_FICHAS) { t += XAM_FICHAS[k][1]; n += XAM.forms[k] ? XAM_FICHAS[k][1] : Math.min(XAM.baixado[k] || 0, XAM_FICHAS[k][1]); } return n / t; }
 function xamForm(gl) {
   const sc = gl.scene, F = { sc, bones: {}, rest: {}, mixer: new THREE.AnimationMixer(sc), act: {}, now: null };
   sc.traverse(o => {
@@ -110,7 +118,7 @@ function xamOpacidade(o) {   // coa cámara enriba, a Xacia vólvese translúcid
   for (const k in XAM.forms) XAM.forms[k].sc.traverse(m => { if (m.isMesh) for (const t of (Array.isArray(m.material) ? m.material : [m.material])) { if (t.userData.tr === undefined) { t.userData.tr = t.transparent; t.userData.op = t.opacity; } t.transparent = o < 1 || t.userData.tr; t.opacity = t.userData.op * o; t.needsUpdate = true; } });
 }
 function updateXaciaModel(dt) {
-  if (!XAM.ok) { xamLoad(); return; }
+  if (!XAM.ok) return;
   const act = xamActive() && !(CINE.on && !CINE.xacia); XAM.root.visible = XAM.shadow.visible = act; if (!act) return;
   dt = Math.min(0.05, dt || 0);
   const p = G.player.ped, st = XA.st, T = XA.t, O = XA.off || { x: 0, y: 0, z: 0 }, sp = Math.hypot(XA.vx, XA.vz), sua = k => 1 - Math.exp(-dt * k);

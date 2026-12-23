@@ -40,6 +40,7 @@ function boot() {
   MAXANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   scene = new THREE.Scene(); G.scene = scene;
   scene.fog = new THREE.FogExp2(0xa8b8c4, 0.0017);
+  xamLoad();     // vaise baixando mentres se ergue a vila
   camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.15, 3200);
   camera.position.set(60, 90, 160);
   watchScreen();
@@ -59,15 +60,30 @@ function boot() {
         spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene);
         buildMinimapBase();
         setupInput();
-        setLoad(1, 'Listo');
-        $('loading').hidden = true; $('menuMain').hidden = false;
-        initXaciaMenu();
-        lastT = performance.now(); requestAnimationFrame(loop);
+        G.vilaLista = true; anxoLoad();
+        agardaXacia(() => {
+          setLoad(1, 'Listo');
+          $('loading').hidden = true; $('menuMain').hidden = false;
+          initXaciaMenu();
+          lastT = performance.now(); requestAnimationFrame(loop);
+        });
       }, 30);
     }, 30);
   }, 60);
 }
 function setLoad(f, msg) { $('loadBar').style.transform = `scaleX(${f})`; $('loadMsg').textContent = trad(msg); }
+/* sen a Xacia non hai xogo: a pantalla de carga queda ata que chega o seu modelo; se non chega, dise e ofrécese volver probar */
+function agardaXacia(fin) {
+  const b = $('btnCarga'), outra = () => { b.hidden = true; xamLoad(); };
+  b.textContent = trad('Tentar de novo'); b.onclick = outra; addEventListener('online', () => { if (XAM.fallo) outra(); });
+  const mira = () => {
+    xamMonta(); if (XAM.ok) { b.hidden = true; return fin(); }
+    if (!XAM.fallo) setLoad(0.75 + 0.24 * xamAvance(), XAM.amodo ? 'A conexión vai amodo. Seguimos chamando á Xacia…' : 'Chamando á Xacia…');
+    else if (b.hidden) { setLoad(0.75, 'A Xacia non puido chegar. Comproba a conexión e volve probar.'); b.hidden = false; b.focus(); }
+    setTimeout(mira, 150);
+  };
+  mira();
+}
 // tamaño real do visor: na app instalada o xiro e a pantalla completa non sempre avisan con «resize»
 // Cambiar o tamaño borra o lenzo: se se fai despois de debuxar, vese un cadro en negro. Por iso aquí só se apunta
 // e axustarVisor() faino xusto antes do seguinte debuxo.
@@ -755,8 +771,8 @@ function simulate(dt, menu) {
     updateConcello(dt); updateAbeledos(dt);
     if (G.cine) updateViaxe(dt); else if (CINE.on) XA.t += dt; else xaciaFoot(dt);
   }
-  // o modelo 3D da Xacia substitúe ao peón do xogador en canto carga
-  const vis = pl.ped.visible; if (xamActive()) pl.ped.visible = false;
+  // á Xacia debúxaa sempre o seu modelo 3D: o peón do xogador só leva a posición e nunca se ve
+  const vis = pl.ped.visible; pl.ped.visible = false;
   for (const p of peds) world.crowd.pose(p);
   updateFiguras(); pl.ped.visible = vis; updateXaciaModel(dt);
   world.crowd.flush();

@@ -12,6 +12,8 @@ const CASTELAN = {
   'Monforte de Lemos · Terra de Lemos': 'Monforte de Lemos · Tierra de Lemos',
   'do Cabe': 'del Cabe', 'A Cuncha do Pacto': 'La Concha del Pacto',
   'Erguendo a Torre da Homenaxe…': 'Levantando la Torre del Homenaje…',
+  'Chamando á Xacia…': 'Llamando a la Xacia…', 'A conexión vai amodo. Seguimos chamando á Xacia…': 'La conexión va lenta. Seguimos llamando a la Xacia…',
+  'A Xacia non puido chegar. Comproba a conexión e volve probar.': 'La Xacia no ha podido llegar. Comprueba la conexión y vuelve a probar.', 'Tentar de novo': 'Volver a probar',
   'Pintando texturas de granito e lousa…': 'Pintando texturas de granito y pizarra…',
   'Trazando o río Cabe e as rúas…': 'Trazando el río Cabe y las calles…',
   'Chamando aos veciños e ao tráfico…': 'Llamando a los vecinos y al tráfico…',
