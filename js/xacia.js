@@ -554,7 +554,7 @@ function updateMenuStats() {
   $('btnPlay').textContent = trad(!x ? 'Xogar' : x.step >= 99 ? 'Nadar en liberdade' : 'Seguir a historia');
   $('btnNew').hidden = !x || G.started;
   const L = [[!x ? trad('Unha historia en {0} capítulos', n) : x.step >= 99 ? trad('Historia rematada') : escNome(x.step, n) + ' · ' + trad(xaMissions()[x.step].name)]], d = Object.keys(save.segredos || {}).length;
-  if (d) L.push([trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']);
+  if (d) L.push([x && x.festa ? trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length) : trad('Achados polo camiño: {0}', d)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']);
   $('menuStats').replaceChildren(...L.map(([t, c]) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; return e; }));
 }
 /* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */

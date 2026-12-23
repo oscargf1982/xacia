@@ -59,7 +59,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
-- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
+- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`. Los monumentos (clase `mon`) llevan su historia en la misma tabla, con la leyenda o tradición aparte, y su zona en `segMonumentos`. `segPistas` decide cuándo hay avisos y pistas: solo con la historia terminada.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
 - **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). `MUS_REPERTORIO` dice qué piezas pueden sonar en cada zona, hora o momento y cuántos segundos de pausa dejan entre ellas; `MUS_TOCA`, cuánto dura cada una. En qué situación estás se decide en `musEscolle`. Un paso o un capítulo de la historia puede pedir su propio tono con `musica: 'misterio'` (o `'emocion'`, `'festa'`, `'carreira'`, `'secano'`...).
@@ -82,6 +82,13 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Los monumentos, tesoros de Monforte
+
+- Diez monumentos reales son ahora tesoros: Torre da Homenaxe, San Vicente do Pino, Pazo dos Condes, Colexio da Antiga, A Ponte Vella, Santa Clara, A Régoa, la estación, el Parque dos Condes y el Malecón. Se descubren al llegar a pie, y el Cuaderno guarda una pequeña historia de cada uno, con la leyenda o la tradición aparte.
+- Durante la historia no hay ninguna pista de los tesoros: ni aviso de distancia, ni sonido, ni lista de lo que falta. Lo que se encuentra por casualidad cuenta y sale en el Cuaderno.
+- Después de la escena final, un mensaje invita a buscar los que quedan y se activan los avisos y las pistas. Quien ya había terminado lo ve al cargar su partida. Al empezar de nuevo se vuelven a ocultar.
+- Al completar los diez: título de Cronista de Monforte, en el Cuaderno y en la postal del modo foto.
 
 ### Diciembre de 2026 · Las fuerzas de la Xacia
 
@@ -237,6 +244,13 @@ En los móviles el juego va sin el relieve detallado del terreno (`js/relevo.js`
 - Dedicatoria de Cervantes: [Centro Virtual Cervantes](https://cvc.cervantes.es/literatura/clasicos/quijote/edicion/parte2/portada/default.htm).
 - [Lavanderas](https://www.elprogreso.es/articulo/ribeira-sacra/parte-pasado-monforte-60-fotografias/202403011138221735353.html), [nutrias y cangrejos](https://www.elprogreso.es/articulo/ribeira-sacra/nutria-buceadora-espectaculo-rio-monforte/202504140919501866372.html) y [recuperación de la ribera](https://www.elprogreso.es/articulo/ribeira-sacra/monforte-crea-recursos-medioambientales/202212081653431623027.html): El Progreso.
 - Muros del cauce: [informe del Ministerio, 2013](https://miteco.gob.es/content/dam/miteco/es/agua/planes-y-estrategias/informes-de-viabilidad-de-obras-hidraulicas/IV_RIO%20CABE_tcm30-81984.PDF).
+
+Monumentos del Cuaderno:
+
+- [Torre](https://turismo.ribeirasacra.org/en/keep-museum), [conjunto de San Vicente](https://turismo.ribeirasacra.org/conjunto-monumental-san-vicente-do-pino) (pazo, incendio de 1672, sepulcro de 1334), [monasterio](https://turismo.ribeirasacra.org/monasterio-san-vicente-do-pino) y [A Régoa](https://turismo.ribeirasacra.org/convento-de-santo-domingo-da-regoa): Turismo Ribeira Sacra. El taller de cañones de 1809, en la historia del Concello, que recoge dos versiones del lugar.
+- Santa Clara: [Museos de Galicia](https://museos.xunta.gal/en/clarisas-monforte) (1622) y [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/museum-of-sacred-art-of-the-clarisas-in-monforte), que da 1662, fecha imposible porque el conde ya había muerto.
+- Ponte Vella, riada de 1909 y Malecón: [El puente viejo y los desbordamientos del Cabe](https://galicia.swred.com/monforte_lemos_puente.htm) y [Jrcasan](http://www.jrcasan.com/MONFORTE/malecon/maleconpgoyanes.htm) (1929).
+- Estación: [Turismo de Galicia](https://blog.turismo.gal/?p=8969).
 
 La basura y la falta de agua de la historia son ficción: no describen el estado real del Cabe.
 
