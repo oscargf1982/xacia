@@ -118,7 +118,7 @@ function isUrban(x, z) { return inPoly(x, z, URBAN); }
 for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.x, m.z); if (!r.urban) r.sw = 0; }
 
 /* Pontes: rúas marcadas como ponte en OSM que cruzan o Cabe */
-const BRIDGES = [];
+const BRIDGES = [], VELLA_ALTO = 3.4;   // frecha do taboleiro da Ponte Vella (m)
 (function () {
   for (const r of ROADS) {
     if (!r.br) continue;
@@ -217,7 +217,7 @@ function bridgeAt(x, z) {
 function bridgeDeck(b, x, z) {
   const u = bridgeLocal(b, x, z)[0] / (b.half - 0.5);
   const base = Math.max(0, lerp(b.y0 || 0, b.y1 || 0, clamp(u * 0.5 + 0.5, 0, 1)));
-  if (b.type === 'vella') return base + 0.05 + 1.5 * Math.max(0, 1 - u * u);
+  if (b.type === 'vella') return base + 0.05 + VELLA_ALTO * Math.max(0, 1 - u * u);
   if (b.type === 'wood') return base + 0.12 + 0.9 * Math.max(0, 1 - u * u);
   return base + 0.06;
 }

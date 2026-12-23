@@ -66,7 +66,6 @@ function computeLandmarks() {
     const E = ends.reduce((a, e) => Math.hypot(e[0] - C[0], e[1] - C[1]) < Math.hypot(a[0] - C[0], a[1] - C[1]) ? e : a);
     const [nx, nz] = norm2(E[0] - C[0], E[1] - C[1]);
     LM.clara = frameAt(-57, -50, C[0], C[1], Math.atan2(nx, nz));
-    G.monumentZones.push(frameRectPoly(LM.clara, -86, -70, -30, -36));
     G.namedZones.push({ n: 'Mosteiro de Santa Clara', p: b.p });
   }
   // --- Estación: edificio ao oeste das vías, o andén 1 diante ---
@@ -208,7 +207,8 @@ function buildBridgesOSM(B, scene) {
   for (const b of BRIDGES) {
     const lb = { dir: 'ns', x: 0, z: 0, c: 0, ux: 0, uz: 1, hw: b.hw, half: b.half, type: b.type };
     const fn = b.type === 'vella' ? buildPonteVella : b.type === 'wood' ? buildWoodBridge : buildRoadBridge;
-    inFrame(B, scene, b.x, b.z, b.rot, LB => fn(LB, lb));
+    const V = b.type === 'vella' ? vellaLotes(B) : B;
+    inFrame(V, scene, b.x, b.z, b.rot, LB => fn(LB, lb)); if (V !== B) { V.vellaPedra.build(scene); V.vellaLuz.build(scene); }
   }
 }
 
