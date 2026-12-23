@@ -11,7 +11,7 @@
 const VELLA_OLLOS = [[5.1, 8.4], [14.2, 6.4]], VELLA_CEGOS = [[20.2, 3.4]], VELLA_AUGA = -1.35;
 function vellaLotes(B) {
   const tex = toTex(centroPinceis().pedra);
-  return Object.assign({}, B, { vellaPedra: new Batch(nightMat(std({ map: tex, color: new THREE.Color(0.47, 0.4, 0.3), roughness: 0.95, emissive: new THREE.Color(1, 0.32, 0.01), emissiveMap: tex, emissiveIntensity: 0 }), 0, 0.13)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
+  return Object.assign({}, B, { vellaPedra: new Batch(nightMat(std({ map: tex, color: new THREE.Color(0.47, 0.4, 0.3), roughness: 0.95, emissive: new THREE.Color(1, 0.46, 0), emissiveMap: tex, emissiveIntensity: 0 }), 0, 0.13)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
 }
 function VELLA_VANS() { return VELLA_OLLOS; }
 const vellaDeck = (half, z) => VELLA_ALTO * Math.max(0, 1 - (z / (half - 0.5)) ** 2);
