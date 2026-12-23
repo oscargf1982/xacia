@@ -17,13 +17,13 @@ const epiEnPaso = t => { const X = XA.mission, S = X && X.i === EPI_CAP && X.sta
 const EPI_SITIO = { sabela: -0.35, breixo: 1.75, iago: -1.8, nuno: 1.05, brais: -1.1, anxo: -2.5, herminia: 0.4, ramiro: 2.45 };   // ángulo arredor da Xacia: 0, cara á torre
 const EPI_DITO = {
   sabela: ['Hoxe o río fala alto. Escóitalo?', 'Hoy el río habla alto. ¿Lo oyes?'],
-  breixo: ['Un farol non se colle dúas veces: sóltase e xa está.', 'Un farolillo no se coge dos veces: se suelta y ya está.'],
-  iago: ['Subín en bici. Dúas veces, por se acaso.', 'Subí en bici. Dos veces, por si acaso.'],
-  nuno: ['Trouxen tres carretes. Vanme faltar.', 'Traje tres carretes. Me van a faltar.'],
-  brais: ['Por unha vez, non hai présa ningunha.', 'Por una vez, no hay ninguna prisa.'],
+  breixo: ['Cos fogos perdo o compás, pero hoxe ninguén mo vai botar na cara.', 'Con los fuegos pierdo el compás, pero hoy nadie me lo va a echar en cara.'],
+  iago: ['Subín en bici. Todo dereito, sen unha soa volta.', 'Subí en bici. Todo recto, sin una sola vuelta.'],
+  nuno: ['Trouxen doce placas. Vanme faltar.', 'Traje doce placas. Me van a faltar.'],
+  brais: ['Mañá sigo camiño. Vaia conto levo na mochila!', 'Mañana sigo camino. ¡Vaya cuento llevo en la mochila!'],
   anxo: ['Dende aquí vense chegar os trens. E marchar as penas.', 'Desde aquí se ven llegar los trenes. Y marcharse las penas.'],
-  herminia: ['Hoxe pechei o quiosco. Non pechaba dende hai vinte anos!', 'Hoy cerré el quiosco. ¡No cerraba desde hace veinte años!'],
-  ramiro: ['Mañá non haberá follas que varrer. Só luz.', 'Mañana no habrá hojas que barrer. Solo luz.'],
+  herminia: ['Hoxe pechei o quiosco. Puxen un letreiro: «Volvo cunha historia».', 'Hoy cerré el quiosco. Puse un letrero: «Vuelvo con una historia».'],
+  ramiro: ['O meu bisavó dicía que dende aquí se vía o anaco brillar. Agora vexo por que o puxo alí.', 'Mi bisabuelo decía que desde aquí se veía brillar el fragmento. Ahora veo por qué lo puso allí.'],
 };
 for (const k in EPI_DITO) CASTELAN[EPI_DITO[k][0]] = EPI_DITO[k][1];
 function epiXunta() {
@@ -82,8 +82,8 @@ function epiPaso(X, S, dt, target, hud) {
 const EPI_TEXTO = [
   [2.5, 7, 'Cada quen acendeu o seu farol cun desexo para o río.', 'Cada cual encendió su farolillo con un deseo para el río.'],
   [22.5, 6, 'E a noite encheuse de luces.', 'Y la noche se llenó de luces.'],
-  [55.5, 6, 'O Secaño non atopou a ninguén que o quixese lembrar.', 'El Secaño no encontró a nadie que quisiera recordarlo.'],
-  [67.8, 6, 'E o Cabe volveu ser o que era: un río vivo, coidado por todos.', 'Y el Cabe volvió a ser lo que era: un río vivo, cuidado por todos.'],
+  [55.5, 6, 'O Secaño buscou un esquecemento onde agocharse, e non o atopou.', 'El Secaño buscó un olvido donde esconderse, y no lo encontró.'],
+  [67.8, 6, 'E o Cabe volveu ser o que era: un río vivo, gardado entre todos.', 'Y el Cabe volvió a ser lo que era: un río vivo, guardado entre todos.'],
 ];
 for (const q of EPI_TEXTO) CASTELAN[q[2]] = q[3];
 const EPI_DURA = musFinalDura + 2.6;

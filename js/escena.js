@@ -11,18 +11,50 @@ ESC.texto = localLe('xaciacabe_texto', 'normal');
 function localLe(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
 function localPon(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
-/* ---------- onde pasa cada capítulo, e o resumo que queda no caderno ---------- */
+/* ---------- onde pasa cada capítulo, e o que queda no caderno: r, resumo; v, que hai de certo
+   (h historia documentada, l lenda popular, n natureza, i inventado para o xogo) ---------- */
 const ESC_CAP = [
-  { d: 1, r: ['A Xacia espertou con sede. Subiu á Torre da Homenaxe e viu o Secaño reptar río arriba.', 'La Xacia despertó con sed. Subió a la Torre del Homenaje y vio al Secaño reptar río arriba.'] },
-  { d: 4, r: ['Axudou a Dona Sabela a limpar o Cabe. O anaco da Auga levárao un ciclista.', 'Ayudó a Doña Sabela a limpiar el Cabe. El fragmento del Agua se lo había llevado un ciclista.'] },
-  { d: 5, anaco: ['Anaco da Auga', 1], r: ['Alcanzou a Iago Centella no parque e recuperou o anaco da Auga.', 'Alcanzó a Iago Centella en el parque y recuperó el fragmento del Agua.'] },
-  { npc: 'nuno', r: ['Na foto de Nuno Flash aparecía un punto dourado, alá pola estación.', 'En la foto de Nuno Flash aparecía un punto dorado, allá por la estación.'] },
-  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Tres pingas de lembranza levárona ata o quiosco de Dona Herminia, onde agardaba o anaco do Ferro.', 'Tres gotas de recuerdo la llevaron hasta el quiosco de Doña Herminia, donde esperaba el fragmento del Hierro.'] },
-  { d: 0, anaco: ['Anaco da Pedra', 3], r: ['Ramiro vira un resplandor no máis alto da Compañía: era o anaco da Pedra.', 'Ramiro había visto un resplandor en lo más alto de la Compañía: era el fragmento de la Piedra.'] },
-  { d: 2, r: ['Coa cuncha enteira, a Xacia apagou os ollos do Secaño e o Cabe volveu baixar cheo.', 'Con la concha entera, la Xacia apagó los ojos del Secaño y el Cabe volvió a bajar lleno.'] },
-  { d: 1, r: ['A vila enteira subiu a San Vicente e soltou farois polo río. O primeiro foi o da Xacia.', 'La villa entera subió a San Vicente y soltó farolillos por el río. El primero fue el de la Xacia.'] },
+  { d: 1, r: ['A Xacia espertou con sede e coa cuncha rachada. Dende a Torre da Homenaxe viu o Secaño reptar río arriba.', 'La Xacia despertó con sed y con la concha rota. Desde la Torre del Homenaje vio al Secaño reptar río arriba.'],
+    v: [
+      ['h', 'Os lemavos eran o pobo destas terras, e o Castro Dactonio adoita situarse no monte de San Vicente. Na revolta irmandiña caeu a torre, e os rebeldes tiveron que reconstruíla.', 'Los lemavos eran el pueblo de estas tierras, y el Castro Dactonio suele situarse en el monte de San Vicente. En la revuelta irmandiña cayó la torre, y los rebeldes tuvieron que reconstruirla.'],
+      ['l', 'As xacias viven nos contos da Ribeira Sacra, sobre todo á beira do Miño.', 'Las xacias viven en los cuentos de la Ribeira Sacra, sobre todo a la orilla del Miño.'],
+      ['i', 'O pacto, a cuncha e o Secaño.', 'El pacto, la concha y el Secaño.']] },
+  { d: 4, r: ['Dona Sabela, neta de lavandeiras, púxolle unha condición: antes de pedirlle algo ao río, facer algo por el.', 'Doña Sabela, nieta de lavanderas, le puso una condición: antes de pedirle algo al río, hacer algo por él.'],
+    v: [
+      ['h', 'Quedan fotos antigas das lavandeiras traballando baixo a Ponte Vella.', 'Quedan fotos antiguas de las lavanderas trabajando bajo la Ponte Vella.'],
+      ['n', 'No Cabe, dentro da vila, viven lontras. O cangrexo de río autóctono desapareceu da zona; o que hai agora é americano, unha especie invasora.', 'En el Cabe, dentro de la villa, viven nutrias. El cangrejo de río autóctono desapareció de la zona; el que hay ahora es americano, una especie invasora.'],
+      ['i', 'A regra das lavandeiras e o lixo que baixa nesta historia.', 'La regla de las lavanderas y la basura que baja en esta historia.']] },
+  { d: 5, anaco: ['Anaco da Auga', 1], r: ['Alcanzou a Iago, que pedaleaba sen parar para que o anaco da Auga non secase. Non llo roubaran: gardábanllo.', 'Alcanzó a Iago, que pedaleaba sin parar para que el fragmento del Agua no se secara. No se lo habían robado: se lo guardaban.'],
+    v: [
+      ['h', 'O Parque dos Condes ocupa unha antiga horta de frades. A muiñeira é un baile tradicional galego, ligado polo nome aos muíños.', 'El Parque dos Condes ocupa una antigua huerta de frailes. La muiñeira es un baile tradicional gallego, ligado por el nombre a los molinos.'],
+      ['n', 'A auga que corre leva osíxeno. Sen el, moitos peixes e insectos do río non poden vivir.', 'El agua que corre lleva oxígeno. Sin él, muchos peces e insectos del río no pueden vivir.'],
+      ['i', 'Breixo, Iago e a proba da carreira.', 'Breixo, Iago y la prueba de la carrera.']] },
+  { npc: 'nuno', r: ['Nunha placa de Nuno aparecía ela, durmida baixo a ponte. Media vila sabíao e calou. Noutra, un ferreiro tiña o anaco do Ferro.', 'En una placa de Nuno aparecía ella, dormida bajo el puente. Media villa lo sabía y calló. En otra, un herrero tenía el fragmento del Hierro.'],
+    v: [
+      ['h', 'Un treito do Cabe vai entre muros de formigón. Nos últimos anos plantouse de novo vexetación de ribeira.', 'Un tramo del Cabe va entre muros de hormigón. En los últimos años se ha vuelto a plantar vegetación de ribera.'],
+      ['n', 'Ameneiros, salgueiros e freixos suxeitan a beira coas raíces, refrescan a auga coa sombra e dan abeiro aos animais.', 'Alisos, sauces y fresnos sujetan la orilla con las raíces, refrescan el agua con la sombra y dan refugio a los animales.'],
+      ['i', 'Nuno, o seu avó e as súas placas.', 'Nuno, su abuelo y sus placas.']] },
+  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Brais contoulle a lenda de Vilar de Ortelle sen saber que era a dela. Dona Herminia cobroulle o anaco do Ferro cunha historia: a verdadeira.', 'Brais le contó la leyenda de Vilar de Ortelle sin saber que era la suya. Doña Herminia le cobró el fragmento del Hierro con una historia: la verdadera.'],
+    v: [
+      ['h', 'O tren uniu Monforte coa Meseta en 1883, e en 1885 a vila recibiu o título de cidade. Tivo talleres, que logo marcharon. Ao Cabe chamábanlle Chalibe, e tiña sona a súa auga para temperar espadas.', 'El tren unió Monforte con la Meseta en 1883, y en 1885 la villa recibió el título de ciudad. Tuvo talleres, que luego se fueron. Al Cabe lo llamaban Chalibe, y tenía fama su agua para templar espadas.'],
+      ['l', 'O home que casou cunha xacia recolleuno o crego Ramón Castro, de Vilar de Ortelle, nun libro de 1929. A coroa de lume é outra lenda, a dun abade de San Vicente e un conde.', 'El hombre que se casó con una xacia lo recogió el cura Ramón Castro, de Vilar de Ortelle, en un libro de 1929. La corona de fuego es otra leyenda, la de un abad de San Vicente y un conde.'],
+      ['i', 'Que a nosa Xacia sexa filla dese conto.', 'Que nuestra Xacia sea hija de ese cuento.']] },
+  { d: 0, anaco: ['Anaco da Pedra', 3], r: ['No alto do Colexio agardaba o anaco da Pedra, e con el a verdade: a cuncha rachouna ela.', 'En lo alto del Colegio esperaba el fragmento de la Piedra, y con él la verdad: la concha la rompió ella.'],
+    v: [
+      ['h', 'O cardeal Rodrigo de Castro fundou o Colexio, que se empezou en 1593 e se rematou en 1913. A Ponte Vella que vemos refíxoa o mestre Pedro Rodríguez Remberde a finais do século XVI.', 'El cardenal Rodrigo de Castro fundó el Colegio, que se empezó en 1593 y se terminó en 1913. La Ponte Vella que vemos la rehízo el maestro Pedro Rodríguez Remberde a finales del siglo XVI.'],
+      ['n', 'As follas que caen, ao apodreceren, devólvenlle alimento ao chan.', 'Las hojas que caen, al pudrirse, devuelven alimento al suelo.'],
+      ['i', 'Ramiro, os seus canteiros e o berro da ponte.', 'Ramiro, sus canteros y el grito del puente.']] },
+  { d: 2, r: ['A Xacia chamou polo seu nome as cinco aceas do Cabe, e os cinco ollos do Secaño apagáronse.', 'La Xacia llamó por su nombre a las cinco aceñas del Cabe, y los cinco ojos del Secaño se apagaron.'],
+    v: [
+      ['h', 'En 1753 moían no Cabe cinco aceas: Caneiro, a Pena, Carude, San Lázaro e Covas. Consta no Catastro de Ensenada.', 'En 1753 molían en el Cabe cinco aceñas: Caneiro, A Pena, Carude, San Lázaro y Covas. Consta en el Catastro de Ensenada.'],
+      ['n', 'O Cabe nace no Incio e verte no Sil, que logo se xunta co Miño.', 'El Cabe nace en O Incio y desemboca en el Sil, que luego se junta con el Miño.'],
+      ['i', 'O Secaño e os seus ollos.', 'El Secaño y sus ojos.']] },
+  { d: 1, r: ['A vila enteira subiu a San Vicente e soltou farois polo río. O primeiro foi o da filla da xacia.', 'La villa entera subió a San Vicente y soltó farolillos por el río. El primero fue el de la hija de la xacia.'],
+    v: [
+      ['i', 'A noite dos farois. Coidar o Cabe, en cambio, pódese facer calquera día.', 'La noche de los farolillos. Cuidar el Cabe, en cambio, se puede hacer cualquier día.']] },
 ];
-for (const c of ESC_CAP) CASTELAN[c.r[0]] = c.r[1];
+for (const c of ESC_CAP) { CASTELAN[c.r[0]] = c.r[1]; for (const [, g, e] of c.v) CASTELAN[g] = e; }
+const ESC_VERDADE = { h: 'Historia', l: 'Lenda', n: 'Natureza', i: 'Inventado' };
 function escLugar(i) {
   const c = ESC_CAP[i], n = c.npc && npcDe(c.npc), d = c.d !== undefined ? FT_DESTS[c.d] : null; if (n) return { x: n.p.x, z: n.p.z, n: 'Praza de España' };
   if (i === 6) return { x: LM.vella.x, z: LM.vella.z, n: d.n };
@@ -147,7 +179,8 @@ function escObxectivo() {
 /* a historia ata aquí, para o caderno */
 function escHistoria(e) {
   const s = e('section'), u = e('ul', 'cad-historia'), M = xaMissions(), paso = save.xacia ? save.xacia.step : 0; s.append(e('h3', '', trad('A historia ata aquí')), u);
-  M.forEach((m, i) => { if (i > paso) return; const f = i < paso, li = e('li', f ? 'si' : ''), S = !f && XA.mission && XA.mission.i === i && m.steps[XA.mission.s]; li.append(e('strong', '', i === EPI_CAP ? `${trad('Epílogo')} · ${trad(m.name)}` : `${i + 1}. ${trad(m.name)}`), e('span', '', f ? trad(ESC_CAP[i].r[0]) : S ? trad('Agora: {0}', trad(S.label)) : trad('En marcha'))); u.append(li); });
+  M.forEach((m, i) => { if (i > paso) return; const f = i < paso, li = e('li', f ? 'si' : ''), S = !f && XA.mission && XA.mission.i === i && m.steps[XA.mission.s]; li.append(e('strong', '', i === EPI_CAP ? `${trad('Epílogo')} · ${trad(m.name)}` : `${i + 1}. ${trad(m.name)}`), e('span', '', f ? trad(ESC_CAP[i].r[0]) : S ? trad('Agora: {0}', trad(S.label)) : trad('En marcha')));
+    if (f) { const D = e('details'); D.append(e('summary', '', trad('Que hai de certo'))); for (const [k, t] of ESC_CAP[i].v) { const p = e('p'); p.append(e('b', '', trad(ESC_VERDADE[k])), ' ' + trad(t)); D.append(p); } li.append(D); } u.append(li); });
   if (festaFeita()) { const b = e('button', 'cad-festa', trad('Volver ver a noite dos farois')); b.type = 'button'; b.onclick = epiRepite; s.insertBefore(b, u); } return s;
 }
 function initEscena() {

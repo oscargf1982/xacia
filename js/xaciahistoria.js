@@ -1,10 +1,16 @@
 'use strict';
 /* ==========================================================
    A lenda da Xacia do Cabe · «A Cuncha do Pacto»
-   Fío de sete capítulos. A lenda (a cuncha, o Secaño) é INVENTADA para o xogo;
-   apóiase en datos de Monforte: os lemavos e o Castro Dactonio en San Vicente,
-   a Ponte Vella, a chegada do tren e o Colexio do cardeal Rodrigo de Castro (1593).
+   Sete capítulos e un epílogo. O misterio: quen rachou a cuncha?
+   A Xacia bótalle a culpa á xente. A verdade: rachouna ela, a noite
+   en que lle berraron «filla dunha xacia» dende a Ponte Vella, e a vila
+   gardou os tres anacos durante douscentos anos. O Secaño naceu desa
+   fenda e bebe o que ninguén lembra; os seus cinco ollos son as cinco
+   aceas esquecidas do Cabe.
+   Que é historia, que é lenda e que é inventado: cóntao o caderno, en
+   ESC_CAP (escena.js), e as fontes están no README.
    Cada capítulo é unha lista de pasos: rings · talk · items · chase · boss
+   (musica: situación de musica.js · voces: o que di a Xacia en cada ollo).
    O derradeiro da lista é o epílogo; os seus pasos (noite, farol) e a escena final están en epilogo.js
    ========================================================== */
 const XH = { marker: null, boss: null };
@@ -54,86 +60,150 @@ function xaMissions() {
   const sabela = P('sabela'), breixo = P('breixo'), iago = P('iago'), nuno = P('nuno'), brais = P('brais'), anxo = P('anxo'), herminia = P('herminia'), ramiro = P('ramiro'), secano = P('O Secaño');
   return [
     { name: 'A cuncha rachada', hour: 11,
-      intro: [X('Douscentos anos durmindo na poza da Ponte Vella. Espertoume a sede: o Cabe leva cada día menos auga.', 'pena'),
-        N('Contan que cando os lemavos vivían no Castro Dactonio, no alto de San Vicente, fixeron un pacto co río: eles coidaban a auga e a auga coidaba o val.'),
-        N('O selo do pacto é unha cuncha de ouro. A gardiá do Cabe lévaa ao pescozo.'),
-        X('E a miña está rachada. Fáltanlle tres anacos. Teño que mirar o val dende o máis alto.', 'serio')],
+      intro: [X('Douscentos anos durmindo na poza da Ponte Vella, e espértame a sede. A unha xacia! No medio dun río!', 'sorpresa'),
+        N('Contan que cando os lemavos vivían no castro de San Vicente fixeron un pacto co Cabe: a xente coidaba a auga, e a auga coidaba o val. Selárono cunha cuncha de ouro.'),
+        X('A cuncha lévoa eu ao pescozo. Está rachada, fáltanlle tres anacos e non lembro como foi. Tiveron que ser eles: a xente de terra rompe canto lle deixan.', 'serio'),
+        X('E o Cabe cala. Un río calado é mala cousa. Vou subir á torre, a ver quen lle está a beber a voz.')],
       steps: [{ t: 'rings', label: 'Sobe á Torre da Homenaxe', rings: [[-100, 120], [-40, 190], [40, 150], [110, 90], [T.x, T.z, 'torre']] }],
-      outro: [X('Agora véxoo. Unha sombra seca repta río arriba: o Secaño, a sede que non ten fondo.', 'serio'),
-        X('Esperta cando unha vila esquece o seu río. Para pechalo preciso os tres anacos: o da Auga, o do Ferro e o da Pedra.')] },
+      outro: [X('Aí está. Unha sombra seca que repta río arriba, cara a onde nace. Por onde pasa, a auga esquece o camiño.', 'serio'),
+        N('Chámanlle o Secaño. Non trae lume nin espada: vai detrás do que xa ninguén lembra, e bébeo.'),
+        N('Esta torre botárona abaixo os irmandiños, no século XV. Logo tivérona que erguer as mesmas mans.'),
+        X('As mesmas mans... Pois que vaian collendo práctica. O anaco da Auga, o do Ferro e o da Pedra: vanmos devolver un por un.', 'riso')] },
 
-    { name: 'O brillo no río', hour: 13,
-      intro: [X('O anaco da Auga caeu preto da ponte. No Malecón hai unha muller cun cesto de flores. Leva toda a mañá mirando a corrente.')],
+    { name: 'A regra das lavandeiras', hour: 13,
+      intro: [X('A cuncha treme cara ao Malecón: o anaco da Auga anda preto. Alí hai unha muller cun cesto de herbas que lle fala ao río. E non parece que agarde resposta.')],
       steps: [
-        { t: 'talk', npc: 'sabela', label: trad('Fala con {0} no Malecón', nomeDe('sabela')), lines: [sabela('Boas tardes, moza. Estás pingando. Ti vés de dentro do río, non si?', 'sorpresa'), X('Veño. Busco un anaco dourado que caeu á auga.'),
-          sabela('Vino caer, coma unha estrela pequena. Pero o Cabe baixa cheo de lixo e non deixa ver o fondo. Límpao un pouco e miramos xuntas.', 'riso')] },
+        { t: 'talk', npc: 'sabela', label: trad('Fala con {0} no Malecón', nomeDe('sabela')), lines: [
+          sabela('Boas tardes, moza. Vés pingando, e por ese lado do río non hai ningunha porta.', 'riso'),
+          X('Busco unha cousa miña. Un anaco de ouro que me roubastes.', 'serio'),
+          sabela('Roubar é palabra grande. A miña avoa lavaba baixo a Ponte Vella, e a avoa dela tamén. As lavandeiras tiñan unha regra: quen lle pide algo ao río, antes faille algo ao río.'),
+          X('Señora, eu son do río.', 'sorpresa'),
+          sabela('Mellor mo pos. Daquela isto que baixa é teu: latas, plásticos e unha zapatilla do corenta e tres. Dálle, que eu miro.', 'riso')] },
         { t: 'items', label: 'Recolle o lixo do Cabe', n: 6, color: 0xe8e2d0, pts: () => xhRiverPts(6) },
-        { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [sabela('Agora si, vese ata o último coio. E vese que o anaco xa non está.', 'pena'), X('Levouno alguén.', 'serio'),
-          sabela('Un ciclista. Colleuno da beira esta mañá e marchou cara ao Parque dos Condes. Alí sempre hai un malabarista: con tres mazas no aire, ten que mirar para todas partes.')] },
+        { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [
+          sabela('Mira alí, onde a auga fai remuíño. Unha lontra! Viven aquí, no medio da vila, pero levaba días sen vela.', 'riso'),
+          X('Mergúllase peor ca min. Pero ten estilo.', 'riso'),
+          sabela('Come cangrexos vidos de América, que os do país xa non quedan. O río non perde as cousas dun golpe: pérdeas mentres miramos para outro lado.', 'pena'),
+          X('Diso se mantén o Secaño. E o meu anaco?', 'serio'),
+          sabela('Lévao o meu neto Iago, no Parque dos Condes. E non cho vai dar por xunto, que así llo mandei eu. Pregúntalle antes ao gaiteiro, que el sabe o porqué.')] },
       ],
-      outro: [X('Unha bicicleta contra unha xacia. Vai ser unha carreira curta.', 'riso')] },
+      outro: [X('Unha avoa que me pon a limpar e un neto que me vai fuxir. E aínda por riba caeume ben. Estou perdendo facultades.', 'riso')] },
 
-    { name: 'Tres mazas e dúas rodas', hour: 17,
-      intro: [X('O Parque dos Condes. Hai que atopar o malabarista.')],
+    { name: 'Auga que non para', hour: 17,
+      intro: [X('Din que isto foi horta de frades antes ca parque. Teño que atopar un gaiteiro. Non debe de ser difícil: os gaiteiros non saben agocharse.', 'riso')],
       steps: [
-        { t: 'talk', npc: 'breixo', label: trad('Fala con {0}', nomeDe('breixo')), lines: [breixo('Non me fagas rir, que se me caen. Unha moza de auga! Este parque mellora por días.', 'riso'), X('Busco un ciclista que leva un anaco dourado.'),
-          breixo('Iago Centella. Dá voltas á fonte e leva o anaco pendurado da mochila, para que brille. Cando alguén o segue, acelera.', 'serio'), breixo('Un consello de malabarista: non vaias onde está. Vai onde vai estar.')] },
+        { t: 'talk', npc: 'breixo', label: trad('Fala con {0}', nomeDe('breixo')), lines: [
+          breixo('Agarda, que acabo a volta... Xa. Esta muiñeira tocábase na acea do meu bisavó, mentres moía. De aí lle vén o nome: do muíño.', 'riso'),
+          X('Moi bonita. Busco un rapaz en bicicleta, neto de lavandeira.'),
+          breixo('Iago leva o teu anaco na mochila. O Secaño bebe todo o que queda quedo, así que el non para: pedalea dende onte. A auga que non corre, morre.', 'serio'),
+          breixo('E só llo dará a quen o alcance. É a proba que deixaron as lavandeiras: o Secaño arrástrase, pero correr non sabe.'),
+          breixo('Escoita, ti que es vella: a letra desta muiñeira nomeaba as cinco aceas do Cabe. Caneiro, a Pena, Carude, San Lázaro... e a quinta voóuseme. Esta mañá aínda a sabía.', 'pena'),
+          X('Non son vella. Estou conservada en auga. Pero que se che vaia un nome así, de golpe... Iso non é cousa túa.', 'serio')] },
         { t: 'chase', npc: 'iago', label: trad('Alcanza a {0}', nomeDe('iago')) },
-        { t: 'talk', npc: 'iago', label: 'Recupera o anaco', lines: [iago('Para, para! Nunca me alcanzara ninguén a pé. Ti es feita de vento?', 'sorpresa'), X('De auga. E iso que levas é o anaco da Auga. Sen el, o Cabe queda en nada.', 'pena'),
-          iago('Pensei que era un reflectante perdido. Toma, é teu. E se algún día precisas levar unha mensaxe rápido, xa sabes.', 'riso')] },
+        { t: 'talk', npc: 'iago', label: 'Recupera o anaco', lines: [
+          iago('Alcanzáchesme! Por fin! Levo douscentas voltas a esta fonte. Xa soño con ela.', 'sorpresa'),
+          X('Podías ter parado.', 'riso'),
+          iago('Non podía. Cando freo, o anaco apágase. Toma: levamos sete xeracións gardándocho. Sempre as mulleres da casa, ata min. A min tocoume a carreira.'),
+          X('Gardándomo? Non mo roubárades?', 'sorpresa'),
+          iago('Se cho roubásemos, xa o teriamos vendido. Pregunta pola vila, que hai máis xente coma nós.', 'riso')] },
       ],
-      outro: [X('Primeiro anaco: a Auga. A cuncha xa canta un pouco máis alto.', 'riso')] },
+      outro: [X('O anaco da Auga. A cuncha volve cantar... e abre aros no aire, cara á Praza de España.', 'riso'),
+        secano('Gardáronchos, si. Pregúntalles por que fixo falta gardalos.'),
+        X('Quen falou?', 'sorpresa')] },
 
-    { name: 'A foto dos tellados', hour: 19,
-      intro: [X('Na vila falan dunha foto: unha sombra con cola saltando polos tellados. Fíxoa un tal Nuno Flash, que retrata aves na Praza de España.')],
+    { name: 'O río nas placas', hour: 19,
+      intro: [X('Os aros levan onda un retratista. Din que garda a vila enteira en placas de vidro. Se alguén viu os outros anacos, está nunha desas caixas.')],
       steps: [
         { t: 'rings', label: trad('Cruza a vila ata {0}', nomeDe('nuno')), rings: () => xhPath('nuno', 6) },
-        { t: 'talk', npc: 'nuno', label: trad('Fala con {0}', nomeDe('nuno')), lines: [nuno('Quieta. Non te movas. Levo trinta anos agardando por unha curuxa e aparéceme unha xacia.', 'sorpresa'), X('Polo menos sabes como se di. Ensíname a foto.', 'riso'),
-          nuno('Saíu tremida, pero mira o fondo: ese punto dourado non é unha farola. Está na estación, xunto ás vías.'), X('O ferro... Cando chegou o tren, o anaco do Ferro marchou cos raís.', 'serio')] },
+        { t: 'talk', npc: 'nuno', musica: 'misterio', label: trad('Fala con {0}', nomeDe('nuno')), lines: [
+          nuno('Achégate amodo, que isto é vidro. Mira esta, do meu avó: as lavandeiras, baixo a Ponte Vella. Que ves?'),
+          X('Roupa branca. Nenos. Ameneiros ata a auga... Agora hai treitos nos que só queda muro.', 'pena'),
+          nuno('A raíz do ameneiro suxeita a beira, e a sombra garda os peixes. O muro suxeita a beira e nada máis. Agora volven plantar. Vai amodo, coma as fotos boas.'),
+          nuno('Pero mira debaixo do arco. No fondo da poza.', 'serio'),
+          X('Unha cola. Son eu. Durmida.', 'sorpresa'),
+          nuno('A placa viña cunha nota do avó: «Non ensinar. Deixádea durmir». Sabíao media vila, e ninguén dixo nada.', 'riso'),
+          nuno('Toma estoutra: os talleres do tren. O que lle brilla na man a ese ferreiro non é unha ferramenta.')] },
       ],
-      outro: [X('Garda ben esa foto. Que se saiba que no Cabe vive alguén.')] },
+      outro: [X('O anaco do Ferro, na estación. Levo todo o día buscando ladróns e só atopo xente que me garda o sono. É moi molesto.', 'riso')] },
 
-    { name: 'O ferro e o tren', hour: 20,
-      intro: [X('Monforte medrou co ferrocarril. O anaco do Ferro ten que andar pola estación.')],
+    { name: 'O río de ferro', hour: 20,
+      intro: [N('O tren chegou a Monforte en 1883. Dous anos despois, a vila xa era cidade.'),
+        X('E eu durmindo. Tanto ferro e tanto asubío, e nin me decatei. Ou non me quixen decatar.')],
       steps: [
-        { t: 'talk', npc: 'brais', label: trad('Pregunta a {0} na estación', nomeDe('brais')), lines: [brais('Se vés polo tren, senta. Eu levo aquí tanto tempo que xa saúdo ás andoriñas polo nome.', 'riso'), X('Busco un anaco dourado. Viches brillar algo?'),
-          brais('Dourado non. Pero naqueles tellados brillan tres pingas azuis dende hai días. E sen chover!', 'sorpresa'), X('Son pingas de lembranza. A auga garda o que a xente esquece.', 'riso')] },
+        { t: 'talk', npc: 'brais', musica: 'emocion', label: trad('Pregunta a {0} na estación', nomeDe('brais')), lines: [
+          brais('Senta, que o tren vén con retraso e eu veño con contos. Ando recolléndoos pola ribeira: gravadora, botas e tres pares de calcetíns.', 'riso'),
+          brais('Escoita este, de Vilar de Ortelle, á beira do Miño. Un home casou cunha xacia. Tiveron fillos, e os rapaces non saían da auga.'),
+          brais('Un día, anoxado, berroulles: «Marchade de aquí, fillos dunha xacia!». Ela volveu ao río, e non a viron máis.', 'pena'),
+          X('E os fillos?', 'pena'),
+          brais('Diso xa ninguén se lembra. Oe, estás ben? Pingas máis ca antes.', 'sorpresa'),
+          X('É auga. Que é o que brilla alá, nos tellados?', 'serio'),
+          brais('Tres pingas azuis. E se poñes a orella, falan. Eu xa o intentei, pero o meu non son os tellados.')] },
         { t: 'items', label: 'Colle as pingas de lembranza dos tellados', n: 3, color: 0x6fdcff, pts: () => { const t = xhNPC('brais'); return xhRoofs(t.x - 30, t.z, 3, 130); } },
-        { t: 'talk', npc: 'anxo', label: trad('Ensínalle as pingas a {0}', nomeDe('anxo')), lines: [anxo('Déixame ver... Nesta escóitase unha locomotora de vapor. Nesta, unha despedida. E nesta outra vai o teu anaco.', 'serio'), X('Onde está agora?'),
-          anxo('Atopárono entre as pedras da vía e levárono ao quiosco da praza. Herminia garda alí todo o que ninguén reclama.')] },
-        { t: 'talk', npc: 'herminia', label: trad('Visita o quiosco de {0}', nomeDe('herminia')), lines: [herminia('Obxectos perdidos? Teño tres paraugas, unha luva e unha cuncha partida que pesa coma un raíl.', 'sorpresa'), X('A cuncha. Pesa porque leva dentro todos os trens que pasaron.', 'pena'),
-          herminia('Daquela é túa. Pero a cambio cóntame a historia enteira, que aquí as historias véndense mellor ca os xornais.', 'riso')] },
+        { t: 'talk', npc: 'anxo', label: trad('Ensínalle as pingas a {0}', nomeDe('anxo')), lines: [
+          anxo('Déixame escoitar. Nesta hai unha máquina de vapor. Nesta, unha muller que canta unha muiñeira: «...e a de Covas, a derradeira».', 'serio'),
+          X('Covas! A acea que lle falta ao gaiteiro.', 'sorpresa'),
+          anxo('E nesta soa ferro contra ferro. Antes ca de trens, isto foi terra de ferreiros. Os antigos chamábanlle ao Cabe Chalibe, e dicían que a súa auga temperaba as espadas coma ningunha.'),
+          anxo('O teu anaco pasou dos ferreiros aos talleres, de man en man. Cando os talleres marcharon, deillo a Herminia. Non o ía deixar onde xa non quedaba ninguén.', 'pena')] },
+        { t: 'talk', npc: 'herminia', musica: 'emocion', label: trad('Visita o quiosco de {0}', nomeDe('herminia')), lines: [
+          herminia('Este? É o mellor pisapapeis de Monforte. Levo anos sen que me voe un xornal.', 'riso'),
+          X('É meu.', 'serio'),
+          herminia('Xa o sei, muller. Pero aquí cóbrase en historias. E que non sexa a do abade e a coroa de lume, que esa xa ma contaron catro veces.'),
+          X('Hai un conto de Vilar de Ortelle ao que lle falta o final. O dos fillos da xacia... A máis nova son eu.', 'pena'),
+          X('Baixei polo Miño, subín polo Sil e despois polo Cabe, ata onde ninguén soubese o que me chamaran.', 'pena'),
+          herminia('Metade do río e metade da terra. Por iso tes pernas para os tellados e cola para volver. Toma, filla: pagado de sobra.', 'pena')] },
       ],
-      outro: [X('Dous de tres. Falta o da Pedra, o máis vello e o máis teimudo.', 'serio')] },
+      outro: [X('Nunca llo contara a ninguén. E agora peso menos. Será que o ferro pasou para a cuncha.', 'riso'),
+        X('Falta o da Pedra. A cuncha apunta ao Colexio.', 'serio')] },
 
-    { name: 'A pedra da Compañía', hour: 21,
-      intro: [X('A pedra garda o que a xente esquece. O Colexio do Cardeal leva en pé séculos. Alguén da praza saberá algo.')],
+    { name: 'A derradeira pedra', hour: 21,
+      intro: [N('O Colexio do Cardeal empezouse en 1593. As obras non remataron ata 1913.'),
+        X('Tres séculos para acabar unha casa. E logo a que durmiu moito fun eu.', 'riso')],
       steps: [
-        { t: 'talk', npc: 'ramiro', label: trad('Fala con {0} na Compañía', nomeDe('ramiro')), lines: [ramiro('Boas noites. O Colexio empezouno o cardeal Rodrigo de Castro en 1593, e dende entón caen follas nesta praza.'),
-          ramiro('Eu varro de noite, cando non hai ninguén. E hai un resplandor alá arriba, no máis alto. Non é a lúa: a lúa móvese.', 'sorpresa'), X('É o anaco da Pedra. Leva séculos agardando que alguén mire para arriba.', 'riso')] },
+        { t: 'talk', npc: 'ramiro', musica: 'emocion', label: trad('Fala con {0} na Compañía', nomeDe('ramiro')), lines: [
+          ramiro('Boas noites. Non me pises o montón, que mañá vai para o pé das árbores: a folla que cae dálle de comer á que vén.'),
+          X('Busco o anaco da Pedra. Supoño que ti tamén mo gardas.', 'riso'),
+          ramiro('Está no máis alto. Subiuno o meu bisavó, que era canteiro, cando remataron a obra. Na miña casa pasaba de pais a fillos, xunto cun recado para ti.', 'riso'),
+          X('Para min?', 'sorpresa'),
+          ramiro('Hai douscentos anos, un dos nosos berrouche algo dende a Ponte Vella. Tres palabras. Arrepentiuse antes de que chegasen á auga, e pasou a vida querendo pedirche perdón.', 'pena'),
+          X('Que palabras?', 'serio'),
+          ramiro('Nunca as quixo repetir. Dicía que ti xa as sabías.', 'pena')] },
         { t: 'items', label: 'Rube ao máis alto', n: 1, color: 0xffd54a, pts: () => { const c = G.colexioAlto; return [[c.x, xaFloor(c.x, c.z, 999) + 1, c.z]]; } },
       ],
-      outro: [X('Os tres anacos. A cuncha está enteira outra vez.', 'riso'), N('Río abaixo, o Cabe deixa de correr. O Secaño sabe que xa vén por el.')] },
+      outro: [X('Está enteira... e agora lémbroo. A ponte. A voz. «Filla dunha xacia». As mesmas palabras ca meu pai.', 'sorpresa'),
+        X('Non ma rachou ninguén. Racheina eu, contra a pedra da ponte. E boteime a durmir para non oílos máis.', 'pena'),
+        secano('E por esa fenda nacín eu. Son fillo teu, Xacia. Teu e deles. Ven: o Cabe xa case non lembra como te chamas.'),
+        X('A torre volvérona erguer as mesmas mans que a botaran abaixo. Pois tócame a min.', 'serio')] },
 
     { name: 'O Secaño', hour: 22.5,
-      intro: [secano('Xacia... Mírame. Son cada lata tirada, cada verquido calado, cada lenda que ninguén conta.'),
-        X('Es o que queda cando unha vila vira as costas ao río. Pero hoxe lembráronse.', 'serio'),
-        X('Ten cinco ollos de sombra. Cabalga as ondas ata cada un e tócao coa cuncha.', 'serio')],
-      steps: [{ t: 'boss', label: 'Apaga os ollos do Secaño' }],
-      outro: [secano('Se volven esquecer... volverei...'), X('Entón haberá que contalo moitas veces.', 'riso'),
-        N('O Cabe volveu baixar cheo. Din que de noite, na Ponte Vella, aínda se ve unha cola turquesa entre os arcos.'),
-        X('Din ben. Debaixo da ponte, como sempre.', 'riso')] },
+      intro: [secano('Para que loitas? Esqueceron as aceas, as lavandeiras, o cangrexo do río. Hante esquecer a ti.'),
+        X('Levan douscentos anos gardándome o sitio. A que esqueceu fun eu.', 'serio'),
+        X('Tes cinco ollos, un por cada acea que deixaron de nomear. E eu, grazas a un gaiteiro, sei os cinco nomes.', 'riso')],
+      steps: [{ t: 'boss', label: 'Apaga os ollos do Secaño', voces: ['A Xacia: «Caneiro!»', 'A Xacia: «A Pena!»', 'A Xacia: «Carude!»', 'A Xacia: «San Lázaro!»', 'A Xacia: «E a de Covas, a derradeira!»'] }],
+      outro: [secano('E se volven esquecer?'),
+        X('Volverán. E eu tamén. Por iso hai que gardalo entre moitos: para que sempre quede alguén que se lembre.'),
+        N('O Cabe volveu baixar cheo. Levou os cinco nomes na boca ata o Sil, e do Sil ao Miño, onde din que aínda hai quen escoita.'),
+        X('Vou durmir. Só esta noite, eh? Que mañá teño xente.', 'riso')] },
 
     { name: 'A noite dos farois', hour: 19,
       intro: [N('Ao día seguinte, a nova correu de porta en porta: o Secaño marchou, e o río baixa san.'),
         X('Dona Sabela mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
       steps: [
         { t: 'talk', npc: 'sabela', label: 'Sobe a San Vicente', lines: [sabela('Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.', 'riso'), X('Todos estes viñeron polo río?', 'sorpresa'),
-          sabela('Polo río e por ti. Cada un trouxo un farol de papel. En canto caia a noite, soltámolos xuntos.')] },
+          sabela('Polo río e por ti. Cada un trouxo un farol de papel. En canto caia a noite, soltámolos xuntos.'),
+          X('Neste monte din que se fixo o primeiro pacto.'), sabela('Iso contan. Este de hoxe, polo menos, vímolo todos.', 'riso')] },
         { t: 'noite', label: 'Agarda a que caia a noite' },
-        { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [anxo('No meu farol vai o primeiro tren que vin chegar.', 'riso'), herminia('E no meu, todas as historias que me quedan por escoitar.', 'riso'), iago('O meu vai subir máis rápido ca ningún!', 'riso'),
-          brais('Pois o meu que non teña présa. Xa chegará.'), nuno('Quietos un momento... Esta foto si que non sae tremida.', 'riso'), sabela('Falta o teu, Xacia. Toma. Sóltao ti primeiro e nós imos detrás.'),
-          X('Douscentos anos gardando o río eu soa. Hoxe gárdao unha vila enteira.', 'riso')] },
+        { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [
+          breixo('Cinco aceas, cinco nomes. Hoxe toqueina enteira tres veces.', 'riso'),
+          anxo('No meu farol vai a derradeira máquina de vapor que vin marchar.'),
+          herminia('E no meu, un conto de Vilar de Ortelle que xa ten final.', 'riso'),
+          brais('O meu tren saíu hai unha hora. Que vaia. Este conto non o perdo.', 'riso'),
+          iago('O meu vai subir máis rápido ca ningún! E sen dar voltas.', 'riso'),
+          ramiro('E no meu vai un perdón que chega con douscentos anos de retraso.', 'pena'),
+          nuno('Quietos, dous segundos... Esta placa si que se vai ensinar.', 'riso'),
+          sabela('Falta o teu, filla da xacia.'),
+          X('Iso berráronmo dúas veces. As dúas, para botarme.', 'pena'),
+          sabela('Pois hoxe dicímoscho para que quedes. Sóltao ti primeiro, e nós imos detrás.', 'riso'),
+          X('Eu cría que gardaba o río soa. E mentres durmía, gardábao unha vila enteira.', 'riso')] },
         { t: 'farol', label: 'Solta o teu farol' },
       ],
       outro: [] },
@@ -253,7 +323,7 @@ function updateXaciaMission(dt) {
     for (const m of rest) {
       m.scale.setScalar(1.3 + Math.sin(XA.t * 6 + m.position.x) * 0.2);
       if (Math.hypot(p.x - m.position.x, p.y + 0.9 - m.position.y, p.z - m.position.z) < 4.5) {
-        G.scene.remove(m); X.hits++; xamAttack(); G.sfx.ding(); G.shake = 0.6;
+        G.scene.remove(m); X.hits++; if (S.voces) toast(S.voces[X.hits - 1], 2.4); xamAttack(); G.sfx.ding(); G.shake = 0.6;
         for (let i = 0; i < 40; i++) world.smoke.emit(m.position.x, m.position.y, m.position.z, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10, 0.4, 1.2, 0x9be8ff, 0.9);
       }
     }

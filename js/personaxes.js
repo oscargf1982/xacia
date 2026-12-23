@@ -13,25 +13,25 @@ const ELENCO = {
     retrato: { skin: '#e6b592', skinD: '#c48f6e', hair: '#8d8580', shirt: '#3f7f6a', collar: '#f1ece0', hat: '#d9b566', hatBand: '#6a2f3f', smile: true, bg: '#1f4a4a', bg2: '#4f8a8b' },
   },
   breixo: {
-    nome: 'Breixo o Malabarista', dito: 'Tres mazas no aire e ningunha no chan. De momento.',
+    nome: 'Breixo o Gaiteiro', dito: 'Unha muiñeira sen río soa a zapato mollado.',
     corpo: { scale: 0.99, fat: 0.88 }, look: { smile: 1, brow: 0.8 },
     cores: { skin: '#c98e65', hair: '#8a3a1c', shirt: '#6d4a9c', pants: '#c98a2c', shoe: '#2a2a2e', sleeve: true },
-    retrato: { skin: '#c98e65', skinD: '#a06d49', hair: '#8a3a1c', hairStyle: 'curly', shirt: '#6d4a9c', lapel: '#c98a2c', bowler: '#1f6a68', smile: true, bg: '#4a2f1a', bg2: '#a8743a' },
+    retrato: { skin: '#c98e65', skinD: '#a06d49', hair: '#8a3a1c', hairStyle: 'curly', shirt: '#6d4a9c', lapel: '#c98a2c', smile: true, bg: '#4a2f1a', bg2: '#a8743a' },
   },
   iago: {
-    nome: 'Iago Centella', dito: 'Aparta, que levo présa!',
+    nome: 'Iago Centella', dito: 'Non podo parar! É longo de explicar!',
     corpo: { scale: 0.95, fat: 0.9 }, look: { smile: 1 },
     cores: { skin: '#b97a52', hair: '#1a1512', shirt: '#1f9fb0', pants: '#24262e', shoe: '#e05a2a', sleeve: true },
     retrato: { skin: '#b97a52', skinD: '#935d3c', hair: '#1a1512', shirt: '#1f9fb0', stripe: '#f2f2f2', helmet: '#e8622a', smile: true, bg: '#1d3a4a', bg2: '#3f8aa6' },
   },
   nuno: {
-    nome: 'Nuno Flash', dito: 'Agardo por unha curuxa. As curuxas non teñen horario.',
+    nome: 'Nuno o Retratista', dito: 'Unha foto é un río que se está quedo. Por iso hai que mirala amodo.',
     corpo: { scale: 1.0, fat: 1.28 }, look: { moustache: '#2e221a', brow: 1.2 },
     cores: { skin: '#e9bb95', hair: '#2e221a', shirt: '#9c8258', pants: '#4b4f3a', shoe: '#5a3a22', sleeve: false },
     retrato: { skin: '#e9bb95', skinD: '#c8936c', hair: '#2e221a', shirt: '#9c8258', lapel: '#7d6641', fat: true, glasses: '#2a2a2a', moustache: '#2e221a', flat: '#6a4a34', bg: '#2a2f3a', bg2: '#66738a' },
   },
   brais: {
-    nome: 'Brais', dito: 'O meu tren vén con retraso. O teu tamén?',
+    nome: 'Brais o Recolledor', dito: 'Un conto que non se conta dúas veces xa vai camiño de perderse.',
     corpo: { scale: 1.12, fat: 1.05 }, look: { smile: 1, brow: 1.1 },
     cores: { skin: '#f1c9a5', hair: '#b5562a', shirt: '#35507a', pants: '#77705f', shoe: '#4a3426', sleeve: false },
     retrato: { skin: '#f1c9a5', skinD: '#d09f7c', hair: '#b5562a', shirt: '#35507a', beard: '#b5562a', beanie: '#4f7a3f', smile: true, bg: '#3a3440', bg2: '#7d7288' },
@@ -43,7 +43,7 @@ const ELENCO = {
     retrato: { skin: '#dba17c', skinD: '#b87f5c', hair: '#e6e2da', shirt: '#2c4a78', collar: '#b8322e', beard: '#e6e2da', brow: '#e6e2da', cap: '#1c1e24', hatBand: '#b8322e', smile: true, bg: '#3a2a22', bg2: '#8a6a50' },
   },
   herminia: {
-    nome: 'Dona Herminia', dito: 'Xornal, caramelos ou conversa? A conversa é de balde.',
+    nome: 'Dona Herminia', dito: 'Xornal, caramelos ou conversa? A conversa págase con outra.',
     corpo: { scale: 0.91, fat: 1.24 }, look: { female: 1, smile: 1 },
     cores: { skin: '#eec3a2', hair: '#a8482c', shirt: '#b8437a', pants: '#2f3550', shoe: '#2f3550', sleeve: false },
     retrato: { skin: '#eec3a2', skinD: '#cf9a78', hair: '#a8482c', hairStyle: 'curly', shirt: '#b8437a', collar: '#f4e6ec', glasses: '#1fa6a0', fat: true, smile: true, bg: '#4a2440', bg2: '#a0608a' },
@@ -116,30 +116,31 @@ const lentes = (n, cor) => { for (const s of [-1, 1]) peza(n, 'head', xform(new 
 const mochila = (n, w, h, d, cor, cor2) => { peza(n, 'torso', xform(new THREE.BoxGeometry(w, h, d), 0, 0.02, -0.13 - d / 2), cor); for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.045, 0.46, 0.012), s * 0.105, 0.06, 0.137), cor2); };
 function solto(n, fn) { const g = new THREE.Group(); g.position.set(n.p.x, n.p.y, n.p.z); g.rotation.y = n.p.yaw; fn(g, (geo, cor, x, y, z, o = {}) => { const m = new THREE.Mesh(geo, std({ color: cor, roughness: 0.75, ...o })); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; }); G.scene.add(g); return g; }
 const ROUPA = {
-  sabela(n) { // sombreiro de palla, saia longa, mandil e cesta de flores
+  sabela(n) { // neta de lavandeiras: sombreiro de palla, saia longa, mandil e cesta de herbas
     peza(n, 'head', xform(cil(0.25, 0.27, 0.018, 28), 0, 0.075, -0.01, 0, -0.08), '#d9b566'); peza(n, 'head', xform(cil(0.1, 0.13, 0.1, 24), 0, 0.125, -0.015, 0, -0.08), '#d9b566'); peza(n, 'head', xform(cil(0.133, 0.135, 0.03, 24), 0, 0.09, -0.012, 0, -0.08), '#6a2f3f');
     peza(n, 'hips', xform(cil(0.185, 0.33, 0.72, 26, true), 0, -0.3, 0, 0, 0, 0, 1, 1, 0.82), '#6a2f3f', 0, { side: THREE.DoubleSide });
     peza(n, 'hips', xform(new THREE.BoxGeometry(0.26, 0.5, 0.015), 0, -0.2, 0.195, 0, -0.17), '#efe8d8');
     solto(n, (g, m) => { m(cil(0.24, 0.17, 0.2, 18), '#a8793f', 0.62, 0.1, 0.1); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.05 + (i % 4) * 0.045; m(new THREE.IcosahedronGeometry(0.05, 0), pick(['#e8d24a', '#c85a8a', '#8a6ad0', '#f0efe6']), 0.62 + Math.cos(a) * r, 0.24 + (i % 3) * 0.03, 0.1 + Math.sin(a) * r); } });
   },
-  breixo(n) { // bombín, tirantes e tres mazas no aire
-    peza(n, 'head', xform(cil(0.175, 0.175, 0.012, 26), 0, 0.085, 0), '#1f6a68'); peza(n, 'head', xform(esf(0.125, 0, Math.PI / 2), 0, 0.085, 0, 0, 0, 0, 1, 1.05, 1.05), '#1f6a68');
-    for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.035, 0.5, 0.012), s * 0.085, 0.02, 0.135), '#c98a2c');
-    const geo = mergeGeos([xform(cil(0.05, 0.022, 0.24, 12), 0, 0.06, 0), xform(cil(0.014, 0.014, 0.18, 8), 0, -0.13, 0), xform(esf(0.05, 0, Math.PI / 2), 0, 0.18, 0)]);
-    n.mazas = ['#e8622a', '#f0efe6', '#1fa6a0'].map(c => { const m = new THREE.Mesh(geo, std({ color: c, roughness: 0.4 })); m.castShadow = true; G.scene.add(m); return m; });
+  breixo(n) { // chaleco, e a gaita: fol baixo o brazo, ronco ao ombreiro, punteiro e soprete
+    for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.075, 0.4, 0.014), s * 0.1, 0.05, 0.133), '#c98a2c');
+    const pau = (r0, r1, l, x, y, z, rx, rz, cor = '#3a2216') => peza(n, 'torso', xform(cil(r0, r1, l, 10), x, y, z, 0, rx, rz), cor, 0, { roughness: 0.45 });
+    peza(n, 'torso', xform(esf(0.15), 0.13, 0.02, 0.19, 0, 0, 0.35, 1.25, 0.85, 0.72), '#7a1f33', 0, { roughness: 1 });
+    pau(0.017, 0.024, 0.72, 0.24, 0.42, 0.02, -0.32, -0.12); pau(0.036, 0.03, 0.09, 0.285, 0.76, -0.1, -0.32, -0.12, '#e8dcc0'); pau(0.03, 0.03, 0.04, 0.225, 0.28, 0.065, -0.32, -0.12, '#e8dcc0');
+    pau(0.013, 0.024, 0.3, -0.02, -0.12, 0.27, -0.25, -0.1); pau(0.026, 0.022, 0.03, -0.005, -0.26, 0.31, -0.25, -0.1, '#e8dcc0'); pau(0.009, 0.012, 0.24, 0.045, 0.23, 0.2, -0.35, 0.3);
   },
-  iago(n) { // casco, mochila de mensaxeiro e bicicleta
+  iago(n) { // casco, bicicleta e a mochila onde leva o anaco da Auga
     peza(n, 'head', xform(esf(0.142, 0, Math.PI * 0.5), 0, 0.03, -0.012, 0, -0.12, 0, 0.92, 0.95, 1.15), '#e8622a', 0, { roughness: 0.35 }); peza(n, 'head', xform(new THREE.BoxGeometry(0.03, 0.05, 0.24), 0, 0.15, -0.01), '#24262e');
     mochila(n, 0.28, 0.34, 0.13, '#e8c34a', '#24262e');
     n.p.manual = true; n.ang = 0; n.vel = 0; n.bici = makeBike(); G.scene.add(n.bici);
   },
-  nuno(n) { // pucha, lentes e cámara vella cun trípode
+  nuno(n) { // retratista: pucha, lentes e a cámara de placas do avó
     peza(n, 'head', xform(esf(0.142, 0, Math.PI * 0.42), 0, 0.045, -0.012, 0, 0.1, 0, 1, 0.72, 1.12), '#6a4a34'); peza(n, 'head', xform(cil(0.085, 0.085, 0.014, 18), 0, 0.085, 0.1, 0, 0.16), '#6a4a34');
     lentes(n, '#2a2a2a');
     peza(n, 'torso', xform(new THREE.BoxGeometry(0.03, 0.42, 0.012), 0.02, 0.05, 0.145, 0, 0, 0.6), '#3a2a20');
     solto(n, (g, m) => { for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283, l = m(cil(0.014, 0.014, 1.32, 6), '#2a2a2e', 0.75 + Math.sin(a) * 0.2, 0.62, 0.15 + Math.cos(a) * 0.2); l.rotation.set(-Math.cos(a) * 0.31, 0, Math.sin(a) * 0.31); } m(new THREE.BoxGeometry(0.22, 0.17, 0.13), '#5a3a22', 0.75, 1.32, 0.15); const o = m(cil(0.055, 0.065, 0.14, 16), '#1b1b1d', 0.75, 1.32, 0.28, { roughness: 0.3 }); o.rotation.x = Math.PI / 2; });
   },
-  brais(n) { // viaxeiro: gorro de la, barba e mochilón
+  brais(n) { // recolledor de contos, sempre de camiño: gorro de la, barba e mochilón
     peza(n, 'head', xform(esf(0.134, 0, Math.PI * 0.48), 0, 0.03, -0.012, 0, -0.1, 0, 0.97, 1.12, 1.05), '#4f7a3f', 0, { roughness: 1 }); peza(n, 'head', xform(esf(0.035), 0, 0.185, -0.02), '#efe8d8');
     peza(n, 'head', barba(0.02), '#b5562a', 0, { roughness: 1 });
     mochila(n, 0.36, 0.62, 0.22, '#a8482c', '#3a2a20'); peza(n, 'torso', xform(cil(0.085, 0.085, 0.42, 14), 0, 0.42, -0.23, 0, 0, Math.PI / 2), '#5a7a9c');
@@ -156,7 +157,7 @@ const ROUPA = {
     peza(n, 'torso', xform(cil(0.13, 0.275, 0.3, 24, true), 0, 0.17, 0, 0, 0, 0, 1, 1, 0.72), '#e6d3b0', 0, { side: THREE.DoubleSide, roughness: 1 });
     peza(n, 'hips', xform(cil(0.185, 0.27, 0.5, 24, true), 0, -0.2, 0, 0, 0, 0, 1, 1, 0.8), '#2f3550', 0, { side: THREE.DoubleSide });
   },
-  ramiro(n) { // varredor de noite: boina e vasoira
+  ramiro(n) { // varredor de noite, neto de canteiros: boina e vasoira
     peza(n, 'head', xform(esf(0.155, 0, Math.PI * 0.5), 0.02, 0.065, -0.01, 0, 0, -0.12, 1, 0.42, 1.02), '#1f3a2a');
     peza(n, 'torso', xform(cil(0.196, 0.19, 0.045, 24, true), 0, 0.02, 0, 0, 0, 0, 1, 1, 0.68), '#d8dcc8', 0, { emissive: 0x555a48, emissiveIntensity: 0.4 });
     solto(n, (g, m) => { const s = m(cil(0.016, 0.016, 1.5, 8), '#a8793f', 0.42, 0.85, 0.16); s.rotation.z = -0.06; m(new THREE.ConeGeometry(0.15, 0.36, 10), '#c9a24a', 0.38, 0.18, 0.16); });
@@ -216,13 +217,8 @@ function updateIago(n, dt) {
   p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0.45;
   p.look = preto ? clamp(angDiff(yaw, Math.atan2(me.x - p.x, me.z - p.z)), -1, 1) : 0;
 }
-function updateBreixo(n) {
-  const p = n.p, T = 1.5, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = -Math.sin(p.yaw), xoga = !p.talking && !n.festa; p.armUp = xoga ? 0.35 : 0;
-  n.mazas.forEach((m, i) => {
-    if (!xoga) { m.position.set(p.x + rx * (0.45 + i * 0.14), p.y + 0.2, p.z + rz * (0.45 + i * 0.14)); m.rotation.set(0, 0, 0); return; }
-    const u = (G.t / T + i / 3) % 1, s = Math.floor(G.t / T + i / 3) % 2 ? 1 : -1, lat = s * lerp(-0.28, 0.28, u);
-    m.position.set(p.x + fx * 0.62 + rx * lat, p.y + 1.1 + 4 * u * (1 - u) * 1.45, p.z + fz * 0.62 + rz * lat); m.rotation.set(u * 12.57, p.yaw, 0, 'YXZ');
-  });
+function updateBreixo(n) { // toca: os brazos na gaita e a cabeza levando o compás
+  if (n.festa) return; const p = n.p, toca = !p.talking; p.armUp = toca ? 0.4 : 0.12; p.nod = toca ? Math.sin(G.t * 4.6) * 0.06 : 0;
 }
 const _pm = new THREE.Matrix4();
 function updatePersonaxes(dt) {
