@@ -93,6 +93,10 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 - Las cinemáticas y las escenas cortas ya no se saltan con un toque: hay que mantener pulsado un segundo (pantalla, ratón, teclado o mando) mientras se llena una barra. Un toque suelto solo resalta el aviso, sin tapar los subtítulos. La duración es `ESC_MANTEN`, en `js/escena.js`.
 
+### Diciembre de 2026 · La Xacia a la luz de la luna
+
+- De noche la luna ilumina a la Xacia y se refleja en sus escamas, que destellan al moverse. En el aire recibe toda la luz; en el suelo, algo menos, y con nubes o niebla se atenúa sin dejar de verse. De día no cambia nada. Va en el material de la Xacia (`xamLuar` en `js/xaciamodel.js`), sin luces nuevas en la escena ni cambios en los modelos.
+
 ### Diciembre de 2026 · La persecución de Iago
 
 - Capítulo 3: Iago ya no da vueltas a la fuente cuando se le persigue. Sale del parque y recorre el centro por la avenida de Galicia, Cardeal, la rúa do Comercio, la plaza del Doutor Goyanes, A Ponte Vella y Santa Clara.
