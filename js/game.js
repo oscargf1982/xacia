@@ -685,6 +685,7 @@ function initOpcions() {
   v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } };
   s.onchange = () => { CAM.sens = +s.value; camGarda(); };
   const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); };
+  const e = $('optEstilo'); e.value = MUS.estilo; e.onchange = () => { MUS.estilo = e.value; localPon('xaciacabe_estilo', e.value); };
   // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) G.sfx.ac.suspend(); });
 }

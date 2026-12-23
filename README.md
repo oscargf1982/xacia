@@ -54,7 +54,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
-- **Música**: tabla `MUS_PEZAS` en `js/musica.js` (velocidad, acordes y melodía de cada pieza). Cuál suena en cada sitio se decide en `musEscolle`.
+- **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). Cuál suena en cada sitio se decide en `musEscolle`.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
 - **Calidades gráficas**: tabla `QUALITY`, al principio de `js/game.js`.
 - **Destinos del viaje rápido**: `js/viaxe.js`.
@@ -65,9 +65,13 @@ Al publicar cambios, sube el número `?v=` de los scripts en `index.html`.
 
 La partida y los ajustes se guardan en el navegador con claves propias (`xaciacabe_v1` partida, `xaciacabe_q` calidad, `xaciacabe_lang` idioma, `xaciacabe_cam` cámara, `xaciacabe_tempo` tiempo atmosférico y `xaciacabe_vol` volumen), separadas de las de GTA Lemos. Si los dos juegos se publican en el mismo dominio de GitHub Pages, GTA Lemos puede borrar la copia sin conexión de este juego al actualizarse. La partida no se pierde y la copia se vuelve a crear al jugar con conexión.
 
-Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica`.
+Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Las dos músicas
+
+- La primera música, más suave, vuelve al juego junto a la celta. Se alternan solas o se elige una en Opciones, «Estilo de la música».
 
 ### Diciembre de 2026 · Música celta
 
