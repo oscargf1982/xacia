@@ -1,10 +1,10 @@
 /* A lenda da Xacia do Cabe · service worker: rede primeiro (sempre a última versión) e,
    se non hai conexión, o que quedou gardado da última partida */
 // GTA Lemos vive no mesmo enderezo (github.io): só se tocan as cachés que comezan por este prefixo
-const PREFIXO = 'xacia-cabe-', CACHE = PREFIXO + 'v27';
+const PREFIXO = 'xacia-cabe-', CACHE = PREFIXO + 'v29', MODELOS = PREFIXO + 'modelos';   // MODELOS énchea js/modelos.js e consérvase entre versións
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json', './manifest.es.json', './img/app/icon-192.png', './img/app/icon-512.png']).catch(() => {}))); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIXO) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-const vale = u => u.origin === location.origin || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIXO) && k !== CACHE && k !== MODELOS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const vale = u => (u.origin === location.origin && !/\/models\//.test(u.pathname)) || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
 self.addEventListener('message', e => {   // a páxina manda a lista do que xa cargou: gárdase o que falte
   const l = e.data && e.data.gardar; if (!Array.isArray(l)) return;
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(l.filter(u => vale(new URL(u))).map(async u => { if (!await c.match(u)) await c.add(new URL(u).origin === location.origin ? u : new Request(u, { mode: 'no-cors' })).catch(() => { }); }))));
