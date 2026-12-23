@@ -15,6 +15,8 @@
    singulares con nome de OSM (igrexas, Concello, castelo...). */
 (function () {
   if (typeof CATASTRO === 'undefined') return;
+  for (const b of OSM.bldgs) if (/^Casa da Cultura/.test(b.n || '')) b.n = 'Casa da Cultura';   // sen nomes de persoas
+  for (const r of OSM.roads) if (r.n === 'Praza do Doutor Goyanes' && r.k === 'car') { r.w = 4.8; r.sw = 0; }   // carril estreito de adoquín, sen beirarrúa
   const named = OSM.bldgs.filter(b => b.n);
   { const p = named.find(b => b.n === 'Pazo dos Condes de Lemos'); if (p) Object.assign(p, { a: 'manor', lv: 2, modelo: 1 }); }   // constrúeo js/castelo.js
   // edificios singulares que o xogo modela á man: os anacos do Catastro que non pise o modelo constrúense coa súa estética

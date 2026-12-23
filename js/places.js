@@ -256,28 +256,29 @@ function buildCardealOSM(B, F, scene) {
   const facade = (x, z, nx, nz) => { let best = 99; for (const b of OSM.bldgs) { if (!b.cat) continue; const Q = b.p; let bx = 1e9, bz = 1e9; for (const q of Q) { bx = Math.min(bx, Math.abs(q[0] - x)); bz = Math.min(bz, Math.abs(q[1] - z)); } if (bx > 40 || bz > 40) continue;
     for (let i = 0; i < Q.length; i++) { const a = Q[i], c = Q[(i + 1) % Q.length], ex = c[0] - a[0], ez = c[1] - a[1], den = nx * ez - nz * ex; if (Math.abs(den) < 1e-6) continue; const t = ((a[0] - x) * ez - (a[1] - z) * ex) / den, u = ((a[0] - x) * nz - (a[1] - z) * nx) / den; if (t > 0 && t < best && u >= 0 && u <= 1) best = t; } } return best; };
   // pavimento de beirarrúa a beirarrúa (lousas de granito ata as fachadas)
-  { const L = [], Rr = []; for (let s = 0; s <= P.len; s += 2) { const p = P.at(Math.min(s, P.len)), nx = -p.uz, nz = p.ux; const dl = Math.min(12, facade(p.x, p.z, nx, nz)), dr = Math.min(12, facade(p.x, p.z, -nx, -nz)); L.push([p.x + nx * dl, p.z + nz * dl]); Rr.push([p.x - nx * dr, p.z - nz * dr]); }
-    const pos = [], uv = [], idx = []; for (let i = 0; i < L.length; i++) { for (const q of [L[i], Rr[i]]) { pos.push(q[0], terrainH(q[0], q[1]) + 0.03, q[1]); uv.push(q[0] / 3, q[1] / 3); } if (i) { const o = (i - 1) * 2; idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); if (g.attributes.normal.array[1] < 0) { idx.reverse(); g.setIndex(idx); g.computeVertexNormals(); } B.paving.add(g); }
+  { const lo = new Batch(centroMat(), { cast: false }); centroLousar(P, lo, 13); lo.build(scene); }
+  // un bar por casa: escóllense casas da rúa sen outro comercio
+  const casas = centroPlano().filter(q => q.rua === 'Rúa do Cardeal Rodrigo de Castro' && q.L > 5 && q.L < 26 && !FACHADAS.some(F => F.at && Math.hypot(F.at[0] - q.m[0], F.at[1] - q.m[1]) < 8) && !COMERCIOS.some(c => Math.hypot(c[2] - q.m[0], c[3] - q.m[1]) < 6 && !POI_BAR.has(c[0])));
+  casas.forEach(q => { let bd = 1e9; for (let s = 0; s <= P.len; s += 1) { const p = P.at(s), d = Math.hypot(p.x - q.m[0], p.z - q.m[1]); if (d < bd) { bd = d; q.s = s; q.lado = (q.m[0] - p.x) * -p.uz + (q.m[1] - p.z) * p.ux > 0 ? 1 : -1; } } }); casas.sort((u, v) => u.s - v.s);
   for (const side of [-1, 1]) {
-    let s = 6 + (side > 0 ? 4 : 0);
-    while (s < P.len - 8) {
-      const lw = RR(8, 12), p = P.at(s + lw / 2), nx = -p.uz * side, nz = p.ux * side, d = facade(p.x, p.z, nx, nz);
-      if (d < 4 || d > 13) { s += 3; continue; }
-      { const qx = p.x + nx * d, qz = p.z + nz * d; if (typeof FACHADAS !== 'undefined' && FACHADAS.some(F => F.at && Math.hypot(F.at[0] - qx, F.at[1] - qz) < 10)) { s += lw; continue; } } // fachadas propias (farmacia do 23): sen bar nin terraza diante
-      const isBar = bi < BAR_NAMES.length && R() < 0.8;
-      if (isBar) {
+    let ultimo = -9;
+    for (const casa of casas) {
+      if (casa.lado !== side || casa.s < 6 || casa.s > P.len - 8 || casa.s - ultimo < 13) continue;
+      if (bi >= BAR_NAMES.length) break;
+      const lw = Math.min(12, casa.L - 0.4), p = P.at(casa.s), nx = -casa.o[0], nz = -casa.o[1], d = Math.hypot(casa.m[0] - p.x, casa.m[1] - p.z);   // n mira cara á parede
+      {
+        casa.bar = true; ultimo = casa.s;
         const name = BAR_NAMES[bi], col = BAR_COLORS[bi]; bi++;
-        const fx = p.x + nx * (d - 0.12), fz = p.z + nz * (d - 0.12), yaw = Math.atan2(-nx, -nz), y = terrainH(fx, fz);
-        const tex = textTex(name.toUpperCase(), { w: 512, h: 96, bg: '#14100e', fg: col, size: 54, glow: true, border: col });
+        const fx = casa.m[0] - nx * 0.2, fz = casa.m[1] - nz * 0.2, yaw = Math.atan2(-nx, -nz), y = terrainH(fx, fz);
+        const tex = textTex(name.toUpperCase(), { w: 512, h: 72, bg: '#17130f', fg: '#f3e4bd', size: 44, border: '#8a7442', font: 'Georgia, serif' });
         const sm = nightMat(std({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.4, roughness: 0.5 }), 0.25, 1.6);
-        const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(lw - 1.5, 5.2), 0.95), sm);
-        sign.position.set(fx - nx * 0.03, y + 3.05, fz - nz * 0.03); sign.rotation.y = yaw; scene.add(sign);
+        const sign = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(lw - 0.6, 5), 0.62), sm);
+        sign.position.set(fx - nx * 0.03, y + 3.3, fz - nz * 0.03); sign.rotation.y = yaw; scene.add(sign);
         awnings.push({ x: fx - nx * 0.9, z: fz - nz * 0.9, y, w: lw - 1.2, yaw, col });
         // terraza: dúas ou tres mesas diante do local, deixando libre o centro da rúa
         const nT = d > 8 ? 3 : 2, td = Math.max(2.4, d - 2.6);
         for (let k = 0; k < nT; k++) {
-          const off = (k - (nT - 1) / 2) * 2.6, q = P.at(s + lw / 2 + off), tx = q.x - q.uz * side * td, tz = q.z + q.ux * side * td, ty = terrainH(tx, tz);
+          const off = (k - (nT - 1) / 2) * 2.6, q = P.at(casa.s + off), tx = q.x - q.uz * side * td, tz = q.z + q.ux * side * td, ty = terrainH(tx, tz);
           if (R() < 0.3) {
             barrels.push([tx, ty, tz]);
             G.seats.push({ x: tx + q.ux * 0.75, z: tz + q.uz * 0.75, yaw: Math.atan2(-q.ux, -q.uz), y: ty, stand: true });
@@ -290,7 +291,6 @@ function buildCardealOSM(B, F, scene) {
         }
         G.bars.push({ name, color: col, door: { x: fx - nx * 1.6, z: fz - nz * 1.6 }, side });
       }
-      s += lw;
     }
   }
   const inst = (geo, mat, list, fn) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length); const o = new THREE.Object3D(); list.forEach((it, i) => { fn(o, it); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = true; m.receiveShadow = true; scene.add(m); return m; };
@@ -301,18 +301,17 @@ function buildCardealOSM(B, F, scene) {
   const barrelG = new THREE.CylinderGeometry(0.42, 0.42, 1.05, 16); barrelG.translate(0, 0.53, 0);
   inst(barrelG, MAT.wood, barrels, (o, [x, y, z]) => { o.position.set(x, y + 0.06, z); });
   for (const [x, y, z, col] of umbrellas) {
-    const u = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.55, 8, 1, true), std({ color: new THREE.Color(col).lerp(new THREE.Color('#f4efe6'), 0.55), roughness: 0.9, side: THREE.DoubleSide }));
+    const u = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.55, 8, 1, true), std({ color: new THREE.Color(col).lerp(new THREE.Color('#d9cfb8'), 0.9), roughness: 0.9, side: THREE.DoubleSide }));
     u.position.set(x, y + 2.45, z); u.castShadow = true; scene.add(u);
     const pp = boxGeo(0.05, 2.4, 0.05); xform(pp, x, y + 1.2, z); B.metal.add(pp);
   }
   for (const a of awnings) {
-    const c = cnv(64, 64), x = c.getContext('2d'); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f2eee6' : new THREE.Color(a.col).lerp(new THREE.Color('#5a1020'), 0.5).getStyleSRGB(); x.fillRect(i * 8, 0, 8, 64); }
-    const g = new THREE.Mesh(new THREE.PlaneGeometry(a.w, 1.8), std({ map: toTex(c, false), roughness: .9, side: THREE.DoubleSide }));
-    g.position.set(a.x, a.y + 3.75, a.z); g.rotation.set(0, a.yaw, 0); g.rotateX(-1.0); g.castShadow = true; scene.add(g);
+    const g = new THREE.Mesh(new THREE.PlaneGeometry(a.w, 1.8), std({ color: new THREE.Color(['#7c1c26', '#6a1a22', '#c9b98a', '#1f4a36'][awnings.indexOf(a) % 4]).convertSRGBToLinear(), roughness: .95, side: THREE.DoubleSide }));
+    g.position.set(a.x, a.y + 2.7, a.z); g.rotation.set(0, a.yaw, 0); g.rotateX(-1.2); g.castShadow = true; scene.add(g);
   }
   // festóns de luces que cruzan a rúa
   const bulbs = [], wire = [];
-  for (let s = 4; s < P.len - 4; s += 7) {
+  for (let s = 9; s < P.len - 20; s += 15) {
     const p = P.at(s), q = P.at(s + 3.5), xa = p.x + p.uz * front, za = p.z - p.ux * front, xb = q.x - q.uz * front, zb = q.z + q.ux * front, y0 = terrainH(p.x, p.z) + 6.6;
     let prev = null;
     for (let i = 0; i <= 14; i++) {
