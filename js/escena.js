@@ -178,7 +178,7 @@ const escXesto = () => { const D = G.dialog, L = D && D.typing && D.lines[D.i]; 
 /* obxectivo: distancia, altura e pasos do capítulo */
 function escObxectivo() {
   const X = XA.mission, S = X && X.def.steps[X.s], e = $('mDist'), P = $('mPasos'); if (!X || !S) return; const p = G.player.ped, t = G.curTarget, d = t ? Math.round(Math.hypot(t.x - p.x, t.z - p.z)) : 0, dy = t && t.y !== undefined ? t.y - p.y : 0;
-  const tx = t ? `${d} m${dy > 6 ? ' ↑' : dy < -6 ? ' ↓' : ''}` : ''; if (e.textContent !== tx) e.textContent = tx;
+  const tx = t ? `${d} m${dy > 6 ? ' ↑' : dy < -6 ? ' ↓' : ''}` : X.pista || ''; if (e.textContent !== tx) e.textContent = tx;
   // capítulo 1: as cinco pingotas tamén aquí, que voando quedan arredor dela
   const F = $('mForzas'), nf = S.t === 'rings' ? X.ring : 5, f = S.forzas ? String(nf) : ''; if (F.dataset.k !== f) { F.dataset.k = f; F.hidden = !f; F.innerHTML = ''; if (f) { F.setAttribute('aria-label', trad('Pingotas espertas: {0} de {1}', nf, 5)); for (let i = 0; i < 5; i++) { const q = document.createElement('i'); q.className = i < nf ? 'si' : ''; F.append(q); } } }
   const k = X.i + '/' + X.s; if (P.dataset.k !== k) { P.dataset.k = k; P.innerHTML = ''; X.def.steps.forEach((_, i) => { const q = document.createElement('i'); q.className = i < X.s ? 'si' : i === X.s ? 'agora' : ''; P.append(q); }); }

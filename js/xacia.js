@@ -535,7 +535,7 @@ function updateAxuda(p, dt) {
   if (XA.mission && !XA.mission.started) { el.hidden = true; return; }        // mentres se conta a historia, agarda
   const d = AXUDAS[A.i]; A.t += dt; const t = trad(d[isTouch ? 1 : 0]); el.hidden = false; if ($('axudaTxt').textContent !== t) $('axudaTxt').textContent = t;
   if (A.t > 0.6 && d[2](p, A)) { A.i++; A.t = 0; G.sfx.ding(); } else if (A.t > 60) { A.i++; A.t = 0; }
-  if (A.i >= AXUDAS.length) pechaAxuda();
+  if (A.i >= (A.ata || AXUDAS.length)) pechaAxuda();
 }
 function pechaAxuda() { XA.axuda = null; $('axuda').hidden = true; save.guia = 1; persist(); }
 

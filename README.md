@@ -64,7 +64,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
 - **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). `MUS_REPERTORIO` dice qué piezas pueden sonar en cada zona, hora o momento y cuántos segundos de pausa dejan entre ellas; `MUS_TOCA`, cuánto dura cada una. En qué situación estás se decide en `musEscolle`. Un paso o un capítulo de la historia puede pedir su propio tono con `musica: 'misterio'` (o `'emocion'`, `'festa'`, `'carreira'`, `'secano'`...).
 - **Señal de la concha**: `js/sinal.js`. En un paso de `js/xaciahistoria.js`, `forzas` hace que las pingotas acompañen a la Xacia, `senMapa` quita el mapa pequeño y `dest` pone la señal sobre un sitio.
-- **Manchas del capítulo 2**: `js/lixo.js` (`LIXO_XOGO` dice qué lleva cada una).
+- **Manchas del capítulo 2**: `js/lixo.js` (`LIXO_SITIOS` dice dónde está cada montón y `LIXO_XOGO` qué lleva).
 - **Anxo O dos Contos**: `js/anxo.js`: arreglos del modelo (`models/anxo.glb`), poses, paseo por el parque (`ANX_PASEO`), conversación (`ANX_CONVERSA`) y frases sueltas (`ANX_DITOS`). Su retrato es `img/anxo-contos.jpg`.
 - **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
@@ -86,10 +86,10 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 ### Diciembre de 2026 · Las fuerzas de la Xacia
 
 - Capítulos 1 y 4: cinco pingotas siguen a la Xacia y cada aro enciende una. No se gastan nunca ni limitan el vuelo. Si se llega a la torre antes de tiempo, el juego avisa de las que faltan y dónde está el siguiente aro.
-- En esos dos capítulos no sale el mapa pequeño: la pingota que toca se adelanta hacia el siguiente aro, y una gota en el borde de la pantalla dice hacia dónde mirar si queda fuera de la vista. El mapa grande y el viaje rápido siguen disponibles.
+- En esos dos capítulos no sale el mapa pequeño: la pingota que toca se pone al costado de la Xacia por donde queda el siguiente aro, y una gotita en el borde izquierdo o derecho avisa si ese aro queda fuera de la vista. El mapa grande y el viaje rápido siguen disponibles.
 - Con las cinco encendidas suben al cielo y dibujan la concha sobre el destino: la torre en el 1 y Nuno en el 4. Se ve de día, de noche y con niebla, no parpadea y se desvanece al acercarse.
 - Capítulo 1: los cinco aros van ahora antes de la torre, que es el destino.
-- Capítulo 2: manchas de suciedad con latas, botellas, bolsas y una zapatilla en lugar de puntos. Se deshacen al recogerlas. Es basura de la historia, inventada: no describe el estado real del río.
+- Capítulo 2: seis montones de basura (latas, botellas, bolsas y una zapatilla) repartidos por unos 260 m de río: dos flotan en manchas de suciedad y cuatro están en el fondo, así que hay que bucear. Encima suben burbujas y el agua va turbia. Es basura de la historia, inventada: no describe el estado real del río.
 - Quien narra se llama siempre Anxo O dos Contos. En el parque da vueltas a la fuente grande, con su nombre encima, timbre y luces de noche.
 - Arreglado: el empedrado de A Ponte Vella se salía del tablero y colgaba hasta el fondo del río.
 
