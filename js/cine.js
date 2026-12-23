@@ -91,7 +91,7 @@ function updateCine(dt) {
   const p = G.player.ped, X = CINE.xacia; if (X) { if (typeof X === 'function') X(k, s, dt, C); } else { const f = P.foco || C.D.foco; if (f) { p.x = f[0]; p.z = f[1]; p.y = groundH(f[0], f[1]); } }
 }
 function cineSubtitulo(el, L) {
-  el.textContent = ''; const s = portraitFor(L[2]), quen = L[2] && L[2] !== 'Narrador'; el.classList.toggle('con-cara', !!quen);
+  el.textContent = ''; const s = portraitFor(L[2]), quen = L[2]; el.classList.toggle('con-cara', !!quen);
   if (quen) { if (s) { const i = document.createElement('img'); i.src = s; i.alt = ''; el.append(i); } const d = document.createElement('div'), b = document.createElement('b'); b.textContent = trad(L[2]); const t = document.createElement('span'); t.textContent = trad(L[3]); d.append(b, t); el.append(d); } else el.textContent = trad(L[3]);
   el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
 }

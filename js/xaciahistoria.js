@@ -56,16 +56,21 @@ function xhPath(to, n) {
 function xaMissions() {
   const T = G.torre || { x: 164, z: 40 };
   // segundo dato, opcional: como o di (riso, sorpresa, pena, serio); cambia a cara, os xestos e nada máis
-  const X = (t, e) => ['A Xacia', t, e], N = t => ['Narrador', t], P = id => (t, e) => [ELENCO[id] ? ELENCO[id].nome : id, t, e];
+  const X = (t, e) => ['A Xacia', t, e], N = t => [ANXO_NOME, t], P = id => (t, e) => [ELENCO[id] ? ELENCO[id].nome : id, t, e];
   const sabela = P('sabela'), breixo = P('breixo'), iago = P('iago'), nuno = P('nuno'), brais = P('brais'), pablo = P('pablo'), herminia = P('herminia'), ramiro = P('ramiro'), secano = P('O Secaño');
   return [
     { name: 'A cuncha rachada', hour: 11,
       intro: [X('Douscentos anos durmindo na poza da Ponte Vella, e espértame a sede. A unha xacia! No medio dun río!', 'sorpresa'),
         N('Contan que cando os lemavos vivían no castro de San Vicente fixeron un pacto co Cabe: a xente coidaba a auga, e a auga coidaba o val. Selárono cunha cuncha de ouro.'),
         X('A cuncha lévoa eu ao pescozo. Está rachada, fáltanlle tres anacos e non lembro como foi. Tiveron que ser eles: a xente de terra rompe canto lle deixan.', 'serio'),
-        X('E o Cabe cala. Un río calado é mala cousa. Vou subir á torre, a ver quen lle está a beber a voz.')],
-      steps: [{ t: 'rings', label: 'Sobe á Torre da Homenaxe', rings: [[-100, 120], [-40, 190], [40, 150], [110, 90], [T.x, T.z, 'torre']] }],
+        X('E o Cabe cala. Un río calado é mala cousa. Vou subir á torre, a ver quen lle está a beber a voz.'),
+        X('A cola pésame e as forzas non me chegan. Vinde comigo, pingotas! Cada aro é auga do Cabe: ao cruzalo espertará unha de vós. Coas cinco acesas faredes un sinal no ceo, enriba da torre.')],
+      // forzas: as cinco pingotas van con ela · senMapa: guían os aros e o sinal, non o minimapa · dest: a cima, por se chega arriba antes de tempo
+      steps: [
+        { t: 'rings', forzas: 1, senMapa: 1, label: 'Esperta as cinco pingotas', dest: () => [T.x, T.z, xaRingY(T.x, T.z, 'torre')], rings: [[-100, 120], [-40, 190], [40, 150], [110, 90], [146, 62]] },
+        { t: 'sinal', forzas: 1, senMapa: 1, label: 'Sobe á Torre da Homenaxe', aviso: 'As cinco pingotas acesas! Segue a luz da cuncha ata a torre', dest: () => [T.x, T.z, xaRingY(T.x, T.z, 'torre')] }],
       outro: [X('Aí está. Unha sombra seca que repta río arriba, cara a onde nace. Por onde pasa, a auga esquece o camiño.', 'serio'),
+        X('Grazas polo sinal, pequenas. Volvede ao río e dicídelle que xa sei quen é.', 'riso'),
         N('Chámanlle o Secaño. Non trae lume nin espada: vai detrás do que xa ninguén lembra, e bébeo.'),
         N('Esta torre dos condes de Lemos botárona abaixo os irmandiños, no século XV. Logo tivérona que erguer as mesmas mans.'),
         X('As mesmas mans... Pois que vaian collendo práctica. O anaco da Auga, o do Ferro e o da Pedra: vanmos devolver un por un.', 'riso')] },
@@ -79,7 +84,7 @@ function xaMissions() {
           sabela('Roubar é palabra grande. A miña avoa lavaba baixo a Ponte Vella, e a avoa dela tamén. As lavandeiras tiñan unha regra: quen lle pide algo ao río, antes fai algo por el.'),
           X('Señora, eu son do río.', 'sorpresa'),
           sabela('Mellor mo pos. Daquela isto que baixa é teu: latas, plásticos e unha zapatilla do corenta e tres. Dálle, que eu miro.', 'riso')] },
-        { t: 'items', label: 'Recolle o lixo do Cabe', n: 6, color: 0xe8e2d0, pts: () => xhRiverPts(6) },
+        { t: 'items', label: 'Recolle o lixo do Cabe', n: 6, manchas: 1, pts: () => xhRiverPts(6) },
         { t: 'talk', npc: 'sabela', label: trad('Volve onde {0}', nomeDe('sabela')), lines: [
           sabela('Mira alí, onde a auga fai remuíño. Unha lontra! Viven aquí, no medio da vila, pero levaba días sen vela.', 'riso'),
           X('Mergúllase peor ca min. Pero ten estilo.', 'riso'),
@@ -112,10 +117,11 @@ function xaMissions() {
         X('Quen falou?', 'sorpresa')] },
 
     { name: 'O río nas placas', hour: 19,
-      intro: [X('Os aros levan onda un retratista. Din que garda a vila enteira en placas de vidro. Se alguén viu os outros anacos, está nunha desas caixas.')],
+      intro: [X('Estes aros ábreos a cuncha, agora que ten o seu primeiro anaco: sinálanme o camiño. Levan onda un retratista que garda a vila enteira en placas de vidro. Se alguén viu os outros anacos, está nunha desas caixas.'),
+        X('Pingotas, outra volta comigo! Cada aro esperta unha de vós. Coas cinco acesas, facede o sinal enriba da Praza de España.', 'riso')],
       steps: [
-        { t: 'rings', label: trad('Cruza a vila ata {0}', nomeDe('nuno')), rings: () => xhPath('nuno', 6) },
-        { t: 'talk', npc: 'nuno', musica: 'misterio', label: trad('Fala con {0}', nomeDe('nuno')), lines: [
+        { t: 'rings', forzas: 1, senMapa: 1, label: trad('Cruza a vila ata {0}', nomeDe('nuno')), rings: () => xhPath('nuno', 5) },
+        { t: 'talk', npc: 'nuno', forzas: 1, senMapa: 1, aviso: 'As cinco pingotas acesas! Segue a luz da cuncha ata a Praza de España', dest: () => { const t = xhNPC('nuno'); return t && [t.x, t.z, (t.y || 0) + 2, 20]; }, musica: 'misterio', label: trad('Fala con {0}', nomeDe('nuno')), lines: [
           nuno('Achégate amodo, que isto é vidro. Mira esta, do meu avó: as lavandeiras, baixo a Ponte Vella. Que ves?'),
           X('Roupa branca. Nenos. Ameneiros ata a auga... Agora hai treitos nos que só queda muro.', 'pena'),
           nuno('A raíz do ameneiro suxeita a beira, e a sombra garda os peixes. O muro suxeita a beira e nada máis. Agora volven plantar. Vai amodo, coma as fotos boas.'),
@@ -247,7 +253,7 @@ function xhClear(X) {
   X.items = [];
   if (XH.boss) { G.scene.remove(XH.boss.g); for (const e of XH.boss.eyes) G.scene.remove(e); XH.boss = null; }
   if (XH.marker) XH.marker.visible = false;
-  if (XA.ringMesh) XA.ringMesh.visible = false;
+  if (XA.ringMesh) XA.ringMesh.visible = false; if (XA.ringLuz) XA.ringLuz.visible = false; sinalQuita(); sinalGuia();
   G.curTarget = null; xaHud(null);
 }
 function xaStartMission(i, paso) {   // paso: obxectivo no que quedou a partida gardada
@@ -279,30 +285,37 @@ function xaEnd() {
 const xhNear = (p, t, d, dy) => Math.hypot(p.x - t.x, p.z - t.z) < d && Math.abs(p.y - (t.y || 0)) < dy;
 function updateXaciaMission(dt) {
   const X = XA.mission;
-  if (!X || !X.started || X.done || G.dialog || ESC.on) { if (XH.marker) XH.marker.visible = false; return; }
+  if (!X || !X.started || X.done || G.dialog || ESC.on) { if (XH.marker) XH.marker.visible = false; sinalGuia(); return; }
   const p = G.player.ped, S = X.def.steps[X.s]; if (!S) { xaFinishMission(); return; }
   X.t += dt;
   const hud = extra => xaHud(trad(S.label) + (extra || ''));
   if (!X.ready) {   // preparar o paso
     X.ready = true;
     if (S.t === 'rings') X.rings = typeof S.rings === 'function' ? S.rings() : S.rings;
-    if (S.t === 'items') X.items = S.pts().map(pt => xhItem(pt, S.color));
+    if (S.t === 'items') X.items = S.pts().map((pt, i) => S.manchas ? lixoMancha(pt, i) : xhItem(pt, S.color));
     if (S.t === 'boss') { XH.boss = xhBoss(); X.hits = 0; toast(S.label, 3); escSecano(XH.boss); return; }
-    if (S.t !== 'noite') toast(S.label, 3);
+    if (S.t !== 'noite') toast(S.aviso || S.label, S.aviso ? 5 : 3);
   }
   const mk = xhMarker(); mk.visible = false;
   const target = (x, y, z) => { G.curTarget = { x, y, z }; mk.visible = true; mk.position.set(x, y + Math.sin(XA.t * 3) * 0.25, z); mk.rotation.y = XA.t * 2; };
 
+  if (S.dest && S.t !== 'rings') { const D = S.dest(); if (D) { sinalPon(D[0], D[2] - 2, D[1], D[3]); sinalGuia(D[0], SINAL.cy || D[2] + 30, D[1]); } }
   if (S.t === 'noite' || S.t === 'farol') epiPaso(X, S, dt, target, hud);
   else if (S.t === 'rings') {
     if (X.ring >= X.rings.length) { xhNextStep(); return; }
     const [rx, rz, tag] = X.rings[X.ring], ry = xaRingY(rx, rz, tag), ring = xaRingMesh();
     ring.visible = true; ring.position.set(rx, ry, rz); ring.rotation.y = XA.t * 1.2; ring.material.opacity = 0.65 + Math.sin(XA.t * 5) * 0.2;
     G.curTarget = { x: rx, y: ry, z: rz }; hud(` · aro ${X.ring + 1}/${X.rings.length}`);
+    // arriba sen as cinco: nada se perde, só se lembra o que falta e se marca o aro cunha columna de luz
+    if (S.dest) { const f = S.dest(), q = f[2]; X.falta = Math.max(0, (X.falta || 0) - dt); if (!X.falta && XA.st === 'ground' && Math.hypot(p.x - f[0], p.z - f[1]) < 12 && p.y > q - 7) { X.falta = 16; const n = X.rings.length - X.ring; toast(n > 1 ? trad('A Xacia: «Aínda non me chegan as forzas. Fáltanme {0} pingotas: vou polo aro que brilla.»', n) : 'A Xacia: «Aínda non me chegan as forzas. Fáltame unha pingota: vou polo aro que brilla.»', 6); } }
+    xaRingLuz(S.senMapa ? X.falta > 0 ? 1 : 0.5 : 0, rx, ry, rz); if (S.senMapa) sinalGuia(rx, ry, rz);
     if (Math.hypot(p.x - rx, p.y + 1 - ry, p.z - rz) < 4.6 || (tag === 'torre' && Math.hypot(p.x - rx, p.z - rz) < 8 && p.y > ry - 6)) {
-      X.ring++; G.sfx.ding();
+      X.ring++; G.sfx.ding(); X.falta = 0; if (S.forzas) { G.sfx.voz('pinga', null, 1); toast(trad('Esperta unha pingota · {0} de {1}', X.ring, X.rings.length), 2.4); }
       for (let i = 0; i < 18; i++) world.smoke.emit(rx, ry, rz, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6, 0.3, 0.8, 0x9be8ff, 0.8);
     }
+  } else if (S.t === 'sinal') {
+    const [x, z, y] = S.dest(); G.curTarget = { x, y, z }; hud();
+    if (Math.hypot(p.x - x, p.y + 1 - y, p.z - z) < 4.6 || (Math.hypot(p.x - x, p.z - z) < 8 && p.y > y - 6)) xhNextStep();
   } else if (S.t === 'talk') {
     const t = xhNPC(S.npc); if (!t) { xhNextStep(); return; }
     target(t.x, (t.y || 0) + 3, t.z); hud();
@@ -319,8 +332,8 @@ function updateXaciaMission(dt) {
     const rest = X.items.filter(m => m.parent);
     if (!rest.length) { xhNextStep(); return; }
     for (const m of rest) {
-      m.position.y = m.userData.y + Math.sin(XA.t * 2 + m.position.x) * 0.12;
-      if (Math.hypot(p.x - m.position.x, p.z - m.position.z) < 2.4 && Math.abs(p.y + 0.8 - m.userData.y) < 2.6) { G.scene.remove(m); G.sfx.ding(); xaSplash({ x: m.position.x, z: m.position.z }, 0); }
+      if (S.manchas) lixoAboia(m); else m.position.y = m.userData.y + Math.sin(XA.t * 2 + m.position.x) * 0.12;
+      if (Math.hypot(p.x - m.position.x, p.z - m.position.z) < (S.manchas ? 3 : 2.4) && Math.abs(p.y + 0.8 - m.userData.y) < 2.6) { G.scene.remove(m); if (S.manchas) lixoLimpa(m, p); G.sfx.ding(); xaSplash({ x: m.position.x, z: m.position.z }, 0); }
     }
     const n = rest.reduce((a, m) => Math.hypot(m.position.x - p.x, m.position.z - p.z) < Math.hypot(a.position.x - p.x, a.position.z - p.z) ? m : a);
     target(n.position.x, n.userData.y + 2.2, n.position.z);

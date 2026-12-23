@@ -71,6 +71,8 @@ function initVida(scene) {
   const pm = VIDA.pm = parcheMaterial(std({ vertexColors: true, roughness: 0.12, envMapIntensity: 0.8, emissive: 0x1f8f92, emissiveIntensity: 0.25 }), 'pingota', sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aPeza; attribute vec2 aMov;'); });
   VIDA.ping = { b: new Bando(scene, vXeo([[gota, '#5fd0d2'], [vBola(0.03, 0.055, 0.2, 0.15, 1, 1.25, 0.6), '#0c2226'], [vBola(0.03, -0.055, 0.2, 0.15, 1, 1.25, 0.6), '#0c2226'], [vBola(0.01, 0.063, 0.215, 0.168), '#ffffff'], [vBola(0.01, -0.047, 0.215, 0.168), '#ffffff']]), 9, { mat: pm }), L: [] };
   for (let i = 0; i < 9; i++) VIDA.ping.L.push({ x: 1e9, y: 0, z: 0, yaw: 0, st: 'agocha', t: vRnd(0, 4), f: vRnd(0, 6), s: 0, vy: 0, a: i / 9 * 6.28 });
+  // capítulo 1: as cinco primeiras acompañan á Xacia; cada unha leva o seu halo, que só se ve cando esperta
+  VIDA.forzas = Array.from({ length: 5 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: 0x6ff4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.visible = false; scene.add(s); return { s, k: 0, pulo: 0, x: 0, y: 0, z: 0, posta: false }; });
   VIDA.on = true;
 }
 
@@ -179,12 +181,43 @@ function vInsectos(dt, me) {
     p.x += Math.sin(p.f * 0.7 + i) * dt * 0.35; p.z += Math.cos(p.f * 0.6 + i * 2) * dt * 0.35; if (l < 1.8) segCriatura('vaga'); const luz = Math.max(0, Math.sin(p.f * 1.7 + i)) ** 2; o.position.set(p.x, groundH(p.x, p.z) + p.h + Math.sin(p.f * 0.9) * 0.3, p.z); o.scale.setScalar(0.25 + luz * 1.5); o.updateMatrix(); W.m.setMatrixAt(i, o.matrix);
   }); W.m.instanceMatrix.needsUpdate = true; }
 }
+/* as forzas da Xacia (capítulo 1): cinco pingotas apagadas seguen á Xacia, tamén polo aire, e cada aro esperta unha.
+   Van en arco por riba dela, aos lados da vista: así fan de medidor sen tapar nin o camiño nin a cámara. Nunca se gastan. */
+const FORZA_ARCO = [[-2.3, 0.75], [-1.65, 1.95], [0, 2.75], [1.65, 1.95], [2.3, 0.75]], _fc = new THREE.Color();
+function forzasOn() { const X = XA.mission, S = X && !X.done && X.def.steps[X.s]; return !!(S && S.forzas); }
+function vForzas(dt, me) {
+  const P = VIDA.ping, on = forzasOn(), X = XA.mission, S = on && X.def.steps[X.s], ceo = on && S.t !== 'rings', n = on ? ceo ? 5 : X.ring : 0, R = on && !ceo && X.rings && X.rings[X.ring];
+  if (!on) { if (P.forzas) { P.forzas = false; VIDA.forzas.forEach((f, i) => { const p = P.L[i]; f.s.visible = f.posta = false; f.k = 0; P.b.m.setColorAt(i, _fc.setRGB(1, 1, 1)); Object.assign(p, { x: me.x + Math.sin(i * 1.26) * 1.6, y: me.y + 1.2, z: me.z + Math.cos(i * 1.26) * 1.6, st: 'volve', lim: 0, vy: 0, hx: 0, hz: 0, s: 1 }); }); P.b.m.instanceColor.needsUpdate = true; P.vivas = true; } return; }   // rematado o capítulo, volven ao río
+  P.forzas = true; const c = Math.cos(camYaw), s = Math.sin(camYaw), fala = G.dialog || ESC.on;
+  // cara ao seguinte aro: míranlle todas e a que vai espertar adiántase para ensinar o camiño
+  const gd = R ? Math.hypot(R[0] - me.x, R[1] - me.z) || 1 : 1, gx = R ? (R[0] - me.x) / gd : 0, gz = R ? (R[1] - me.z) / gd : 0;
+  P.ceoT = ceo ? X.started ? (P.ceoT || 0) + dt : 0 : 0;
+  VIDA.forzas.forEach((f, i) => {
+    if (ceo && P.ceoT > 0) {   // co sinal: soben en espiral e quedan dando voltas arredor da cuncha
+      const p = P.L[i], u = P.ceoT / 2.4, a = i * 1.257 + G.t * 0.35, o = P.b.o; let e = 1.4;
+      if (u < 1) { const w = _suave(u), r = 1.9 * (1 - w * 0.5), v = a + w * 7; f.x = me.x + Math.sin(v) * r; f.z = me.z + Math.cos(v) * r; f.y = me.y + 1.2 + w * w * 26; e = 1.4 * (1 - w * w); }
+      else { const r = SINAL.r * 0.56, c = Math.cos(camYaw), s = Math.sin(camYaw), q = Math.sin(a) * r; f.x = SINAL.x + c * q; f.z = SINAL.z - s * q; f.y = SINAL.cy + Math.cos(a) * r; e = SINAL.r * 0.28 * clamp(SINAL.k * 2 - 1, 0.001, 1) * clamp((Math.hypot(camera.position.x - SINAL.x, camera.position.z - SINAL.z) - 24) / 60, 0.05, 1); }
+      f.k = 1; f.posta = false; p.x = f.x; p.y = f.y; p.z = f.z; p.yaw = camYaw; o.position.set(f.x, f.y - 0.16 * e, f.z); o.rotation.set(0, p.yaw, 0); o.scale.setScalar(Math.max(0.001, e)); o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix); P.b.m.setColorAt(i, _fc.setRGB(1.5, 1.7, 1.7)); f.s.visible = !CINE.on; f.s.position.set(f.x, f.y, f.z); f.s.scale.setScalar(e * 1.2); f.s.material.opacity = 0.4; return;
+    }
+    const p = P.L[i], guia = R && i === n && !fala, [a, b] = FORZA_ARCO[i], acesa = i < n, q = 1 - Math.exp(-dt * (6 - Math.abs(i - 2) * 0.7)), t = G.t * 2.2 + i * 1.3;
+    const ida = guia ? 2.7 + Math.max(0, Math.sin(G.t * 3)) * 0.5 : 0, tx = me.x + (guia ? gx * ida : c * a) - XA.vx * 0.03, tz = me.z + (guia ? gz * ida : -s * a) - XA.vz * 0.03, ty = me.y + (guia ? 2.1 : b) + Math.sin(t) * 0.12 - clamp(XA.vy * 0.02, -0.3, 0.3);
+    if (!f.posta || Math.hypot(tx - f.x, ty - f.y, tz - f.z) > 14) { f.x = tx; f.y = ty; f.z = tz; f.posta = true; p.s = 0.05; }
+    f.x += (tx - f.x) * q; f.y += (ty - f.y) * q; f.z += (tz - f.z) * q; const L = Math.hypot(XA.vx, XA.vz); if (L > 4) { const m = Math.min(1, dt * L * 0.35); f.x += (tx - f.x) * m; f.y += (ty - f.y) * m; f.z += (tz - f.z) * m; }
+    if (acesa && f.k === 0) f.pulo = 1; f.pulo = Math.max(0, f.pulo - dt * 1.4); f.k = acesa ? Math.min(1, f.k + dt * 3) : 0; p.s = Math.min(1, p.s + dt * 2);
+    const cd = Math.hypot(camera.position.x - f.x, camera.position.y - f.y, camera.position.z - f.z), perto = clamp((cd - (fala ? 2.4 : 1.6)) / 0.8, 0.001, 1), e = p.s * perto * (1.05 + f.k * 0.35 + Math.sin(f.pulo * Math.PI) * 0.9), est = 1 + Math.sin(t * 1.6) * 0.05, o = P.b.o;
+    p.x = f.x; p.y = f.y; p.z = f.z; p.yaw = f.pulo > 0 ? p.yaw + dt * 14 : p.yaw + angDiff(p.yaw, R && !fala ? Math.atan2(gx, gz) : camYaw) * Math.min(1, dt * 6);
+    o.position.set(f.x, f.y, f.z); o.rotation.set(0, p.yaw, acesa ? 0 : 0.35); o.scale.set(e / est, e * est * (acesa ? 1 : 0.85), e / est); o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix);
+    P.b.m.setColorAt(i, _fc.setRGB(lerp(0.3, 1.5, f.k), lerp(0.34, 1.7, f.k), lerp(0.38, 1.7, f.k)));
+    f.s.visible = f.k > 0 && !CINE.on; f.s.position.set(f.x, f.y + 0.2 * e, f.z); f.s.scale.setScalar(e * (1.1 + Math.sin(t) * 0.1)); f.s.material.opacity = f.k * 0.5 * (perto > 0.5 ? 1 : 0);
+  }); P.b.m.instanceColor.needsUpdate = true; if (XA.colaT > 0.3) segCriatura('pinga');
+}
 /* pingotas: saen do río cando pasa a Xacia, bríncanlle arredor e volven á auga */
 function vPingotas(dt, me, v) {
-  const P = VIDA.ping, rd = riverDist(me.x, me.z), sempre = segPremio('bic'), preto = (rd < RIVER_HW + 22 || sempre) && XA.st !== 'dive'; if (preto) VIDA.pT = G.t + 1.2; P.b.m.visible = (VIDA.pT > G.t || P.vivas) && !CINE.on; if (!P.b.m.visible) return;
+  vForzas(dt, me);
+  const P = VIDA.ping, rd = riverDist(me.x, me.z), sempre = segPremio('bic'), preto = (rd < RIVER_HW + 22 || sempre) && XA.st !== 'dive'; if (preto) VIDA.pT = G.t + 1.2; P.b.m.visible = (VIDA.pT > G.t || P.vivas || P.forzas) && !CINE.on; if (!P.b.m.visible) return;
   VIDA.pm.emissiveIntensity = lerp(0.25, 1.25, G.night); let vivas = false; const r = { ...riverNear(me.x, me.z) };
   P.L.forEach((p, i) => {
-    p.f += dt; p.t -= dt;
+    if (P.forzas && i < 5) return; p.f += dt; p.t -= dt;
     if (p.st === 'agocha') {
       p.s = 0; if (!preto || p.t > 0 || Math.abs(me.y - groundH(me.x, me.z)) > 5) { P.b.pon(i, 0, -90, 0, 0, 0.001); return; }
       if (sempre && rd > RIVER_HW + 15) { const a = vRnd(0, 6.28), x = me.x + Math.sin(a) * 2.4, z = me.z + Math.cos(a) * 2.4, y = groundH(x, z); p.t = 0.6; if (!vLibre(x, z, y)) { P.b.pon(i, 0, -90, 0, 0, 0.001); return; } Object.assign(p, { x, z, y, st: 'segue', t: vRnd(30, 60), vy: 4, s: 0.05 }); }   // amigas: brotan do chan ao teu lado
