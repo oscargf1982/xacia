@@ -17,35 +17,6 @@ function graniteBench(scene, x, z, ry) {
   G.seats.push({ x: x + Math.sin(ry) * 0.05, z: z + Math.cos(ry) * 0.05, yaw: ry, y: 0, sit: true });
 }
 
-/* ---------- Praza da Compañía: céspede con buxos recortados (Street View) ---------- */
-function buildCompanhiaGarden(B, scene) {
-  // coordenadas locais do marco da Compañía (praza z 129..166, fachada en z = 166, eixo x = −35)
-  const beds = [[-84, -43, 131.5, 146.5], [-27, 19, 131.5, 146.5]];
-  const bushes = [];
-  for (const [x0, x1, z0, z1] of beds) {
-    const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); xform(g, (x0 + x1) / 2, 0.09, (z0 + z1) / 2); B.park.add(g);
-    // bordo de granito
-    for (const [w, d, x, z] of [[x1 - x0, 0.25, (x0 + x1) / 2, z0], [x1 - x0, 0.25, (x0 + x1) / 2, z1], [0.25, z1 - z0, x0, (z0 + z1) / 2], [0.25, z1 - z0, x1, (z0 + z1) / 2]]) { const k = boxGeo(w, 0.16, d); xform(k, x, 0.08, z); B.stone.add(k); }
-    // buxos en bóla en fila dobre, deixando o centro aberto
-    for (let x = x0 + 2.5; x < x1 - 1.5; x += 5.5) for (const z of [z0 + 2.2, z1 - 2.2]) {
-      if (Math.hypot(x + 14, z - 148) < 3) continue;
-      bushes.push([x + RR(-0.3, 0.3), z, RR(0.75, 1.05)]);
-    }
-    // macizo central de arbustos baixos
-    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-    for (let i = -2; i <= 2; i++) bushes.push([mx + i * 1.6, mz, 0.85]);
-  }
-  const geo = new THREE.IcosahedronGeometry(1, 2); const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) { const k = 0.92 + 0.08 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 7); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.82, p.getZ(i) * k); }
-  geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#2f5a24'), roughness: 0.95, flatShading: true });
-  const im = new THREE.InstancedMesh(geo, mat, bushes.length), o = new THREE.Object3D();
-  bushes.forEach(([x, z, s], i) => { o.position.set(x, 0.1 + 0.7 * s, z); o.scale.set(s, s, s); o.rotation.y = R() * 6; o.updateMatrix(); im.setMatrixAt(i, o.matrix); addCircCol(x, z, 0.8 * s, 1.4, 'buxo'); });
-  im.castShadow = im.receiveShadow = true; scene.add(im);
-  // cedros grandes no extremo leste, coma na foto
-  for (const [x, z, k] of [[95, 96, 1.5], [96, 112, 1.35], [-21, 98, 1.25]]) G.extraTrees.push([...LM.compOld(x, z), k]);
-}
-
 /* ---------- Rúa do Cardeal: laranxeiras, bancos de granito, colectores e pancarta ---------- */
 function buildCardealDetails(B, scene) {
   const P = LM.cardeal; if (!P.len) return;

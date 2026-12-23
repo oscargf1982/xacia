@@ -2,42 +2,43 @@
 /* ==========================================================
    A lenda da Xacia do Cabe · a música
    Pezas orixinais escritas para o xogo, tocadas no momento con
-   sons sintetizados (sen ficheiros): arpa, frauta, notas longas,
-   baixo e percusión. Cada lugar ou momento ten a súa peza e ao
+   sons sintetizados (sen ficheiros): arpa, frauta, violín, gaita co
+   seu ronco, notas longas, baixo e bodhrán. Cada lugar ou momento ten a súa peza e ao
    moverse axiña entran o bombo e a pandeireta.
 
    Cada peza: `passo` (segundos por corchea), `acordes` (un por
    compás de seis corcheas) e `melodia` (seis símbolos por compás:
-   nota, «-» alongar, «.» silencio).
+   nota, «-» alongar, «.» silencio). `voces` di quen leva a melodía en
+   cada volta; baleiro, só acompañamento, para que non canse.
    ========================================================== */
 const MUS_PEZAS = {
-  // rúas e prazas de día
-  vila: { passo: 0.2, acordes: 'D D G A D C G D  Bm G D C Bm G Am D', harpa: 0.5, longas: 0.35, frauta: 0.5, melodia: `
-    D5 - F#5 A5 - F#5 | G5 F#5 E5 D5 - - | B4 - D5 G5 - F#5 | E5 - - A4 - . | D5 - F#5 A5 - B5 | C6 B5 A5 G5 - E5 | D5 - G5 F#5 - E5 | D5 - - - - .
-    F#5 - B5 B5 A5 F#5 | G5 - B5 A5 - G5 | F#5 - A5 D5 - - | E5 - G5 C5 - - | F#5 - B5 C6 B5 A5 | B5 A5 G5 D5 - - | E5 - C5 A4 B4 C5 | D5 - - - - .` },
-  // beira do Cabe, parques e aforas
-  rio: { passo: 0.27, acordes: 'G D Em C G D C D  Em C G D Am C D G', harpa: 0.5, longas: 0.5, frauta: 0.42, melodia: `
-    B4 - - D5 - - | A4 - - - - . | G4 - B4 E5 - - | D5 - C5 - - . | B4 - - D5 - G5 | F#5 - E5 D5 - - | E5 - D5 C5 - B4 | A4 - - - - .
-    G5 - - E5 - - | G5 - E5 C5 - - | D5 - - B4 - - | A4 - - - - . | C5 - E5 A5 - G5 | E5 - D5 C5 - - | D5 - C5 A4 - F#4 | G4 - - - - .` },
-  // o castelo e o monte: modo antigo sobre unha quinta que non se move
-  castelo: { passo: 0.25, acordes: 'D5 D5 C5 D5 D5 F C5 D5  F C5 D5 Am F G D5 D5', harpa: 0.38, longas: 0.6, frauta: 0.46, melodia: `
-    D5 - E5 F5 - E5 | D5 - C5 A4 - - | C5 - D5 E5 - C5 | D5 - - - - . | A5 - G5 F5 - E5 | F5 - G5 A5 - - | G5 - E5 C5 - E5 | D5 - - - - .
-    A5 - - C6 - A5 | G5 - E5 G5 - - | F5 - E5 D5 - - | E5 - C5 A4 - - | F5 - G5 A5 - F5 | G5 - F5 D5 - E5 | D5 - - A4 - C5 | D5 - - - - .` },
-  // tellados e planeo
-  alto: { passo: 0.23, acordes: 'D A Bm G D A G G  Em D G A Em D A A', harpa: 0.42, oitava: 1, longas: 0.55, frauta: 0.3, melodia: `
-    A5 - - - - F#5 | E5 - - - - . | F#5 - - D5 - - | B4 - - - - . | A5 - - B5 - A5 | E5 - - C#5 - - | D5 - - B4 - - | - - - - - .
-    G5 - - - - B5 | A5 - - F#5 - - | D5 - - G5 - - | E5 - - - - . | G5 - B5 E6 - D6 | A5 - - F#5 - - | E5 - - C#5 - - | A4 - - - - .` },
-  noite: { passo: 0.34, acordes: 'Bm G D A Bm G Em F#m  G D Em Bm G A Bm Bm', harpa: 0.36, longas: 0.6, frauta: 0.32, melodia: `
-    F#5 - - - D5 - | B4 - - - - . | A4 - D5 - F#5 - | E5 - - - - . | D5 - - - C#5 - | B4 - - - G4 - | B4 - - - - - | A4 - - - - .
-    B4 - D5 - G5 - | F#5 - - - - . | E5 - - - G5 - | F#5 - - D5 - . | B4 - - - D5 - | C#5 - - - E5 - | D5 - C#5 - B4 - | - - - - - .` },
-  chuvia: { passo: 0.3, acordes: 'Em C G D Em C Am Bm  C G Am Em C D Em Em', harpa: 0.55, longas: 0.4, frauta: 0.28, melodia: `
-    E5 - - G5 - - | E5 - - - - . | D5 - B4 G4 - - | A4 - - - - . | B4 - E5 G5 - F#5 | E5 - - C5 - - | C5 - B4 A4 - - | B4 - - - - .
-    G5 - - E5 - - | D5 - B4 - - . | C5 - - E5 - - | B4 - - - - . | E5 - G5 C6 - B5 | A5 - F#5 D5 - - | E5 - - - - - | - - - - - .` },
+  // rúas e prazas de día: xiga con aire de muiñeira
+  vila: { passo: 0.19, voces: ['frauta', '', 'gaita', 'violin', ''], ronco: 'D', acordes: 'D C D G D C G D  D Am C G D C Am D', harpa: 0.5, longas: 0.25, melodia: `
+    A4 D5 E5 F#5 E5 D5 | E5 C5 E5 G5 E5 C5 | A4 D5 E5 F#5 G5 A5 | B5 G5 E5 D5 - B4 | A4 D5 E5 F#5 E5 D5 | E5 C5 E5 G5 A5 G5 | B5 A5 G5 D5 E5 B4 | D5 - - D5 - .
+    A5 F#5 A5 A5 B5 A5 | A5 G5 E5 C5 D5 E5 | G5 E5 G5 G5 A5 G5 | D5 B4 D5 G5 F#5 E5 | A5 - F#5 D6 B5 A5 | G5 E5 C5 E5 G5 E5 | A4 C5 E5 D5 C5 B4 | D5 - - D5 - .` },
+  // beira do Cabe, parques e aforas: aire lento
+  rio: { passo: 0.26, voces: ['frauta', '', 'violin', ''], acordes: 'G D Em C G D C G  Em C G D Am C D G', harpa: 0.5, longas: 0.45, melodia: `
+    D5 - B4 G4 - B4 | A4 - B4 D5 - - | E5 - G5 E5 D5 B4 | C5 - E5 D5 - - | D5 - B4 G4 - B4 | D5 - E5 F#5 - A5 | G5 E5 D5 E5 - C5 | B4 - A4 G4 - .
+    G5 - E5 B4 - E5 | G5 A5 G5 E5 - - | D5 - G5 B5 A5 G5 | A5 - F#5 D5 - - | E5 - C5 A4 - C5 | E5 G5 E5 C5 - - | D5 E5 D5 A4 B4 F#4 | G4 - - - - .` },
+  // o castelo e o monte: marcha antiga de gaita sobre o ronco
+  castelo: { passo: 0.23, voces: ['gaita', '', 'frauta', ''], ronco: 'D', baixoM: 0.3, bombo: 0.45, acordes: 'D5 D5 C5 D5 D5 F C5 D5  F C5 D5 Am F G D5 D5', harpa: 0.38, longas: 0.4, melodia: `
+    D5 - E5 F5 - E5 | D5 - C5 A4 - C5 | C5 D5 E5 G5 - E5 | D5 - - A4 - . | A5 - G5 F5 - E5 | F5 G5 A5 C6 - A5 | G5 - E5 C5 - E5 | D5 - - D5 - .
+    A5 - C6 A5 G5 F5 | G5 - E5 C5 - E5 | F5 E5 D5 A4 - D5 | E5 - C5 A4 - - | F5 - G5 A5 G5 F5 | G5 - F5 D5 - E5 | D5 - C5 A4 - C5 | D5 - - D5 - .` },
+  // tellados e planeo: xiga lixeira e aberta
+  alto: { passo: 0.2, voces: ['frauta', 'violin', ''], acordes: 'D A Bm G D A G A  Em D G A Em D A D', harpa: 0.42, oitava: 1, longas: 0.45, melodia: `
+    D5 F#5 A5 D6 A5 F#5 | E5 A5 C#6 E6 C#6 A5 | D6 C#6 B5 F#5 B5 D6 | B5 G5 D5 G5 - - | A5 F#5 D5 F#5 A5 D6 | C#6 A5 E5 A5 - - | B5 D6 B5 A5 G5 E5 | F#5 - - E5 - .
+    G5 E5 G5 B5 A5 G5 | F#5 D5 F#5 A5 - - | G5 B5 D6 B5 A5 G5 | E5 - F#5 A5 - - | E5 G5 B5 E6 D6 B5 | A5 F#5 D5 F#5 - A5 | C#6 B5 A5 G5 F#5 E5 | D5 - - D5 - .` },
+  noite: { passo: 0.33, voces: ['violin', '', 'frauta', ''], acordes: 'Bm G D A Bm G Em F#m  G D Em Bm G A Bm Bm', harpa: 0.36, longas: 0.5, melodia: `
+    F#5 - E5 D5 - C#5 | B4 - D5 G5 - - | F#5 - E5 D5 E5 F#5 | E5 - - A4 - . | D5 - E5 F#5 - A5 | B5 - A5 G5 - D5 | E5 - D5 B4 - D5 | C#5 - - F#4 - .
+    B4 - D5 G5 F#5 G5 | A5 - F#5 D5 - - | E5 - F#5 G5 - E5 | F#5 - D5 B4 - - | D5 - G5 B5 - G5 | A5 - E5 C#5 - E5 | D5 - C#5 B4 - A4 | B4 - - - - .` },
+  chuvia: { passo: 0.28, voces: ['frauta', '', 'violin', ''], acordes: 'Em D G D Em C D Em  G D Em Bm C G D Em', harpa: 0.55, longas: 0.35, melodia: `
+    E5 - B4 E5 F#5 G5 | F#5 - D5 A4 - D5 | G5 - B5 A5 G5 F#5 | D5 - - A4 - . | E5 - B4 E5 F#5 G5 | E5 G5 A5 G5 - E5 | F#5 E5 D5 A4 B4 D5 | E5 - - B4 - .
+    B5 - G5 D5 - G5 | A5 G5 F#5 D5 - - | G5 - E5 B4 - E5 | D5 E5 F#5 B4 - - | C5 - E5 G5 A5 G5 | B5 A5 G5 D5 - B4 | A4 B4 D5 F#5 E5 D5 | E5 - - - - .` },
   // debaixo da auga
-  mergullo: { passo: 0.42, acordes: 'Bm Bm G G Em Em A A', harpa: 0.5, oitava: 1, solta: 0.45, longas: 0.9, frauta: 0, melodia: '' },
-  // o Secaño
-  secano: { passo: 0.19, acordes: 'E5 E5 F E5 E5 Gm F E5', harpa: 0.3, longas: 0.75, frauta: 0.36, bombo: 1, baixo: 1, melodia: `
-    E4 - - F4 - - | E4 - - - - . | A4 - G4 F4 - - | E4 - - - - . | B4 - - A#4 - B4 | D5 - - A#4 - - | A4 - G4 F4 - - | E4 - - - - .` },
+  mergullo: { passo: 0.42, voces: [''], acordes: 'Bm Bm G G Em Em A A', harpa: 0.5, oitava: 1, solta: 0.45, longas: 0.9, melodia: '' },
+  // o Secaño: danza escura
+  secano: { passo: 0.18, voces: ['gaita', 'violin'], ronco: 'E', acordes: 'E5 E5 F E5 E5 Gm F E5', harpa: 0.3, longas: 0.6, bombo: 1, baixoM: 1, melodia: `
+    E5 - B4 E5 F5 E5 | D5 - B4 E4 - B4 | C5 A4 C5 F5 E5 C5 | B4 - - E4 - . | E5 - B4 E5 F5 G5 | A#5 G5 D5 G5 F5 D5 | C5 F5 C5 A4 - F4 | E4 - - E4 - .` },
 };
 const MUS = { vol: 0.6, peza: '', motor: null, querida: '', cambioT: 0, forza: 0 };
 MUS.vol = clamp(+localLe('xaciacabe_musica', '0.6') || 0, 0, 1);
@@ -51,6 +52,8 @@ function musLe(P) {
   if (P.lida) return P; P.lida = true; P.ac = P.acordes.trim().split(/\s+/).map(musAcorde); P.notas = [];
   const T = P.melodia.replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean);
   T.forEach((t, i) => { if (t === '-' || t === '.') return; let n = 1; while (T[i + n] === '-') n++; P.notas[i] = [musMidi(t), n]; });
+  // graos da escala da peza, para os adornos
+  const G0 = [...new Set(P.notas.filter(Boolean).map(q => q[0] % 12))]; P.arriba = m => { for (let k = 1; k < 5; k++) if (G0.includes((m + k) % 12)) return m + k; return m + 2; };
   return P;
 }
 
@@ -60,6 +63,11 @@ function musMotor(ac, saida) {
   bus.connect(saida); eco.delayTime.value = 0.31; volta.gain.value = 0.34; pasa.type = 'lowpass'; pasa.frequency.value = 2300; envio.gain.value = 0.3;
   envio.connect(eco); eco.connect(pasa); pasa.connect(volta); volta.connect(eco); pasa.connect(bus);
   const longa = ac.createBiquadFilter(); longa.type = 'lowpass'; longa.frequency.value = 900; longa.connect(bus); longa.connect(envio);
+  const filtro = (tipo, f, q, a, b) => { const x = ac.createBiquadFilter(); x.type = tipo; x.frequency.value = f; x.Q.value = q; if (a) x.gain.value = a; x.connect(b); return x; };
+  const seco = ac.createGain(); seco.connect(bus); seco.connect(envio);
+  const caixa = filtro('lowpass', 3200, 0.4, 0, filtro('peaking', 480, 1, 5, seco));                                     // corpo do violín
+  const punteiro = filtro('highpass', 420, 0.5, 0, filtro('peaking', 1250, 1.4, 8, filtro('lowpass', 4200, 0.5, 0, seco)));   // tubo da gaita
+  const tubo = filtro('lowpass', 750, 0.6, 0, seco);
   // arpa: unha corda pulsada calculada unha soa vez en tres alturas; as demais notas son variacións de velocidade
   const cordas = [50, 62, 74, 86].map(m => {
     const sr = ac.sampleRate, N = Math.round(sr / musHz(m)), L = Math.round(sr * 2.2), b = ac.createBuffer(1, L, sr), d = b.getChannelData(0), az = mulberry32(m), an = [];
@@ -74,30 +82,59 @@ function musMotor(ac, saida) {
     const c = cordas.reduce((a, b) => Math.abs(b.m - m) < Math.abs(a.m - m) ? b : a), s = ac.createBufferSource(), g = ac.createGain();
     s.buffer = c.b; s.playbackRate.value = musHz(m) / c.hz; g.gain.value = v; s.connect(g); g.connect(bus); g.connect(envio); s.start(t);
   }
-  function frauta(t, m, dur, v) {
+  /* voces da melodía. adorno: nota de paso moi curta por riba, como fan gaiteiros e frautistas */
+  function frauta(t, m, dur, v, adorno) {
     const o = ac.createOscillator(), o2 = ac.createOscillator(), g2 = ac.createGain(), g = ac.createGain(), vb = ac.createOscillator(), vg = ac.createGain(), f = musHz(m), fin = t + dur;
-    o.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = 0.18; vb.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.006, t + Math.min(0.45, dur)); vb.connect(vg); vg.connect(o.frequency);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.05); g.gain.setTargetAtTime(v * 0.75, t + 0.06, 0.25); g.gain.setTargetAtTime(0, Math.max(t + 0.08, fin - 0.05), 0.05);
-    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus); g.connect(envio); for (const x of [o, o2, vb]) { x.start(t); x.stop(fin + 0.4); }
+    o.type = 'triangle'; o2.frequency.value = f * 2; g2.gain.value = 0.22; vb.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.006, t + Math.min(0.45, dur)); vb.connect(vg); vg.connect(o.frequency);
+    o.frequency.setValueAtTime(adorno ? musHz(adorno) : f * 0.985, t); if (adorno) o.frequency.setValueAtTime(f, t + 0.045); else o.frequency.linearRampToValueAtTime(f, t + 0.035);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.03); g.gain.setTargetAtTime(v * 0.75, t + 0.06, 0.25); g.gain.setTargetAtTime(0, Math.max(t + 0.07, fin - 0.04), 0.035);
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(bus); g.connect(envio); for (const x of [o, o2, vb]) { x.start(t); x.stop(fin + 0.3); }
+  }
+  function violin(t, m, dur, v, adorno) {
+    const o = ac.createOscillator(), g = ac.createGain(), vb = ac.createOscillator(), vg = ac.createGain(), f = musHz(m), fin = t + dur;
+    o.type = 'sawtooth'; vb.frequency.value = 5.8; vg.gain.setValueAtTime(0, t + 0.08); vg.gain.linearRampToValueAtTime(f * 0.007, t + 0.08 + Math.min(0.4, dur)); vb.connect(vg); vg.connect(o.frequency);
+    o.frequency.setValueAtTime(adorno ? musHz(adorno) : f * 0.98, t); if (adorno) o.frequency.setValueAtTime(f, t + 0.05); else o.frequency.linearRampToValueAtTime(f, t + 0.05);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.055); g.gain.setTargetAtTime(v * 0.8, t + 0.08, 0.2); g.gain.setTargetAtTime(0, Math.max(t + 0.09, fin - 0.05), 0.05);
+    o.connect(g); g.connect(caixa); for (const x of [o, vb]) { x.start(t); x.stop(fin + 0.35); }
+  }
+  function gaita(t, m, dur, v, adorno) {
+    const g = ac.createGain(), f = musHz(m), fin = t + dur;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.012); g.gain.setValueAtTime(v, Math.max(t + 0.02, fin - 0.012)); g.gain.linearRampToValueAtTime(0, fin + 0.012); g.connect(punteiro);     // o fol non deixa respirar: volume sempre igual
+    for (const [tipo, det] of [['sawtooth', 0], ['square', 5]]) { const o = ac.createOscillator(); o.type = tipo; o.detune.value = det; o.frequency.setValueAtTime(adorno ? musHz(adorno) : f, t); if (adorno) o.frequency.setValueAtTime(f, t + 0.038); o.connect(g); o.start(t); o.stop(fin + 0.03); }
+  }
+  // ronco: a nota grave continua da gaita (dúas oitavas)
+  function ronco(t, m, dur, v, entra, sae) {
+    const e = entra ? 0.35 : 0.03, z = sae ? 0.25 : 0.03, g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + e); g.gain.setValueAtTime(v, t + dur); g.gain.linearRampToValueAtTime(0, t + dur + z);     // cada compás esvae sobre o seguinte: se a música cambia, non hai chasquido
+    g.connect(tubo);
+    for (const [d, c] of [[0, 0], [12, 3]]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = musHz(m + d); o.detune.value = c; o.connect(g); o.start(t); o.stop(t + dur + z); }
   }
   function notaLonga(t, m, dur, v) {
     const g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + dur * 0.35); g.gain.setValueAtTime(v, t + dur * 0.8); g.gain.linearRampToValueAtTime(0, t + dur * 1.3); g.connect(longa);
     for (const c of [-4, 4]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = musHz(m); o.detune.value = c; o.connect(g); o.start(t); o.stop(t + dur * 1.32); }
   }
   function baixo(t, m, dur, v) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = musHz(m); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.setTargetAtTime(0, t + dur * 0.5, dur * 0.25); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur * 1.8); }
-  function bombo(t, v) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(105, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.12); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.3); }
+  // bodhrán: golpe grave que cede un pouco de ton, e o rozo da variña
+  function bodhran(t, v, alto) {
+    const o = ac.createOscillator(), g = ac.createGain(), f = alto ? 150 : 92; o.frequency.setValueAtTime(f * 1.35, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0008, t + (alto ? 0.13 : 0.26)); o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.28);
+    const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g2 = ac.createGain(); s.buffer = ruido; fl.type = 'bandpass'; fl.frequency.value = alto ? 1900 : 900; fl.Q.value = 0.8; g2.gain.setValueAtTime(v * 0.3, t); g2.gain.exponentialRampToValueAtTime(0.0008, t + 0.035); s.connect(fl); fl.connect(g2); g2.connect(bus); s.start(t); s.stop(t + 0.05);
+  }
   function pandeireta(t, v) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = ruido; f.type = 'bandpass'; f.frequency.value = 7200; f.Q.value = 1.2; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); s.connect(f); f.connect(g); g.connect(bus); s.start(t); s.stop(t + 0.1); }
+  const VOCES = { frauta: [frauta, 0.06], violin: [violin, 0.046], gaita: [gaita, 0.02] }, XIGA = [1, 0.28, 0.5, 0.8, 0.28, 0.62];
   const DEDOS = [0, 2, 3, 4, 3, 2];   // orde na que a arpa percorre o acorde
   /* unha corchea: i conta desde o comezo da peza; F (0 a 1) é canta acción hai; calma quita a melodía */
-  function corchea(P, t, i, F, calma, az) {
-    const n6 = i % 6, comp = Math.floor(i / 6), A = P.ac[comp % P.ac.length], rolda = Math.floor(comp / P.ac.length), esc = [A[0], A[1], A[2], A[0] + 12, A[1] + 12].sort((a, b) => a - b), D = P.passo;
-    if (P.harpa && (!P.solta || az() < P.solta)) harpa(t + az() * 0.012, (P.solta ? esc[Math.floor(az() * 5)] : esc[DEDOS[n6]]) + 12 * (1 + (P.oitava || 0)), P.harpa * 0.16 * (n6 % 3 ? 0.72 : 1) * (0.85 + az() * 0.3));
-    if (n6 === 0) { if (P.longas) for (const m of A) notaLonga(t, m, D * 6, P.longas * 0.028); }
-    // a melodía soa unha volta si e outra non, para que non canse
-    if (P.frauta && !calma && rolda % 2 === 0) { const q = P.notas[i % (P.ac.length * 6)]; if (q) frauta(t, q[0], q[1] * D, P.frauta * 0.12); }
-    const b = Math.max(F, P.baixo || 0), p = Math.max(F, P.bombo || 0);
+  function corchea(P, t0, i, F, calma, az) {
+    const n6 = i % 6, comp = Math.floor(i / 6), nc = comp % P.ac.length, A = P.ac[nc], rolda = Math.floor(comp / P.ac.length), D = P.passo, t = t0 + (n6 % 3 === 1 ? D * 0.1 : 0);     // a segunda corchea cae un chisco tarde: o balanceo da xiga
+    const esc = [A[0], A[1], A[2], A[0] + 12, A[1] + 12].sort((a, b) => a - b), voz = P.notas.length ? P.voces[rolda % P.voces.length] : '';
+    if (P.harpa && (!P.solta || az() < P.solta)) harpa(t + az() * 0.01, (P.solta ? esc[Math.floor(az() * 5)] : esc[DEDOS[n6]]) + 12 * (1 + (P.oitava || 0)), P.harpa * 0.16 * (n6 % 3 ? 0.68 : 1) * (0.85 + az() * 0.3));
+    if (n6 === 0 && P.longas && voz !== 'gaita') for (const m of A) notaLonga(t, m, D * 6, P.longas * 0.028);
+    if (voz && !calma) {
+      const q = P.notas[i % (P.ac.length * 6)], [toca, v] = VOCES[voz];
+      if (q) { const ant = P.notas[(i - 1) % (P.ac.length * 6)], orna = (n6 % 3 === 0 && (q[1] > 1 || az() < 0.3)) || (ant && ant[0] === q[0]); toca(t, q[0], q[1] * D * (voz === 'gaita' ? 1 : 0.94), v * (n6 % 3 ? 0.88 : 1), orna ? P.arriba(q[0]) : 0); }
+      if (voz === 'gaita' && P.ronco && n6 === 0) ronco(t, 36 + MUS_NOTA[P.ronco], D * 6, 0.017, nc === 0, nc === P.ac.length - 1);
+    }
+    const b = Math.max(F, P.baixoM || 0), p = Math.max(F, P.bombo || 0, voz === 'gaita' && !calma ? 0.5 : 0);
     if (b > 0.15 && n6 % 3 === 0) baixo(t, A[n6 ? 2 : 0] - (A[0] > 45 ? 12 : 0), D * 2.6, 0.1 * b);
-    if (p > 0.3) { if (n6 === 0) bombo(t, 0.17 * p); else if (n6 === 3) bombo(t, 0.1 * p); if (!P.bombo) pandeireta(t, (n6 % 3 === 0 ? 0.05 : 0.02) * p); else if (n6 === 5) bombo(t, 0.07 * p); }
+    if (p > 0.25) { bodhran(t, 0.19 * p * XIGA[n6] * (0.85 + az() * 0.3), n6 % 3 !== 0); if (F > 0.3 && n6 % 3 === 0) pandeireta(t, 0.045 * F); }
   }
   return { bus, corchea };
 }
