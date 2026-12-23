@@ -502,7 +502,7 @@ function pedOffset(r) { return r.type === 'path' ? 0.45 : r.type === 'ped' ? Mat
 function randomAreaPoint(area) {
   if (area === 'park') return pick(G.parkPoints);
   if (area === 'cardeal') { const P = LM.cardeal, q = P.at(RR(3, P.len - 3)), o = RR(-2.5, 2.5); return [q.x - q.uz * o, q.z + q.ux * o]; }
-  if (area === 'castle') { const a = R() * 6.28, r = RR(6, 30); return [HILL.x + Math.sin(a) * r, HILL.z + Math.cos(a) * r]; }
+  if (area === 'castle') return LM.mosteiro.pt(RR(24, 50), RR(2.5, 8));   // adro do mosteiro
   if (area === 'plaza') return LM.compOld(RR(-12, 85), RR(90, 120));
   if (area === 'station') return LM.stationOld(RR(226, 234), RR(-270, -186));
   if (area === 'paseo') { const M = LM.malecon, q = M.path.at(RR(0, M.path.len)), o = RR(4, 7); return [q.x - q.uz * M.side * o, q.z + q.ux * M.side * o]; }

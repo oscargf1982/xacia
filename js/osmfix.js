@@ -8,12 +8,15 @@
 })();
 /* o paseo central dos xardíns da Compañía constrúeo js/colexio.js: quítase o sendeiro que ía ao seu carón */
 { const i = OSM.roads.findIndex(r => r.k === 'path' && r.p.length === 2 && [[-238.5, 746.2], [-262.2, 728.1]].every(([x, z]) => r.p.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.5))); if (i >= 0) OSM.roads.splice(i, 1); }
+/* o sendeiro en diagonal dá un rodeo para que os dous macizos de flores sexan igual de longos */
+{ const r = OSM.roads.find(r => r.k === 'path' && r.p.length === 2 && [[-228.1, 682], [-238.5, 746.2]].every(([x, z]) => r.p.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.5))); if (r) r.p = [[-228.1, 682], [-234.5, 721.5], [-228.7, 726.8], [-238.5, 746.2]]; }
 /* Edificios: substitúense os de OSM sen nome pola volumetría elaborada con
    datos do Catastro (planta real e número de plantas). Mantéñense os edificios
    singulares con nome de OSM (igrexas, Concello, castelo...). */
 (function () {
   if (typeof CATASTRO === 'undefined') return;
   const named = OSM.bldgs.filter(b => b.n);
+  { const p = named.find(b => b.n === 'Pazo dos Condes de Lemos'); if (p) Object.assign(p, { a: 'manor', lv: 2, ladeira: 1 }); }   // casa de pedra ao pé do mosteiro
   // edificios singulares que o xogo modela á man: os anacos do Catastro que non pise o modelo constrúense coa súa estética
   const LOOKS = { 'Colexio Privado Ferroviario': 'colegio', 'Colexio da Nosa Señora da Antiga': 'pedra', 'Convento das Clarisas': 'pedra', 'Castelo de Monforte de Lemos': 'pedra', 'Igrexa de San Vicente do Pino': 'pedra', 'Torre da Homenaxe': 'pedra', 'Torre Pequena': 'pedra', 'Monforte de Lemos': 'estacion', 'Edificio Multiúsos de Monforte de Lemos': 'moderno' };
   const lookAt = (x, z) => { for (const b of named) if (LOOKS[b.n] && pip(x, z, b.p)) return LOOKS[b.n]; return null; };

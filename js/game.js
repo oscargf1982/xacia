@@ -424,8 +424,6 @@ function drawMapLayers(x, P, SC, vis) {
     else if (r.type === 'ped') line(r.pts, '#93a69a', r.w * SC);
     else line(r.pts, r.major ? '#f3f0e4' : '#cdd3c9', Math.max(2, (r.w + (r.sw ? 1.5 : 0)) * SC));
   }
-  // castelo
-  x.strokeStyle = '#8fa08a'; x.lineWidth = 3 * SC; x.beginPath(); x.arc(hx, hz, (HILL.r0 - 1.5) * SC, 0, 7); x.stroke();
 }
 const mini = { c: null, x: null };
 function drawMinimap() {

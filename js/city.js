@@ -434,7 +434,7 @@ function buildOSMBuildings(B, F) {
     const lv = b.lv || (b.b === 'church' || b.b === 'chapel' ? 3 : b.b === 'industrial' || b.b === 'retail' ? 2 : b.b === 'apartments' ? 5 : 3);
     let H = b.h || (b.b === 'church' ? 14 : 3.6 + Math.max(0, lv - 1) * 3.1);
     if (b.mh) { const tol = Math.max(2.5, H * 0.25); H = clamp(b.mh, H - tol, H + tol); } // altura medida co LiDAR
-    let y0 = 1e9; for (const [x, z] of P) y0 = Math.min(y0, terrainH(x, z)); y0 = Math.max(0, y0);
+    let y0 = 1e9; for (const [x, z] of P) y0 = Math.min(y0, terrainH(x, z)); y0 = Math.max(0, y0); const chanMin = y0; if (b.ladeira) y0 = Math.max(y0, terrainH(cx, cz) - 0.5);   // en costa forte: á altura do medio, para non quedar enterrado
     // fachada propia: F.H fixa a altura, F.ref o punto de apoio común das casas pegadas, F.muro a cor das outras paredes
     const spF = SPEC.has(b) ? [...SPEC.get(b).values()][0].F : null, [rx, rz] = spF && spF.ref || [cx, cz];
     if (spF && spF.H) H = spF.H; if (spF && spF.ref) y0 = Math.max(0, terrainH(rx, rz));
@@ -462,7 +462,7 @@ function buildOSMBuildings(B, F) {
     let A2 = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A2 += P[j][0] * P[i][1] - P[i][0] * P[j][1];
     // relevo: o edificio queda ríxido (horizontal) á altura do seu centro; as paredes baixan ata o chan polo lado de embaixo
     let drop = 0; if (typeof relW === 'function') { const wc = relW(rx, rz); for (const [x, z] of P) drop = Math.max(drop, wc - relW(x, z)); }
-    const yb = y0 - 2 - drop;
+    const yb = Math.min(y0, chanMin) - 2 - drop;
     const geo = { wall: { pos: [], uv: [], idx: [] }, shop: { pos: [], uv: [], idx: [] }, bar: { pos: [], uv: [], idx: [] }, baixo: { pos: [], uv: [], idx: [] }, door: { pos: [], uv: [], idx: [] }, plate: { pos: [], uv: [], idx: [] }, muro: { pos: [], uv: [], idx: [] } };
     const spB = SPEC.get(b), specG = new Map();
     const quad = (g, a, c, yA, yB, u0, u1, vA, vB) => { const v = g.pos.length / 3; g.pos.push(a[0], yA, a[1], c[0], yA, c[1], c[0], yB, c[1], a[0], yB, a[1]); g.uv.push(u0, vA, u1, vA, u1, vB, u0, vB); g.idx.push(v, v + 1, v + 2, v, v + 2, v + 3); };

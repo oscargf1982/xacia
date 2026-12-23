@@ -104,7 +104,7 @@ function buildWorld(scene, Q) {
   buildRiverOSM(scene);
   buildRoadsOSM(B); lap('roads');
   buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails();
-  buildCastle(B, scene); lap('castle');
+  castelo(B, scene, Q); lap('castle');
   // monumentos deseñados nas súas coordenadas propias e colocados no plano real (OSM)
   colexioMarco(B, scene, Q);
   { const C = LM.clara; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildClarisas(LB, g)); }
