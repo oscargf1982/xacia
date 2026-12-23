@@ -8,6 +8,39 @@
    ========================================================== */
 const XAM = { forms: {}, loading: false, ok: false, fallo: false, amodo: false, baixado: {}, cur: null, root: null, shadow: null, tilt: 0, pitch: 0, atk: 0, wantAtk: false, ph: 0, roll: 0, baixa: 0, pose: null, festaT: 0, malT: 0, opa: 1, yawA: 0, spA: 0, onda: 0 };
 
+/* de noite a lúa ilumina a Xacia e reflicte nas súas escamas. Vai dentro do material dela: non engade luces á escena nin cambia a vila */
+const XAM_LUA = { uLua: { value: 0 }, uLuaD: { value: new THREE.Vector3(-140, 220, -240).normalize() } };   // canta lúa lle dá, e de onde vén (a mesma dirección que `moon` en game.js)
+const XAM_ESCAMA = [[/escama|aleta/i, 1], [/seda/i, 0.6], [/bronce|concha/i, 0.35]];                       // canto reflicte cada material do modelo; o resto (pel, pelo) só recibe luz
+function xamLuar(m) {
+  const e = XAM_ESCAMA.find(q => q[0].test(m.name)), k = e ? e[1] : 0;
+  m.extensions = { derivatives: true };
+  parcheMaterial(m, 'luar' + k, sh => {
+    Object.assign(sh.uniforms, XAM_LUA);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLuaP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLuaP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uLua; uniform vec3 uLuaD; varying vec3 vLuaP;
+vec3 luaAz(vec3 p){ p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+if (uLua > .001) {
+  const float ES = ${k.toFixed(2)}; const vec3 LUA = vec3(.62, .8, 1.);
+  vec3 lv = normalize(vViewPosition), ll = normalize((viewMatrix * vec4(uLuaD, 0.)).xyz), lh = normalize(lv + ll);
+  float cara = clamp(dot(normal, ll) * .6 + .4, 0., 1.), canto = pow(1. - clamp(dot(normal, lv), 0., 1.), 2.5);
+  vec3 lua = diffuseColor.rgb * LUA * (.4 + cara * mix(.8, 1.9, ES)) + LUA * canto * (.04 + .2 * cara) * mix(.3, 1., ES);
+  if (ES > 0.) {
+    lua += LUA * vec3(.3, .9, 1.) * ES * .13 * pow(max(dot(normal, lh), 0.), 14.);
+    // cada escama mira un pouco para outro lado: ao moverse, van collendo a lúa unhas e outras. De lonxe esvaécese para que non escintile
+    vec3 lc = vLuaP * 60.; float fino = 1. - smoothstep(.35, 1.1, length(fwidth(lc)));
+    if (fino > 0.) { vec3 r = luaAz(floor(lc)) - .5, f = fract(lc) - .5; lua += LUA * ES * 2.2 * fino * smoothstep(.55, .2, length(f)) * pow(max(dot(normalize(normal + r * .9), lh), 0.), 40.); }
+  }
+  totalEmissiveRadiance += lua * uLua;
+}`);
+  });
+}
+function xamLuaPon(dt, voa) {   // no aire dálle de cheo; con nubes ou néboa, menos, pero sempre se distingue
+  const U = XAM_LUA.uLua, ceo = 1 - 0.4 * Math.max(TEMPO.nub, TEMPO.neb), quer = G.night * ceo * (CAM.baixo ? 0.4 : voa ? 1 : 0.6);
+  U.value = dt > 0 ? lerp(U.value, quer, 1 - Math.exp(-dt * 4)) : quer;
+}
+
 const XAM_FICHAS = { terra: ['models/xacia_terra.gltf.json?v=2', 2836015], auga: ['models/xacia_auga.gltf.json?v=2', 2775385] };   // dirección e bytes
 /* a descarga comeza co arranque; a partida non se abre ata que XAM.ok (agardaXacia en game.js) */
 async function xamLoad() {
@@ -29,7 +62,7 @@ function xamForm(gl) {
     if (o.isBone) { F.bones[o.name] = o; F.rest[o.name] = o.quaternion.clone(); }
     if (o.isMesh) {
       o.frustumCulled = false;
-      for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { m.metalness = Math.min(m.metalness ?? 0, 0.4); m.needsUpdate = true; }
+      for (const m of (Array.isArray(o.material) ? o.material : [o.material])) { m.metalness = Math.min(m.metalness ?? 0, 0.4); xamLuar(m); m.needsUpdate = true; }
     }
   });
   for (const c of gl.animations) {
@@ -168,6 +201,7 @@ function updateXaciaModel(dt) {
   if (XAM.baixa > 0.02) xamLimbs(F, XAM_POSES.agacha(), Math.min(1, XAM.baixa));
   xamFunde(F, chave, dt); XAM.root.updateMatrixWorld(true);
   xamOpacidade(clamp((CAM.preto - 0.7) / 0.9, 0, 1)); XAM.root.visible = XAM.opa > 0.05;
+  xamLuaPon(dt, st === 'air' || st === 'onda');
   XAM.shadow.visible = !water || salta;
   XAM.shadow.position.set(p.x + O.x, gy + 0.03, p.z + O.z);
   const hgt = Math.max(0, p.y - gy); XAM.shadow.material.opacity = 0.32 * Math.max(0.15, 1 - hgt / 12); XAM.shadow.scale.set(1 + hgt * 0.03, 1, 0.7 + hgt * 0.02);
