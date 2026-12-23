@@ -208,10 +208,13 @@ function rondaPt(a) {
   return [x, z];
 }
 function updateIago(n, dt) {
-  const p = n.p, me = G.player.ped, preto = Math.hypot(me.x - p.x, me.z - p.z) < 7.5, X = XA.mission, S = X && X.started && X.def.steps[X.s];
-  const quere = S && S.t === 'chase' && S.npc === 'iago' ? 7.5 : CINE.on ? 5 : preto || p.talking ? 0 : 3.6;
-  n.vel = lerp(n.vel, quere, Math.min(1, dt * 2)); n.ang += dt * n.vel / RONDA.r;
-  const [x, z] = rondaPt(n.ang), [x2, z2] = rondaPt(n.ang + 0.02), yaw = Math.atan2(x2 - x, z2 - z), y = groundH(x, z);
+  const p = n.p, me = G.player.ped, preto = Math.hypot(me.x - p.x, me.z - p.z) < 7.5;
+  let x, z, y, yaw;
+  if (fugaActiva(n)) [x, z, y, yaw] = fugaMove(n, dt);      // a persecución do capítulo 3: fuga.js
+  else {
+    n.vel = lerp(n.vel, CINE.on ? 5 : preto || p.talking ? 0 : 3.6, Math.min(1, dt * 2)); n.ang += dt * n.vel / RONDA.r;
+    const [x2, z2] = rondaPt(n.ang + 0.02); [x, z] = rondaPt(n.ang); yaw = Math.atan2(x2 - x, z2 - z); y = groundH(x, z);
+  }
   n.bici.position.set(x, y, z); n.bici.rotation.set(0, yaw, n.vel < 0.3 ? 0.12 : 0); for (const w of n.bici.userData.wheels) w.rotation.x += dt * n.vel / 0.34;
   p.x = x - Math.sin(yaw) * 0.16; p.z = z - Math.cos(yaw) * 0.16; p.y = y + 0.3; p.yaw = yaw;
   p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0.45;
