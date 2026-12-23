@@ -11,13 +11,18 @@ const COLEXIO = { cx: -35, z0: 166, L: 110, H: 15.8, igrexa: 22, torre: 10.2, tw
   azar: q => q === 'low' ? 14455 : 14505 };
 const OURO = [186, 160, 116], OURO_CLARO = '#cbb387', OURO_SOMBRA = '#9a8359';
 
+/* granito dourado que comparten o Colexio e o monte de San Vicente */
+function matOuro() {
+  if (MAT.ouro) return MAT.ouro;
+  MAT.ouro = nightMat(std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.86, emissiveMap: TEX.stone, emissive: 0xffbc66, emissiveIntensity: 0, envMapIntensity: 0.35 }), 0, 0.3);
+  MAT.ouro.color.setRGB(1.36, 1.05, 0.7);   // a textura de pedra é escura: por riba de 1 iguala o ton dos muros
+  return MAT.ouro;
+}
 /* constrúe con azar propio e deixa a secuencia da vila como estaba */
 function colexioMarco(B, scene, Q) {
   const vila = _rng, C = LM.comp; _rng = mulberry32(1593);
-  MAT.ouro = nightMat(std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.86, emissiveMap: TEX.stone, emissive: 0xffbc66, emissiveIntensity: 0, envMapIntensity: 0.35 }), 0, 0.3);
-  MAT.ouro.color.setRGB(1.36, 1.05, 0.7);   // a textura de pedra é escura: por riba de 1 iguala o ton dos muros
   const chan = (base, cor, off) => { const m = base.clone(); m.color.setHex(cor); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = off; return new Batch(m, { cast: false }); };
-  const ouro = new Batch(MAT.ouro), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), B2 = Object.assign({}, B, { ouro, cobble, paving });
+  const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), B2 = Object.assign({}, B, { ouro, cobble, paving });
   inFrame(B2, scene, C.ox, C.oz, C.rot, (LB, g) => { colexioEdificio(LB, g); colexioExplanada(LB, g); colexioXardins(LB, g, Q); });
   ouro.build(scene); cobble.build(scene); paving.build(scene);
   const [sx, sz] = C.pt(COLEXIO.cx, COLEXIO.z0 - 6); G.statue = { x: sx, z: sz };
