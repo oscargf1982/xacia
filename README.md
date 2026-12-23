@@ -61,7 +61,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
-- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`. Los monumentos (clase `mon`) llevan su historia en la misma tabla, con la leyenda o tradición aparte, y su zona en `segMonumentos`. `segPistas` decide cuándo hay avisos y pistas: solo con la historia terminada.
+- **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`. Los monumentos (clase `mon`) llevan su historia en la misma tabla, con la leyenda o tradición aparte, y su zona en `segMonumentos`, o en `G.tesouros` si el edificio se construye en otro archivo; sin zona, el monumento no aparece ni se cuenta. `segPistas` decide cuándo hay avisos y pistas: solo con la historia terminada.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
 - **Música**: tablas `MUS_PEZAS` (celta) y `MUS_GALEGA` (la primera) en `js/musica.js` (velocidad, acordes y melodía de cada pieza). `MUS_REPERTORIO` dice qué piezas pueden sonar en cada zona, hora o momento y cuántos segundos de pausa dejan entre ellas; `MUS_TOCA`, cuánto dura cada una. En qué situación estás se decide en `musEscolle`. Un paso o un capítulo de la historia puede pedir su propio tono con `musica: 'misterio'` (o `'emocion'`, `'festa'`, `'carreira'`, `'secano'`...).
@@ -254,6 +254,10 @@ Monumentos del Cuaderno:
 - Ponte Vella, riada de 1909 y Malecón: [El puente viejo y los desbordamientos del Cabe](https://galicia.swred.com/monforte_lemos_puente.htm) y [Jrcasan](http://www.jrcasan.com/MONFORTE/malecon/maleconpgoyanes.htm) (1929).
 - Muralla y puertas: [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/medieval-walls), [Páxinas Galegas](https://www.paxinasgalegas.es/fiestas/la-muralla-de-monforte-de-lemos-4877.html) y [Rede de Xudarías](https://redjuderias.org/wp-content/uploads/2020/03/M.Lemos19320.pdf), que también sitúa las casas de los Gaibor.
 - Estación: [Turismo de Galicia](https://blog.turismo.gal/?p=8969).
+- Puertas: [muralla, Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/muralla-medieval), [Páxinas Galegas](https://www.paxinasgalegas.es/fiestas/la-muralla-de-monforte-de-lemos-monforte-de-lemos-4877.html) y [Red de Juderías](https://redjuderias.org/wp-content/uploads/2023/04/Monforte-Lemos-Portuges.pdf) (Porta Nova, 1470-1486).
+- Casa de los Gaibor: el [Anuario Brigantino 27](https://dialnet.unirioja.es/descarga/articulo/1399815.pdf) la sitúa nada más cruzar la Porta da Alcazaba; la [Red de Juderías](https://redjuderias.org/monforte-de-lemos-2/), en la Rúa Falagueira. El juego sigue la primera.
+- Museo do Ferrocarril: [Páxinas Galegas](https://www.paxinasgalegas.es/fiestas/museo-do-ferrocarril-monforte-de-lemos-18954.html) y [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/galicia-railway-museum) (38 vías; Turismo de Galicia dice 40).
+- Cruceiro: [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/cross-of-the-campo-de-santo-antonio). Casa do Concello: [Jrcasan](http://www.jrcasan.com/MONFORTE/sanantonio/santonio.htm) y [El Progreso](https://www.elprogreso.es/articulo/ribeira-sacra/ano-grandes-cambios-monforte/202609130500001997339.html).
 
 La basura y la falta de agua de la historia son ficción: no describen el estado real del Cabe.
 
