@@ -13,7 +13,7 @@
    Todo vai polo reloxo da escena, así que un equipo lento perde fotogramas pero non o fío.
    Ao rematar ou saltar, cineFin deixa a partida exactamente como estaba.
    ========================================================== */
-const CINE = { on: null, xacia: null, foco: null, aviso: 0, foto: null, fotoT: 0, fotoD: 1, fotoTipo: '', sons: [] };
+const CINE = { on: null, xacia: null, foco: null, foto: null, fotoT: 0, fotoD: 1, fotoTipo: '', sons: [] };
 const cineVista = id => !!(save.xacia && save.xacia.vistas && save.xacia.vistas[id]);
 const cineXaVista = id => !!(save.cine && save.cine[id]);     // vista algunha vez, nesta partida ou noutra
 const _suave = k => k * k * (3 - 2 * k), _cl = (a, b, k) => clamp((k - a) / (b - a), 0, 1), _paso = (a, b, k) => _suave(_cl(a, b, k));
@@ -40,9 +40,9 @@ const CINE_XA = ['st', 'vx', 'vy', 'vz', 'onda', 'wall', 'glide', 'salto', 'land
 function cine(D, fin) {
   escFin(true); const p = G.player.ped, C = { D, id: D.id, s: 0, i: -1, feito: 0, cousas: [], garda: [], dur: D.planos.reduce((a, q) => a + q.t, 0), xoga: [] };
   C.antes = { p: { x: p.x, y: p.y, z: p.z, yaw: p.yaw }, XA: Object.fromEntries(CINE_XA.map(k => [k, XA[k]])), camYaw, camPitch, h: G.hour, abs: G.absHour, T: { est: TEMPO.est, resta: TEMPO.resta, nub: TEMPO.nub, chu: TEMPO.chu, neb: TEMPO.neb, mollado: TEMPO.mollado }, pose: XAM.pose };
-  C.vista = cineXaVista(D.id) || !!D.repite; CINE.on = C; CINE.xacia = null; CINE.foco = null; CINE.aviso = 0; camPitch = C.antes.camPitch;
+  C.vista = cineXaVista(D.id) || !!D.repite; CINE.on = C; CINE.xacia = null; CINE.foco = null; camPitch = C.antes.camPitch;
   Object.assign(XA, { st: 'ground', vx: 0, vy: 0, vz: 0, onda: null, wall: null, glide: false, salto: false, colaT: 0 }); XAM.pose = null; XAM.festaT = 0;
-  escena(D.planos, () => fin && fin()); ESC.on.real = true; ESC.on.cine = C; document.body.classList.add('cine'); cineDica(); cineMusica(D.musica, C.dur);
+  escena(D.planos, () => fin && fin()); ESC.on.real = true; ESC.on.cine = C; document.body.classList.add('cine'); cineMusica(D.musica, C.dur);
   $('cineVeo').style.transition = ''; if (D.prepara) D.prepara(C); updateCine(0);
 }
 function cineFin() {                                            // chámao escFin: tanto se remata coma se se salta
@@ -52,15 +52,9 @@ function cineFin() {                                            // chámao escFi
   CINE.xacia = CINE.foco = null; ANXO.cine = false; ANXO.fala = 0; ANXO.durme = 0; ANXO.xesto = 'idle'; if (ANXO.ok) { ANXO.v = 0; anxoColoca(...anxoRuta(ANXO.s), 'monta'); }
   for (const o of C.ocultos || []) o.visible = true;
   if (_cx) { for (const q of _cx.peds) q.visible = false; _cxVer(false); }
-  document.body.classList.remove('cine'); $('escTexto').hidden = true; $('cineVeo').style.transition = 'opacity .7s'; $('cineVeo').style.opacity = 0; $('cineTon').style.opacity = 0; cineFotoFora(); $('escDica').classList.remove('aviso'); $('escDica').textContent = trad('Toca ou preme Espazo para saltar'); musFinal(false); MUS.pausa = 1.5; camera._init = 0;
+  document.body.classList.remove('cine'); $('escTexto').hidden = true; $('cineVeo').style.transition = 'opacity .7s'; $('cineVeo').style.opacity = 0; $('cineTon').style.opacity = 0; cineFotoFora(); musFinal(false); MUS.pausa = 1.5; camera._init = 0;
   if (C.D.id && save.xacia) { (save.xacia.vistas || (save.xacia.vistas = {}))[C.id] = 1; (save.cine || (save.cine = {}))[C.id] = 1; persist(); }
 }
-/* saltar: a primeira vez pide confirmación, para que un toque perdido non a coma; se xa se viu, abonda con un */
-function cineSalta() {
-  const C = CINE.on; if (!C) return false; if (C.s < 0.4) return true; if (C.vista || CINE.aviso > 0) { escFin(); return true; }
-  CINE.aviso = 3.5; cineDica(); return true;
-}
-function cineDica() { const C = CINE.on, d = $('escDica'), a = CINE.aviso > 0; d.classList.toggle('aviso', a); d.textContent = trad(a ? 'Outra vez para saltar a escena' : C && !C.vista ? 'Espazo ou un toque: saltar' : 'Toca ou preme Espazo para saltar'); }
 /* gardar como está algo do mundo que a escena vai mover */
 function cGarda(o, ...claves) { const C = CINE.on, v = {}; for (const k of claves) v[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; C.garda.push([o, v]); return o; }
 function cPon(o) { CINE.on.cousas.push(o); G.scene.add(o); return o; }
@@ -78,7 +72,7 @@ function updateCine(dt) {
   if (P.cada) P.cada(k, s, dt, C); if (C.D.sempre) C.D.sempre(s, dt, C);
   // fundidos a negro, amodo: metade ao saír e metade ao entrar
   const N = E.L[E.i + 1], d = 0.55; let v = 0; if (P.trans === 'negro' || E.i === 0 && !C.D.xaNegro) v = 1 - _paso(0, E.i ? d : 1.1, E.t); if (N && N.trans === 'negro' || !N && C.D.negroFin) v = Math.max(v, _paso(P.t - (N ? d : 0.9), P.t - 0.03, E.t)); if (C.veo) v = Math.max(v, C.veo); $('cineVeo').style.opacity = v.toFixed(3);
-  cineFotoPaso(dt); if (CINE.aviso > 0 && (CINE.aviso -= dt) <= 0) cineDica();
+  cineFotoPaso(dt);
   // subtítulos: quen fala, co seu retrato e a súa voz de letras
   const L = (C.D.textos || []).find(q => s >= q[0] && s < q[0] + q[1]), el = $('escTexto'); if (L !== C.texto) { C.texto = L; el.hidden = !L; if (L) cineSubtitulo(el, L); }
   C.fala = L && s < L[0] + Math.min(L[1] - 0.4, L[3].length * 0.062) ? L[2] : null; if (C.fala && dt && (C.son = (C.son || 0) - dt) <= 0) { C.son = 0.1; const q = C.fala === ANXO_NOME ? ESC_TOM.contos : ESC_TOM[C.fala] || ESC_TOM[(NPCS.find(n => n.name === C.fala) || {}).id] || 0.85; G.sfx.voz('fala', null, q); }
