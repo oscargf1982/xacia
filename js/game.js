@@ -100,6 +100,7 @@ uniform vec3 sunDir; uniform float night; uniform float time; uniform float rain
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
+float estrelas(vec2 p, float lim){ vec2 i=floor(p), f=fract(p)-.5; float h=hash(i); if(h<lim) return 0.; float b=(h-lim)/(1.-lim); vec2 o=(vec2(hash(i+7.3),hash(i+3.1))-.5)*.6; return smoothstep(.10+.12*b,.0,length(f-o))*(.3+.9*b*b); }
 void main(){
   vec3 d = normalize(vDir); float h = max(d.y, 0.); float sunH = sunDir.y;
   vec3 zen = mix(vec3(.13,.32,.66), vec3(.008,.012,.035), night);
@@ -115,8 +116,11 @@ void main(){
   col += vec3(1., .86, .62) * (pow(sd, 1400.) * 22. + pow(sd, 10.) * .22 * (1. - night)) * (1. - rain * .85);
   vec3 md = normalize(vec3(-.35, .55, -.6)); float mv = dot(d, md);
   col += vec3(.85, .9, 1.) * smoothstep(.9993, .9996, mv) * night + vec3(.15,.18,.28)*pow(max(mv,0.),60.)*night*.6;
-  if (night > .05 && d.y > 0.) { vec2 sp = d.xz / (d.y + .25) * 170.; float hs = hash(floor(sp)); float s = step(.9965, hs);
-    col += vec3(s) * night * smoothstep(0., .35, d.y) * (.55 + .45 * sin(time * 2. + hs * 50.)) * (1. - rain); }
+  if (night > .05 && d.y > 0.) { vec2 sp = d.xz / (d.y + .45); float alto = smoothstep(0., .2, d.y) * night * (1. - rain);
+    float banda = dot(d, vec3(.3015, .6428, .7043)); float via = exp(-banda * banda * 14.);                  // a Vía Láctea cruza por riba do Colexio
+    float po = fbm(sp * 5.); col += vec3(.13, .17, .30) * via * smoothstep(.25, .8, po) * alto * .55;
+    float e = estrelas(sp * 58., .93 - via * .10) * .8 + estrelas(sp * 30. + 17., .955) * 1.5;
+    col += mix(vec3(1., .93, .82), vec3(.78, .87, 1.), hash(floor(sp * 30.))) * e * alto * (.8 + .2 * sin(time * 2. + sp.x * 90.)); }
   if (d.y > 0.) { vec2 uv = d.xz / (d.y + .07) * 1.4 + vec2(time * .006, time * .0025);
     float c = fbm(uv) * .7 + fbm(uv * 3.1) * .3; float cover = mix(.5, .26, rain); c = smoothstep(cover, cover + .3, c);
     vec3 cc = mix(vec3(1.), vec3(.52, .55, .6), rain); cc = mix(cc, vec3(1., .62, .42), sunset * .7); cc *= mix(1., .06, night);

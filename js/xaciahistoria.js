@@ -110,7 +110,7 @@ function xaMissions() {
       steps: [
         { t: 'talk', npc: 'ramiro', label: trad('Fala con {0} na Compañía', nomeDe('ramiro')), lines: [ramiro('Boas noites. O Colexio empezouno o cardeal Rodrigo de Castro en 1593, e dende entón caen follas nesta praza.'),
           ramiro('Eu varro de noite, cando non hai ninguén. E hai un resplandor alá arriba, no máis alto. Non é a lúa: a lúa móvese.', 'sorpresa'), X('É o anaco da Pedra. Leva séculos agardando que alguén mire para arriba.', 'riso')] },
-        { t: 'items', label: 'Rube ao máis alto', n: 1, color: 0xffd54a, pts: () => { const t = xhNPC('ramiro'); return xhTallest(t.x, t.z, 90); } },
+        { t: 'items', label: 'Rube ao máis alto', n: 1, color: 0xffd54a, pts: () => { const c = G.colexioAlto; return [[c.x, xaFloor(c.x, c.z, 999) + 1, c.z]]; } },
       ],
       outro: [X('Os tres anacos. A cuncha está enteira outra vez.', 'riso'), N('Río abaixo, o Cabe deixa de correr. O Secaño sabe que xa vén por el.')] },
 
