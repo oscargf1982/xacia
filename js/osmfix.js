@@ -6,6 +6,8 @@
   const r = OSM.roads.find(q => q.n === 'Rúa de Rosalía de Castro');
   if (r) r.p = [[732, -624], [735, -631], [745, -660], [753, -688], [759, -714]];
 })();
+/* o paseo central dos xardíns da Compañía constrúeo js/colexio.js: quítase o sendeiro que ía ao seu carón */
+{ const i = OSM.roads.findIndex(r => r.k === 'path' && r.p.length === 2 && [[-238.5, 746.2], [-262.2, 728.1]].every(([x, z]) => r.p.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.5))); if (i >= 0) OSM.roads.splice(i, 1); }
 /* Edificios: substitúense os de OSM sen nome pola volumetría elaborada con
    datos do Catastro (planta real e número de plantas). Mantéñense os edificios
    singulares con nome de OSM (igrexas, Concello, castelo...). */

@@ -106,7 +106,7 @@ function buildWorld(scene, Q) {
   buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails();
   buildCastle(B, scene); lap('castle');
   // monumentos deseñados nas súas coordenadas propias e colocados no plano real (OSM)
-  { const C = LM.comp; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => { buildCompanhia2(LB, g); buildCompanhiaGarden(LB, g); }); const [sx, sz] = C.pt(G.statue.x, G.statue.z); G.statue = { x: sx, z: sz }; }
+  colexioMarco(B, scene, Q);
   { const C = LM.clara; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildClarisas(LB, g)); }
   { const C = LM.ping; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildPinguela(LB, g));
     const pc = C.pt(G.pinguela.x, G.pinguela.z), gt = C.pt(G.pinguela.gate.x, G.pinguela.gate.z); G.pinguela = { x: pc[0], z: pc[1], gate: { x: gt[0], z: gt[1] } }; }

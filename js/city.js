@@ -211,7 +211,7 @@ function buildAreasOSM(B, scene) {
     if (a.skip) continue;
     switch (a.t) {
       case 'park': case 'grass': case 'cemetery': case 'play':
-        fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, skip: (x, z) => !!inStreet(x, z, 0.3) || (a.t !== 'play' && AREAS.some(o => o !== a && (o.t === 'pitch' || o.t === 'parking' || o.t === 'plaza') && inPoly(x, z, o.p))) });
+        fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, skip: (x, z) => !!inStreet(x, z, 0.3) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && (o.t === 'pitch' || o.t === 'parking' || o.t === 'plaza') && inPoly(x, z, o.p))) });
         if (a.t !== 'play' && a.t !== 'cemetery' && polyArea(P) > 400) reserve(P, a.n || null);
         if (a.t === 'play') { reserve(P); const r = minRect(P); buildPlayground(B, r.cx, r.cz, -r.ang); }
         break;
@@ -445,6 +445,7 @@ function buildOSMBuildings(B, F) {
     if (use === 4) style = 5;                        // oficinas: fachada moderna
     if (use === 6) style = b.y && b.y < 1970 ? 3 : 1; // servizos públicos: pedra ou crema
     const LOOK = { colegio: B.colegio, pedra: B.stone, moderno: F[5], estacion: B.station };
+    if (b.cat && G.foraModelo.some(q => inPoly(cx, cz, q))) continue;   // anacos que o modelo do Colexio xa inclúe (despois do azar, para non cambiar as demais casas)
     if (b.look === 'moderno') style = 5;
     const wallBatch = b.look && LOOK[b.look] ? LOOK[b.look] : b.b === 'church' || b.b === 'chapel' ? B.stone : nave ? BN : alpendre ? BA : F[style];
     if (nave) G.useStats.nave++; if (alpendre) G.useStats.alpendre++; if (use === 4) G.useStats.oficina++; if (use === 6) G.useStats.publico++;
