@@ -164,7 +164,7 @@ function buildQuiosco() {
 }
 
 /* ---------- Iago dando voltas en bicicleta arredor da fonte ---------- */
-const RONDA = { r: 36 };
+const RONDA = { r: 14.4 };     // polo paseo da fonte, entre o vaso e os bancos
 function makeBike() {
   const g = new THREE.Group(), cadro = std({ color: 0xe8e4da, roughness: 0.35, metalness: 0.3 }), dark = std({ color: 0x151515, roughness: 0.6 }), chrome = std({ color: 0xcfd4d8, metalness: 1, roughness: 0.25 }), up = new THREE.Vector3(0, 1, 0);
   const tube = (a, b, r, mat) => { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, D.length(), 8), mat); m.position.copy(A).addScaledVector(D, 0.5); m.quaternion.setFromUnitVectors(up, D.normalize()); m.castShadow = true; g.add(m); };

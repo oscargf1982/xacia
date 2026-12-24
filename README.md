@@ -118,11 +118,18 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - No se puede perder: si la Xacia queda muy atrás, Iago se para y toca el timbre hasta que se acerca.
 - Recorrido y ajustes en `js/fuga.js`.
 
+### Diciembre de 2026 · La fuente grande, en su sitio
+
+- La fuente grande está ahora junto a la rúa, en el círculo que se ve en la vista aérea, y no en medio del parque. Mide 25 m de diámetro, tiene un paseo de 5 m alrededor y cuatro accesos, con sus jardines, bancos, papeleras, farolas y árboles colocados según el plano de la reforma. De noche, las luces cambian de color.
+- El chorro y la parte ancha de la laguna se han movido unos 12 m hacia el puente, donde están en la vista aérea.
+- Iago y Anxo dan ahora sus vueltas por el paseo de la fuente, y la persecución sale por el acceso norte. La gente que cruza el parque rodea la fuente.
+- El sitio y las medidas están en `PRAZA` (`js/lagoa.js`). `LM.parkV` guarda el punto antiguo: solo sirve para que el azar del mundo dé la misma villa y para el claro de Breixo.
+
 ### Diciembre de 2026 · La laguna y la fuente grande del parque
 
 - El Parque dos Condes tiene ya su laguna, según las fotos de Oscar: chorro alto en el medio, patos, orillas de piedra, sauces podados, la baranda negra de la rúa y el puente de piedra de dos ojos. Está donde la marca OpenStreetMap (regueiro das Malloadas).
 - La laguna comunica con el Cabe: la Xacia puede entrar nadando desde el río, por debajo de los dos puentes, y bucear en ella.
-- La fuente grande se rehízo como la real: vaso bajo de granito, agua verdosa, borbotón central, ocho abanicos de agua y chorritos en el borde, con plaza clara, bancos y farolas rojas alrededor.
+- La fuente grande se rehízo como la real: vaso bajo de granito, agua verdosa, borbotón central, abanicos de agua y chorritos en el borde, con plaza clara, bancos y farolas rojas alrededor.
 - Todo está en `js/lagoa.js`. La forma del agua se cambia en `LAGOA.eixo` y el chorro en `LAGOA.chorro`.
 
 ### Diciembre de 2026 · Parque dos Condes

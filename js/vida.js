@@ -44,7 +44,7 @@ function initVida(scene) {
   const ave = (corpo, cab, bico, ala, L, fa) => [[vBola(0.09, 0, 0.12, 0, 0.85, 0.85, 1.7), corpo], [vBola(0.05, 0, 0.22, 0.14), cab], [vCono(0.018, 0.05, 0, 0.215, 0.2, Math.PI / 2), bico], [xform(boxGeo(0.08, 0.012, 0.14), 0, 0.12, -0.19), ala], [xform(boxGeo(0.01, 0.07, 0.012), 0.025, 0.03, 0.01), bico], [xform(boxGeo(0.01, 0.07, 0.012), -0.025, 0.03, 0.01), bico], [vAla(1, L, fa, 0.13, 0), ala, 1.08], [vAla(-1, L, fa, 0.13, 0), ala, 1.08]];
   // pombas
   VIDA.pomba = { b: new Bando(scene, vXeo(ave('#8f98a6', '#4b5a68', '#b86a5a', '#aab2bd', 0.32, 0.16)), n(36), { sombra: Q === 'high' }), L: [] };
-  const pts = FT_DESTS.filter((d, i) => [0, 1, 3, 5, 7].includes(i)).map(d => ({ x: d.x + Math.sin(d.yaw) * 9, z: d.z + Math.cos(d.yaw) * 9 })); if (G.parkCenter) pts.push({ x: G.parkCenter.x + 18, z: G.parkCenter.z + 4 });
+  const pts = FT_DESTS.filter((d, i) => [0, 1, 3, 5, 7].includes(i)).map(d => ({ x: d.x + Math.sin(d.yaw) * 9, z: d.z + Math.cos(d.yaw) * 9 })); if (G.parkCenter) pts.push({ x: G.parkCenter.x - 11, z: G.parkCenter.z + 18 });
   VIDA.prazas = pts;
   for (let i = 0; i < VIDA.pomba.b.n; i++) VIDA.pomba.L.push({ x: 0, y: -50, z: 0, yaw: vRnd(0, 6), t: vRnd(0, 3), st: 'chan', f: vRnd(0, 6), bebe: vRnd(0, 6) });
   // patos: cabeza verde, corpo pardo; os pequenos son parrulos que seguen á nai

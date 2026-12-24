@@ -469,7 +469,7 @@ class Crowd {
       let ax = swing, az = sg * (0.07 + run * 0.1 * w);
       const rep = p.repouso, kr = rep ? (1 - w) * (1 - sit) * (1 - lie) * (p.wave && s === 0 ? 0 : 1) : 0;      // xeito propio de estar parado (traxes.js)
       if (kr) { ax = lerp(ax, rep[s * 3], kr); az = lerp(az, rep[s * 3 + 1], kr); }
-      if (armUp > 0.01 && s === 1) ax = rep ? lerp(ax, -2.1, armUp) : -lerp(0, 2.1, armUp);
+      if (armUp > 0.01 && s === 1) ax = rep ? lerp(ax, -1.35, armUp) : -lerp(0, 2.1, armUp);
       if (p.wave && s === 0) { ax = -2.8; az = -0.3 + Math.sin(G.t * 9) * 0.25; }
       if (lie > 0.5) { ax = -2.6; }
       if (p.arms) { ax = p.arms[s * 3]; az = p.arms[s * 3 + 1]; }

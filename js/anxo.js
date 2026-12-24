@@ -249,8 +249,8 @@ function anxoPedalea(yaw, v, dt) {
 }
 
 /* ---------- no Parque dos Condes ---------- */
-/* dá voltas polo anel de grava da fonte grande: é onde chega todo o mundo, sen árbores que o tapen */
-const ANX_PASEO = () => Array.from({ length: 24 }, (_, i) => { const a = Math.PI / 2 - i / 24 * Math.PI * 2; return new THREE.Vector3(LM.parkC.x + Math.cos(a) * 21.6, 0, LM.parkC.z + Math.sin(a) * 15.7); });
+/* dá voltas polo paseo da fonte grande: é onde chega todo o mundo, sen árbores que o tapen */
+const ANX_PASEO = () => Array.from({ length: 24 }, (_, i) => { const a = Math.PI / 2 - i / 24 * Math.PI * 2; return new THREE.Vector3(LM.parkC.x + Math.cos(a) * 15.8, 0, LM.parkC.z + Math.sin(a) * 15.8); });
 function anxoRuta(s) {
   if (!ANXO.curva) { ANXO.curva = new THREE.CatmullRomCurve3(ANX_PASEO(), true, 'centripetal'); ANXO.longo = ANXO.curva.getLength(); }
   const u = (((s / ANXO.longo) % 1) + 1) % 1, p = ANXO.curva.getPointAt(u), t = ANXO.curva.getTangentAt(u); return [p.x, p.z, Math.atan2(t.x, t.z)];

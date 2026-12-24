@@ -12,7 +12,7 @@ const FUGA_T = [230, 210, 190];      // metros que aguanta fresco en cada treito
 const FUGA_TOCA = 3;                 // distancia á que se alcanza
 const FUGA_LONXE = 85, FUGA_VOLVE = 45;   // a esta distancia para a agardar, e a esta outra volve arrincar
 // saída do parque dende a volta da fonte, e circuíto pechado polas rúas (coordenadas do mapa)
-const FUGA_ANG = 5.07, FUGA_SAE = [[-250, 413], [-230, 397], [-210, 381]];
+const FUGA_ANG = 5.25, FUGA_SAE = [[-208.5, 486.5], [-225, 477], [-258, 459.5], [-262, 447], [-250, 413], [-230, 397], [-210, 381]];
 const FUGA_RUAS = [[-202, 382], [-182, 399], [-163, 413], [-143, 432], [-119, 400], [-106, 378], [-92, 357], [-79, 334], [-68, 321], [-46, 301], [-23, 281], [-14, 275], [-23, 263], [-72, 193], [-74, 179], [-108, 179], [-121, 176], [-175, 165], [-190, 162],
   [-205, 179], [-226, 201], [-237, 212], [-257, 236], [-275, 255], [-301, 268], [-326, 281], [-306, 297], [-265, 331], [-244, 348], [-210, 376]];
 
