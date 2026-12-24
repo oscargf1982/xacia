@@ -24,7 +24,7 @@ function colexioMarco(B, scene, Q) {
   const chan = (base, cor, off) => { const m = base.clone(); m.color.setHex(cor); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = off; return new Batch(m, { cast: false }); };
   const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), cachote = new Batch(std({ ...texLaxas(12, [-4, -24, -50], 0), roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, cobble, paving, cachote });
   inFrame(B2, scene, C.ox, C.oz, C.rot, (LB, g) => { colexioEdificio(LB, g); colexioExplanada(LB, g); colexioXardins(LB, g, Q); colexioMuro(LB); });
-  ouro.build(scene); cobble.build(scene); paving.build(scene); cachote.build(scene);
+  escolapiosLado(B2, scene, C); ouro.build(scene); cobble.build(scene); paving.build(scene); cachote.build(scene);
   const [sx, sz] = C.pt(COLEXIO.cx, COLEXIO.z0 - 6); G.statue = { x: sx, z: sz };
   // tellado da igrexa, tras o frontón: alí agarda o anaco da Pedra
   const [tx, tz] = C.pt(COLEXIO.cx, COLEXIO.z0 + 6); G.colexioAlto = { x: tx, z: tz };
@@ -48,11 +48,11 @@ function cxFiestra(x, ex, P, c, b, w, h, luz) { // carpintería castaña de cuar
   if (luz) { ex.fillStyle = `rgba(255,214,150,${luz})`; ex.fillRect(P.X(c - w / 2), P.Y(b + h), P.S(w), P.S(h)); }
   for (const q of [x, ex]) { q.fillStyle = q === x ? '#5b2f22' : '#1a0c05'; const t = P.S(0.07); for (const k of [0, 0.5, 1]) q.fillRect(P.X(c - w / 2 + w * k) - t / 2, P.Y(b + h), t, P.S(h)); for (let y = 0; y <= h + 0.01; y += h / Math.round(h / 0.6)) q.fillRect(P.X(c - w / 2), P.Y(b + y) - t / 2, P.S(w), t); if (q === ex && !luz) q.clearRect(0, 0, 0, 0); }
 }
-function cxArco(x, ex, P, c, b, w, h, luz, bal) { // vanos de medio punto da galería, con balaústres diante
+function cxArco(x, ex, P, c, b, w, h, luz, bal, vidro = ['#15191b', '#4b575c'], carp = '#6a3a28') { // vanos de medio punto da galería, con balaústres diante
   x.fillStyle = OURO_CLARO; archPath(x, P, c, b, w + 0.55, h + 0.3); x.fill(); x.strokeStyle = 'rgba(60,40,16,.45)'; x.lineWidth = P.S(0.06); x.stroke();
-  const g = x.createLinearGradient(0, P.Y(b + h), 0, P.Y(b)); g.addColorStop(0, '#15191b'); g.addColorStop(1, '#4b575c'); x.fillStyle = g; archPath(x, P, c, b, w, h); x.fill();
+  const g = x.createLinearGradient(0, P.Y(b + h), 0, P.Y(b)); g.addColorStop(0, vidro[0]); g.addColorStop(1, vidro[1]); x.fillStyle = g; archPath(x, P, c, b, w, h); x.fill();
   if (luz) { ex.fillStyle = `rgba(255,205,140,${luz})`; archPath(ex, P, c, b, w, h); ex.fill(); }
-  x.save(); archPath(x, P, c, b, w, h); x.clip(); x.fillStyle = '#6a3a28'; const t = Math.max(1, P.S(0.07)); for (let k = 0; k <= 4; k++) x.fillRect(P.X(c - w / 2 + w * k / 4) - t / 2, P.Y(b + h), t, P.S(h)); for (let y = 1.1; y < h; y += 0.62) x.fillRect(P.X(c - w / 2), P.Y(b + y), P.S(w), t); x.restore();
+  x.save(); archPath(x, P, c, b, w, h); x.clip(); x.fillStyle = carp; const t = Math.max(1, P.S(0.07)); for (let k = 0; k <= 4; k++) x.fillRect(P.X(c - w / 2 + w * k / 4) - t / 2, P.Y(b + h), t, P.S(h)); for (let y = 1.1; y < h; y += 0.62) x.fillRect(P.X(c - w / 2), P.Y(b + y), P.S(w), t); x.restore();
   if (bal) { x.fillStyle = '#4a3b22'; x.fillRect(P.X(c - w / 2), P.Y(b + 1), P.S(w), P.S(1)); x.fillStyle = OURO_CLARO; x.fillRect(P.X(c - w / 2), P.Y(b + 1.02), P.S(w), P.S(0.16)); x.fillRect(P.X(c - w / 2), P.Y(b + 0.12), P.S(w), P.S(0.12)); for (let k = 0; k < 7; k++) { const u = c - w / 2 + w * (k + 0.5) / 7; x.fillRect(P.X(u - 0.045), P.Y(b + 0.9), P.S(0.09), P.S(0.8)); x.fillRect(P.X(u - 0.08), P.Y(b + 0.55), P.S(0.16), P.S(0.28)); } }
 }
 function cxPorta(x, P, c, w, h, cor = '#3b2118') { cxCerco(x, P, c - w / 2, 0, w, h, 0.32); x.fillStyle = cor; x.fillRect(P.X(c - w / 2), P.Y(h), P.S(w), P.S(h)); x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(P.X(c) - 1, P.Y(h), 2, P.S(h)); for (const s of [-1, 1]) for (let y = 0.35; y < h - 0.6; y += 1.05) { x.strokeStyle = 'rgba(255,190,140,.16)'; x.lineWidth = Math.max(1, P.S(0.04)); x.strokeRect(P.X(c + (s < 0 ? -w / 2 + 0.14 : 0.14)), P.Y(y + 0.85), P.S(w / 2 - 0.28), P.S(0.85)); } }
@@ -99,8 +99,8 @@ function colexioEdificio(B, scene) {
     for (let k = -2; k <= 2; k++) for (const f of [-1, 1]) { bola(tx + k * (TW + 0.2) / 4, TH + 0.1, tz + f * (TW + 0.2) / 2, 0.27, 0.42); if (Math.abs(k) < 2) bola(tx + f * (TW + 0.2) / 2, TH + 0.1, tz + k * (TW + 0.2) / 4, 0.27, 0.42); }
     addBoxCol(tx - TW / 2, z0 - 0.4, tx + TW / 2, z0 + TW - 0.35, TH + 5, 'torre');
   }
-  // alas traseiras dos patios
-  for (const [x0, x1, za, zb] of [[xa, xa + 12, z0 + prof, 210], [xb - 12, xb, z0 + prof, 210], [xa, xb, 198, 210]]) {
+  // alas traseiras dos patios; a longa do lado do parque constrúea js/escolapios.js
+  for (const [x0, x1, za, zb] of [[xb - 12, xb, z0 + prof, 210], [xa + 14, xb, 198, 210]]) {
     const g = boxGeo(x1 - x0, H, zb - za, FAC_TILE); xform(g, (x0 + x1) / 2, H / 2, (za + zb) / 2); B.colegio.add(g);
     const r = hipRoof(x1 - x0, zb - za, 3.2, 4, 0.5); xform(r, (x0 + x1) / 2, H, (za + zb) / 2); B.tile.add(r); addBoxCol(x0, za, x1, zb, H + 4, 'colexio');
   }

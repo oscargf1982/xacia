@@ -47,6 +47,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Textos en castellano**: `js/idioma.js`. Cada línea empareja la frase gallega con su traducción. Si cambias una frase en gallego, cambia también ahí la clave; si falta, el juego muestra el texto en gallego.
 - **Nombres de los negocios**: `js/comercios.js`. Son inventados. Los rótulos pintados, las calles y las plazas salen en gallego en los dos idiomas.
 - **Colexio da Compañía (Escolapios)**: `js/colexio.js`: edificio, explanada, jardines y luces de noche. Las medidas están en `COLEXIO`, `EXPLANADA`, `XARDIN_FLORES` y `MURO_COLEXIO`.
+- **Lateral de los Escolapios hacia el Parque dos Condes**: `js/escolapios.js`: el ala larga (`escolapiosLado`, medidas y ventanas en `ESCOLAPIOS`) y, al pie, seto, árboles, farolas y coches fijos del aparcamiento (`escolapiosParque`).
 - **Monte de San Vicente**: `js/castelo.js`: Torre da Homenaxe, monasterio, iglesia, muralla, césped y Pazo dos Condes con su plaza empedrada (`casteloPazo`, `PRAZA_PAZO`). Las medidas están en `CASTELO`, `ADRO` y `CESPEDE`.
 - **Estación**: `js/estacion.js`: edificio y plaza. `ESTACION` lista los siete cuerpos del edificio con sus puertas y ventanas.
 - **Casco antiguo**: `js/centro.js`: Rúa do Cardeal, Praza de España, Rúa do Doutor Teixeiro, Rúa do Comercio y Praza do Doutor Goyanes. `CENTRO.casas` fija el aspecto de los edificios que siguen una foto (estilo, plantas, bajo, rótulo); el resto sale de `centroAspecto`. Los rótulos son inventados. La escalinata está en `ESCADA`.
