@@ -229,68 +229,6 @@ function buildPinguela(B, scene) {
 }
 
 /* ==========================================================
-   GRAN FONTE DO PARQUE DOS CONDES
-   gran vaso circular, surtidor central moi alto, coroa de chorros
-   verticais, arcos de auga cara a fóra e iluminación ámbar de noite
-   ========================================================== */
-function buildGrandFountain(B, scene, cx, cz) {
-  const R0 = 11.5;
-  // vaso de granito con bordo moldurado
-  const rim = new THREE.TorusGeometry(R0, 0.38, 10, 72); xform(rim, cx, 0.62, cz, 0, Math.PI / 2 * 0); rim.rotateX(0);
-  const rimG = new THREE.CylinderGeometry(R0 + 0.45, R0 + 0.6, 0.75, 72, 1, true); xform(rimG, cx, 0.37, cz); B.stone.add(rimG);
-  const rimIn = new THREE.CylinderGeometry(R0 - 0.35, R0 - 0.35, 0.75, 72, 1, true); rimIn.scale(-1, 1, 1); xform(rimIn, cx, 0.37, cz); B.stone.add(rimIn);
-  const cap = new THREE.RingGeometry(R0 - 0.4, R0 + 0.62, 72, 1); cap.rotateX(-Math.PI / 2); xform(cap, cx, 0.76, cz);
-  const cuv = cap.attributes.uv, cp = cap.attributes.position; for (let i = 0; i < cuv.count; i++) cuv.setXY(i, cp.getX(i) / 2, cp.getZ(i) / 2); B.stone.add(cap);
-  const floor = new THREE.CircleGeometry(R0 - 0.3, 64); floor.rotateX(-Math.PI / 2); xform(floor, cx, 0.06, cz); B.vcol.add(colorize(floor, '#2f4a4c'));
-  addCircCol(cx, cz, R0 + 0.6, 1.0, 'fonte', -1);
-  // pedestal central en dous chanzos e coroa de boquillas
-  const p1 = new THREE.CylinderGeometry(3.6, 3.9, 0.9, 48); xform(p1, cx, 0.45, cz); B.stone.add(p1);
-  const p2 = new THREE.CylinderGeometry(2.2, 2.5, 0.6, 40); xform(p2, cx, 1.2, cz); B.stone.add(p2);
-  const brass = new THREE.CylinderGeometry(0.4, 0.5, 0.35, 16); xform(brass, cx, 1.65, cz); B.bronze.add(brass);
-  // auga
-  const water = new THREE.Mesh(new THREE.CircleGeometry(R0 - 0.3, 64), MAT.water); water.rotation.x = -Math.PI / 2; water.position.set(cx, 0.55, cz); scene.add(water);
-  // material dos chorros: estrías verticais translúcidas, ámbar de noite
-  const c = cnv(64, 256), x = c.getContext('2d');
-  const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.12, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 256);
-  x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(0,0,0,${RR(0.1, 0.5)})`; x.fillRect(R() * 64, 0, RR(1, 4), 256); }
-  const jt = toTex(c, false, false); jt.wrapS = THREE.RepeatWrapping;
-  const jetMat = new THREE.MeshStandardMaterial({ color: 0xe8f4f8, alphaMap: jt, transparent: true, opacity: 0.8, roughness: 0.15, metalness: 0, emissive: 0xffa531, emissiveIntensity: 0, depthWrite: false, side: THREE.DoubleSide });
-  nightMat(jetMat, 0.05, 1.6);
-  const jets = [];
-  const jet = (x0, z0, h, r0, r1) => { const g = new THREE.CylinderGeometry(r1, r0, h, 14, 6, true); g.translate(0, h / 2, 0); const m = new THREE.Mesh(g, jetMat); m.position.set(x0, 0.55, z0); scene.add(m); jets.push({ m, h, ph: R() * 6 }); return m; };
-  jet(cx, cz, 13, 0.55, 0.06);                                      // surtidor central
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; jet(cx + Math.cos(a) * 1.4, cz + Math.sin(a) * 1.4, 6.5, 0.28, 0.05); }
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; jet(cx + Math.cos(a) * 7.6, cz + Math.sin(a) * 7.6, i % 2 ? 4.2 : 6.2, 0.3, 0.05); }
-  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; jet(cx + Math.cos(a) * (R0 - 1.2), cz + Math.sin(a) * (R0 - 1.2), 1.8, 0.13, 0.03); }
-  // arcos de auga dende o pedestal cara á coroa
-  const arcs = [];
-  for (let i = 0; i < 28; i++) {
-    const a = i / 28 * Math.PI * 2, r0 = 2.2, r1 = 6.4 + (i % 2) * 0.8, hmax = 3.4 + (i % 3) * 0.5;
-    const pts = []; for (let k = 0; k <= 16; k++) { const t = k / 16, r = lerp(r0, r1, t); pts.push(new THREE.Vector3(Math.cos(a) * r, 1.5 + 4 * hmax * t * (1 - t) - t * 1.0, Math.sin(a) * r)); }
-    const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.07, 6, false);
-    const m = new THREE.Mesh(g, jetMat); m.position.set(cx, 0, cz); scene.add(m); arcs.push(m);
-  }
-  // escuma na base dos chorros
-  const foamC = cnv(64, 64), fx = foamC.getContext('2d'), fg = fx.createRadialGradient(32, 32, 0, 32, 32, 32); fg.addColorStop(0, 'rgba(255,255,255,.9)'); fg.addColorStop(1, 'rgba(255,255,255,0)'); fx.fillStyle = fg; fx.fillRect(0, 0, 64, 64);
-  const foamMat = new THREE.MeshBasicMaterial({ map: toTex(foamC, false), transparent: true, depthWrite: false, opacity: 0.7 });
-  for (const j of jets) { const f = new THREE.Mesh(new THREE.CircleGeometry(j.h > 5 ? 1.3 : 0.5, 20), foamMat); f.rotation.x = -Math.PI / 2; f.position.set(j.m.position.x, 0.57, j.m.position.z); scene.add(f); }
-  // focos submerxidos (visibles de noite)
-  const spotMat = nightMat(new THREE.MeshStandardMaterial({ color: 0x333333, emissive: 0xffb84a, emissiveIntensity: 0 }), 0, 3);
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; const s = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.12, 12), spotMat); s.position.set(cx + Math.cos(a) * 6.8, 0.5, cz + Math.sin(a) * 6.8); scene.add(s); }
-  const light = new THREE.PointLight(0xffa640, 0, 34, 1.6); light.position.set(cx, 5, cz); scene.add(light);
-  G.lamps.push({ x: cx, y: 13, z: cz });
-  // animación: o surtidor respira, os aneis alternan, spray no cumio
-  let sprayT = 0;
-  G.anims.push(t => {
-    for (let i = 0; i < jets.length; i++) { const j = jets[i]; const k = i === 0 ? 0.92 + 0.08 * Math.sin(t * 0.9) : i < 7 ? 0.85 + 0.15 * Math.sin(t * 2.1 + j.ph) : i < 17 ? 0.7 + 0.3 * Math.max(0, Math.sin(t * 0.8 + (i % 2) * Math.PI)) : 0.85 + 0.15 * Math.sin(t * 5 + j.ph); j.m.scale.y = k; }
-    jt.offset.y = -t * 1.6;
-    for (let i = 0; i < arcs.length; i++) arcs[i].scale.y = 0.92 + 0.08 * Math.sin(t * 1.5 + i * 0.4);
-    light.intensity = G.night * 2.2;
-    sprayT -= 0.016; if (sprayT <= 0 && world.smoke && G.started !== undefined) { sprayT = 0.12; const h = 13 * jets[0].m.scale.y; world.smoke.emit(cx + RR(-0.4, 0.4), 0.55 + h, cz + RR(-0.4, 0.4), RR(-0.6, 0.6), RR(-0.6, 0.2), RR(-0.6, 0.6), 0.9, 1.6, G.night > 0.5 ? 0xffd090 : 0xf2f7fa, 0.35); }
-  });
-}
-
-/* ==========================================================
    COLEXIO PRIVADO FERROVIARIO (Rúa da Coruña)
    muros encalados branco-azulados, esquinais de granito dentados,
    recercados de granito e carpintaría de madeira, frontón escalonado

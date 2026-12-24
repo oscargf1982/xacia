@@ -102,6 +102,7 @@ function buildWorld(scene, Q) {
   computeLandmarks(); lap('landmarks');
   buildGround(scene, Q); lap('ground');
   buildRiverOSM(scene);
+  buildLagoa(B, scene);
   buildRoadsOSM(B); lap('roads');
   buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails();
   castelo(B, scene, Q); lap('castle');

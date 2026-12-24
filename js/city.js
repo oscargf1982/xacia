@@ -134,7 +134,7 @@ function buildRoadsOSM(B) {
   const markedB = B.road, plainB = B.asphRoad;
   for (const r of ROADS) {
     const yF = surfY;
-    if (r.bridge && r.bridge.type === 'wood') continue;
+    if (r.bridge && (r.bridge.type === 'wood' || r.bridge.type === 'parque')) continue;
     if (r.type === 'car') {
       const marked = r.w >= 7.5 && !r.ow && r.cls !== 'service';
       (marked ? markedB : plainB).add(ribbon(r.pts, r.w, { step: 3, vScale: 12, yFn: yF, yOff: yo(r) }));
@@ -213,7 +213,7 @@ function buildAreasOSM(B, scene) {
     if (a.skip) continue;
     switch (a.t) {
       case 'park': case 'grass': case 'cemetery': case 'play':
-        fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, skip: (x, z) => !!inStreet(x, z, 0.3) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && (o.t === 'pitch' || o.t === 'parking' || o.t === 'plaza') && inPoly(x, z, o.p))) });
+        fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, skip: (x, z) => !!inStreet(x, z, 0.3) || LAGOA.cadro(x, z) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && (o.t === 'pitch' || o.t === 'parking' || o.t === 'plaza') && inPoly(x, z, o.p))) });
         if (a.t !== 'play' && a.t !== 'cemetery' && polyArea(P) > 400) reserve(P, a.n || null);
         if (a.t === 'play') { reserve(P); const r = minRect(P); buildPlayground(B, r.cx, r.cz, -r.ang); }
         break;
@@ -676,7 +676,8 @@ function buildStreetProps(B, scene, Q) {
   const parkHead = new THREE.SphereGeometry(0.32, 12, 10); parkHead.translate(0, 3.9, 0);
   const sp = poles.filter(p => !p[4]), pp = poles.filter(p => p[4]);
   const mk = (geo, mat, list, shadow) => { if (!list.length) return; const m = new THREE.InstancedMesh(geo, mat, list.length), o = new THREE.Object3D(); list.forEach(([x, y, z, yaw], i) => { o.position.set(x, y, z); o.rotation.set(0, yaw, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.castShadow = shadow; scene.add(m); };
-  mk(pole, MAT.metalDark, sp, true); mk(head, MAT.lampHead, sp, false); mk(parkPole, MAT.metalDark, pp, true); mk(parkHead, MAT.lampHead, pp, false);
+  mk(pole, MAT.metalDark, sp, true); mk(head, MAT.lampHead, sp, false); const pc = pp.filter(p => inPoly(p[0], p[2], LM.parkPoly)), po = pp.filter(p => !pc.includes(p)), fv = farolVermello(); pc.forEach((p, i) => { p[3] = i * 1.1; });
+  mk(parkPole, MAT.metalDark, po, true); mk(parkHead, MAT.lampHead, po, false); mk(fv.pe, fv.mat, pc, true); mk(fv.luz, MAT.lampHead, pc, false);
   // varanda de madeira nas beiras urbanas do río
   const posts = [];
   for (const s of [-1, 1]) {

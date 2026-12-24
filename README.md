@@ -116,6 +116,13 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - No se puede perder: si la Xacia queda muy atrás, Iago se para y toca el timbre hasta que se acerca.
 - Recorrido y ajustes en `js/fuga.js`.
 
+### Diciembre de 2026 · La laguna y la fuente grande del parque
+
+- El Parque dos Condes tiene ya su laguna, según las fotos de Oscar: chorro alto en el medio, patos, orillas de piedra, sauces podados, la baranda negra de la rúa y el puente de piedra de dos ojos. Está donde la marca OpenStreetMap (regueiro das Malloadas).
+- La laguna comunica con el Cabe: la Xacia puede entrar nadando desde el río, por debajo de los dos puentes, y bucear en ella.
+- La fuente grande se rehízo como la real: vaso bajo de granito, agua verdosa, borbotón central, ocho abanicos de agua y chorritos en el borde, con plaza clara, bancos y farolas rojas alrededor.
+- Todo está en `js/lagoa.js`. La forma del agua se cambia en `LAGOA.eixo` y el chorro en `LAGOA.chorro`.
+
 ### Diciembre de 2026 · Parque dos Condes
 
 - Fuera la pista de vóley playa, con sus focos, bancos y pancartas. En su lugar hay césped, y el camino del parque que quedaba tapado se ve entero. Breixo toca en el mismo sitio y Iago da la vuelta completa a la fuente.
