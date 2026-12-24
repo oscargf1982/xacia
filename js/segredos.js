@@ -106,7 +106,7 @@ function segSitios() {
     campa: () => segRio(V.x, V.z), canica: () => segRio(po(1).x, po(1).z), barco: () => segRio(po(2).x, po(2).z), anel: () => segRio(po(3).x, po(3).z), chave: () => mr(-1.5), espello: () => mr(0.55),
     reloxo: () => g(7, 22, -6), gaita: () => segChan(P.x - 26, P.z + 12), pluma: () => g(0, 12, 20), cunca: () => g(3, -9, 5), balon: () => g(6, -4, 12),
     torre: () => ({ x: G.torre.x, y: xaFloor(G.torre.x, G.torre.z, 999), z: G.torre.z }), tcard: () => { const q = LM.cardeal.at(LM.cardeal.len * 0.5); return segTella(q.x, q.z, 70); }, tmal: () => segTella(D[4].x, D[4].z, 90), test: () => segTella(D[7].x, D[7].z, 110), tvel: () => segTella(V.x, V.z, 90), talt: () => segTella(D[0].x, D[0].z, 140, true),
-    l1: () => segChan(V.x - V.ux * (V.half + 16) + V.uz * 14, V.z - V.uz * (V.half + 16) - V.ux * 14, 1.1), l2: () => segChan(P.x + 48, P.z - 40, 1.1), l3: () => g(1, -10, 9), l4: () => g(6, -16, -12),
+    l1: () => segChan(V.x - V.ux * (V.half + 16) + V.uz * 14, V.z - V.uz * (V.half + 16) - V.ux * 14, 1.1), l2: () => segChan(LM.parkV.x + 48, LM.parkV.z - 40, 1.1), l3: () => g(1, -10, 9), l4: () => g(6, -16, -12),
   };
 }
 
