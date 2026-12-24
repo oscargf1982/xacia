@@ -129,7 +129,7 @@ function buildWorld(scene, Q) {
   buildParkOSM(B, scene);
   buildCardealOSM(B, F, scene);
   buildDetails(B, scene); lap('details');
-  buildAreasOSM(B, scene); lap('areas');
+  buildAreasOSM(B, scene); escolapiosParque(B, scene, Q); lap('areas');
   buildOSMBuildings(B, F); lap('osm bldgs');
   buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage);
   buildStreetProps(B, scene, Q);

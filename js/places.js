@@ -53,8 +53,8 @@ function computeLandmarks() {
     LM.comp = frameAt(-35, 188, mx + px * Math.cos(th) - pz * Math.sin(th) + 13, mz + px * Math.sin(th) + pz * Math.cos(th) + 7, Math.atan2(-nx, -nz) - th);
     // antigas coordenadas de deseño (marco anterior: +70, −41)
     LM.compOld = (x, z) => LM.comp.pt(x - 70, z + 41);
-    pl.skip = true; reserve(pl.p, 'Campo da Compañía'); G.foraModelo = [frameRectPoly(LM.comp, -91, 160, 21, 212)]; G.foraHerba = [[-85, 164], [-83, 103], [-35, 107.4], [22, 110], [21, 164]].map(q => LM.comp.pt(...q));   // a explanada constrúea js/colexio.js
-    G.semArbores = [[[-72, 77], [18, 77], [18, 108], [24, 108], [24, 132], [-88, 132], [-86, 98], [-72, 96]].map(q => LM.comp.pt(...q))];
+    pl.skip = true; reserve(pl.p, 'Campo da Compañía'); G.foraModelo = [frameRectPoly(LM.comp, -91, 160, 21, 212), frameRectPoly(LM.comp, -94, 205, -74, 243)]; G.foraHerba = [[-85, 164], [-83, 103], [-35, 107.4], [22, 110], [21, 164]].map(q => LM.comp.pt(...q));   // a explanada constrúea js/colexio.js
+    G.semArbores = [[[-72, 77], [18, 77], [18, 108], [24, 108], [24, 132], [-88, 132], [-86, 98], [-72, 96]].map(q => LM.comp.pt(...q)), [[-108, 168], [-72, 168], [-72, 243], [-108, 243]].map(q => LM.comp.pt(...q))];
     G.monumentZones.push(frameRectPoly(LM.comp, -95, 125, 25, 214));
     G.namedZones.push({ n: 'Praza da Compañía', p: frameRectPoly(LM.comp, -95, 125, 25, 166) });
     G.namedZones.push({ n: 'Colexio da Compañía (Escolapios)', p: frameRectPoly(LM.comp, -95, 166, 25, 214) });

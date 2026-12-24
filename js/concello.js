@@ -66,7 +66,7 @@ function buildConcello(B, scene) {
   const { H, h, piso, base } = CONC, r0 = [20, 11], sube = (u, v) => relW(...F.pt(...r0)) - relW(...F.pt(u, v)), of = k => ({ polygonOffset: true, polygonOffsetFactor: k, polygonOffsetUnits: k });
   const M = { teito: new Batch(std({ map: TEX.tile, normalMap: TEX.tileN, color: 0x9a7466, roughness: 0.85 })), branco: new Batch(std({ color: 0xdedbd2, roughness: 0.85 })), lad: new Batch(std({ color: 0xa36650, roughness: 0.9 })),
     luz: new Batch(nightMat(std({ color: 0xf3e6c4, emissive: 0xffc878, emissiveIntensity: 0, roughness: 0.5 }), 0.05, 1.6)), barro: new Batch(std({ map: concBaldosa(), color: 0xffffff, roughness: 0.82 })),
-    baldosa: new Batch(std({ map: concBaldosa(), roughness: 0.82, ...of(-4) }), { cast: false }), lousa: new Batch(std({ ...texLousas([150, 146, 136], 10, 60, 120), roughness: 0.9, ...of(-5) }), { cast: false }), chanzo: new Batch(std({ map: campoGranito(), roughness: 0.95 })), pedra: new Batch(std({ ...texCachote(5, 11, [[128, 120, 104], [112, 106, 92], [140, 130, 110]], [70, 68, 54], 1.2), roughness: 0.95 })), formigon: new Batch(std({ map: concFormigon(1), roughness: 0.95 })), chan: new Batch(std({ map: concFormigon(0), roughness: 0.92, ...of(-3) }), { cast: false }), chapa: new Batch(std({ vertexColors: true, roughness: 0.32, metalness: 0.35 })), vidro: new Batch(std({ vertexColors: true, roughness: 0.08, metalness: 0.4 })),
+    baldosa: new Batch(std({ map: concBaldosa(), roughness: 0.82, ...of(-4) }), { cast: false }), lousa: new Batch(std({ ...texLousas([150, 146, 136], 10, 60, 120), roughness: 0.9, ...of(-5) }), { cast: false }), chanzo: new Batch(std({ map: campoGranito(), roughness: 0.95 })), pedra: new Batch(std({ ...texCachote(5, 11, [[128, 120, 104], [112, 106, 92], [140, 130, 110]], [70, 68, 54], 1.2), roughness: 0.95 })), formigon: new Batch(std({ map: concFormigon(1), roughness: 0.95 })), chan: new Batch(std({ map: concFormigon(0), roughness: 0.92, ...of(-3) }), { cast: false }), chapa: loteChapa(), vidro: loteVidro(),
     herba: new Batch(std({ map: TEX.grass, roughness: 1, ...of(-3) }), { cast: false }) }, B2 = Object.assign({}, B, M);
   const ferro = '#1f2022', caixa = (b, w, a, d, x, y, z, cor, uv) => { const g = boxGeo(w, a, d, uv); xform(g, x, y, z); b.add(cor ? colorize(g, cor) : g); };
   rixido(B2, scene, F, ...r0, (LB, grp) => {
@@ -157,16 +157,21 @@ function concPatio(B, scene, F, M) {
   for (let z = 0; z < 34; z += 2) { pon(M.formigon, cx(0.3, 1.6, 2.02, 0, 0.55, 0, [2, 1.6]), 53, z + 1); pon(M.barro, cx(0.3, 0.8, 2.02, 0, 0.12, 0, [2, 2]), 54, z + 1); pon(M.formigon, cx(0.38, 0.08, 2.02, 0, 0.55, 0, [2, 2]), 54, z + 1); for (const v of [1.6, 1.85]) pon(B.metalDark, cx(0.04, 0.04, 2.02, 0, v, 0), 53, z + 1); pon(B.metalDark, cx(0.05, 0.6, 0.05, 0, 1.6, 0), 53, z); } caixaCol(53.5, 17, 0.7, 17, 1.4, 'muro');
   concAparcadoiro(B, F, M, chan, pon);
 }
+/* coche aparcado que forma parte do escenario (tamén no aparcadoiro do parque, js/escolapios.js): M ten que levar os lotes chapa e vidro */
+const cocheTipo = k => ['compacto', 'suv', 'furgoneta', 'berlina'][(k * 3 + 1) % 4];
+function cocheFixo(B, M, F, pon, x, z, ry, k, y = 0) {
+  const t = cocheTipo(k), T = CAR_TYPES[t], q = carGeos(t), e = 0.84, poe = (g, bat, cor, u = 0, v = 0, w = 0, xiro = 0) => { const c = g.clone(); if (xiro) c.rotateY(xiro); c.translate(u, v, w); c.scale(e, e, e); c.rotateY(ry); c.translate(0, y, 0); pon(bat, c, x, z, cor); };
+  poe(q.bodyG, M.chapa, ['#d9d9d5', '#8f9499', '#24272b', '#a9adb1', '#2f3f58', '#d9d9d5', '#7b1f22', '#54595f', '#c9c4b4'][k % 9]); poe(q.glassG, M.vidro, '#11171c'); poe(q.trimG, B.vcol); poe(q.head, B.vcol, '#cfd6da'); poe(q.tail, B.vcol, '#7a1210'); for (const s of [-1, 1]) for (const f of [-1, 1]) poe(q.wheel, B.vcol, null, s * (T.W / 2 - 0.06), T.wr, f * T.wb / 2, s > 0 ? Math.PI : 0);
+  const [a, b] = F.pt(x, z); addOBB(a, b, T.W * e / 2, T.L * e / 2, F.rot + ry, 1.5, 'coche', terrainH(a, b));
+}
+const loteChapa = () => new Batch(std({ vertexColors: true, roughness: 0.32, metalness: 0.35 })), loteVidro = () => new Batch(std({ vertexColors: true, roughness: 0.08, metalness: 0.4 }));
 /* traseira: explanada de formigón entre a beirarrúa e a estrada, con coches en batería onde colle e en liña no estreito */
 const concEstrada = x => -0.15 - (x + 1.2) * 0.161;   // beira da calzada
 function concAparcadoiro(B, F, M, chan, pon) {
   const y = 0.18, fondo = 0.95; chan([[-1, -0.05], [50.2, -0.05], [50.2, concEstrada(50.2)], [8, concEstrada(8)], [-1, -0.2]], M.chan, y, 3); chan([[0, -0.05], [50.2, -0.05], [50.2, -fondo], [5.5, -fondo], [0, -0.3]], M.baldosa, y + 0.015, 2);
   const pv = G._frame; G._frame = { ox: F.ox, oz: F.oz, rot: F.rot }; for (let x = 0; x < 50; x += 2) addSWRect(x, concEstrada(x + 1), x + 2, 0, y); G._frame = pv;
-  const tipos = ['compacto', 'suv', 'furgoneta', 'berlina'], cores = ['#d9d9d5', '#8f9499', '#24272b', '#a9adb1', '#2f3f58', '#d9d9d5', '#7b1f22', '#54595f', '#c9c4b4'];
-  const coche = (x, z, ry, k) => { const t = tipos[(k * 3 + 1) % 4], T = CAR_TYPES[t], q = carGeos(t), e = 0.84, poe = (g, bat, cor, u = 0, v = 0, w = 0, xiro = 0) => { const c = g.clone(); if (xiro) c.rotateY(xiro); c.translate(u, v, w); c.scale(e, e, e); c.rotateY(ry); c.translate(0, y, 0); pon(bat, c, x, z, cor); };
-    poe(q.bodyG, M.chapa, cores[k % 9]); poe(q.glassG, M.vidro, '#11171c'); poe(q.trimG, B.vcol); poe(q.head, B.vcol, '#cfd6da'); poe(q.tail, B.vcol, '#7a1210'); for (const s of [-1, 1]) for (const f of [-1, 1]) poe(q.wheel, B.vcol, null, s * (T.W / 2 - 0.06), T.wr, f * T.wb / 2, s > 0 ? Math.PI : 0);
-    const [a, b] = F.pt(x, z); addOBB(a, b, T.W * e / 2, T.L * e / 2, F.rot + ry, 1.5, 'coche', terrainH(a, b)); };
-  for (let k = 0, x = 28.6; x < 49.6; x += 2.45, k++) if (k !== 3) coche(x, -fondo - 0.3 - CAR_TYPES[tipos[(k * 3 + 1) % 4]].L * 0.42, k % 5 === 2 ? Math.PI : 0, k);
+  const coche = (x, z, ry, k) => cocheFixo(B, M, F, pon, x, z, ry, k, y);
+  for (let k = 0, x = 28.6; x < 49.6; x += 2.45, k++) if (k !== 3) coche(x, -fondo - 0.3 - CAR_TYPES[cocheTipo(k)].L * 0.42, k % 5 === 2 ? Math.PI : 0, k);
   for (const [k, x] of [[10, 14.6], [12, 24.4]]) coche(x, concEstrada(x) + 0.95, -Math.PI / 2 - 0.16, k);
 }
 /* formigón: chan con xuntas e manchas, ou muro vello con regueiros de brión */
