@@ -42,6 +42,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 ## Dónde cambiar cada cosa
 
 - **Personajes** (nombre, ropa, colores, retrato): la tabla `ELENCO`, al principio de `js/personaxes.js`. Cambiar `nome` lo cambia también en los objetivos y en el cuadro de diálogo; los nombres escritos dentro de una frase se cambian en `js/xaciahistoria.js`.
+- **Ropa, cara y pelo de los vecinos**: `TRAXES`, en `js/traxes.js`; ahí también están los modelos de paseante (`PASEANTES`). `js/corpos.js` construye los cuerpos y `js/figuras.js` los mueve y decide cuántos se ven con detalle según la calidad (`FIG_PRETO`). Lo que cada vecino tiene al lado (cesta, cámara, farol) está en `AO_LADO`, en `js/personaxes.js`.
+- **Retratos de los diálogos**: `img/retratos/`, una lámina por vecino hecha con su propio modelo (cinco emociones por tres gestos de boca y ojos). Si cambia la cara o la ropa de alguien, hay que volver a generar su lámina.
 - **Capítulos y diálogos**: `js/xaciahistoria.js`. En un paso, `musica` pide un tono a `js/musica.js` y `voces` es lo que dice la Xacia al apagar cada ojo del Secaño.
 - **Qué es historia, leyenda, naturaleza o invención en cada capítulo**: `ESC_CAP`, en `js/escena.js`. Sale en el Cuaderno, en «Que hai de certo».
 - **Textos en castellano**: `js/idioma.js`. Cada línea empareja la frase gallega con su traducción. Si cambias una frase en gallego, cambia también ahí la clave; si falta, el juego muestra el texto en gallego.

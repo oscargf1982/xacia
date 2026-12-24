@@ -188,7 +188,7 @@ button, select { font: inherit; }
 .dlg-body { flex: 1; min-width: 0; }
 #dlgFace { width: 96px; height: 96px; flex: none; image-rendering: pixelated; border: 3px solid var(--ouro); border-radius: 6px; background: #1d2b3a; box-shadow: 0 4px 14px #0008; margin-top: 2px; }
 #dlgFace[data-who="me"] { border-color: #9fd4e6; }
-#dlgFace[src$=".jpg"] { image-rendering: auto; object-fit: cover; }
+#dlgFace[src$=".jpg"], #dlgFace[src^="data:image/jpeg"] { image-rendering: auto; object-fit: cover; }
 @media (pointer: coarse), (max-width: 520px) { #dlgFace { width: 64px; height: 64px; } .dlg-inner { gap: 10px; } }
 #dlgName { font-family: var(--display); font-weight: 900; font-size: 28px; text-transform: uppercase; color: var(--ouro); line-height: 1; }
 #dlgName[data-who="me"] { color: #9fd4e6; }
@@ -446,81 +446,83 @@ window.addEventListener('load',function(){try{if(window.THREE&&typeof initInterf
 window.__diag=show;window.addEventListener('error',function(e){show('Erro: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')});window.addEventListener('unhandledrejection',function(e){show('Erro: '+(e.reason&&e.reason.message||e.reason))});
 var ce=console.error;console.error=function(){try{var t=Array.prototype.join.call(arguments,' ');if(/THREE|WebGL|shader|GL_/i.test(t))show(t.replace(/\n\s*\d+:/g,' ').slice(0,400))}catch(e){}return ce.apply(console,arguments)};
 document.addEventListener('webglcontextlost',function(){show(trad('Perdeuse o contexto WebGL (memoria gráfica esgotada?). Proba calidade Baixa e recarga.'))},true)})();</script>
-<script src="js/idioma.js?v=43"></script>
+<script src="js/idioma.js?v=44"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <!-- a orde importa: datos do mapa, núcleo, escenario, vida da vila, a Xacia e, de último, game.js (arranca o xogo) -->
-<script src="js/osmdata.js?v=43"></script>
-<script src="js/catastro.js?v=43"></script>
-<script src="js/alturas.js?v=43"></script>
-<script src="js/enderezos.js?v=43"></script>
-<script src="js/comercios.js?v=43"></script>
-<script src="js/fachadas.js?v=43"></script>
-<script src="js/ceip.js?v=43"></script>
-<script src="js/osmfix.js?v=43"></script>
-<script src="js/norte.js?v=43"></script>
-<script src="js/lagoa.js?v=43"></script>
-<script src="js/core.js?v=43"></script>
-<script src="js/relevo_data.js?v=43"></script>
-<script src="js/relevo.js?v=43"></script>
-<script src="js/world.js?v=43"></script>
-<script src="js/monuments.js?v=43"></script>
-<script src="js/city.js?v=43"></script>
-<script src="js/places.js?v=43"></script>
-<script src="js/fluvial.js?v=43"></script>
-<script src="js/arenal.js?v=43"></script>
-<script src="js/pulperia.js?v=43"></script>
-<script src="js/plazahotels.js?v=43"></script>
-<script src="js/goyanes.js?v=43"></script>
-<script src="js/concello.js?v=43"></script>
-<script src="js/zonas.js?v=43"></script>
-<script src="js/details.js?v=43"></script>
-<script src="js/colexio.js?v=43"></script>
-<script src="js/escolapios.js?v=43"></script>
-<script src="js/castelo.js?v=43"></script>
-<script src="js/estacion.js?v=43"></script>
-<script src="js/centro.js?v=43"></script>
-<script src="js/carude.js?v=43"></script>
-<script src="js/pontevella.js?v=43"></script>
-<script src="js/regoa.js?v=43"></script>
-<script src="js/davina.js?v=43"></script>
-<script src="js/muralla.js?v=43"></script>
-<script src="js/gaibor.js?v=43"></script>
-<script src="js/campo.js?v=43"></script>
-<script src="js/museo.js?v=43"></script>
-<script src="js/modelos.js?v=43"></script>
-<script src="js/actors.js?v=43"></script>
-<script src="js/figuras.js?v=43"></script>
-<script src="js/personaxes.js?v=43"></script>
-<script src="js/anxo.js?v=43"></script>
-<script src="js/fuga.js?v=43"></script>
-<script src="js/busdatos.js?v=43"></script>
-<script src="js/busmodelo.js?v=43"></script>
-<script src="js/bus.js?v=43"></script>
-<script src="js/viaxe.js?v=43"></script>
-<script src="js/guia.js?v=43"></script>
-<script src="js/xacia.js?v=43"></script>
-<script src="js/xaciamodel.js?v=43"></script>
-<script src="js/xaciahistoria.js?v=43"></script>
-<script src="js/camara.js?v=43"></script>
-<script src="js/rio.js?v=43"></script>
-<script src="js/tempo.js?v=43"></script>
-<script src="js/natureza.js?v=43"></script>
-<script src="js/vida.js?v=43"></script>
-<script src="js/farois.js?v=43"></script>
-<script src="js/fogos.js?v=43"></script>
-<script src="js/segredos.js?v=43"></script>
-<script src="js/escena.js?v=43"></script>
-<script src="js/musica.js?v=43"></script>
-<script src="js/sinal.js?v=43"></script>
-<script src="js/lixo.js?v=43"></script>
-<script src="js/cinemusica.js?v=43"></script>
-<script src="js/cine.js?v=43"></script>
-<script src="js/epilogo.js?v=43"></script>
-<script src="js/cinematicas.js?v=43"></script>
-<script src="js/interface.js?v=43"></script>
-<script src="js/app.js?v=43"></script>
-<script src="js/game.js?v=43"></script>
+<script src="js/osmdata.js?v=44"></script>
+<script src="js/catastro.js?v=44"></script>
+<script src="js/alturas.js?v=44"></script>
+<script src="js/enderezos.js?v=44"></script>
+<script src="js/comercios.js?v=44"></script>
+<script src="js/fachadas.js?v=44"></script>
+<script src="js/ceip.js?v=44"></script>
+<script src="js/osmfix.js?v=44"></script>
+<script src="js/norte.js?v=44"></script>
+<script src="js/lagoa.js?v=44"></script>
+<script src="js/core.js?v=44"></script>
+<script src="js/relevo_data.js?v=44"></script>
+<script src="js/relevo.js?v=44"></script>
+<script src="js/world.js?v=44"></script>
+<script src="js/monuments.js?v=44"></script>
+<script src="js/city.js?v=44"></script>
+<script src="js/places.js?v=44"></script>
+<script src="js/fluvial.js?v=44"></script>
+<script src="js/arenal.js?v=44"></script>
+<script src="js/pulperia.js?v=44"></script>
+<script src="js/plazahotels.js?v=44"></script>
+<script src="js/goyanes.js?v=44"></script>
+<script src="js/concello.js?v=44"></script>
+<script src="js/zonas.js?v=44"></script>
+<script src="js/details.js?v=44"></script>
+<script src="js/colexio.js?v=44"></script>
+<script src="js/escolapios.js?v=44"></script>
+<script src="js/castelo.js?v=44"></script>
+<script src="js/estacion.js?v=44"></script>
+<script src="js/centro.js?v=44"></script>
+<script src="js/carude.js?v=44"></script>
+<script src="js/pontevella.js?v=44"></script>
+<script src="js/regoa.js?v=44"></script>
+<script src="js/davina.js?v=44"></script>
+<script src="js/muralla.js?v=44"></script>
+<script src="js/gaibor.js?v=44"></script>
+<script src="js/campo.js?v=44"></script>
+<script src="js/museo.js?v=44"></script>
+<script src="js/modelos.js?v=44"></script>
+<script src="js/corpos.js?v=44"></script>
+<script src="js/actors.js?v=44"></script>
+<script src="js/traxes.js?v=44"></script>
+<script src="js/figuras.js?v=44"></script>
+<script src="js/personaxes.js?v=44"></script>
+<script src="js/anxo.js?v=44"></script>
+<script src="js/fuga.js?v=44"></script>
+<script src="js/busdatos.js?v=44"></script>
+<script src="js/busmodelo.js?v=44"></script>
+<script src="js/bus.js?v=44"></script>
+<script src="js/viaxe.js?v=44"></script>
+<script src="js/guia.js?v=44"></script>
+<script src="js/xacia.js?v=44"></script>
+<script src="js/xaciamodel.js?v=44"></script>
+<script src="js/xaciahistoria.js?v=44"></script>
+<script src="js/camara.js?v=44"></script>
+<script src="js/rio.js?v=44"></script>
+<script src="js/tempo.js?v=44"></script>
+<script src="js/natureza.js?v=44"></script>
+<script src="js/vida.js?v=44"></script>
+<script src="js/farois.js?v=44"></script>
+<script src="js/fogos.js?v=44"></script>
+<script src="js/segredos.js?v=44"></script>
+<script src="js/escena.js?v=44"></script>
+<script src="js/musica.js?v=44"></script>
+<script src="js/sinal.js?v=44"></script>
+<script src="js/lixo.js?v=44"></script>
+<script src="js/cinemusica.js?v=44"></script>
+<script src="js/cine.js?v=44"></script>
+<script src="js/epilogo.js?v=44"></script>
+<script src="js/cinematicas.js?v=44"></script>
+<script src="js/interface.js?v=44"></script>
+<script src="js/app.js?v=44"></script>
+<script src="js/game.js?v=44"></script>
 
 </body>
 </html>

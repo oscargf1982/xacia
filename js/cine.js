@@ -99,7 +99,7 @@ function cNpc(id, x, z, yaw, o = {}) { const n = npcDe(id); if (!n) return null;
 const _ollos = () => mergeGeos([-1, 1].flatMap(l => [xform(new THREE.SphereGeometry(0.0135, 8, 6), l * 0.043, 0.012, 0.106, 0, 0, 0, 1, 1.25, 0.6), xform(new THREE.BoxGeometry(0.036, 0.007, 0.008), l * 0.044, 0.042, 0.104, l * 0.4, 0, l * -0.12)]).concat([xform(new THREE.BoxGeometry(0.036, 0.006, 0.006), 0, -0.055, 0.1)]));
 let _cx = null; const _cxVer = v => { for (const k in _cx.meshes) _cx.meshes[k].visible = v; };
 function cXente(L) {
-  if (!_cx) { const v = _rng; _rng = mulberry32(77); _cx = new Crowd(G.scene, 14); for (let i = 0; i < 14; i++) _cx.add({ immune: true, visible: false }); _rng = v; _cx.meshes.hair.geometry.rotateX(-0.72); }
+  if (!_cx) { const v = _rng; _rng = mulberry32(77); _cx = new Crowd(G.scene, 14, true); for (let i = 0; i < 14; i++) _cx.add({ immune: true, visible: false }); _rng = v; _cx.meshes.hair.geometry.rotateX(-0.72); }
   _cxVer(true); CINE.on.xente = true; _cx.peds.forEach((p, i) => { const o = L[i]; p.visible = !!o; if (!o) return; const { cores, ...r } = o; Object.assign(p, { walk: 0, run: 0, sit: 0, lie: 0, armUp: 0, kneel: 0, arms: null, nod: 0, look: 0, scale: 1, fat: 1, yaw: 0, _sm: null }, r); if (p.y === undefined || r.y === undefined) p.y = groundH(p.x, p.z); if (cores) { Object.assign(p.col, cores); _cx.paint(p); }
     cPeza(p, 'head', _ollos(), '#1c1310'); }); return _cx.peds.slice(0, L.length);
 }
