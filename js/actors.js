@@ -10,7 +10,6 @@ const CAR_TYPES = {
   furgoneta: { L: 4.9, W: 1.9, wb: 3.0, wr: 0.34, mass: 1900, power: 95e3, maxF: 7000, grip: 0.95, steer: 0.55, prof: 'van', sill: 0.32, nameG: 'Furgoneta' },
   deportivo: { L: 4.4, W: 1.9, wb: 2.6, wr: 0.34, mass: 1380, power: 300e3, maxF: 10500, grip: 1.25, steer: 0.6, prof: 'sport', sill: 0.22, nameG: 'Deportivo' },
   taxi: { L: 4.65, W: 1.82, wb: 2.8, wr: 0.33, mass: 1450, power: 130e3, maxF: 6800, grip: 1.08, steer: 0.58, prof: 'sedan', sill: 0.28, livery: 'taxi', nameG: 'Taxi' },
-  bus: { L: 12, W: 2.5, wb: 6.0, wr: 0.5, mass: 11000, power: 230e3, maxF: 42000, grip: 0.95, steer: 0.62, prof: 'bus', sill: 0.38, livery: 'bus', nameG: 'Autobús urbano' },
 };
 const CAR_COLORS = ['#e9e9e6', '#e9e9e6', '#111317', '#111317', '#a7abb0', '#a7abb0', '#5d6167', '#1f3354', '#8c1420', '#5a1424', '#24402f', '#c8b892', '#2c5e8f', '#7a7f87', '#3b3b3f'];
 
@@ -24,7 +23,6 @@ function profilePts(p, L) {
     van: { front: [[h, 0.5], [h, 0.92], [h - 0.1, 1.02]], hood: [1.75, 1.16], roofF: [1.1, 1.97], roofR: [-h + 0.06, 1.98], rearE: [-h + 0.02, 1.2], rear: [[-h, 0.48]] },
     sport: { front: [[h, 0.42], [h, 0.58], [h - 0.15, 0.66]], hood: [0.9, 0.86], roofF: [0.05, 1.22], roofR: [-0.9, 1.2], rearE: [-1.85, 0.98], rear: [[-h, 0.88], [-h, 0.42]] },
     classic: { front: [[h, 0.44], [h, 0.74], [h - 0.06, 0.8]], hood: [0.98, 0.86], roofF: [0.4, 1.4], roofR: [-0.92, 1.4], rearE: [-1.32, 0.9], rear: [[-1.96, 0.87], [-h, 0.82], [-h, 0.44]] },
-    bus: { front: [[h, 0.45]], hood: [h, 1.05], roofF: [h - 0.05, 3.08], roofR: [-h + 0.05, 3.1], rearE: [-h, 1.05], rear: [[-h, 0.45]] },
   }[p];
   return P;
 }
@@ -43,8 +41,7 @@ function carShape(t) {
   const c = new THREE.Shape(); c.moveTo(P.hood[0], P.hood[1] - 0.04); c.lineTo(...P.roofF); c.lineTo(...P.roofR); c.lineTo(P.rearE[0], P.rearE[1] - 0.04); c.lineTo(P.hood[0], P.hood[1] - 0.04);
   // vidros
   const gs = new THREE.Shape();
-  if (t.prof === 'bus') { gs.moveTo(h + 0.02, 1.15); gs.lineTo(h + 0.02, 2.9); gs.lineTo(-h + 0.5, 2.9); gs.lineTo(-h + 0.5, 1.25); gs.lineTo(h - 1.0, 1.25); gs.lineTo(h - 1.0, 1.15); }
-  else if (t.prof === 'van') { gs.moveTo(P.hood[0] + 0.03, P.hood[1] + 0.02); gs.lineTo(P.roofF[0] + 0.03, P.roofF[1] - 0.08); gs.lineTo(0.25, P.roofF[1] - 0.08); gs.lineTo(0.25, P.hood[1] + 0.02); }
+  if (t.prof === 'van') { gs.moveTo(P.hood[0] + 0.03, P.hood[1] + 0.02); gs.lineTo(P.roofF[0] + 0.03, P.roofF[1] - 0.08); gs.lineTo(0.25, P.roofF[1] - 0.08); gs.lineTo(0.25, P.hood[1] + 0.02); }
   else {
     const dv = 0.07;
     gs.moveTo(P.hood[0] + 0.035, P.hood[1] + 0.005); gs.lineTo(P.roofF[0] + 0.02, P.roofF[1] - dv); gs.lineTo(P.roofR[0] - 0.02, P.roofR[1] - dv); gs.lineTo(P.rearE[0] - 0.035, P.rearE[1] + 0.005);
@@ -56,15 +53,15 @@ function carShape(t) {
 const _geoCache = {};
 function carGeos(type) {
   if (_geoCache[type]) return _geoCache[type];
-  const t = CAR_TYPES[type], bev = t.prof === 'bus' ? 0.04 : 0.07;
+  const t = CAR_TYPES[type], bev = 0.07;
   const { body, cabin, glass, P } = carShape(t);
   const mk = (shape, w, b) => { const g = new THREE.ExtrudeGeometry(shape, { depth: w - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b * 0.8, bevelSegments: 3, curveSegments: 12 }); g.translate(0, 0, -(w - 2 * b) / 2); g.rotateY(-Math.PI / 2); g.computeVertexNormals(); return g; };
-  const inset = t.prof === 'bus' ? 0.0 : (t.prof === 'van' ? 0.08 : t.prof === 'classic' ? 0.14 : 0.26);
+  const inset = t.prof === 'van' ? 0.08 : t.prof === 'classic' ? 0.14 : 0.26;
   const bodyG = mergeGeos([mk(body, t.W, bev), mk(cabin, t.W - inset, bev)]), glassG = mk(glass, t.W - inset + 0.04, bev * 0.7);
   // detalles en cores de vértice (paragolpes, grella, matrícula, espellos, xuntas)
   const h = t.L / 2, W = t.W, parts = [];
   const add = (g, c) => parts.push(colorize(g, c));
-  const bh = t.prof === 'bus' ? 0.4 : 0.28;
+  const bh = 0.28;
   if (t.classic) {
     // estética de época: paragolpes cromados finos, grella de lamas horizontais, moldura lateral
     const CH = '#d9dde2';
@@ -81,7 +78,7 @@ function carGeos(type) {
   add(xform(boxGeo(0.05, 0.12, 0.022), -0.24, t.sill + 0.18, h + 0.141), '#1d47b8');
   add(xform(boxGeo(0.52, 0.12, 0.02), 0, t.sill + 0.42, -h - 0.04), '#f4f4f0');
   add(xform(boxGeo(0.05, 0.12, 0.022), -0.24, t.sill + 0.42, -h - 0.041), '#1d47b8');
-  if (t.prof !== 'bus') {
+  {
     const by = P.glass[0][1];
     for (const s of [-1, 1]) {
       add(xform(boxGeo(0.18, 0.1, 0.22), s * (W / 2 + 0.08), by + 0.08, P.glass[0][0] - 0.25), '#16171a');
@@ -92,14 +89,13 @@ function carGeos(type) {
       add(xform(boxGeo(0.04, 0.09, W > 1.85 ? 2.0 : 1.6), s * (W / 2 + 0.01), t.sill + 0.06, 0), '#141416'); // embellecedor
     }
   }
-  if (t.prof === 'bus') { for (let z = -h + 1.2; z < h - 1; z += 1.6) for (const s of [-1, 1]) add(xform(boxGeo(0.04, 1.8, 0.08), s * (W / 2 + 0.02), 1.95, z), '#1a1a1a'); }
   const trimG = mergeGeos(parts);
   // faros (dianteiros) e pilotos (traseiros)
-  const fy = t.prof === 'bus' ? 0.75 : P.front[1][1] - 0.06, ry = t.prof === 'bus' ? 0.9 : t.prof === 'van' ? 0.95 : P.rear[P.rear.length - 2 >= 0 ? P.rear.length - 2 : 0][1] - 0.1;
-  const head = t.classic ? mergeGeos([-1, 1].map(s => xform(boxGeo(0.3, 0.17, 0.05), s * (W / 2 - 0.2), t.sill + 0.33, h + 0.035))) : mergeGeos([-1, 1].map(s => xform(boxGeo(t.prof === 'bus' ? 0.4 : 0.42, 0.11, 0.06), s * (W / 2 - 0.28), fy, h + 0.03, 0, 0, 0)));
-  const tail = t.classic ? mergeGeos([-1, 1].map(s => xform(boxGeo(0.32, 0.2, 0.05), s * (W / 2 - 0.22), t.sill + 0.38, -h - 0.03))) : mergeGeos([-1, 1].map(s => xform(boxGeo(t.prof === 'bus' ? 0.3 : 0.4, t.prof === 'bus' ? 0.5 : 0.12, 0.06), s * (W / 2 - 0.26), ry, -h - 0.03)));
+  const fy = P.front[1][1] - 0.06, ry = t.prof === 'van' ? 0.95 : P.rear[P.rear.length - 2 >= 0 ? P.rear.length - 2 : 0][1] - 0.1;
+  const head = t.classic ? mergeGeos([-1, 1].map(s => xform(boxGeo(0.3, 0.17, 0.05), s * (W / 2 - 0.2), t.sill + 0.33, h + 0.035))) : mergeGeos([-1, 1].map(s => xform(boxGeo(0.42, 0.11, 0.06), s * (W / 2 - 0.28), fy, h + 0.03, 0, 0, 0)));
+  const tail = t.classic ? mergeGeos([-1, 1].map(s => xform(boxGeo(0.32, 0.2, 0.05), s * (W / 2 - 0.22), t.sill + 0.38, -h - 0.03))) : mergeGeos([-1, 1].map(s => xform(boxGeo(0.4, 0.12, 0.06), s * (W / 2 - 0.26), ry, -h - 0.03)));
   // roda: pneumático + llanta (cores de vértice)
-  const wr = t.wr, tw = t.prof === 'bus' ? 0.32 : 0.24;
+  const wr = t.wr, tw = 0.24;
   const tire = colorize(new THREE.CylinderGeometry(wr, wr, tw, 22, 1), '#121212');
   const sidewall = colorize(new THREE.TorusGeometry(wr * 0.82, wr * 0.18, 6, 22), '#1c1c1c'); sidewall.rotateY(Math.PI / 2); sidewall.rotateZ(Math.PI / 2);
   const rim = colorize(new THREE.CylinderGeometry(wr * 0.66, wr * 0.66, tw + 0.02, 18, 1), '#b9bec4');
@@ -120,8 +116,7 @@ function vehicleMats() {
   VMAT.tailOn = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
   VMAT.taxiOn = new THREE.MeshBasicMaterial({ color: 0x29ff6a });
   VMAT.taxiSign = new THREE.MeshStandardMaterial({ map: textTex('TAXI', { w: 256, h: 96, bg: '#f4f4f0', fg: '#141414', size: 70 }), roughness: 0.4 });
-  VMAT.busSign = new THREE.MeshBasicMaterial({ map: textTex('L1 · CENTRO – ESTACIÓN', { w: 1024, h: 96, bg: '#060606', fg: '#ffb400', size: 58, font: 'monospace' }) });
-  VMAT.busStripe = new THREE.MeshStandardMaterial({ color: 0x7a1f3d, roughness: 0.4, metalness: 0.3 });
+  VMAT.taxiRaia = new THREE.MeshStandardMaterial({ color: 0x7a1f3d, roughness: 0.4, metalness: 0.3 });
 }
 
 /* ---------- Vehículo ---------- */
@@ -131,7 +126,6 @@ class Vehicle {
     this.id = _vid++; this.type = type; this.t = CAR_TYPES[type];
     const t = this.t, geos = carGeos(type);
     if (t.livery === 'taxi') color = '#f2f2ef';
-    if (t.livery === 'bus') color = '#eeeeea';
     this.color = color;
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
     const bm = new THREE.Mesh(geos.bodyG, paintMat(color, t.classic)); bm.castShadow = true; bm.receiveShadow = true; this.body.add(bm);
@@ -143,15 +137,11 @@ class Vehicle {
     if (t.livery === 'taxi') {
       const sg = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.22, 0.2), [VMAT.taxiSign, VMAT.taxiSign, VMAT.taxiSign, VMAT.taxiSign, VMAT.taxiSign, VMAT.taxiSign]); sg.position.set(0, 1.55, 0.1); this.body.add(sg);
       this.taxiLight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.06, 0.12), VMAT.taxiOn); this.taxiLight.position.set(0.24, 1.69, 0.1); this.body.add(this.taxiLight);
-      for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.PlaneGeometry(t.L * 0.7, 0.06), VMAT.busStripe); st.position.set(s * (W / 2 + 0.035), 0.78, 0); st.rotation.y = s * Math.PI / 2; this.body.add(st); }
-    }
-    if (t.livery === 'bus') {
-      for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.PlaneGeometry(t.L * 0.98, 0.35), VMAT.busStripe); st.position.set(s * (W / 2 + 0.035), 0.75, 0); st.rotation.y = s * Math.PI / 2; this.body.add(st); }
-      const ds = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.3), VMAT.busSign); ds.position.set(0, 2.95, h + 0.02); this.body.add(ds);
+      for (const s of [-1, 1]) { const st = new THREE.Mesh(new THREE.PlaneGeometry(t.L * 0.7, 0.06), VMAT.taxiRaia); st.position.set(s * (W / 2 + 0.035), 0.78, 0); st.rotation.y = s * Math.PI / 2; this.body.add(st); }
     }
     // rodas
     this.wheels = [];
-    const tw = t.prof === 'bus' ? 0.32 : 0.24;
+    const tw = 0.24;
     for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
       const piv = new THREE.Group(); piv.position.set(sx * (W / 2 - tw / 2 + 0.06), t.wr, sz * t.wb / 2);
       const wm = new THREE.Mesh(geos.wheel, VMAT.wheel); wm.castShadow = true; if (sx > 0) wm.rotation.y = Math.PI; piv.add(wm);
@@ -162,11 +152,11 @@ class Vehicle {
     this.x = 0; this.z = 0; this.y = 0; this.vy = 0; this.yaw = 0; this.vx = 0; this.vz = 0; this.r = 0; this.steer = 0;
     this.pitch = 0; this.roll = 0; this.spin = 0; this.onGround = true; this.health = 100; this.sleep = false;
     // coches un pouco máis pequenos (máis doados de manexar polas rúas estreitas)
-    const VS = t.prof === 'bus' ? 1 : 0.84;
+    const VS = 0.84;
     if (VS !== 1) { this.root.scale.setScalar(VS); this.t = { ...t, L: t.L * VS, W: t.W * VS, wb: t.wb * VS, wr: t.wr * VS }; }
     const tp = this.t;
     this.Iz = tp.mass * (tp.L * tp.L + tp.W * tp.W) / 12 * 1.1;
-    const n = tp.prof === 'bus' ? 5 : 3; this.circles = []; for (let i = 0; i < n; i++) this.circles.push(lerp(-tp.L / 2 + tp.W / 2, tp.L / 2 - tp.W / 2, i / (n - 1)));
+    const n = 3; this.circles = []; for (let i = 0; i < n; i++) this.circles.push(lerp(-tp.L / 2 + tp.W / 2, tp.L / 2 - tp.W / 2, i / (n - 1)));
     this.rad = tp.W / 2 + 0.05;
     this.inp = { throttle: 0, brake: 0, steer: 0, hand: 0 };
     this.driver = null; this.ai = null; this.skid = 0; this.latAcc = 0; this.lonAcc = 0; this.inWater = 0;
@@ -193,7 +183,7 @@ class Vehicle {
       const Fb = 15500 * (m / 1400) * brake;
       if (Fb > 0) { if (Math.abs(vf) < Fb / m * dt * 1.2) { vf = 0; } else Flong -= Math.sign(vf) * Fb; }
       // resistencia
-      Flong -= 0.42 * vf * Math.abs(vf) * (t.prof === 'bus' ? 3 : 1) + Math.sign(vf) * 0.012 * m * GRAV;
+      Flong -= 0.42 * vf * Math.abs(vf) + Math.sign(vf) * 0.012 * m * GRAV;
       Flong -= m * GRAV * Math.sin(this.pitch);
       // forzas laterais (modelo bicicleta con ángulos de deriva)
       const N = m * GRAV / 2, va = Math.max(Math.abs(vf), 1.2);
@@ -610,7 +600,7 @@ function knockDown(p, vx, vz) {
    ========================================================== */
 function aiSetEdge(v, from, edge) {
   v.ai.from = from; v.ai.edge = edge;
-  const opts = edge.to.edges.filter(e => e.to !== from && e.road.type === 'car' && !e.blocked && (v.type !== 'bus' || !e.road.spiral));
+  const opts = edge.to.edges.filter(e => e.to !== from && e.road.type === 'car' && !e.blocked);
   v.ai.next = opts.length ? pick(opts) : edge.to.edges.find(e => e.road.type === 'car' && !e.blocked) || edge.to.edges.find(e => e.to === from) || edge;
 }
 function laneOffset(road) { return road.spiral ? 2.0 : road.hw * 0.42; }
@@ -646,7 +636,7 @@ function aiDrive(v, dt, world) {
   let block = 99;
   const check = (ox, oz, w) => { const rx = ox - v.x, rz = oz - v.z, al = rx * fx + rz * fz; if (al < 0.5 || al > range) return; const lat = Math.abs(rx * fz - rz * fx); if (lat < w) block = Math.min(block, al); };
   if (ai.ignore > 0) ai.ignore -= dt; else {
-    for (const o of world.vehicles) if (o !== v) check(o.x, o.z, 1.7 + o.t.W / 2);
+    for (const o of world.vehicles) if (o !== v) { check(o.x, o.z, 1.7 + o.t.W / 2); if (o === BUS.v) for (const k of [-3, 3]) check(o.x + Math.sin(o.yaw) * k, o.z + Math.cos(o.yaw) * k, 1.7 + o.t.W / 2); }
     for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat') check(p.x, p.z, 1.3);
     check(G.player.ped.x, G.player.ped.z, 1.4);
   }

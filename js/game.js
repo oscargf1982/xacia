@@ -234,10 +234,8 @@ function spawnTraffic(farFrom) {
     const s = RR(2, e.len - 2), [x, z, L, ux, uz] = lanePoint(n, e.to, e.road, s);
     if (farFrom && Math.hypot(x - farFrom.x, z - farFrom.z) < 70) continue;
     if (world.vehicles.some(v => Math.hypot(v.x - x, v.z - z) < 12)) continue;
-    const type = R() < 0.06 ? 'bus' : pick(CAR_MIX);
-    if (type === 'bus' && e.road.spiral) continue;
-    const v = spawnVehicle(type, x, z, Math.atan2(ux, uz));
-    v.ai = { mode: 'traffic', cruise: RR(10, 13.5) * (type === 'bus' ? 0.8 : 1), stuck: 0, ignore: 0 }; aiSetEdge(v, n, e);
+    const v = spawnVehicle(pick(CAR_MIX), x, z, Math.atan2(ux, uz));
+    v.ai = { mode: 'traffic', cruise: RR(10, 13.5), stuck: 0, ignore: 0 }; aiSetEdge(v, n, e);
     const fwd = v.ai.cruise * 0.6; v.vx = ux * fwd; v.vz = uz * fwd;
     v.driverCol = { shirt: pick(SHIRT), skin: pick(SKIN), hair: pick(HAIR) };
     return v;
@@ -252,6 +250,7 @@ function spawnActors() {
   world.crowd = new Crowd(scene, QS.peds + 1 + RESERVE);
   const pp = world.crowd.add({ state: 'player' });
   pp.x = G.startPos.x; pp.z = G.startPos.z; pp.yaw = G.startPos.yaw; pp.y = groundH(pp.x, pp.z); G.player.ped = pp;
+  initBus();   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)
   // aparcados
   const spots = G.parking.filter(sp => Math.hypot(sp.x - pp.x, sp.z - pp.z) < 300).sort(() => R() - 0.5).slice(0, QS.parked);
   for (const s of spots) { const v = spawnVehicle(pick(['compacto', 'compacto', 'berlina', 'suv', 'furgoneta', 'suv', 'compacto']), s.x, s.z, s.yaw); v.sleep = true; }
@@ -738,7 +737,9 @@ function simulate(dt, menu) {
   // vehículos (subpasos)
   const steps = 2, h = dt / steps;
   const me = menu ? camera.position : pl.ped;
+  updateBus(dt);
   for (const v of world.vehicles) {
+    if (v === BUS.v) continue;
     const d = Math.hypot(v.x - me.x, v.z - me.z);
     v.root.visible = d < 260;
     if (v.ai) { if (d < 320) aiDrive(v, dt, world); else { v.inp.throttle = 0; } }
@@ -818,7 +819,7 @@ function simulate(dt, menu) {
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }
   for (const a of G.anims) a(G.t);
   updateRio(dt);
-  updateNatureza(dt); updateChuvia(dt); updateVida(dt); updateFarois(dt); updateFogos(dt); updateSinal(dt); updateLixo(dt); if (!menu) updateSegredos(dt);
+  updateNatureza(dt); updateChuvia(dt); updateVida(dt); updateFarois(dt); updateFogos(dt); updateSinal(dt); updateLixo(dt); if (!menu) { updateSegredos(dt); updatePostes(); }
 }
 
 boot();
