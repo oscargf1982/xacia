@@ -10,10 +10,10 @@
    ========================================================== */
 const LAGOA = {
   // eixo da auga, do Cabe á rúa: [x, z, medio ancho]. A auga chega 2 m máis adentro ca o medio ancho
-  eixo: [[-376.6, 491.9, 5], [-357.4, 507.3, 5], [-346.8, 509.1, 4.8], [-332.2, 514.3, 5], [-312, 526, 5.2], [-297, 535, 6], [-289, 538, 6.2], [-280, 541, 8], [-271, 543.6, 12], [-262, 545, 13.8], [-251, 545, 13.4], [-243, 544.4, 10.5], [-236, 543.6, 7], [-228, 542.9, 5.7], [-212, 542.6, 5.7]],
+  eixo: [[-376.6, 491.9, 5], [-357.4, 507.3, 5], [-346.8, 509.1, 4.8], [-332.2, 514.3, 5], [-312, 526, 5.2], [-297, 535, 6], [-289, 538, 6.2], [-281, 540, 9.5], [-276, 541.3, 12.2], [-270, 543, 13], [-263, 544.5, 11.8], [-254, 543, 8.2], [-243, 542.3, 7], [-236, 542.6, 6.2], [-228, 542.9, 5.7], [-212, 542.6, 5.7]],
   caixa: [-395, -205, 470, 580],                // fóra de aquí nin se mira
   beira: 3.5,                                   // ata onde baixa a herba, medido dende o bordo
-  chorro: [-257, 545.5, 10.5],                  // x, z, altura
+  chorro: [-269.5, 546, 10.5],                  // x, z, altura
   // liña do paseo xunto á rúa: alí remata o corte do terreo e, 1,3 m antes, está o muro cos ollos
   corte: { x: -231.7, z: 574.7, nx: 0.887, nz: 0.461, d: -1.7, muro: -3 },
 };
@@ -77,8 +77,8 @@ function lagoaAuga(scene) {
 /* ---------- auga que salta ----------
    Unha soa malla por fonte: cada chorro é unha superficie de revolución con pingas que corren pola textura.
    aChor = (altura do pé, fase, velocidade da textura) */
-function chorroMat() {
-  if (MAT.chorro) return MAT.chorro;
+function chorroMat(quen = 'chorro') {
+  if (MAT[quen]) return MAT[quen];
   const rnd = mulberry32(714), c = cnv(128, 256), x = c.getContext('2d'); x.fillStyle = '#4a4a4a'; x.fillRect(0, 0, 128, 256);
   for (let i = 0; i < 90; i++) { const a = rnd() * 128, b = rnd() * 256, h = 14 + rnd() * 70, v = 60 + rnd() * 120 | 0; x.fillStyle = `rgb(${v},${v},${v})`; for (const o of [0, -256]) x.fillRect(a, b + o, 1 + rnd() * 1.6, h); }
   for (let i = 0; i < 620; i++) { const a = rnd() * 128, b = rnd() * 256, r = 0.6 + rnd() * 1.7, v = 170 + rnd() * 85 | 0; x.fillStyle = `rgb(${v},${v},${v})`; for (const o of [0, 256, -256]) { x.beginPath(); x.ellipse(a, b + o, r, r * 1.7, 0, 0, 7); x.fill(); } }
@@ -87,7 +87,7 @@ function chorroMat() {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aChor; uniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
 vUv.y -= fract(uT * aChor.z); transformed.y = aChor.x + (position.y - aChor.x) * (.93 + .05 * sin(uT * 1.7 + aChor.y) + .02 * sin(uT * 7.3 + aChor.y * 3.));`);
   });
-  return MAT.chorro = nightMat(m, 0.03, 0.75);
+  return MAT[quen] = nightMat(m, 0.03, 0.75);
 }
 class Chorros {
   constructor() { this.P = []; this.N = []; this.U = []; this.C = []; this.A = []; this.I = []; }
@@ -100,9 +100,9 @@ class Chorros {
     const o = this.P.length / 3, n = 9, L = 4, dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, sx = -dz / l, sz = dx / l;
     for (let j = 0; j <= n; j++) { const t = j / n, x = lerp(a[0], b[0], t), z = lerp(a[2], b[2], t), y = lerp(a[1], b[1], t) + 4 * alto * t * (1 - t); for (let i = 0; i <= L; i++) { const g = i / L * Math.PI * 2, R1 = r * (1 + t * 1.3); this.P.push(x + sx * Math.cos(g) * R1, y + Math.sin(g) * R1, z + sz * Math.cos(g) * R1); this.N.push(0, 1, 0); this.U.push(i / L * 0.5, t * 1.4); this.C.push(1, 1, 1, 0.95 - t * 0.35); this.A.push(y0, fase, vel); if (j && i) { const k = o + j * (L + 1) + i, w = L + 1; this.I.push(k - w - 1, k - w, k - 1, k - w, k, k - 1); } } }
   }
-  malla(scene) {
+  malla(scene, mat = chorroMat()) {
     const g = new THREE.BufferGeometry(), f = (k, a, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, n)); f('position', this.P, 3); f('normal', this.N, 3); f('uv', this.U, 2); f('color', this.C, 4); f('aChor', this.A, 3); g.setIndex(this.I); g.userData.noTess = true;
-    const m = new THREE.Mesh(g, chorroMat()); m.renderOrder = 4; scene.add(m); return m;
+    const m = new THREE.Mesh(g, mat); m.renderOrder = 4; scene.add(m); return m;
   }
 }
 function escumaMat() {
@@ -211,7 +211,7 @@ function buildPonteParque(B, b, scene) {
 function lagoaPlantas(scene, h) {
   const libre = (x, z) => inPoly(x, z, LM.parkPoly) && !inRoad(x, z, 1.6, true) && !bridgeAt(x, z);
   // choronas podadas en paraugas, coas pólas núas caendo ata case o chan
-  const L = [[-272, 562], [-243.5, 559.2], [-239, 556.2], [-277, 527.5], [-246, 526.6], [-234.5, 533], [-305, 545]].filter(([x, z]) => libre(x, z));
+  const L = [[-272, 562], [-243.5, 559.2], [-239, 556.2], [-279.5, 525], [-246, 526.6], [-234.5, 533], [-305, 545]].filter(([x, z]) => libre(x, z));
   const g = [], V = (a, y, r) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r); { const t = new THREE.CylinderGeometry(0.11, 0.17, 2.3, 7); t.translate(0, 1.15, 0); g.push(colorize(t, '#6e5b46')); }
   for (let i = 0; i < 96; i++) { const a = i * 2.4, R0 = 0.5 + h(i, 1) * 1.45, cae = 0.5 + h(i, 2) * 0.75, c = new THREE.CatmullRomCurve3([V(a, 2.2, 0.08), V(a + 0.1, 2.5 + h(i, 3) * 0.35, R0 * 0.5), V(a + 0.15, 2.4 + h(i, 3) * 0.2, R0), V(a + 0.17, 2.3 - cae * 0.5, R0 + 0.22), V(a + 0.17, 2.3 - cae, R0 + 0.24)]); g.push(colorize(new THREE.TubeGeometry(c, 7, 0.011 + h(i, 4) * 0.008, 3, false), ['#b49a80', '#a58b72', '#c0a88c', '#9a836c'][i % 4])); }
   const im = new THREE.InstancedMesh(mergeGeos(g), std({ vertexColors: true, roughness: 0.95 }), L.length), o = new THREE.Object3D(); L.forEach(([x, z], i) => { const s = 0.95 + h(i, 11) * 0.3; o.position.set(x, terrainH(x, z) - 0.05, z); o.rotation.set(0, i * 1.7, 0); o.scale.set(s * 1.1, s, s * 1.1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); addCircCol(x, z, 0.22, 3, 'arbore'); }); im.castShadow = true; im.receiveShadow = true; scene.add(im);
@@ -223,9 +223,13 @@ function lagoaPlantas(scene, h) {
 /* as árbores que caían na auga ou na beira pasan aos arredores: moverse non cambia o azar das demais. As do sur son magnolios */
 function lagoaArbores(trees) {
   const fóra = trees.filter(t => LAGOA.e(t[0], t[1]) < 4.2), S = []; LAGOA.magnolios = new Set(); if (!fóra.length) return;
-  const vale = (x, z) => inPoly(x, z, LM.parkPoly) && LAGOA.e(x, z) > 5 && !inRoad(x, z, 2.2, true) && !inStreet(x, z, 2) && !treeBlocked(x, z, 1) && !trees.some(t => !fóra.includes(t) && Math.hypot(t[0] - x, t[1] - z) < 5) && !S.some(q => Math.hypot(q[0] - x, q[1] - z) < 7) && !(G.parkLampPts || []).some(q => Math.hypot(q[0] - x, q[1] - z) < 3);
+  const vale = (x, z) => inPoly(x, z, LM.parkPoly) && !inPoly(x, z, PRAZA.zona) && LAGOA.e(x, z) > 5 && !inRoad(x, z, 2.2, true) && !inStreet(x, z, 2) && !treeBlocked(x, z, 1) && !trees.some(t => !fóra.includes(t) && Math.hypot(t[0] - x, t[1] - z) < 5) && !S.some(q => Math.hypot(q[0] - x, q[1] - z) < 7) && !(G.parkLampPts || []).some(q => Math.hypot(q[0] - x, q[1] - z) < 3);
   for (let k = 0; k < 1400 && S.length < fóra.length; k++) { const x = -330 + cenHash(k, 3, 1) * 112, z = 512 + cenHash(k, 3, 2) * 70; if (LAGOA.e(x, z) < 22 && vale(x, z)) S.push([x, z]); }
   fóra.forEach((t, i) => { if (S[i]) { [t[0], t[1]] = S[i]; } else t[2] = 0.001; });
+  // as que caían na praza nova da fonte pasan ao sitio onde estaba a de antes
+  const V = LM.parkV, D = trees.filter(t => inPoly(t[0], t[1], PRAZA.zona)); S.length = 0;
+  for (let k = 0; k < 900 && S.length < D.length; k++) { const a = cenHash(k, 7, 1) * 6.283, r = 30 * Math.sqrt(cenHash(k, 7, 2)), x = V.x + Math.cos(a) * r, z = V.z + Math.sin(a) * r; if (!inPoly(x, z, LM.claro.poly) && vale(x, z)) S.push([x, z]); }
+  D.forEach((t, i) => { if (S[i]) { [t[0], t[1]] = S[i]; } else t[2] = 0.001; });
   for (const t of trees) if (t[1] > 548 && t[1] < 585 && t[0] > -285 && t[0] < -215 && inPoly(t[0], t[1], LM.parkPoly)) LAGOA.magnolios.add(t);
 }
 function lagoaPatos(dt, me, v) {
@@ -250,47 +254,92 @@ function lagoaPatos(dt, me, v) {
 
 /* ==========================================================
    A FONTE GRANDE DO PARQUE
-   vaso redondo e baixo de granito claro, auga verdosa, un borbotón
-   branco no medio, oito cuncas que abren abanos de auga, chorriños
-   á beira e algún arco. De noite, luz cálida dende abaixo.
+   No seu sitio real, xunto á rúa: vaso redondo de pedra de 25 m de
+   diámetro, paseo de 5 m arredor, catro accesos e catro xardíns.
+   O sitio sae da vista aérea e as medidas, do plano da reforma: as
+   coordenadas [u, v] desta parte son as do debuxo (238 = 20 m).
+   O aspecto é o das fotos de Oscar. De noite, luces de cores.
    ========================================================== */
+const PRAZA = {
+  x: -221.1, z: 508.1, R: 12.5, r: 17.5,
+  pt: (u, v) => [PRAZA.x + (u - 1142) * 20 / 238, PRAZA.z + (v - 988) * 20 / 238],
+  // surtidores con cunca (abanos) e luces do chan
+  cuncas: [[-35, -82, 2.5], [66, -60, 2.5], [76, 44, 2.5], [-20, 86, 2.5], [-88, 7, 2.5], [15, -65, 3.5], [66, -6, 3.5], [26, 60, 3.5], [-49, 43, 3.5], [-56, -34, 3.5]],
+  // xardíns: «0» é o arco do paseo entre o punto de antes e o de despois
+  xardins: [[[1053, 617], [1255, 735], [1215, 795], 0, [993, 840], [925, 795]], [[1325, 782], [1488, 876], [1385, 1065], [1345, 1040], 0, [1290, 840]],
+    [[1320, 1180], [1280, 1240], [1150, 1236], [1026, 1240], [1067, 1182], 0, [1273, 1152]], [[875, 865], [947, 912], 0, [995, 1137], [925, 1240], [870, 1230], [815, 1205], [690, 1125]]],
+  // accesos: cara ás gradas, á rúa peonil, ao paseo do parque e á rúa
+  accesos: [[[925, 795], [1040, 868], [990, 940], [875, 865], [812, 822], [862, 755]], [[1265, 718], [1335, 765], [1255, 900], [1180, 855]], [[1035, 1075], [1105, 1120], [1012, 1262], [908, 1262]],
+    [[1530, 862], [1300, 1262], [1270, 1256], [1320, 1180], [1225, 1123], [1290, 1005], [1385, 1065], [1498, 862]]],
+  bancos: [[1013, 832], [1068, 798], [1131, 786], [1196, 793], [1297, 857], [1331, 913], [1343, 953], [1342, 1017], [1252, 1157], [1193, 1184], [1089, 1184], [986, 1117], [953, 1062], [940, 998], [947, 933]],
+  bancosAcceso: [[1238, 778, 1], [1260, 742, 1], [1297, 812, -1], [1322, 772, -1], [974, 1180, 1], [950, 1218, 1], [1051, 1196, -1], [1028, 1231, -1]],
+  papeleiras: [[1097, 786], [1339, 933], [1174, 1192], [939, 1032]],
+  farois: [[930, 788], [868, 872], [986, 1147], [1072, 1192], [1277, 1165], [1358, 1040], [1299, 834], [1210, 785], [912, 1226], [1165, 1230], [1472, 878], [1070, 640]],
+  // [u, v, tamaño, tinte HSL]; as coníferas van sen tinte
+  arbores: [[985, 765, 0.75, 0.17, 0.5, 0.36], [1087, 752, 0.7, 0.98, 0.35, 0.2], [1190, 745, 1, 0.07, 0.5, 0.3], [1345, 842, 0.8, 0.95, 0.32, 0.52], [1390, 935, 0.75, 0.04, 0.5, 0.3], [1445, 898, 0.95, 0.3, 0.42, 0.17], [1395, 1010, 0.62, 0.2, 0.14, 0.36],
+    [1273, 1212, 0.7, 0.3, 0.42, 0.17], [1163, 1218, 0.85, 0.08, 0.5, 0.3], [1080, 1214, 0.36, 0.32, 0.45, 0.18], [957, 1143, 0.75, 0.22, 0.42, 0.28], [771, 1140, 0.75, 0.25, 0.45, 0.3], [877, 1148, 0.7, 0.98, 0.35, 0.2], [860, 1212, 0.75, 0.25, 0.45, 0.3]],
+  coniferas: [[893, 940, 1.15], [787, 1033, 1.2], [851, 1047, 1.1], [1033, 672, 0.9]],
+};
+PRAZA.zona = [[1053, 600], [1520, 862], [1300, 1270], [1010, 1270], [860, 1245], [680, 1130], [860, 755], [935, 785]].map(p => PRAZA.pt(...p));
+/* contorno dun xardín en coordenadas do mundo, co arco do paseo */
+PRAZA.contorno = P => {
+  const Q = []; P.forEach((p, i) => { if (p) { Q.push(PRAZA.pt(...p)); return; }
+    const ang = q => Math.atan2(q[1] - 988, q[0] - 1142), a = ang(P[i - 1]); let d = ang(P[(i + 1) % P.length]) - a; d = Math.atan2(Math.sin(d), Math.cos(d)); for (let k = 0; k <= 16; k++) { const g = a + d * k / 16; Q.push([PRAZA.x + Math.cos(g) * PRAZA.r, PRAZA.z + Math.sin(g) * PRAZA.r]); } });
+  return Q;
+};
 function buildGrandFountain(B, scene, cx, cz) {
   for (let i = 0; i < 161; i++) R();   // o que gastaba a fonte anterior
-  const R0 = 11.5, AU = 0.72, D = new Batch(std({ map: toTex(centroPinceis().cal), color: 0xb0a48f, roughness: 0.95 }));
+  const R0 = PRAZA.R - 0.42, AU = 0.72, E = 20 / 238, D = new Batch(std({ map: toTex(centroPinceis().cal), color: 0xb0a48f, roughness: 0.95 }));
   const cil = (r, y0, y1, dentro) => { const g = new THREE.CylinderGeometry(r, r, y1 - y0, 80, 1, true), u = g.attributes.uv; if (dentro) g.scale(-1, 1, 1); g.translate(cx, (y0 + y1) / 2, cz); for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 16, u.getY(i) * 0.3); D.add(g); }, anel = (r0, r1, y) => { const g = new THREE.RingGeometry(r0, r1, 80, 1); g.rotateX(-Math.PI / 2); g.translate(cx, y, cz); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 4, p.getZ(i) / 4); D.add(g); };
   cil(R0 + 0.35, -0.1, 0.86); cil(R0 + 0.42, 0.86, 0.98); anel(R0 - 0.12, R0 + 0.42, 0.98); cil(R0 - 0.12, 0.3, 0.98, true); D.build(scene);
-  { const j = []; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, q = boxGeo(0.02, 0.1, 0.03); q.rotateY(-a); q.translate(cx + Math.cos(a) * (R0 + 0.42), 0.92, cz + Math.sin(a) * (R0 + 0.42)); j.push(q); } for (const q of j) B.vcol.add(colorize(q, '#8f8472')); }
+  for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, q = boxGeo(0.02, 0.1, 0.03); q.rotateY(-a); q.translate(cx + Math.cos(a) * (R0 + 0.42), 0.92, cz + Math.sin(a) * (R0 + 0.42)); B.vcol.add(colorize(q, '#8f8472')); }
   addCircCol(cx, cz, R0 + 0.6, 1.0, 'fonte', -1);
   const chan = new THREE.CircleGeometry(R0, 64); chan.rotateX(-Math.PI / 2); chan.translate(cx, 0.42, cz); B.vcol.add(colorize(chan, '#5fae9e'));
   const auga = new THREE.Mesh(new THREE.CircleGeometry(R0 - 0.1, 64), std({ color: 0x58b3a4, roughness: 0.12, normalMap: TEX.waterN, normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.86, envMapIntensity: 0.6 })); auga.rotation.x = -Math.PI / 2; auga.position.set(cx, AU, cz); auga.receiveShadow = true; scene.add(auga); { const u = auga.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 5, u.getY(i) * 5); }
   const J = new Chorros(), F = [], h = (i, k) => cenHash(i * 1.9, 77, k);
   // borbotón do medio: columna gorda de escuma
   for (const [r, v, a] of [[0.26, 1.5, 1], [0.4, 0.9, 0.95], [0.55, -0.7, 0.6]]) J.torre(cx, cz, AU, [[0, r * 1.15, a], [1.2, r * 0.95, a], [2.4, r * 0.95, a], [3.2, r * 0.8, a * 0.95], [3.6, r * 0.25, a * 0.7]], { lados: 10, vel: v, ru: 2, rv: 0.45 }); F.push([cx, AU + 0.02, cz, 1.9]);
-  // oito cuncas con abano: os fíos soben abríndose e volven caer
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2 + 0.2, x = cx + Math.cos(a) * 6.9, z = cz + Math.sin(a) * 6.9, H = i % 2 ? 2.5 : 3.5, y = AU + 0.24;
+  // cuncas con abano: os fíos soben abríndose e volven caer
+  PRAZA.cuncas.forEach(([u, v, H], i) => {
+    const x = cx + u * E, z = cz + v * E, y = AU + 0.24;
     const c = new THREE.CylinderGeometry(0.3, 0.1, 0.24, 12); c.translate(x, AU + 0.1, z); B.metalDark.add(c);
     J.torre(x, z, y, [[0, 0.06, 1], [H * 0.35, 0.16, 0.95], [H * 0.7, 0.29, 0.8], [H * 0.92, 0.4, 0.5], [H, 0.46, 0]], { lados: 9, vel: 1.5, fase: i * 1.3, ru: 2, rv: 0.35 });
     J.torre(x, z, y, [[0, 0.04, 1], [H * 0.5, 0.08, 0.95], [H * 0.95, 0.12, 0.7], [H * 1.1, 0.05, 0]], { lados: 6, vel: 1.8, fase: i * 1.3, ru: 1, rv: 0.3 });
     J.torre(x, z, AU, [[0, 0.78, 0.25], [H * 0.4, 0.68, 0.45], [H * 0.8, 0.5, 0.4], [H, 0.38, 0]], { lados: 11, vel: -0.8, fase: i * 1.3, ru: 3, rv: 0.4 });
     for (let k = 0; k < 6; k++) { const g = k / 6 * Math.PI * 2 + i, R1 = 0.95 + h(i, k) * 0.35; J.arco([x, y, z], [x + Math.cos(g) * R1, AU, z + Math.sin(g) * R1], H * (0.62 + h(i, k + 9) * 0.25), 0.018, { fase: i * 1.3 }); }
     F.push([x, AU + 0.02, z, 1.15]);
-  }
-  // chorriños de escuma xunto ao bordo e arcos cara ao medio
-  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, x = cx + Math.cos(a) * 9.7, z = cz + Math.sin(a) * 9.7, H = 0.75 + h(i, 30) * 0.25; J.torre(x, z, AU, [[0, 0.09, 1], [H * 0.6, 0.1, 1], [H, 0.04, 0.5]], { lados: 6, vel: 1.2, fase: i, ru: 1, rv: 0.6 }); F.push([x, AU + 0.02, z, 0.4]); }
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.1, p = r => [cx + Math.cos(a) * r, AU, cz + Math.sin(a) * r]; J.arco(p(4.9), p(3.2), 1.35, 0.028, { fase: i * 0.8 }); }
-  J.malla(scene); escumas(scene, F);
-  const foco = nightMat(std({ color: 0x4a4a44, emissive: 0xffc070, emissiveIntensity: 0 }), 0, 2.4), fg = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2, q = new THREE.CylinderGeometry(0.2, 0.2, 0.08, 10); q.translate(cx + Math.cos(a) * 6.2, AU - 0.02, cz + Math.sin(a) * 6.2); fg.push(q); } scene.add(new THREE.Mesh(mergeGeos(fg), foco));
+  });
+  // chorriños de escuma en estrela de cinco puntas arredor das cuncas, e arcos xunto ao borbotón
+  for (let i = 0; i < 25; i++) { const a = i / 25 * Math.PI * 2, r = 6.35 + 1.3 * Math.cos(5 * (a + 1.34)), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, H = 0.75 + h(i, 30) * 0.25; J.torre(x, z, AU, [[0, 0.09, 1], [H * 0.6, 0.1, 1], [H, 0.04, 0.5]], { lados: 6, vel: 1.2, fase: i, ru: 1, rv: 0.6 }); F.push([x, AU + 0.02, z, 0.4]); }
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.1, p = r => [cx + Math.cos(a) * r, AU, cz + Math.sin(a) * r]; J.arco(p(2.5), p(4), 1.35, 0.028, { fase: i * 0.8 }); }
+  const mat = chorroMat('chorroCor'); J.malla(scene, mat); escumas(scene, F);
+  const foco = nightMat(std({ color: 0x4a4a44, emissive: 0xffc070, emissiveIntensity: 0 }), 0, 2.4), fg = PRAZA.cuncas.map(([u, v]) => { const q = new THREE.CylinderGeometry(0.2, 0.2, 0.08, 10); q.translate(cx + u * E * 0.9, AU - 0.02, cz + v * E * 0.9); return q; }); scene.add(new THREE.Mesh(mergeGeos(fg), foco));
   const luz = new THREE.PointLight(0xffa640, 0, 34, 1.6); luz.position.set(cx, 4, cz); scene.add(luz); G.lamps.push({ x: cx, y: 5, z: cz });
-  G.anims.push(t => { luz.intensity = G.night * 2; auga.material.normalMap.needsUpdate = false; });
+  // de noite as luces van mudando de cor, amodo
+  const cor = new THREE.Color(), branco = mat.color.clone();
+  G.anims.push(t => { luz.intensity = G.night * 2; cor.setHSL((t * 0.02) % 1, 0.8, 0.6); mat.emissive.copy(cor); luz.color.copy(cor); foco.emissive.copy(cor); auga.material.emissive.copy(cor); auga.material.emissiveIntensity = G.night * 0.3; mat.color.copy(branco).lerp(cor, Math.min(1, G.night) * 0.75); });
 }
-/* a praza clara arredor, bancos mirando á fonte, papeleiras e farois vermellos */
+/* o paseo e os accesos de pedra clara, xardíns con bordo, bancos mirando á fonte e papeleiras */
 function buildPrazaFonte(B, scene, cx, cz) {
-  const P = [], U = [], I = [], N = 72; P.push(cx, 0.07, cz); U.push(cx / 5, cz / 5); for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, x = cx + Math.cos(a) * 24.2, z = cz + Math.sin(a) * 18.2; P.push(x, 0.07, z); U.push(x / 5, z / 5); if (i) I.push(0, i + 1, i); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
-  const L = new Batch(std({ map: toTex(centroPinceis().cal), color: 0xa59f94, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false }); L.add(g); L.build(scene);
-  const camiño = (x, z) => ROADS.some(r => r.type === 'path' && Math.abs(r.pts[0][0] - x) < 80 && (() => { for (let s = 0; s <= r.len; s += 1) { const p = roadPoint(r, s); if (Math.hypot(p.x - x, p.z - z) < r.hw + 1.4) return true; } return false; })());
-  for (let i = 0; i < 20; i++) { const a = (i + 0.5) / 20 * Math.PI * 2, x = cx + Math.cos(a) * 23.4, z = cz + Math.sin(a) * 17.4; if (camiño(x, z)) continue; if (i % 5 === 4) { const q = new THREE.CylinderGeometry(0.24, 0.2, 0.75, 10); q.translate(x, 0.5, z); B.vcol.add(colorize(q, '#6d7274')); addCircCol(x, z, 0.26, 1, 'papeleira'); } else { bench(B, x, 0.06, z, Math.atan2(cx - x, cz - z)); } }
+  const L = new Batch(std({ map: toTex(centroPinceis().cal), color: 0xa59f94, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
+  const chan = P => { const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)))); g.rotateX(-Math.PI / 2); g.translate(0, 0.07, 0); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 5, p.getZ(i) / 5); L.add(g); };
+  chan(Array.from({ length: 96 }, (_, i) => { const a = i / 96 * Math.PI * 2; return [cx + Math.cos(a) * PRAZA.r, cz + Math.sin(a) * PRAZA.r]; })); for (const A of PRAZA.accesos) chan(A.map(p => PRAZA.pt(...p))); L.build(scene);
+  for (const X of PRAZA.xardins) { const Q = PRAZA.contorno(X); Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.05) return; const g = boxGeo(0.14, 0.2, l + 0.08); g.rotateY(Math.atan2(b[0] - a[0], b[1] - a[1])); g.translate((a[0] + b[0]) / 2, 0.06, (a[1] + b[1]) / 2); B.vcol.add(colorize(g, '#a8a297')); }); }
+  for (const [u, v] of PRAZA.bancos) { const [x, z] = PRAZA.pt(u, v); bench(B, x, 0.06, z, Math.atan2(cx - x, cz - z)); }
+  for (const [u, v, s] of PRAZA.bancosAcceso) { const [x, z] = PRAZA.pt(u, v); bench(B, x, 0.06, z, Math.atan2(0.85 * s, 0.53 * s)); }
+  for (const [u, v] of PRAZA.papeleiras) { const [x, z] = PRAZA.pt(u, v), q = new THREE.CylinderGeometry(0.24, 0.2, 0.75, 10); q.translate(x, 0.5, z); B.vcol.add(colorize(q, '#6d7274')); addCircCol(x, z, 0.26, 1, 'papeleira'); }
+}
+/* as árbores do plano: cada especie co seu ton; cedros e ciprés, de agulla. Sen azar do mundo */
+function prazaArbores(scene, tronco, copa) {
+  const o = new THREE.Object3D(), c = new THREE.Color(), A = PRAZA.arbores, K = PRAZA.coniferas, pon = (M, P, f) => { const l = M.map(([g, m]) => new THREE.InstancedMesh(g, m, P.length)); P.forEach((p, i) => { const [x, z] = PRAZA.pt(p[0], p[1]), s = p[2]; o.position.set(x, terrainH(x, z), z); o.rotation.set(0, i * 2.3, 0); o.scale.set(s, s, s); o.updateMatrix(); l.forEach((m, j) => { m.setMatrixAt(i, o.matrix); if (j && f) m.setColorAt(i, f(p)); }); addCircCol(x, z, 0.35 * s, 6, 'arbore'); }); for (const m of l) { m.castShadow = m.receiveShadow = true; scene.add(m); } };
+  pon([[tronco, MAT.trunk], [copa, MAT.leaves]], A, p => c.setHSL(p[3], p[4], p[5]).convertSRGBToLinear());
+  const cono = (r, h, y) => xform(new THREE.ConeGeometry(r, h, 9), 0, y, 0); pon([[tronco, MAT.trunk], [mergeGeos([cono(3, 3.2, 3.6), cono(2.5, 3.2, 5.6), cono(1.9, 3, 7.6), cono(1.2, 3, 9.6)]), MAT.pine]], K);
+}
+/* o camiño de OpenStreetMap cruza a fonte polo medio: a xente dá a volta polo paseo */
+function prazaDesvio() {
+  const r = ROADS.find(q => q.type === 'path' && q.pts.length === 2 && Math.abs(q.pts[0][0] + 202.4) < 0.2 && Math.abs(q.pts[1][0] + 251.3) < 0.2); if (!r) return;
+  const [a, b] = r.pts, g0 = Math.atan2(a[1] - PRAZA.z, a[0] - PRAZA.x), P = [a]; for (let i = 0; i <= 8; i++) { const g = g0 + Math.PI * i / 8; P.push([PRAZA.x + Math.cos(g) * 13.3, PRAZA.z + Math.sin(g) * 13.3]); } P.push(b);
+  r.pts = P; r.cum = [0]; for (let i = 1; i < P.length; i++) r.cum.push(r.cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); r.len = r.cum[r.cum.length - 1];
 }
 /* farol vermello de fundición con dúas lanternas, coma os do parque */
 function farolVermello() {

@@ -52,7 +52,7 @@ function boot() {
       buildSkyAndLights();
       buildWorld(scene, Q);
       rioVida(scene, Q); initNatureza(scene);
-      buildGraph();
+      prazaDesvio(); buildGraph();
       initPlaces();
       setLoad(0.75, 'Chamando aos veciños e ao tráfico…');
       setTimeout(() => {

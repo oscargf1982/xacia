@@ -161,7 +161,8 @@ function computeLandmarks() {
       const v = Math.min(edgeD(x, z), riverRaw(x, z) - 4, inStreet(x, z, 0) ? 0 : 99, nearRoad(x, z, q => q.type === 'path').d + 6);
       if (v > bv) { bv = v; best = [x, z]; }
     }
-    LM.parkC = { x: best[0], z: best[1] };
+    // a fonte está no seu sitio real, xunto á rúa; o punto de antes segue contando para o azar do mundo e para o claro
+    LM.parkV = { x: best[0], z: best[1] }; LM.parkC = { x: PRAZA.x, z: PRAZA.z };
     // claro de herba sen árbores ao nornoroeste da fonte: alí toca Breixo
     { const b = -20 * Math.PI / 180, C = LM.claro = makeFrame(best[0] + Math.sin(b) * 30, best[1] - Math.cos(b) * 30, 30 * Math.PI / 180);
       C.poly = frameRectPoly(C, -11.5, -6.5, 11.5, 6.5); (G.noTrees = G.noTrees || []).push(frameRectPoly(C, -14, -9, 14, 9)); }
@@ -347,16 +348,16 @@ function buildCardealOSM(B, F, scene) {
 
 /* ---------- Parque dos Condes ---------- */
 function buildParkOSM(B, scene) {
-  const P = LM.parkPoly, cx = LM.parkC.x, cz = LM.parkC.z;
+  const P = LM.parkPoly, cx = LM.parkC.x, cz = LM.parkC.z, vx = LM.parkV.x, vz = LM.parkV.z;
   // a céspede xa a pon buildAreasOSM; aquí: fonte, anel, bancos, farolas, embarcadoiro
   buildGrandFountain(B, scene, cx, cz);
   buildPrazaFonte(B, scene, cx, cz);
   G.parkLampPts = G.parkLampPts || [];
-  for (const a of [0.5, 2.1, 3.7, 5.3]) G.parkLampPts.push([cx + Math.cos(a) * 27, cz + Math.sin(a) * 20]);
+  for (const [u, v] of PRAZA.farois) G.parkLampPts.push(PRAZA.pt(u, v));
   // farolas e bancos ao longo dos camiños do parque
   for (const r of ROADS) {
     if (r.type !== 'path') continue; const m = roadPoint(r, r.len / 2); if (!inPoly(m.x, m.z, P)) continue;
-    for (let s = 6; s < r.len - 3; s += 22) { const p = roadPoint(r, s), x = p.x - p.uz * (r.hw + 0.8), z = p.z + p.ux * (r.hw + 0.8); if (inPoly(x, z, P) && Math.hypot(x - cx, z - cz) > 24 && !(LM.claro && inPoly(x, z, LM.claro.poly))) { const seco = LAGOA.e(x, z) > 4 && !bridgeAt(x, z) && Math.hypot((x - cx) / 25.4, (z - cz) / 19.4) > 1; if (seco) G.parkLampPts.push([x, z]); if (R() < 0.5 && seco && LAGOA.e(x + p.ux * 3, z + p.uz * 3) > 3) bench(B, x + p.ux * 3, terrainH(x, z) + 0.03, z + p.uz * 3, Math.atan2(p.uz, -p.ux)); } }
+    for (let s = 6; s < r.len - 3; s += 22) { const p = roadPoint(r, s), x = p.x - p.uz * (r.hw + 0.8), z = p.z + p.ux * (r.hw + 0.8); if (inPoly(x, z, P) && Math.hypot(x - vx, z - vz) > 24 && !(LM.claro && inPoly(x, z, LM.claro.poly))) { const seco = LAGOA.e(x, z) > 4 && !bridgeAt(x, z) && !inPoly(x, z, PRAZA.zona); if (seco) G.parkLampPts.push([x, z]); if (R() < 0.5 && seco && LAGOA.e(x + p.ux * 3, z + p.uz * 3) > 3) bench(B, x + p.ux * 3, terrainH(x, z) + 0.03, z + p.uz * 3, Math.atan2(p.uz, -p.ux)); } }
   }
   // cartel de entrada xunto á rúa máis próxima
   {
@@ -377,8 +378,8 @@ function buildParkOSM(B, scene) {
     inFrame(B, scene, bx, bz, th, (LB, g) => buildEmbarcadoiro(LB, g));
     G.jetty = { x: bx + Math.sin(th) * -1.0, z: bz + Math.cos(th) * -1.0 };
   }
-  for (let i = 0; i < 600 && G.parkPoints.length < 70; i++) { const bb = polyBox(P), x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1); if (inPoly(x, z, P) && riverDistRaw(x, z) > RIVER_HW + 3 && Math.hypot(x - cx, z - cz) > 14.5 && !inStreet(x, z, 0.5) && !(LM.claro && inPoly(x, z, LM.claro.poly))) G.parkPoints.push([x, z]); }
-  G.parkPoints = G.parkPoints.filter(([x, z]) => LAGOA.e(x, z) > 2.5);
+  for (let i = 0; i < 600 && G.parkPoints.length < 70; i++) { const bb = polyBox(P), x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1); if (inPoly(x, z, P) && riverDistRaw(x, z) > RIVER_HW + 3 && Math.hypot(x - vx, z - vz) > 14.5 && !inStreet(x, z, 0.5) && !(LM.claro && inPoly(x, z, LM.claro.poly))) G.parkPoints.push([x, z]); }
+  G.parkPoints = G.parkPoints.filter(([x, z]) => LAGOA.e(x, z) > 2.5 && Math.hypot(x - cx, z - cz) > 17.5);
   G.parkCenter = { x: cx, z: cz };
 }
 
@@ -428,7 +429,7 @@ function buildTrees(scene, Q) {
     for (let i = 0, k = 0; i < n * 4 && k < n; i++) {
       const x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1);
       if (!inPoly(x, z, a.p) || riverDistRaw(x, z) < RIVER_HW + 5 || inStreet(x, z, 1.5) || inRoad(x, z, 1.5, true)) continue;
-      if (LM.parkC && Math.hypot(x - LM.parkC.x, z - LM.parkC.z) < 30) continue;
+      if (LM.parkV && Math.hypot(x - LM.parkV.x, z - LM.parkV.z) < 30) continue;
       if ((G.noTrees || []).some(q => inPoly(x, z, q))) continue;
       if (AREAS.some(o => (o.t === 'pitch' || o.t === 'play' || o.t === 'parking') && inPoly(x, z, o.p))) continue;
       trees.push([x, z, RR(0.8, 1.25)]); k++;
@@ -473,7 +474,7 @@ function buildTrees(scene, Q) {
   // unha árbore que tapa unha fachada propia trasládase ao oco que indique a fachada (F.arbore)
   if (typeof FACHADAS !== 'undefined') for (const F of FACHADAS) if (F.arbore) for (const t of trees) if (Math.hypot(t[0] - F.at[0], t[1] - F.at[1]) < F.arbore.r) { [t[0], t[1]] = F.arbore.a; break; }
   { const n = trees.length; let k = 0; let nV = 0; for (const t of trees) if (!(G.semArbores || []).some(q => inPoly(t[0], t[1], q)) && !treeBlocked(t[0], t[1], t[2])) { trees[k++] = t; if (!t.norte) nV++; } trees.length = k; G.nTreesOff = n - k; trees.nV = nV; }
-  lagoaArbores(trees);
+  lagoaArbores(trees); prazaArbores(scene, trunk, crownG);
   const ti = new THREE.InstancedMesh(trunk, MAT.trunk, trees.length), ci = new THREE.InstancedMesh(crownG, MAT.leaves, trees.length), o = new THREE.Object3D(), c = new THREE.Color();
   trees.forEach((t, i) => { const [x, z, s, h] = t; if (i === trees.nV) azar({ norte: 1 });
     const y = h !== undefined ? h : Math.max(0, terrainH(x, z));
@@ -520,14 +521,14 @@ function initPlaces() {
       cam(HILL.x + Math.sin(G.castleGate.yaw) * 120, HILL.z + Math.cos(G.castleGate.yaw) * 120, 22, HILL.x, HILL.z, 14, 'Castelo de San Vicente'),
       cam(V.x - V.uz * 32 + V.ux * 10, V.z + V.ux * 32 + V.uz * 10, 6, V.x, V.z, 2, 'Ponte Vella sobre o Cabe'),
       cam(cd.at(2).x, cd.at(2).z, 9, cd.at(60).x, cd.at(60).z, 4, 'Rúa do Cardeal'),
-      cam(pc.x + 38, pc.z - 32, 14, pc.x, pc.z, 4, 'Parque dos Condes'),
+      cam(pc.x - 17, pc.z + 33, 12, pc.x, pc.z, 2, 'Parque dos Condes'),
       cam(mal.x - mal.uz * M.side * -20, mal.z + mal.ux * M.side * -20, 8, mal.x - mal.uz * M.side * 6, mal.z + mal.ux * M.side * 6, 2, 'Paseo do Malecón'),
       cam(e, f, 12, g2, h, 14, 'Colexio da Compañía'),
       cam(s1, s2, 14, s3, s4, 3, 'Estación de Monforte'),
     ]; }
   // etiquetas do mapa
   const mid = P => P.at(P.len / 2);
-  G.mapLabels = [['CASTELO', HILL.x, HILL.z], ['PARQUE DOS CONDES', pc.x, pc.z + 30], ['MALECÓN', mal.x, mal.z], ['ESTACIÓN', stationFront.x - 40, stationFront.z], ['MUSEO DO FERROCARRIL', 1072, -1577], ['ROTONDA', 1229, -2025],
+  G.mapLabels = [['CASTELO', HILL.x, HILL.z], ['PARQUE DOS CONDES', LM.parkV.x, LM.parkV.z + 30], ['MALECÓN', mal.x, mal.z], ['ESTACIÓN', stationFront.x - 40, stationFront.z], ['MUSEO DO FERROCARRIL', 1072, -1577], ['ROTONDA', 1229, -2025],
     ['RÚA DO CARDEAL', mid(cd).x + 30, mid(cd).z], ['COMPAÑÍA', comp.x - 60, comp.z], ['PONTE VELLA', V.x, V.z - 14], ['SANTA CLARA', LM.clara.ox - 30, LM.clara.oz], ['A PINGUELA', G.pinguela.x, G.pinguela.z],
     ['RÍO CABE', -40, -200], ['PRAZA DE ESPAÑA', 54, 255], ['HOSPITAL', -513, -311], ['CONCELLO', -315, 183], ['EMBARCADOIRO', G.jetty.x - 30, G.jetty.z]];
   // botóns do mapa
@@ -536,7 +537,7 @@ function initPlaces() {
   // viaxe rápida
   const F = (n, d, p, yaw) => ({ n, d, x: p.x, z: p.z, yaw });
   const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
-  const compP = (([x, z]) => ({ x, z }))(co(35, 100)), pkP = { x: pc.x + 0, z: pc.z }, pkStand = (() => { const d = Math.hypot(park.x - pc.x, park.z - pc.z) || 1; return { x: pc.x + (park.x - pc.x) / d * 28, z: pc.z + (park.z - pc.z) / d * 28 }; })();
+  const compP = (([x, z]) => ({ x, z }))(co(35, 100)), pkP = { x: pc.x + 0, z: pc.z }, pkStand = (([x, z]) => ({ x, z }))(PRAZA.pt(1352, 1122));
   const malP = (() => { const q = M.path.at(M.path.len * 0.5); return { x: q.x - q.uz * M.side * 5.5, z: q.z + q.ux * M.side * 5.5 }; })();
   const stationView = (([x, z]) => ({ x, z }))(LM.station.pt(303, 34)), stationDoor = (([x, z]) => ({ x, z }))(LM.station.pt(326, 0));   // chégase vendo a fachada enteira
   FT_DESTS.length = 0;
