@@ -317,7 +317,7 @@ const PRENDA = {
   /* chaqueta aberta por diante, con lapelas. o: { aberta, baixo, off, colo, petos, botons } */
   chaqueta(U, mat, cor, o = {}) {
     const ab = o.aberta || 0.42, y0 = o.baixo || 0.88, pi2 = 6.28318530718, off = o.off || 0.02;
-    U.pano(mat, cor, v => ab * lerp(1.1, 0.75, v), v => pi2 - ab * lerp(1.1, 0.75, v), y0, 1.562, (u, v, th, y) => off + 0.012 * sstep(0.45, 0, v) + U.pregas(th, y), { nu: 50, nv: 30, tom: U.sombraT });
+    U.pano(mat, cor, v => ab * lerp(1.1, 0.75, v), v => pi2 - ab * lerp(1.1, 0.75, v), y0, 1.562, (u, v, th, y) => off + 0.012 * sstep(0.45, 0, v) + (U.saiaR ? 0.042 * sstep(-0.1, 0.6, -Math.cos(th)) * sstep(1.13, 1.0, y) : 0) + U.pregas(th, y), { nu: 50, nv: 30, tom: U.sombraT });
     if (o.lapela !== 0) for (const s of [-1, 1]) U.pano(mat, o.corLapela || cor, v => s > 0 ? ab * lerp(1.02, 0.62, v) : pi2 - ab * lerp(1.02, 0.62, v) - 0.36 * Math.sin(Math.min(1, v * 1.25) * 2.1) , v => s > 0 ? ab * lerp(1.02, 0.62, v) + 0.36 * Math.sin(Math.min(1, v * 1.25) * 2.1) : pi2 - ab * lerp(1.02, 0.62, v), 1.24, 1.555, off + 0.011, { nu: 8, nv: 14, tom: () => 0.86 });
     if (o.colo !== 0) U.pano(mat, o.corLapela || cor, 0.5, pi2 - 0.5, 1.53, 1.6, (u, v) => 0.03 - v * 0.004, { nu: 34, nv: 5, bordo: 1, tom: () => 0.84 });
     if (o.petos) for (const s of [-1, 1]) { const a = s * (o.petosA || 0.95); U.pano(mat, cor, a - 0.27, a + 0.27, y0 + 0.05, y0 + 0.17, off + 0.022, { nu: 8, nv: 6, bordo: 1, tom: () => 0.9 }); U.pano(mat, cor, a - 0.29, a + 0.29, y0 + 0.145, y0 + 0.182, off + 0.027, { nu: 8, nv: 3, bordo: 1, tom: () => 0.8 }); }
