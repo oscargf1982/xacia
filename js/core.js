@@ -127,12 +127,11 @@ const BRIDGES = [], VELLA_ALTO = 3.4;   // frecha do taboleiro da Ponte Vella (m
   for (const r of ROADS) {
     if (!r.br) continue;
     let md = 1e9; for (let s = 0; s <= r.len; s += 1) { const p = roadPoint(r, s), d = riverRaw(p.x, p.z); if (d < md) md = d; }
-    if (md > 2) continue; // pontes sobre regatos ou estradas: chan normal
+    if (md > 2 && !LAGOA.ponte(r)) continue; // pontes sobre regatos ou estradas: chan normal
     const a = r.pts[0], b = r.pts[r.pts.length - 1], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1;
-    const type = r.name === 'A Ponte Vella' ? 'vella' : (r.type === 'car' ? 'road' : 'wood');
-    const hw = type === 'vella' ? 5.0 : type === 'road' ? r.hw + r.sw + 0.4 : Math.max(1.6, r.hw + 0.3);
+    const type = r.name === 'A Ponte Vella' ? 'vella' : r.name === 'Ponte do Parque dos Condes' ? 'parque' : (r.type === 'car' ? 'road' : 'wood');
+    const hw = type === 'vella' ? 5.0 : type === 'parque' ? 2.2 : type === 'road' ? r.hw + r.sw + 0.4 : Math.max(1.6, r.hw + 0.3);
     const b2 = { r, type, x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, ux: dx / L, uz: dz / L, half: L / 2 + 0.5, hw, rot: Math.atan2(dx / L, dz / L) };
-    if (r.name === 'Ponte do Parque dos Condes') b2.park = true;
     r.bridge = b2; BRIDGES.push(b2);
   }
 })();
@@ -212,9 +211,9 @@ function riverBed(x, z) {
 }
 function terrainH(x, z) {
   let h = Math.max(hillH(x, z), outerH(x, z)); if (typeof MURALLA !== 'undefined') h = MURALLA.chan(x, z, h);
-  const dz = riverDist(x, z);
+  const dz = rioNear(x, z).d;
   if (dz < RIVER_HW + 0.5) h = -3.2 * (1 - sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz)) - (riverBed(x, z) - 3.2) * (1 - sstep(RIVER_HW - 8.5, RIVER_HW - 2.2, dz)) + h * sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz);
-  return h;
+  return LAGOA.chan(x, z, h);
 }
 /* pontes en calquera ángulo: coordenadas locais (ao longo, a través) */
 function bridgeLocal(b, x, z) { const dx = x - b.x, dz = z - b.z; return [dx * b.ux + dz * b.uz, -dx * b.uz + dz * b.ux]; }
@@ -230,6 +229,7 @@ function bridgeDeck(b, x, z) {
   const u = bridgeLocal(b, x, z)[0] / (b.half - 0.5);
   const base = Math.max(0, lerp(b.y0 || 0, b.y1 || 0, clamp(u * 0.5 + 0.5, 0, 1)));
   if (b.type === 'vella') return base + 0.05 + VELLA_ALTO * Math.max(0, 1 - u * u);
+  if (b.type === 'parque') return base + 0.12 + PARQUE_ALTO * Math.max(0, 1 - u * u);
   if (b.type === 'wood') return base + 0.12 + 0.9 * Math.max(0, 1 - u * u);
   return base + 0.06;
 }
@@ -329,13 +329,18 @@ const RSEG = new Grid(40);
 for (let i = 0; i < RIVER.length - 1; i++) { const a = RIVER[i], b = RIVER[i + 1]; RSEG.insert(i, Math.min(a[0], b[0]) - 48, Math.min(a[1], b[1]) - 48, Math.max(a[0], b[0]) + 48, Math.max(a[1], b[1]) + 48); }
 initRoadGrid();
 const _rn = { d: 999, px: 0, pz: 0, tx: 1, tz: 0, hw: RIVER_HW };
-function riverNear(x, z) {
+function rioNear(x, z) {
   const c = RSEG.get(x, z); let bd = 1e12, bi = -1, bt = 0;
   if (c) for (const i of c) { const a = RIVER[i], b = RIVER[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], L2 = dx * dx + dz * dz; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t; const px = a[0] + dx * t, pz = a[1] + dz * t, d = (x - px) * (x - px) + (z - pz) * (z - pz); if (d < bd) { bd = d; bi = i; bt = t; } }
   if (bi < 0) { _rn.d = 999; return _rn; }
   const a = RIVER[bi], b = RIVER[bi + 1], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
   const hw = lerp(RIVER_W[bi], RIVER_W[bi + 1], bt);
   _rn.d = Math.sqrt(bd) - hw + RIVER_HW; _rn.hw = hw; _rn.px = a[0] + dx * bt; _rn.pz = a[1] + dz * bt; _rn.tx = dx / L; _rn.tz = dz / L; return _rn;
+}
+/* a auga máis próxima, o Cabe ou a lagoa do parque: todo o que nada, salpica ou se afasta da auga pregunta aquí */
+function riverNear(x, z) {
+  const r = rioNear(x, z), l = LAGOA.preto(x, z); if (l.e + RIVER_HW >= r.d) return r;
+  r.d = l.e + RIVER_HW; r.hw = l.hw; r.px = l.px; r.pz = l.pz; r.tx = l.tx; r.tz = l.tz; return r;
 }
 function riverDist(x, z) { return riverNear(x, z).d; }
 G.colGrid = new Grid(24);
