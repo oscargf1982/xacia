@@ -390,10 +390,11 @@ const HAIR = ['#1d1612', '#3b2a1e', '#6b4a2e', '#a07a4f', '#d6c08f', '#8a8a8a', 
 const SHIRT = ['#2b3a55', '#7a1f3d', '#e8e4dc', '#3b5d3a', '#c86b2a', '#1c1c1e', '#6c7a89', '#b8a07a', '#8e2b2b', '#2d6b78', '#d9c9a3', '#4a3b6b', '#f0d24a'];
 const PANTS = ['#1f2a44', '#2b2b2e', '#5a4a3a', '#3c4d63', '#77705f', '#121212', '#6a3d2a'];
 class Crowd {
-  constructor(scene, max) {
-    this.max = max; this.peds = [];
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.4 });
-    const geo = {
+  /* `simple`: os figurantes das cinemáticas en sepia, que levan a súa roupa por riba (cine.js) */
+  constructor(scene, max, simple = false) {
+    this.max = max; this.peds = []; this.simple = simple; this.partes = simple ? PED_PARTS : [...PED_PARTS, 'man'];
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.4, vertexColors: !simple });
+    const geo = !simple ? corpoLonxe() : {
       torso: (() => { const g = new THREE.CylinderGeometry(0.2, 0.16, 0.56, 10); g.scale(1, 1, 0.62); g.translate(0, 0, 0); return mergeGeos([g, xform(new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0.27, 0, 0, 0, 0, 1, 0.45, 0.62)]); })(),
       hips: (() => { const g = new THREE.CylinderGeometry(0.17, 0.16, 0.2, 10); g.scale(1, 1, 0.65); return g; })(),
       head: mergeGeos([new THREE.SphereGeometry(0.115, 11, 8).scale(0.92, 1.05, 1), xform(new THREE.CylinderGeometry(0.045, 0.05, 0.12, 8), 0, -0.13, 0), xform(new THREE.SphereGeometry(0.025, 6, 4), 0, -0.01, 0.11)]),
@@ -405,8 +406,8 @@ class Crowd {
       shoe: (() => { const g = new THREE.BoxGeometry(0.1, 0.08, 0.25); g.translate(0, -0.03, 0.05); return g; })(),
     };
     this.meshes = {};
-    const mult = { uarm: 2, farm: 2, thigh: 2, shin: 2, shoe: 2 };
-    for (const k of PED_PARTS) {
+    const mult = { uarm: 2, farm: 2, thigh: 2, shin: 2, shoe: 2, man: 2 };
+    for (const k of this.partes) {
       const m = new THREE.InstancedMesh(geo[k], mat, max * (mult[k] || 1)); m._mul = mult[k] || 1;
       m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -432,13 +433,13 @@ class Crowd {
     const c = new THREE.Color(), set = (k, i, col) => { c.set(col); this.meshes[k].setColorAt(i, c); };
     const i = p.idx;
     set('torso', i, p.col.shirt); set('hips', i, p.col.pants); set('head', i, p.col.skin); set('hair', i, p.col.hair);
-    for (const s of [0, 1]) { set('uarm', i * 2 + s, p.col.shirt); set('farm', i * 2 + s, p.col.sleeve ? p.col.skin : p.col.shirt); set('thigh', i * 2 + s, p.col.pants); set('shin', i * 2 + s, p.col.pants); set('shoe', i * 2 + s, p.col.shoe); }
-    for (const k of PED_PARTS) this.meshes[k].instanceColor.needsUpdate = true;
+    for (const s of [0, 1]) { set('uarm', i * 2 + s, p.col.shirt); set('farm', i * 2 + s, p.col.sleeve ? p.col.skin : p.col.shirt); set('thigh', i * 2 + s, p.col.pants); set('shin', i * 2 + s, p.col.pants); set('shoe', i * 2 + s, p.col.shoe); if (!this.simple) set('man', i * 2 + s, p.col.skin); }
+    for (const k of this.partes) this.meshes[k].instanceColor.needsUpdate = true;
   }
   /* pose e matrices de cada parte */
   pose(p) {
     const { M, T, A, B, C } = this, i = p.idx, mm = this.meshes;
-    if (!p.visible) { for (const k of PED_PARTS) { const n = k === 'torso' || k === 'hips' || k === 'head' || k === 'hair' ? 1 : 2; for (let s = 0; s < n; s++) mm[k].setMatrixAt(i * n + s, this.zero); } return; }
+    if (!p.visible) { for (const k of this.partes) { const n = k === 'torso' || k === 'hips' || k === 'head' || k === 'hair' ? 1 : 2; for (let s = 0; s < n; s++) mm[k].setMatrixAt(i * n + s, this.zero); } return; }
     // suavizado dos cambios de postura e de xiro (movementos máis fluídos)
     const sdt = Math.min(G.poseDt || 0.016, 0.05), S = p._sm || (p._sm = { w: p.walk, run: p.run, sit: p.sit, lie: p.lie, arm: p.armUp || 0, kn: p.kneel || 0, yaw: p.yaw });
     { const k = 1 - Math.exp(-sdt * 10), ky = 1 - Math.exp(-sdt * 16);
@@ -451,7 +452,7 @@ class Crowd {
     M.makeRotationY(S.yaw); M.setPosition(p.x, p.y, p.z);
     if (lie > 0) { A.makeTranslation(0, 0.18 * lie, 0); M.multiply(A); A.makeRotationX(-Math.PI / 2 * lie * (p.fallDir || 1)); M.multiply(A); }
     A.makeScale(sc * (p.fat || 1), sc, sc * (p.fat || 1) * 0.92 + sc * 0.08); M.multiply(A);
-    const kneel = S.kn, hipY = 0.93 - sit * 0.45 - kneel * 0.43 + bob, lean = run * 0.18 * w + sit * -0.05;
+    const kneel = S.kn, hipY = 0.93 - sit * 0.45 - kneel * 0.43 + bob, lean = run * 0.18 * w + sit * -0.05 + (p.inclina || 0);
     // pelve
     T.copy(M); A.makeTranslation(0, hipY + 0.05, 0); T.multiply(A); mm.hips.setMatrixAt(i, T);
     // torso
@@ -466,14 +467,16 @@ class Crowd {
       const sg = s ? 1 : -1, swing = (s ? sw : -sw) * amp * 0.9;
       T.copy(torsoBase); A.makeTranslation(sg * 0.235, 0.5, 0); T.multiply(A);
       let ax = swing, az = sg * (0.07 + run * 0.1 * w);
-      if (armUp > 0.01 && s === 1) ax = -lerp(0, 2.1, armUp);
+      const rep = p.repouso, kr = rep ? (1 - w) * (1 - sit) * (1 - lie) * (p.wave && s === 0 ? 0 : 1) : 0;      // xeito propio de estar parado (traxes.js)
+      if (kr) { ax = lerp(ax, rep[s * 3], kr); az = lerp(az, rep[s * 3 + 1], kr); }
+      if (armUp > 0.01 && s === 1) ax = rep ? lerp(ax, -2.1, armUp) : -lerp(0, 2.1, armUp);
       if (p.wave && s === 0) { ax = -2.8; az = -0.3 + Math.sin(G.t * 9) * 0.25; }
       if (lie > 0.5) { ax = -2.6; }
       if (p.arms) { ax = p.arms[s * 3]; az = p.arms[s * 3 + 1]; }
       A.makeRotationX(ax); T.multiply(A); A.makeRotationZ(az); T.multiply(A);
       mm.uarm.setMatrixAt(i * 2 + s, T);
-      A.makeTranslation(0, -0.3, 0); T.multiply(A); A.makeRotationX(-(p.arms ? p.arms[s * 3 + 2] : 0.15 + run * 1.1 * w + (armUp > 0.01 && s === 1 ? 1.3 * armUp : 0) + Math.max(0, -swing) * 0.35 + sit * 0.6)); T.multiply(A);
-      mm.farm.setMatrixAt(i * 2 + s, T);
+      A.makeTranslation(0, -0.3, 0); T.multiply(A); A.makeRotationX(-(p.arms ? p.arms[s * 3 + 2] : lerp(0.15, rep ? rep[s * 3 + 2] : 0.15, kr) + run * 1.1 * w + (armUp > 0.01 && s === 1 ? (kr ? 0.35 : 1.3) * armUp : 0) + Math.max(0, -swing) * 0.35 + sit * 0.6)); T.multiply(A);
+      mm.farm.setMatrixAt(i * 2 + s, T); if (mm.man) mm.man.setMatrixAt(i * 2 + s, T);
     }
     // pernas
     for (const s of [0, 1]) {
@@ -490,9 +493,10 @@ class Crowd {
     }
   }
   flush() {
+    if (!this.simple) figXente(this);      // os que están preto cámbianse polo corpo detallado (figuras.js)
     // só se debuxan as instancias ata a última persoa visible (as de reserva, ocultas ao final, non contan)
     let last = 0; for (let i = this.peds.length - 1; i >= 0; i--) { const p = this.peds[i]; if (p.visible !== false && p.state !== 'hidden') { last = p.idx + 1; break; } }
-    for (const k of PED_PARTS) { const m = this.meshes[k], mul = m._mul || 1; m.count = Math.min(this.max, Math.max(last, 1)) * mul; m.instanceMatrix.needsUpdate = true; }
+    for (const k of this.partes) { const m = this.meshes[k], mul = m._mul || 1; m.count = Math.min(this.max, Math.max(last, 1)) * mul; m.instanceMatrix.needsUpdate = true; }
   }
 }
 
@@ -578,7 +582,7 @@ function pedThink(p, dt, world) {
     const o = p._o || (p._o = {}), q = p._q || (p._q = { x: 0, z: 0 }); q.x = p.x; q.z = p.z;
     if (collideCircle(q, 0.3, p.y + 0.5, o)) { p.x = q.x; p.z = q.z; if (p.state === 'wander') p.target = null; if (p.state === 'walk' && R() < 0.05) p.edge = null; }
     if (trainPush(q, 0.3)) { p.x = q.x; p.z = q.z; }
-    if (p.state !== 'down') p.y = lerp(p.y, groundH(p.x, p.z), Math.min(1, dt * 15));
+    if (p.state !== 'down') p.y = lerp(p.y, groundH(p.x, p.z) + (p.alza || 0), Math.min(1, dt * 15));
     if (inRiver(p.x, p.z)) { const rn = riverNear(p.x, p.z), dx = p.x - rn.px, dz = p.z - rn.pz, l = Math.hypot(dx, dz) || 1; p.x = rn.px + dx / l * (rn.hw + 1); p.z = rn.pz + dz / l * (rn.hw + 1); if (p.state === 'wander') p.target = null; }
   }
 }

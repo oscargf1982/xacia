@@ -188,7 +188,7 @@ button, select { font: inherit; }
 .dlg-body { flex: 1; min-width: 0; }
 #dlgFace { width: 96px; height: 96px; flex: none; image-rendering: pixelated; border: 3px solid var(--ouro); border-radius: 6px; background: #1d2b3a; box-shadow: 0 4px 14px #0008; margin-top: 2px; }
 #dlgFace[data-who="me"] { border-color: #9fd4e6; }
-#dlgFace[src$=".jpg"] { image-rendering: auto; object-fit: cover; }
+#dlgFace[src$=".jpg"], #dlgFace[src^="data:image/jpeg"] { image-rendering: auto; object-fit: cover; }
 @media (pointer: coarse), (max-width: 520px) { #dlgFace { width: 64px; height: 64px; } .dlg-inner { gap: 10px; } }
 #dlgName { font-family: var(--display); font-weight: 900; font-size: 28px; text-transform: uppercase; color: var(--ouro); line-height: 1; }
 #dlgName[data-who="me"] { color: #9fd4e6; }
@@ -489,7 +489,9 @@ document.addEventListener('webglcontextlost',function(){show(trad('Perdeuse o co
 <script src="js/campo.js?v=41"></script>
 <script src="js/museo.js?v=41"></script>
 <script src="js/modelos.js?v=41"></script>
+<script src="js/corpos.js?v=41"></script>
 <script src="js/actors.js?v=41"></script>
+<script src="js/traxes.js?v=41"></script>
 <script src="js/figuras.js?v=41"></script>
 <script src="js/personaxes.js?v=41"></script>
 <script src="js/anxo.js?v=41"></script>

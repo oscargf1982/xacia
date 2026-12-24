@@ -81,15 +81,18 @@ function lugarDe(id) {
     case 'ramiro': { const [x, z] = LM.compOld(18, 104); return [x, z, LM.comp.yaw(Math.PI)]; }
   }
 }
+const LOUSADO = { sabela: 0.07, pablo: 0.08, herminia: 0.08, ramiro: 0.08 };      // o que sobe o lousado sobre o terreo onde está cada un: sen isto quedaban cos pés enterrados
 function spawnPersonaxes() {
+  cargaRetratos();
   buildQuiosco();
   for (const id in ELENCO) {
     const E = ELENCO[id], C = world.crowd, [x0, z0, yaw] = lugarDe(id), [x, z] = id === 'iago' ? [x0, z0] : sitioLibre(x0, z0);
     const p = C.peds.find(q => q.state === 'walk' && !q.npc); if (!p) return;
-    Object.assign(p, { state: 'npc', home: 'npc', npc: id, immune: true, visible: true, walk: 0, run: 0, sit: 0, lie: 0, armUp: 0, edge: null, target: null, x, z, y: groundH(x, z), yaw, homeYaw: yaw, scale: E.corpo.scale, fat: E.corpo.fat });
+    Object.assign(p, { state: 'npc', home: 'npc', npc: id, immune: true, visible: true, walk: 0, run: 0, sit: 0, lie: 0, armUp: 0, edge: null, target: null, x, z, alza: LOUSADO[id] || 0, y: groundH(x, z) + (LOUSADO[id] || 0), yaw, homeYaw: yaw, scale: E.corpo.scale, fat: E.corpo.fat });
     Object.assign(p.col, E.cores); C.paint(p);
-    const n = { id, name: E.nome, p, tag: null, props: [], ditoT: 0 }; nomeNoLetreiro(n); NPCS.push(n);
-    if (ROUPA[id]) ROUPA[id](n);
+    const n = { id, name: E.nome, p, tag: null, ditoT: 0 }; nomeNoLetreiro(n); NPCS.push(n);
+    if (id === 'iago') { p.manual = true; n.ang = 0; n.vel = 0; n.bici = makeBike(); G.scene.add(n.bici); }
+    if (AO_LADO[id]) AO_LADO[id](n);
   }
 }
 
@@ -103,64 +106,41 @@ function nameSprite(text, color = '#9be8ff') {
   s.scale.set(1.9 * W / 256, 0.72, 1); s.renderOrder = 10; return s;
 }
 
-/* ---------- roupa e obxectos (pezas pegadas ao corpo) ---------- */
-// parte: head, torso, hips, uarm, farm... · lado: 0/1 nos brazos · a peza segue a pose do corpo
-function peza(n, parte, geo, cor, lado = 0, mat = {}) {
-  const m = new THREE.Mesh(geo, std({ color: cor, roughness: 0.8, ...mat })); m.matrixAutoUpdate = false; m.castShadow = true; m.frustumCulled = false; G.scene.add(m);
-  n.props.push({ m, parte, i: ['torso', 'hips', 'head', 'hair'].includes(parte) ? n.p.idx : n.p.idx * 2 + lado }); return m;
-}
+/* ---------- obxectos que levan ao lado (a roupa e as caras están en traxes.js) ---------- */
 const cil = (r0, r1, h, seg = 20, aberto = false) => new THREE.CylinderGeometry(r0, r1, h, seg, 1, aberto);
 const esf = (r, t0 = 0, t1 = Math.PI) => new THREE.SphereGeometry(r, 22, 14, 0, Math.PI * 2, t0, t1);
-const barba = longo => xform(new THREE.SphereGeometry(0.088, 18, 12), 0, -0.085 - longo * 0.4, 0.066, 0, 0, 0, 1, 0.75 + longo * 8, 0.85);
-const lentes = (n, cor) => { for (const s of [-1, 1]) peza(n, 'head', xform(new THREE.TorusGeometry(0.031, 0.006, 6, 18), s * 0.038, 0.016, 0.112), cor); peza(n, 'head', xform(new THREE.BoxGeometry(0.018, 0.006, 0.006), 0, 0.018, 0.116), cor); };
-const mochila = (n, w, h, d, cor, cor2) => { peza(n, 'torso', xform(new THREE.BoxGeometry(w, h, d), 0, 0.02, -0.13 - d / 2), cor); for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.045, 0.46, 0.012), s * 0.105, 0.06, 0.137), cor2); };
-function solto(n, fn) { const g = new THREE.Group(); g.position.set(n.p.x, n.p.y, n.p.z); g.rotation.y = n.p.yaw; fn(g, (geo, cor, x, y, z, o = {}) => { const m = new THREE.Mesh(geo, std({ color: cor, roughness: 0.75, ...o })); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; }); G.scene.add(g); return g; }
-const ROUPA = {
-  sabela(n) { // neta de lavandeiras: sombreiro de palla, saia longa, mandil e cesta de herbas
-    peza(n, 'head', xform(cil(0.25, 0.27, 0.018, 28), 0, 0.075, -0.01, 0, -0.08), '#d9b566'); peza(n, 'head', xform(cil(0.1, 0.13, 0.1, 24), 0, 0.125, -0.015, 0, -0.08), '#d9b566'); peza(n, 'head', xform(cil(0.133, 0.135, 0.03, 24), 0, 0.09, -0.012, 0, -0.08), '#6a2f3f');
-    peza(n, 'hips', xform(cil(0.185, 0.33, 0.72, 26, true), 0, -0.3, 0, 0, 0, 0, 1, 1, 0.82), '#6a2f3f', 0, { side: THREE.DoubleSide });
-    peza(n, 'hips', xform(new THREE.BoxGeometry(0.26, 0.5, 0.015), 0, -0.2, 0.195, 0, -0.17), '#efe8d8');
-    solto(n, (g, m) => { m(cil(0.24, 0.17, 0.2, 18), '#a8793f', 0.62, 0.1, 0.1); for (let i = 0; i < 11; i++) { const a = i * 2.4, r = 0.05 + (i % 4) * 0.045; m(new THREE.IcosahedronGeometry(0.05, 0), pick(['#e8d24a', '#c85a8a', '#8a6ad0', '#f0efe6']), 0.62 + Math.cos(a) * r, 0.24 + (i % 3) * 0.03, 0.1 + Math.sin(a) * r); } });
+/* xunta todo nunha soa malla con cor por vértice */
+function solto(n, fn) {
+  const L = []; fn((geo, cor, x, y, z, rx = 0, ry = 0, rz = 0) => { geo = xform(geo.index ? geo.toNonIndexed() : geo, x, y, z, ry, rx, rz); const [r, g, b] = corLineal(cor), k = geo.attributes.position.count, a = new Float32Array(k * 3); for (let i = 0; i < k; i++) a.set([r, g, b], i * 3); geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); L.push(geo); });
+  const m = new THREE.Mesh(mergeGeos(L), std({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide })); m.position.set(n.p.x, n.p.y, n.p.z); m.rotation.y = n.p.yaw; m.castShadow = m.receiveShadow = true; G.scene.add(m); return m;
+}
+const aro = (r, t, arco = Math.PI * 2, seg = 24) => new THREE.TorusGeometry(r, t, 7, seg, arco);
+const AO_LADO = {
+  sabela(n) { // cesta de vimbio con flores do río
+    solto(n, m => {
+      const X = 0.62, Z = 0.12, d = dado(3); m(cil(0.225, 0.165, 0.18, 22, true), '#9a6a34', X, 0.1, Z); m(cil(0.16, 0.16, 0.012, 22), '#7a5228', X, 0.015, Z); m(cil(0.2, 0.2, 0.01, 20), '#3f5a2c', X, 0.15, Z);
+      for (let k = 0; k < 6; k++) m(aro(0.169 + k * 0.0115, 0.0085), k % 2 ? '#b98548' : '#8a5c2c', X, 0.025 + k * 0.033, Z, Math.PI / 2); m(aro(0.232, 0.014), '#c49254', X, 0.195, Z, Math.PI / 2); m(aro(0.215, 0.011, Math.PI), '#b98548', X, 0.195, Z);
+      for (let i = 0; i < 17; i++) { const a = i * 2.4, r = 0.045 + (i % 5) * 0.032, x = X + Math.cos(a) * r, z = Z + Math.sin(a) * r, y = 0.25 + d() * 0.07 - r * 0.2, c = ['#e8c93a', '#c85a8a', '#8a6ad0', '#f4f1e6'][i % 4]; m(cil(0.004, 0.004, y - 0.14, 5), '#4f7a35', x, (y + 0.14) / 2, z); for (let k = 0; k < 6; k++) { const b = k / 6 * 6.283; m(new THREE.SphereGeometry(0.0155, 7, 5).scale(1, 0.45, 1), c, x + Math.cos(b) * 0.019, y, z + Math.sin(b) * 0.019); } m(new THREE.SphereGeometry(0.011, 7, 5), i % 4 ? '#f0c040' : '#a8642a', x, y + 0.006, z); if (i % 2) m(new THREE.SphereGeometry(0.03, 6, 4).scale(1, 0.25, 0.45), '#5a8a3c', x + 0.03, y - 0.04, z + 0.02, 0.3, a); }
+    });
   },
-  breixo(n) { // chaleco, e a gaita: fol baixo o brazo, ronco ao ombreiro, punteiro e soprete
-    for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.075, 0.4, 0.014), s * 0.1, 0.05, 0.133), '#4a5a3c');
-    const pau = (r0, r1, l, x, y, z, rx, rz, cor = '#3a2216') => peza(n, 'torso', xform(cil(r0, r1, l, 10), x, y, z, 0, rx, rz), cor, 0, { roughness: 0.45 });
-    peza(n, 'torso', xform(esf(0.15), 0.12, 0.06, 0.17, 0, 0, 0.45, 1.3, 0.8, 0.7), '#7a1f33', 0, { roughness: 1 });
-    pau(0.017, 0.024, 0.72, 0.24, 0.42, 0.02, -0.32, -0.12); pau(0.036, 0.03, 0.09, 0.285, 0.76, -0.1, -0.32, -0.12, '#e8dcc0'); pau(0.03, 0.03, 0.04, 0.225, 0.28, 0.065, -0.32, -0.12, '#e8dcc0');
-    pau(0.013, 0.024, 0.3, -0.02, -0.12, 0.27, -0.25, -0.1); pau(0.026, 0.022, 0.03, -0.005, -0.26, 0.31, -0.25, -0.1, '#e8dcc0'); pau(0.009, 0.012, 0.24, 0.045, 0.23, 0.2, -0.35, 0.3);
+  nuno(n) { // a cámara de placas do avó: trípode de madeira, fol e obxectivo de latón
+    solto(n, m => {
+      const X = 0.78, Z = 0.2, Y = 1.3; for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283 + 0.5, s = Math.sin(a), c = Math.cos(a); for (const q of [-0.018, 0.018]) m(cil(0.009, 0.011, 1.26, 7), '#8a5a30', X + s * 0.2 + c * q, 0.6, Z + c * 0.2 - s * q, -c * 0.31, 0, s * 0.31); m(cil(0.017, 0.014, 0.05, 8), '#c9a24a', X + s * 0.385, 0.025, Z + c * 0.385); }
+      m(cil(0.06, 0.07, 0.035, 16), '#c9a24a', X, Y - 0.115, Z); m(new THREE.BoxGeometry(0.2, 0.018, 0.27), '#6a4024', X, Y - 0.09, Z + 0.03); m(new THREE.BoxGeometry(0.21, 0.19, 0.045), '#7a4a2a', X, Y + 0.012, Z - 0.075); m(new THREE.BoxGeometry(0.165, 0.15, 0.03), '#7a4a2a', X, Y, Z + 0.125);
+      for (let k = 0; k < 7; k++) { const t = k / 6, w = lerp(0.175, 0.135, t); m(new THREE.BoxGeometry(w * (k % 2 ? 0.9 : 1), w * 0.92 * (k % 2 ? 0.9 : 1), 0.024), k % 2 ? '#2a1414' : '#4a1f1f', X, Y + 0.002, Z - 0.04 + t * 0.145); }
+      m(cil(0.034, 0.038, 0.06, 18), '#c9a24a', X, Y, Z + 0.165, Math.PI / 2); m(aro(0.036, 0.006), '#e8c878', X, Y, Z + 0.196); m(new THREE.SphereGeometry(0.03, 14, 8).scale(1, 1, 0.4), '#1c2c3c', X, Y, Z + 0.19); for (const s of [-1, 1]) m(cil(0.013, 0.013, 0.014, 10), '#c9a24a', X + s * 0.106, Y - 0.07, Z + 0.09, 0, 0, Math.PI / 2);
+      m(new THREE.BoxGeometry(0.23, 0.02, 0.13), '#1c1c22', X, Y + 0.115, Z - 0.1); m(new THREE.BoxGeometry(0.235, 0.26, 0.016), '#1c1c22', X, Y + 0.0, Z - 0.165, 0.12);
+    });
   },
-  iago(n) { // casco, bicicleta e a mochila onde leva o anaco da Auga
-    peza(n, 'head', xform(esf(0.142, 0, Math.PI * 0.5), 0, 0.03, -0.012, 0, -0.12, 0, 0.92, 0.95, 1.15), '#e8622a', 0, { roughness: 0.35 }); peza(n, 'head', xform(new THREE.BoxGeometry(0.03, 0.05, 0.24), 0, 0.15, -0.01), '#24262e');
-    mochila(n, 0.28, 0.34, 0.13, '#e8c34a', '#24262e');
-    n.p.manual = true; n.ang = 0; n.vel = 0; n.bici = makeBike(); G.scene.add(n.bici);
+  pablo(n) { // farol de ferroviario, sempre aceso
+    solto(n, m => { const X = 0.52, Z = 0.16; m(cil(0.085, 0.095, 0.045, 18), '#23262c', X, 0.024, Z); m(cil(0.07, 0.08, 0.02, 18), '#b8322e', X, 0.055, Z); for (let k = 0; k < 4; k++) { const a = k * 1.5708 + 0.785; m(cil(0.005, 0.005, 0.17, 6), '#23262c', X + Math.sin(a) * 0.066, 0.145, Z + Math.cos(a) * 0.066); } for (const y of [0.1, 0.19]) m(aro(0.066, 0.004), '#23262c', X, y, Z, Math.PI / 2); m(cil(0.072, 0.07, 0.018, 18), '#23262c', X, 0.235, Z); m(new THREE.ConeGeometry(0.08, 0.06, 18), '#23262c', X, 0.272, Z); m(cil(0.024, 0.03, 0.035, 12), '#23262c', X, 0.31, Z); m(aro(0.07, 0.006, Math.PI), '#8a8f96', X, 0.31, Z); });
+    const l = new THREE.Mesh(xform(cil(0.052, 0.052, 0.15, 14), 0.52, 0.145, 0.16), std({ color: '#ffcf7a', roughness: 0.4, emissive: 0xffa040, emissiveIntensity: 0.9 })); l.position.set(n.p.x, n.p.y, n.p.z); l.rotation.y = n.p.yaw; G.scene.add(l);
   },
-  nuno(n) { // retratista: pucha, lentes e a cámara de placas do avó
-    peza(n, 'head', xform(esf(0.142, 0, Math.PI * 0.42), 0, 0.045, -0.012, 0, 0.1, 0, 1, 0.72, 1.12), '#6a4a34'); peza(n, 'head', xform(cil(0.085, 0.085, 0.014, 18), 0, 0.085, 0.1, 0, 0.16), '#6a4a34');
-    lentes(n, '#2a2a2a');
-    peza(n, 'torso', xform(new THREE.BoxGeometry(0.03, 0.42, 0.012), 0.02, 0.05, 0.145, 0, 0, 0.6), '#3a2a20');
-    solto(n, (g, m) => { for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283, l = m(cil(0.014, 0.014, 1.32, 6), '#2a2a2e', 0.75 + Math.sin(a) * 0.2, 0.62, 0.15 + Math.cos(a) * 0.2); l.rotation.set(-Math.cos(a) * 0.31, 0, Math.sin(a) * 0.31); } m(new THREE.BoxGeometry(0.22, 0.17, 0.13), '#5a3a22', 0.75, 1.32, 0.15); const o = m(cil(0.055, 0.065, 0.14, 16), '#1b1b1d', 0.75, 1.32, 0.28, { roughness: 0.3 }); o.rotation.x = Math.PI / 2; });
-  },
-  brais(n) { // recolledor de contos, sempre de camiño: gorro de la, barba e mochilón
-    peza(n, 'head', xform(esf(0.134, 0, Math.PI * 0.48), 0, 0.03, -0.012, 0, -0.1, 0, 0.97, 1.12, 1.05), '#4f7a3f', 0, { roughness: 1 }); peza(n, 'head', xform(esf(0.035), 0, 0.185, -0.02), '#efe8d8');
-    peza(n, 'head', barba(0.02), '#b5562a', 0, { roughness: 1 });
-    mochila(n, 0.36, 0.62, 0.22, '#a8482c', '#3a2a20'); peza(n, 'torso', xform(cil(0.085, 0.085, 0.42, 14), 0, 0.42, -0.23, 0, 0, Math.PI / 2), '#5a7a9c');
-  },
-  pablo(n) { // ferroviario xubilado da época do vapor: pucha con viseira, pano e farol
-    peza(n, 'head', xform(cil(0.145, 0.13, 0.07, 24), 0, 0.1, -0.005, 0, -0.06), '#1c1e24'); peza(n, 'head', xform(cil(0.132, 0.132, 0.02, 24), 0, 0.072, -0.004, 0, -0.06), '#b8322e'); peza(n, 'head', xform(cil(0.09, 0.09, 0.012, 18), 0, 0.066, 0.085, 0, 0.12), '#0e0f12');
-    peza(n, 'head', barba(0.07), '#e6e2da', 0, { roughness: 1 });
-    peza(n, 'torso', xform(new THREE.TorusGeometry(0.075, 0.026, 8, 20), 0, 0.31, 0.012, 0, Math.PI / 2), '#b8322e');
-    for (const s of [-1, 1]) peza(n, 'torso', xform(new THREE.BoxGeometry(0.04, 0.4, 0.012), s * 0.08, 0.1, 0.137), '#1f3558');
-    solto(n, (g, m) => { m(cil(0.08, 0.1, 0.05, 14), '#2a2a2e', 0.55, 0.03, 0.15); m(cil(0.06, 0.06, 0.18, 14), '#ffcf7a', 0.55, 0.15, 0.15, { emissive: 0xffa040, emissiveIntensity: 0.9 }); m(new THREE.ConeGeometry(0.09, 0.08, 14), '#2a2a2e', 0.55, 0.28, 0.15); const h = m(new THREE.TorusGeometry(0.06, 0.008, 6, 16, Math.PI), '#2a2a2e', 0.55, 0.32, 0.15); h.castShadow = false; });
-  },
-  herminia(n) { // moño, lentes turquesa e toquiña
-    peza(n, 'head', xform(esf(0.07), 0, 0.15, -0.05), '#a8482c', 0, { roughness: 1 }); lentes(n, '#1fa6a0');
-    peza(n, 'torso', xform(cil(0.13, 0.275, 0.3, 24, true), 0, 0.17, 0, 0, 0, 0, 1, 1, 0.72), '#e6d3b0', 0, { side: THREE.DoubleSide, roughness: 1 });
-    peza(n, 'hips', xform(cil(0.185, 0.27, 0.5, 24, true), 0, -0.2, 0, 0, 0, 0, 1, 1, 0.8), '#2f3550', 0, { side: THREE.DoubleSide });
-  },
-  ramiro(n) { // varredor de noite, neto de canteiros: boina e vasoira
-    peza(n, 'head', xform(esf(0.155, 0, Math.PI * 0.5), 0.02, 0.065, -0.01, 0, 0, -0.12, 1, 0.42, 1.02), '#1f3a2a');
-    peza(n, 'torso', xform(cil(0.196, 0.19, 0.045, 24, true), 0, 0.02, 0, 0, 0, 0, 1, 1, 0.68), '#d8dcc8', 0, { emissive: 0x555a48, emissiveIntensity: 0.4 });
-    solto(n, (g, m) => { const s = m(cil(0.016, 0.016, 1.5, 8), '#a8793f', 0.42, 0.85, 0.16); s.rotation.z = -0.06; m(new THREE.ConeGeometry(0.15, 0.36, 10), '#c9a24a', 0.38, 0.18, 0.16); });
+  ramiro(n) { // vasoira de xesta e o capacho das follas
+    solto(n, m => {
+      const X = 0.36, Z = 0.33, d = dado(9); m(cil(0.0135, 0.0155, 1.36, 10), '#a87c42', X, 0.98, Z, 0, 0, -0.03); for (let k = 0; k < 46; k++) { const a = k * 2.4, r = Math.sqrt(k / 46), s = 0.09 * r; m(cil(0.004, 0.0065, 0.36 + d() * 0.06, 5), ['#a8843c', '#8f6c2c', '#c09a4c'][k % 3], X + 0.02 + Math.cos(a) * s, 0.19, Z + Math.sin(a) * s * 0.75, Math.sin(a) * -r * 0.27, 0, Math.cos(a) * r * 0.36); } for (const y of [0.32, 0.36, 0.4]) m(aro(0.034, 0.0055), '#7a2f2a', X + 0.019, y, Z, Math.PI / 2);
+      const U = -0.62, V = 0.1; m(cil(0.2, 0.15, 0.3, 18, true), '#6a4a2a', U, 0.16, V); m(aro(0.2, 0.012), '#8a6238', U, 0.31, V, Math.PI / 2); for (const s of [-1, 1]) m(aro(0.045, 0.009, Math.PI), '#8a6238', U + s * 0.195, 0.31, V, 0, Math.PI / 2); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = Math.sqrt(i / 40) * 0.185; m(new THREE.SphereGeometry(0.042, 6, 4).scale(1, 0.16, 0.6), ['#c8842a', '#a8542a', '#d9a83a', '#8a6a2a'][i % 4], U + Math.cos(a) * r, 0.3 + (0.19 - r) * 0.35 + d() * 0.02, V + Math.sin(a) * r, d() - 0.5, a, d() - 0.5); }
+    });
   },
 };
 
@@ -202,6 +182,7 @@ function makeBike() {
 }
 // volta arredor da fonte
 function rondaPt(a) { const C = LM.parkC; return [C.x + Math.cos(a) * RONDA.r, C.z + Math.sin(a) * RONDA.r]; }
+const BICI_BRAZOS = [-0.64, 0.02, 0.8, -0.64, -0.02, 0.8];   // as dúas mans no guiador
 function updateIago(n, dt) {
   const p = n.p, me = G.player.ped, preto = Math.hypot(me.x - p.x, me.z - p.z) < 7.5;
   let x, z, y, yaw;
@@ -212,20 +193,18 @@ function updateIago(n, dt) {
   }
   n.bici.position.set(x, y, z); n.bici.rotation.set(0, yaw, n.vel < 0.3 ? 0.12 : 0); for (const w of n.bici.userData.wheels) w.rotation.x += dt * n.vel / 0.34;
   p.x = x - Math.sin(yaw) * 0.16; p.z = z - Math.cos(yaw) * 0.16; p.y = y + 0.3; p.yaw = yaw;
-  p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0.45;
+  p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0; p.inclina = 0.45; p.arms = BICI_BRAZOS;
   p.look = preto && !CINE.on ? clamp(angDiff(yaw, Math.atan2(me.x - p.x, me.z - p.z)), -1, 1) : 0;
 }
 function updateBreixo(n) { // toca: os brazos na gaita e a cabeza levando o compás
-  if (n.festa) return; const p = n.p, toca = !p.talking; p.armUp = toca ? 0.4 : 0.12; p.nod = toca ? Math.sin(G.t * 4.6) * 0.06 : 0;
+  if (n.festa) return; const p = n.p, toca = !p.talking; p.armUp = toca ? 0 : 0.12; p.nod = toca ? Math.sin(G.t * 4.6) * 0.06 : 0;
 }
-const _pm = new THREE.Matrix4();
 function updatePersonaxes(dt) {
   updateDialog(dt); updateEscena(dt); updateAnxo(dt);
   const me = G.player.ped, X = XA.mission, conta = !G.dialog && !G.cine && !ESC.on && !(X && !X.started);
   for (const n of NPCS) {
     const p = n.p; if (n.id === 'iago' && !n.festa) updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
-    const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z), ve = p.visible && d < 130;
-    for (const q of n.props) { q.m.visible = ve; if (ve) { pedMatrix(q.parte, q.i, _pm); q.m.matrix.copy(_pm); q.m.matrixWorldNeedsUpdate = true; } }
+    const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z);
     n.tag.visible = d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto
     n.ditoT -= dt; const S = X && X.def.steps[X.s];
@@ -266,16 +245,25 @@ function updateDialog(dt) {
   if (D.shown >= D.full.length) { D.typing = false; $('dlgHint').hidden = false; }
 }
 
-/* ---------- retratos: caras pixeladas de 32×32, debuxadas por código ---------- */
+/* ---------- retratos: caras pixeladas de 32×32, debuxadas por código (o Secaño, e os demais mentres non chega a súa folla) ---------- */
 const PORTRAITS = { 'A Xacia': 'img/xacia-face.png', 'Anxo O dos Contos': 'img/anxo-contos.jpg' }, PORTRAITS_FIXOS = new Set(Object.keys(PORTRAITS));   // os que son unha imaxe non cambian de cara
 const RETRATOS = {
   'O Secaño': { skin: '#3a2f28', skinD: '#1d1612', hair: '#0c0a08', shirt: '#14100c', collar: '#ff3b30', angry: true, eye: '#ff3b30', bg: '#1a0f0c', bg2: '#5a2014' },
 };
+/* retratos dos oito veciños: unha folla por personaxe (img/retratos), sacada dos seus propios corpos.
+   Cinco columnas (RETRATO_EMO) e tres filas: boca pechada, boca aberta e ollos pechados.
+   Se cambias a cara ou a roupa de alguén en traxes.js, hai que volver sacar a súa folla (README). */
+const FOLLAS = {}, RETRATO_PX = 192, RETRATO_EMO = ['', 'riso', 'sorpresa', 'pena', 'serio'];
+function cargaRetratos() { for (const id in ELENCO) { const f = FOLLAS[id] = new Image(); f.onerror = () => { f.fallou = true; }; f.src = `img/retratos/${id}.jpg`; } }
 // emo: riso, sorpresa, pena ou serio · boca aberta ao falar · ollos pechados ao pestanexar
 function portraitFor(who, emo, boca, pisco) {
   if (PORTRAITS_FIXOS.has(who)) return PORTRAITS[who];
   const k = [who, emo || '', boca ? 1 : 0, pisco ? 1 : 0].join('|'); if (PORTRAITS[k]) return PORTRAITS[k];
-  const id = Object.keys(ELENCO).find(k => ELENCO[k].nome === who), D = id ? ELENCO[id].retrato : RETRATOS[who];
+  const id = Object.keys(ELENCO).find(k => ELENCO[k].nome === who), D = id ? ELENCO[id].retrato : RETRATOS[who], F = id && FOLLAS[id];
+  if (F && F.complete && F.naturalWidth) {      // o retrato bo: un recorte da súa folla
+    const c = cnv(RETRATO_PX, RETRATO_PX); c.getContext('2d').drawImage(F, Math.max(0, RETRATO_EMO.indexOf(emo || '')) * RETRATO_PX, (pisco ? 2 : boca ? 1 : 0) * RETRATO_PX, RETRATO_PX, RETRATO_PX, 0, 0, RETRATO_PX, RETRATO_PX); return PORTRAITS[k] = c.toDataURL('image/jpeg', 0.9);
+  }
+  if (F && !F.fallou) return pixelFace({ ...D, emo, boca, pisco });      // aínda está a baixar: por agora, a cara pixelada
   return D ? PORTRAITS[k] = pixelFace({ ...D, emo, boca, pisco }) : null;
 }
 function pixelFace(o) {
