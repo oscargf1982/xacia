@@ -177,6 +177,7 @@ function xaVan(b, x, z) {
   const a = bridgeLocal(b, x, z)[0];
   if (b.type === 'road') return Math.abs(a) > 1.5;            // unha pía no medio
   if (b.type === 'vella') return VELLA_VANS(b.half).some(([c, luz]) => Math.abs(Math.abs(a) - c) < luz / 2 - 0.45);
+  if (b.type === 'parque') return PARQUE_VANS.some(([c, luz]) => Math.abs(a - c) < luz / 2 - 0.35);
   return true;
 }
 // ¿hai auga en (x,z) para quen está á altura y? Por debaixo das pontes tamén se nada

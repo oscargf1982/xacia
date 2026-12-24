@@ -240,5 +240,5 @@ function vPingotas(dt, me, v) {
 }
 function updateVida(dt) {
   if (!VIDA.on || !G.started || !(dt > 0)) return; const me = G.player.ped, v = Math.hypot(XA.vx, XA.vy, XA.vz);
-  vPombas(dt, me, v); vPatos(dt, me, v); vCeo(dt, me); vGatos(dt, me, v); vInsectos(dt, me); vPingotas(dt, me, v);
+  vPombas(dt, me, v); vPatos(dt, me, v); lagoaPatos(dt, me, v); vCeo(dt, me); vGatos(dt, me, v); vInsectos(dt, me); vPingotas(dt, me, v);
 }

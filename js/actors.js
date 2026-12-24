@@ -532,7 +532,7 @@ function pedThink(p, dt, world) {
       break;
     }
     case 'wander': {
-      if (!p.target || p.timer > 0) { p.timer -= dt; p.walk = lerp(p.walk, 0, dt * 5); p.speed = 0; if (p.timer <= 0) p.target = randomAreaPoint(p.area); break; }
+      if (!p.target || p.timer > 0) { p.timer -= dt; p.walk = lerp(p.walk, 0, dt * 5); p.speed = 0; if (p.timer <= 0) { p.target = randomAreaPoint(p.area); if (p.area === 'park') for (let k = 0; k < 8 && LAGOA.corta(p.x, p.z, ...p.target); k++) p.target = randomAreaPoint(p.area); } break; }
       if (Math.hypot(p.target[0] - p.x, p.target[1] - p.z) < 1) { p.target = null; p.timer = RR(2, 9); break; }
       steerPed(p, p.target[0], p.target[1], p.walkSpeed || 1.25, dt);
       break;
@@ -579,7 +579,7 @@ function pedThink(p, dt, world) {
     if (collideCircle(q, 0.3, p.y + 0.5, o)) { p.x = q.x; p.z = q.z; if (p.state === 'wander') p.target = null; if (p.state === 'walk' && R() < 0.05) p.edge = null; }
     if (trainPush(q, 0.3)) { p.x = q.x; p.z = q.z; }
     if (p.state !== 'down') p.y = lerp(p.y, groundH(p.x, p.z), Math.min(1, dt * 15));
-    if (inRiver(p.x, p.z)) { const rn = riverNear(p.x, p.z), dx = p.x - rn.px, dz = p.z - rn.pz, l = Math.hypot(dx, dz) || 1; p.x = rn.px + dx / l * (RIVER_HW + 1); p.z = rn.pz + dz / l * (RIVER_HW + 1); }
+    if (inRiver(p.x, p.z)) { const rn = riverNear(p.x, p.z), dx = p.x - rn.px, dz = p.z - rn.pz, l = Math.hypot(dx, dz) || 1; p.x = rn.px + dx / l * (rn.hw + 1); p.z = rn.pz + dz / l * (rn.hw + 1); if (p.state === 'wander') p.target = null; }
   }
 }
 function steerPed(p, tx, tz, speed, dt) {

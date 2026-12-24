@@ -39,7 +39,7 @@ function mascaraChan(scene) {
   const marca = (x, z) => { const i = Math.floor(x - x0), j = Math.floor(z - z0); if (i >= 0 && j >= 0 && i < w && j < h) M[j * w + i] = 1; };
   scene.updateMatrixWorld(true);
   scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o === G.groundMesh || o === G.water || !o.geometry.attributes.position || [MAT.grass, MAT.parkGrass, MAT.rio].includes(o.material)) return;
+    if (!o.isMesh || o.isInstancedMesh || o === G.groundMesh || o === G.water || !o.geometry.attributes.position || [MAT.grass, MAT.parkGrass, MAT.rio, MAT.lagoa].includes(o.material)) return;
     const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, id = o.matrixWorld.equals(I4);
     for (let k = 0; k + 2 < n; k += 3) {
       const [a, b, c] = v; for (let q = 0; q < 3; q++) { v[q].fromBufferAttribute(p, ix ? ix.getX(k + q) : k + q); if (!id) v[q].applyMatrix4(o.matrixWorld); }

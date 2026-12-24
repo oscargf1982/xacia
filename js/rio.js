@@ -5,7 +5,7 @@
    beiras, choiva, ronsel da Xacia), o fondo con luz que baila,
    e a vida de baixo: pedras, herbas de río e bancos de peixes.
    ========================================================== */
-const RIO = { U: { uT: { value: 0 }, uChuvia: { value: 0 }, uXac: { value: new THREE.Vector4(0, 0, 0, 0) }, uNoite: { value: 0 } }, peixes: null, baixo: 0 };
+const RIO = { U: { uT: { value: 0 }, uChuvia: { value: 0 }, uXac: { value: new THREE.Vector4(0, 0, 0, 0) }, uNoite: { value: 0 }, uChorro: { value: new THREE.Vector3(0, 0, 0) } }, peixes: null, baixo: 0 };
 /* engadir código a un material sen perder o do relevo (relevo.js usa o onBeforeCompile de todos) */
 function parcheMaterial(mat, chave, fn) {
   mat.onBeforeCompile = function (sh, r) { THREE.Material.prototype.onBeforeCompile.call(this, sh, r); Object.assign(sh.uniforms, RIO.U); fn(sh); };
@@ -14,6 +14,7 @@ function parcheMaterial(mat, chave, fn) {
 }
 /* altura lóxica do fondo tal como se ve (a malla do chan é máis grosa ca o cálculo) */
 function rioFondo(x, z) {
+  if (LAGOA.e(x, z) < LAGOA.beira) return terrainH(x, z);      // a lagoa ten malla fina propia
   const q = G.groundGrid; if (!q || !G.groundMesh) return terrainH(x, z);
   const a = G.groundMesh.geometry.attributes.position.array, gx = (x - q.x0) / q.c, gz = (z - q.z0) / q.c, i = clamp(Math.floor(gx), 0, q.n - 2), j = clamp(Math.floor(gz), 0, q.n - 2), fx = gx - i, fz = gz - j;
   const h = (ii, jj) => a[(jj * q.n + ii) * 3 + 1], c = h(i + 1, j), d = h(i, j + 1);     // cada cela son dous triángulos coa diagonal (i+1,j)-(i,j+1)
@@ -43,7 +44,7 @@ function buildRiverOSM(scene) {
   MAT.rio = parcheMaterial(std({ color: 0xffffff, roughness: 0.09, metalness: 0, transparent: true, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 0.4 }), 'rio', sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aRio; varying vec3 vRio; varying vec2 vXZ;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRio = aRio; vXZ = position.xz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vRio; varying vec2 vXZ; uniform sampler2D uOndas; uniform float uT, uChuvia, uNoite; uniform vec4 uXac;
+varying vec3 vRio; varying vec2 vXZ; uniform sampler2D uOndas; uniform float uT, uChuvia, uNoite; uniform vec4 uXac; uniform vec3 uChorro;
 float rH(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
 vec2 rGota(vec2 p, float t){ vec2 c = floor(p), f = fract(p) - .5; float h = rH(c), k = fract(t + h); vec2 o = (vec2(rH(c + 7.), rH(c + 13.)) - .5) * .5, d = f - o; float r = length(d); return d / max(r, .02) * sin((r - k * .5) * 40.) * smoothstep(.09, 0., abs(r - k * .45)) * (1. - k); }`)
       .replace('#include <color_fragment>', `
@@ -53,16 +54,19 @@ vec3 rN2 = texture2D(uOndas, rUV * .031 + vec2(uT * .009, -uT * .027)).xyz * 2. 
 vec2 rOnda = rN1.xy * .5 + rN2.xy * .6;
 if (uChuvia > .01) rOnda += (rGota(vXZ * 1.3, uT * 1.6) + rGota(vXZ * 2.1 + 3.7, uT * 1.9)) * 1.4 * uChuvia;
 { vec2 d = vXZ - uXac.xy; float r = length(d); if (r < 9.) rOnda += d / max(r, .1) * sin(r * 5. - uT * 9.) * exp(-r * .42) * uXac.z; }
+{ vec2 d = vXZ - uChorro.xy; float r = length(d); if (r < 16.) rOnda = rOnda * smoothstep(-2., 14., r) + d / max(r, .1) * sin(r * 4.2 - uT * 6.) * exp(-r * .16) * .75 * uChorro.z; }
 float rFondo = smoothstep(.3, 6.5, vRio.x);
 diffuseColor.rgb = mix(vec3(.095, .14, .085), vec3(.018, .06, .046), rFondo);
 float rEsc = texture2D(uOndas, rUV * vec2(.16, .07) + vec2(0., -uT * .05)).r * .6 + texture2D(uOndas, rUV * vec2(.33, .21) - vec2(uT * .02, uT * .07)).g * .6;
-float rEspuma = smoothstep(.72, .86, rEsc + (1. - smoothstep(0., 1.5, vRio.x)) * .28 - .06) * (1. - smoothstep(.6, 2.6, vRio.x));
+float rLag = step(vRio.y, -.5);      // a lagoa do parque leva a distancia en negativo: auga mansa e turba, sen escuma
+diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.075, .085, .06), vec3(.03, .05, .042), rFondo), rLag);
+float rEspuma = (1. - rLag) * smoothstep(.72, .86, rEsc + (1. - smoothstep(0., 1.5, vRio.x)) * .28 - .06) * (1. - smoothstep(.6, 2.6, vRio.x));
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.62, .68, .64), rEspuma * .75);`)
       .replace('#include <normal_fragment_maps>', `
 vec3 rNW = normalize(vec3(rOnda.x, 3.4, rOnda.y)); normal = normalize((viewMatrix * vec4(rNW, 0.)).xyz); if (!gl_FrontFacing) normal = -normal;`)
       .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `
 float rF = pow(1. - clamp(abs(dot(normalize(vViewPosition), normal)), 0., 1.), 3.);
-float rA = gl_FrontFacing ? mix(mix(.42, .8, rFondo), .98, rF) : mix(.25, .9, rF);
+float rA = gl_FrontFacing ? mix(max(mix(.42, .8, rFondo), rLag * smoothstep(0., 1.2, vRio.x) * .84), .98, rF) : mix(.25, .9, rF);
 gl_FragColor = vec4(outgoingLight + (gl_FrontFacing ? vec3(0.) : vec3(.05, .16, .15) * (1. - uNoite * .85)), max(rA, rEspuma * .9));`);
   });
   const m = new THREE.Mesh(g, MAT.rio); m.receiveShadow = true; m.renderOrder = 2; scene.add(m); G.water = m;

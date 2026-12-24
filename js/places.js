@@ -205,9 +205,9 @@ function buildRoadBridge(B, b) {
 function buildBridgesOSM(B, scene) {
   for (const b of BRIDGES) {
     const lb = { dir: 'ns', x: 0, z: 0, c: 0, ux: 0, uz: 1, hw: b.hw, half: b.half, type: b.type };
-    const fn = b.type === 'vella' ? buildPonteVella : b.type === 'wood' ? buildWoodBridge : buildRoadBridge;
-    const V = b.type === 'vella' ? vellaLotes(B) : B;
-    inFrame(V, scene, b.x, b.z, b.rot, LB => fn(LB, lb)); if (V !== B) { V.vellaPedra.build(scene); V.vellaLuz.build(scene); }
+    const fn = b.type === 'vella' ? buildPonteVella : b.type === 'wood' ? buildWoodBridge : b.type === 'parque' ? buildPonteParque : buildRoadBridge;
+    const V = b.type === 'vella' ? vellaLotes(B) : b.type === 'parque' ? Object.assign({}, B, { lagoaPedra: lagoaPedra(), terraPonte: new Batch(std({ map: TEX.gravel, roughness: 1 }), { cast: false }), lousaPonte: new Batch(std({ map: TEX.stone, color: 0x8d9090, roughness: 0.8 })) }) : B;
+    inFrame(V, scene, b.x, b.z, b.rot, LB => fn(LB, lb)); if (V !== B) for (const k in V) if (!B[k]) V[k].build(scene);
   }
 }
 
@@ -350,17 +350,13 @@ function buildParkOSM(B, scene) {
   const P = LM.parkPoly, cx = LM.parkC.x, cz = LM.parkC.z;
   // a céspede xa a pon buildAreasOSM; aquí: fonte, anel, bancos, farolas, embarcadoiro
   buildGrandFountain(B, scene, cx, cz);
-  const ring = []; for (let a = 0; a <= Math.PI * 2 + 0.01; a += Math.PI / 32) ring.push([cx + Math.cos(a) * 22, cz + Math.sin(a) * 16]);
-  const rg = ribbon(ring, 3, { step: 2, vScale: 4, yFn: (x, z) => terrainH(x, z), yOff: 0.06 }); { const p = rg.attributes.position, uv = rg.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 5, p.getZ(i) / 5); } B.gravel.add(rg);
-  // praza dura arredor da fonte (onde toca o grupo)
-  const pz = new THREE.CircleGeometry(20, 40); pz.rotateX(-Math.PI / 2); pz.scale(1, 1, 0.75); xform(pz, cx, terrainH(cx, cz) + 0.05, cz); { const p = pz.attributes.position, uv = pz.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4); } B.cobble.add(pz);
-  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x = cx + Math.cos(a) * 24.5, z = cz + Math.sin(a) * 18.5; if (i % 3 === 0 && inPoly(x, z, P)) bench(B, x, terrainH(x, z) + 0.03, z, Math.atan2(cx - x, cz - z)); }
+  buildPrazaFonte(B, scene, cx, cz);
   G.parkLampPts = G.parkLampPts || [];
   for (const a of [0.5, 2.1, 3.7, 5.3]) G.parkLampPts.push([cx + Math.cos(a) * 27, cz + Math.sin(a) * 20]);
   // farolas e bancos ao longo dos camiños do parque
   for (const r of ROADS) {
     if (r.type !== 'path') continue; const m = roadPoint(r, r.len / 2); if (!inPoly(m.x, m.z, P)) continue;
-    for (let s = 6; s < r.len - 3; s += 22) { const p = roadPoint(r, s), x = p.x - p.uz * (r.hw + 0.8), z = p.z + p.ux * (r.hw + 0.8); if (inPoly(x, z, P) && Math.hypot(x - cx, z - cz) > 24 && !(LM.claro && inPoly(x, z, LM.claro.poly))) { G.parkLampPts.push([x, z]); if (R() < 0.5) bench(B, x + p.ux * 3, terrainH(x, z) + 0.03, z + p.uz * 3, Math.atan2(p.uz, -p.ux)); } }
+    for (let s = 6; s < r.len - 3; s += 22) { const p = roadPoint(r, s), x = p.x - p.uz * (r.hw + 0.8), z = p.z + p.ux * (r.hw + 0.8); if (inPoly(x, z, P) && Math.hypot(x - cx, z - cz) > 24 && !(LM.claro && inPoly(x, z, LM.claro.poly))) { const seco = LAGOA.e(x, z) > 4 && !bridgeAt(x, z) && Math.hypot((x - cx) / 25.4, (z - cz) / 19.4) > 1; if (seco) G.parkLampPts.push([x, z]); if (R() < 0.5 && seco && LAGOA.e(x + p.ux * 3, z + p.uz * 3) > 3) bench(B, x + p.ux * 3, terrainH(x, z) + 0.03, z + p.uz * 3, Math.atan2(p.uz, -p.ux)); } }
   }
   // cartel de entrada xunto á rúa máis próxima
   {
@@ -382,6 +378,7 @@ function buildParkOSM(B, scene) {
     G.jetty = { x: bx + Math.sin(th) * -1.0, z: bz + Math.cos(th) * -1.0 };
   }
   for (let i = 0; i < 600 && G.parkPoints.length < 70; i++) { const bb = polyBox(P), x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1); if (inPoly(x, z, P) && riverDistRaw(x, z) > RIVER_HW + 3 && Math.hypot(x - cx, z - cz) > 14.5 && !inStreet(x, z, 0.5) && !(LM.claro && inPoly(x, z, LM.claro.poly))) G.parkPoints.push([x, z]); }
+  G.parkPoints = G.parkPoints.filter(([x, z]) => LAGOA.e(x, z) > 2.5);
   G.parkCenter = { x: cx, z: cz };
 }
 
@@ -476,12 +473,13 @@ function buildTrees(scene, Q) {
   // unha árbore que tapa unha fachada propia trasládase ao oco que indique a fachada (F.arbore)
   if (typeof FACHADAS !== 'undefined') for (const F of FACHADAS) if (F.arbore) for (const t of trees) if (Math.hypot(t[0] - F.at[0], t[1] - F.at[1]) < F.arbore.r) { [t[0], t[1]] = F.arbore.a; break; }
   { const n = trees.length; let k = 0; let nV = 0; for (const t of trees) if (!(G.semArbores || []).some(q => inPoly(t[0], t[1], q)) && !treeBlocked(t[0], t[1], t[2])) { trees[k++] = t; if (!t.norte) nV++; } trees.length = k; G.nTreesOff = n - k; trees.nV = nV; }
+  lagoaArbores(trees);
   const ti = new THREE.InstancedMesh(trunk, MAT.trunk, trees.length), ci = new THREE.InstancedMesh(crownG, MAT.leaves, trees.length), o = new THREE.Object3D(), c = new THREE.Color();
-  trees.forEach(([x, z, s, h], i) => { if (i === trees.nV) azar({ norte: 1 });
+  trees.forEach((t, i) => { const [x, z, s, h] = t; if (i === trees.nV) azar({ norte: 1 });
     const y = h !== undefined ? h : Math.max(0, terrainH(x, z));
     o.position.set(x, y, z); o.rotation.set(0, R() * 6.28, 0); o.scale.set(s, s * RR(0.9, 1.15), s); o.updateMatrix();
     ti.setMatrixAt(i, o.matrix); ci.setMatrixAt(i, o.matrix);
-    c.setHSL(RR(0.2, 0.3), RR(0.35, 0.55), RR(0.22, 0.34)).convertSRGBToLinear(); ci.setColorAt(i, c);
+    c.setHSL(RR(0.2, 0.3), RR(0.35, 0.55), RR(0.22, 0.34)).convertSRGBToLinear(); if (LAGOA.magnolios.has(t)) c.setHSL(0.3, 0.42, 0.17).convertSRGBToLinear(); ci.setColorAt(i, c);
     if (h === undefined) addCircCol(x, z, 0.35 * s, 6, 'arbore');
   }); azar();
   ti.castShadow = ci.castShadow = true; ti.receiveShadow = ci.receiveShadow = true;
