@@ -70,6 +70,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **IES Río Cabe**: `js/iescabe.js`: bloque de tres plantas, ala lateral, pórtico, pabellones bajos, muro, alambradas y jardín (`IES`). Contiene también las herramientas comunes `obra…` (marcos de fachada, revoco, ladrillo, malla) que usan los archivos siguientes.
 - **Estación de autobuses**: `js/estacionbus.js`: nave, cubierta de las dársenas, patio, verja y autocares sin marca (`ESTBUS`). La punta este de la cubierta se recorta para no invadir Carlos Casares.
 - **Rúa de San Pedro, del 1 al 10**: `js/sanpedro.js`: bloque de ladrillo, bloque de los balcones, casa amarilla, bolardos, semáforos y flechas (`SANPEDRO`). Comercios inventados: `ROTULOS.ruaSanPedro`, `portal1` y `emprego`.
+- **Rúa do Caneiro**: `js/caneiro.js` (`CANEIRO`): casa de la hiedra, casas blancas de enfrente, caseta y aparcamiento, casa naranja, entrada del Club Fluvial con la alambrada de las pulseras de tela, barandilla del canal, naves y muros. El eje de la calle se corrige en `js/osmfix.js`. Taller inventado: `ROTULOS.caneiro`.
 - **Casa roja del 211**: entradas `casares211`, `casares211muro` y `nave211` de `js/fachadas.js`. `chapa: true` pone tejado de chapa gris.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
@@ -109,6 +110,11 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 - En el andén de la estación, la gasolinera y las dársenas de autobuses, la cámara baja con la Xacia y ya no queda por encima del tejado.
 - La Xacia ya no atraviesa esas marquesinas: puede posarse encima, y si salta desde abajo da con la cabeza. Se declaran con `addTeito`, en `js/core.js`.
+
+### Diciembre de 2026 · Rúa do Caneiro
+
+- Casa cubierta de hiedra en la esquina con la Rolda y entrada del Club Fluvial, con las pulseras de tela atadas a la alambrada, según las fotos de Oscar.
+- La calzada pasa ahora entre las casas: antes las pisaba.
 
 ### Diciembre de 2026 · Rúa de San Pedro
 
