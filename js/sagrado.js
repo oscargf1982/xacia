@@ -17,7 +17,7 @@ if (SAGRADO.igrexa) SAGRADO.igrexa.modelo = 1;
 function sagradoPedra() {
   const S = 512, c = cnv(S, S), x = c.getContext('2d'), n = 7, f = S / n; x.fillStyle = '#9d907c'; x.fillRect(0, 0, S, S);
   for (let r = 0; r < n; r++) { const d = RI(0, S), cs = []; for (let u = 0; u < S - 40;) { const w = RI(62, 128); cs.push([u, Math.min(w, S - u)]); u += w; } if (cs.length) { const q = cs[cs.length - 1]; q[1] = S - q[0]; }
-    for (const [u, w] of cs) { const v = RR(-15, 15), t = RR(-6, 8); x.fillStyle = `rgb(${158 + v + t | 0},${146 + v | 0},${128 + v - t | 0})`; for (const o of [0, -S]) { x.fillRect(u + d + o, r * f, w, f); } x.fillStyle = 'rgba(70,58,42,.42)'; for (const o of [0, -S]) x.fillRect(u + d + o, r * f, 1.6, f); }
+    for (const [u, w] of cs) { const v = RR(-10, 10), t = RR(-3, 5); x.fillStyle = `rgb(${166 + v + t | 0},${157 + v | 0},${143 + v - t | 0})`; for (const o of [0, -S]) { x.fillRect(u + d + o, r * f, w, f); } x.fillStyle = 'rgba(70,58,42,.42)'; for (const o of [0, -S]) x.fillRect(u + d + o, r * f, 1.6, f); }
     x.fillStyle = 'rgba(70,58,42,.42)'; x.fillRect(0, r * f, S, 1.6); x.fillStyle = 'rgba(255,248,232,.16)'; x.fillRect(0, r * f + 2, S, 1.2); }
   for (let i = 0; i < 9000; i++) { x.fillStyle = `rgba(${R() < 0.5 ? '255,248,235' : '44,34,22'},${0.03 + R() * 0.08})`; x.fillRect(R() * S, R() * S, RR(1, 3), RR(1, 3)); }
   return toTex(c);
@@ -33,8 +33,8 @@ function sagradoCal() {
 /* reixas do pórtico: barrotes gris azulado, marcos e dous taboleiros de anuncios sen texto lexible */
 function sagradoReixa(w, h) {
   const k = 90, c = cnv(w * k, h * k), x = c.getContext('2d'), R_ = (a, b, u, v, col) => { x.fillStyle = col; x.fillRect(a * k, (h - b - v) * k, u * k, v * k); };
-  R_(0, 0, w, h, '#12161a'); for (let u = 0.05; u < w; u += 0.115) { R_(u, 0, 0.06, h, '#4c5c69'); R_(u, 0, 0.018, h, '#71828f'); }
-  for (const u of [0, w * 0.33 - 0.05, w * 0.665 - 0.05, w - 0.1]) R_(u, 0, 0.1, h, '#55646f'); for (const y of [0, 0.95, 2.62, h - 0.12]) { R_(0, y, w, 0.12, '#55646f'); R_(0, y, w, 0.025, '#28313a'); }
+  R_(0, 0, w, h, '#12161a'); for (let u = 0.05; u < w; u += 0.115) { R_(u, 0, 0.06, h, '#66798a'); R_(u, 0, 0.018, h, '#90a2b0'); }
+  for (const u of [0, w * 0.33 - 0.05, w * 0.665 - 0.05, w - 0.1]) R_(u, 0, 0.1, h, '#6f8291'); for (const y of [0, 0.95, 2.62, h - 0.12]) { R_(0, y, w, 0.12, '#6f8291'); R_(0, y, w, 0.025, '#28313a'); }
   for (const a of [w * 0.4, w * 0.71]) { R_(a, 1.3, 0.82, 0.85, '#5a4a3a'); R_(a + 0.05, 1.35, 0.72, 0.75, '#b9b8ae'); [[0.1, 1.72, 0.24, 0.32, '#e6e3d6'], [0.42, 1.68, 0.26, 0.36, '#c9d3d6'], [0.1, 1.4, 0.3, 0.25, '#ddcfae'], [0.46, 1.4, 0.22, 0.22, '#e8e6de']].forEach(([u, y, p, q, col]) => { R_(a + u, y, p, q, col); for (let j = 1; j < 5; j++) R_(a + u + 0.03, y + q * j / 5.5, p - 0.07, 0.012, 'rgba(60,60,60,.45)'); }); }
   return std({ map: toTex(c, false), roughness: 0.55, metalness: 0.15 });
 }
@@ -42,7 +42,7 @@ function sagradoReixa(w, h) {
 function buildSagrado(B, scene) {
   if (!SAGRADO.igrexa) return; const vila = _rng; _rng = mulberry32(4611);
   const M = LM.sagrado = frameAt(0, 0, 479.6, -473.65, Math.atan2(-0.484, -0.875)), of = k => ({ polygonOffset: true, polygonOffsetFactor: k, polygonOffsetUnits: k });
-  const pe = new Batch(std({ map: sagradoPedra(), roughness: 0.93 })), cal = new Batch(std({ map: sagradoCal(), roughness: 0.95 })), laxa = new Batch(std({ ...texLaxas(9, [2, -6, -18], 0.12), color: 0xa8a294, roughness: 0.95, ...of(-4) }), { cast: false });
+  const pe = new Batch(std({ map: sagradoPedra(), color: new THREE.Color(1.55, 1.48, 1.4), roughness: 0.93 })), cal = new Batch(std({ map: sagradoCal(), color: new THREE.Color(1.25, 1.25, 1.22), roughness: 0.95 })), laxa = new Batch(std({ ...texLaxas(9, [2, -6, -18], 0.12), color: 0xd2ccbe, roughness: 0.95, ...of(-4) }), { cast: false });
   G.namedZones.push({ n: SAGRADO.igrexa.n, p: SAGRADO.igrexa.p }); G.namedZones.push({ n: SAGRADO.igrexa.n, p: SAGRADO.adro.map(q => M.pt(...q)) });
   (G.semArbores = G.semArbores || []).push([[-12, -36], [-12, 7], [12, 9], [14, -36]].map(q => M.pt(...q)));
   rixido(Object.assign({}, B, { pe, cal }), scene, M, 0, -8, (L, g) => sagradoCorpo(L, g));
@@ -75,11 +75,11 @@ function sagradoCorpo(B, scene) {
   peza([[-v, 4.35], [v, 4.35], [v, hv], [0, hc], [-v, hv]], fondo - 2.2, -fondo); pon('pe', 2 * v, 4.4, 0.9, 0, 2.2, -fondo + 0.45); pon('pe', 2 * v, 0.5, 2.9, 0, 4.15, -1.5); pon('pe', 2 * v, 2, fondo, 0, -0.62, -fondo / 2);
   pon('vcol', 2 * v, 0.02, 2.75, 0, 3.89, -1.45, '#8a8071'); pon('vcol', 1.1, 0.06, 0.16, 0, 3.86, -1.2, '#dcdad0');
   // beirado de formigón: dúas follas case horizontais e a punta do centro
-  { const g = 0.3, P = [[-w - 0.12, h], [-v, hv], [0, hc], [v, hv], [w + 0.12, h]], a = P.concat([...P].reverse().map(([x, y]) => [x, y + g])); peza(a, fondo + 0.3, -fondo - 0.05, 'vcol', '#77705f'); peza(a.map(([x, y]) => [x * 1.005, y + (y > hc + 0.1 || P.every(q => q[1] !== y) ? 0.06 : 0.2)]), 0.1, 0.2, 'vcol', '#5d574a'); }
+  { const g = 0.3, P = [[-w - 0.12, h], [-v, hv], [0, hc], [v, hv], [w + 0.12, h]], a = P.concat([...P].reverse().map(([x, y]) => [x, y + g])); peza(a, fondo + 0.3, -fondo - 0.05, 'vcol', '#a09885'); peza(a.map(([x, y]) => [x * 1.005, y + (y > hc + 0.1 || P.every(q => q[1] !== y) ? 0.06 : 0.2)]), 0.1, 0.2, 'vcol', '#8a8474'); }
   // faixa a media altura e xuntas verticais que enmarcan os panos
   for (const s of [-1, 1]) { const m = s * (w + v) / 2, l = w - v; pon('vcol', l - 0.5, 0.045, 0.02, m, 4.3, 0.005, PEDRA); pon('pe', l, 0.12, 0.05, m, 4.42, 0.01); for (const x of [v + 0.25, w - 0.25]) pon('vcol', 0.022, h - 0.1, 0.014, s * x, h / 2, 0.003, '#6f6656'); pon('vcol', 0.02, 0.045, fondo, s * (w + 0.003), 4.3, -fondo / 2, PEDRA); }
   // chanzos escuros a todo o longo
-  pon('vcol', 14.6, 0.5, 1.4, -0.3, -0.05, 0.65, '#625d52'); pon('vcol', 14.1, 0.7, 0.95, -0.25, 0.03, 0.4, '#6d675b');
+  pon('vcol', 14.6, 0.5, 1.4, -0.3, -0.05, 0.65, '#7b766a'); pon('vcol', 14.1, 0.7, 0.95, -0.25, 0.03, 0.4, '#878173');
   // reixas e fiestra estreita do costado
   { const W = 2 * v, H = 3.5, m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), sagradoReixa(W, H)); m.position.set(0, 0.38 + H / 2, -2.72); m.receiveShadow = true; scene.add(m); for (const x of [-0.75, 0.73]) pon('vcol', 0.1, H, 0.1, x, 0.38 + H / 2, -2.68, '#4a5863'); }
   pon('vcol', 0.03, 1.5, 0.55, w + 0.005, 1.95, -2.4, '#1d2226'); pon('pe', 0.14, 0.1, 0.75, w + 0.04, 1.15, -2.4); pon('pe', 0.1, 0.1, 0.75, w + 0.03, 2.75, -2.4);
@@ -106,15 +106,15 @@ function sagradoCorpo(B, scene) {
 }
 /* imaxe de pedra: figura con manto, sen rostro definido, sobre ménsula */
 function sagradoImaxe(B, pon, peza) {
-  const z = -1.15, C = '#a39a88', y = 6.35, add = (g, c = C) => B.vcol.add(colorize(g, c));
+  const z = -1.15, C = '#c4bba9', y = 6.35, add = (g, c = C) => B.vcol.add(colorize(g, c));
   pon('pe', 1.35, 1.75, 0.9, 0, 5.15, -1.75); pon('pe', 2.0, 0.14, 1.0, 0, 4.47, -1.65); pon('pe', 2.0, 0.34, 1.75, 0, 6.15, -1.35); pon('vcol', 2.1, 0.07, 1.85, 0, 6.33, -1.33, '#7a7263');
   // túnica con pregas: torno de perfil suave, ondulado arredor
   const pre = (perfil, n, k, amp, sz) => { const g = new THREE.LatheGeometry(perfil.map(q => new THREE.Vector2(...q)), n), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), h = p.getY(i), f = 1 + amp * Math.sin(a * k + h * 0.8) * clamp(1.6 - h * 0.55, 0.15, 1); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f * sz); } g.computeVertexNormals(); return g; };
   let g = pre([[0.5, 0], [0.47, 0.25], [0.42, 0.9], [0.4, 1.5], [0.43, 1.95], [0.44, 2.25], [0.36, 2.5], [0.16, 2.64], [0.13, 2.78]], 30, 9, 0.09, 0.78); g.translate(0, y, z); add(g);
   // manto: media capa aberta por diante, que cae do ombreiro
-  g = pre([[0.6, 0.12], [0.57, 0.7], [0.52, 1.4], [0.53, 1.95], [0.5, 2.3], [0.38, 2.56], [0.17, 2.7]], 30, 7, 0.07, 0.82); { const ix = g.index.array, p = g.attributes.position, o = []; for (let i = 0; i < ix.length; i += 3) { const a = (ix[i] + ix[i + 1] + ix[i + 2]), mx = (p.getX(ix[i]) + p.getX(ix[i + 1]) + p.getX(ix[i + 2])) / 3, mz = (p.getZ(ix[i]) + p.getZ(ix[i + 1]) + p.getZ(ix[i + 2])) / 3; if (!(mz > 0.12 && Math.abs(mx - 0.06) < 0.2)) o.push(ix[i], ix[i + 1], ix[i + 2]); } g.setIndex(o); } g.translate(0, y, z); add(g, '#968d7b');
+  g = pre([[0.6, 0.12], [0.57, 0.7], [0.52, 1.4], [0.53, 1.95], [0.5, 2.3], [0.38, 2.56], [0.17, 2.7]], 30, 7, 0.07, 0.82); { const ix = g.index.array, p = g.attributes.position, o = []; for (let i = 0; i < ix.length; i += 3) { const a = (ix[i] + ix[i + 1] + ix[i + 2]), mx = (p.getX(ix[i]) + p.getX(ix[i + 1]) + p.getX(ix[i + 2])) / 3, mz = (p.getZ(ix[i]) + p.getZ(ix[i + 1]) + p.getZ(ix[i + 2])) / 3; if (!(mz > 0.12 && Math.abs(mx - 0.06) < 0.2)) o.push(ix[i], ix[i + 1], ix[i + 2]); } g.setIndex(o); } g.translate(0, y, z); add(g, '#b5ac9a');
   // cabeza, melena e barba nunha soa masa, sen faccións
-  g = new THREE.SphereGeometry(0.2, 14, 12); g.scale(0.86, 1.18, 0.95); g.translate(0, y + 2.98, z + 0.03); add(g); g = new THREE.SphereGeometry(0.25, 14, 10, 0, 6.2832, 0, 2.2); g.scale(0.95, 1.25, 0.9); g.translate(0, y + 2.97, z - 0.06); add(g, '#8f8674'); g = new THREE.ConeGeometry(0.12, 0.26, 8); g.rotateX(Math.PI); g.translate(0, y + 2.72, z + 0.12); add(g, '#968d7b');
+  g = new THREE.SphereGeometry(0.2, 14, 12); g.scale(0.86, 1.18, 0.95); g.translate(0, y + 2.98, z + 0.03); add(g); g = new THREE.SphereGeometry(0.25, 14, 10, 0, 6.2832, 0, 2.2); g.scale(0.95, 1.25, 0.9); g.translate(0, y + 2.97, z - 0.06); add(g, '#aea593'); g = new THREE.ConeGeometry(0.12, 0.26, 8); g.rotateX(Math.PI); g.translate(0, y + 2.72, z + 0.12); add(g, '#b5ac9a');
   // brazos dobrados cara ao peito
   const brazo = (a, b, r0, r1) => { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), q = new THREE.CylinderGeometry(r1, r0, D.length(), 9); q.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.clone().normalize()))); q.translate(A.x + D.x / 2, y + A.y + D.y / 2, z + A.z + D.z / 2); add(q); };
   for (const s of [-1, 1]) { brazo([s * 0.42, 2.35, 0.02], [s * 0.5, 1.72, 0.2], 0.13, 0.15); brazo([s * 0.5, 1.72, 0.2], [s * 0.13, s > 0 ? 2.1 : 1.95, 0.44], 0.15, 0.09); const m = new THREE.SphereGeometry(0.085, 8, 7); m.scale(1.1, 1.3, 0.7); m.translate(s * 0.1, y + (s > 0 ? 2.15 : 2), z + 0.46); add(m); }

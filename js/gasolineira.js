@@ -10,7 +10,7 @@ const GASOL = {
   teito: [[3.4, 11.4], [16.4, 11.4], [22.3, 3.6], [20.3, -0.25], [1.2, -0.25]], y0: 4.75, y1: 5.25, y2: 6.3,   // planta da marquesiña; teito, faldrón branco e franxa escura
   illas: [3.95, 7.9], col: [7, 14.6], bombas: [9.3, 12.2], totem: [455.3, -482.2],
   // explanada en metros do mapa: das beirarrúas á tenda e ás medianeiras
-  chan: [[452.9, -503.4], [447.5, -487.3], [444.3, -477.4], [452.7, -481.1], [462.4, -485.6], [473.5, -491], [476.9, -492.7], [471.6, -503.2], [466.9, -510.2], [463.4, -500.8], [453.7, -504.3]],
+  chan: [[452.5, -503.4], [447.1, -487.2], [443.6, -476.6], [452.9, -480.6], [462.6, -485.1], [473.7, -490.5], [477.4, -492.4], [471.9, -503.4], [468.2, -510.6], [466.9, -510.2], [463.4, -500.8], [453.7, -504.3]],
   marca: { noite: '#0e1826', auga: '#19a398', lua: '#f3e7b4', branco: '#eef0ee' },
 };
 { const b = OSM.bldgs.find(q => q.cat && q.lv === 1 && inPoly(460, -506, q.p)) || OSM.bldgs.find(q => q.cat && inPoly(460, -506, q.p)); if (b) b.modelo = 1; }   // a tenda ten modelo propio
@@ -116,6 +116,7 @@ function gasolTenda(B, scene) {
   Q(0, 3.12, w, 0.52, C.noite, '#04070b'); Q(0, 3.12, w, 0.05, C.auga, '#0b4a45'); T(ROTULOS.tendaGas, 6.7, 3.4, 0.42, C.branco, 4.6); T('24 h · tenda', 1.4, 3.4, 0.22, '#9fd8d2', 2.2);
   { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), nightMat(std({ map: toTex(c, false), emissiveMap: toTex(e, false), emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.55 }), 0.05, 1)); m.position.set(w / 2, H / 2, 0.012); m.receiveShadow = true; scene.add(m); }
   vc(w + 0.05, 0.5, 0.18, w / 2, 3.39, -0.085, C.noite); vc(0.7, H, 0.34, 9.95, H / 2, 0.02, '#c4c1b7'); vc(0.32, H, 0.34, 2.95, H / 2, -0.03, '#c4c1b7'); vc(w, 0.24, 1.25, w / 2, 0.02, 0.62, '#96928a'); vc(w, 0.24, 0.12, w / 2, 0.025, 1.24, '#b8962e'); addSWRect(0, 0, w, 1.28, 0.14);
+  vc(0.06, 0.5, 5.2, w + 0.02, 3.39, -2.6, C.noite); vc(0.06, 2.3, 1.05, w + 0.02, 1.2, -4.2, '#6d757a'); vc(0.08, 0.6, 1.3, w + 0.02, 2.1, -1.8, '#4a5054'); for (let j = 0; j < 5; j++) vc(0.1, 0.05, 1.2, w + 0.03, 1.88 + j * 0.11, -1.8, '#9aa0a2'); vc(0.12, H, 0.12, w + 0.06, H / 2, -0.4, '#7a7f80');
   // diante da tenda: arca de xeo, gaiola de bombonas, leña, colectores e conos
   vc(1.0, 0.95, 0.65, 6.95, 0.6, 0.42, '#dfe5e8'); vc(1.02, 0.08, 0.67, 6.95, 1.1, 0.42, '#3b6fa0'); vc(0.7, 0.3, 0.02, 6.95, 0.7, 0.76, '#3b6fa0'); addBoxCol(6.4, 0, 7.5, 0.8, 1.2, 'arca');
   for (let j = 0; j < 5; j++) { const q = new THREE.CylinderGeometry(0.14, 0.14, 0.58, 9); xform(q, 8 + j * 0.31, 0.45, 0.4); B.vcol.add(colorize(q, '#7f9a9c')); vc(0.09, 0.09, 0.09, 8 + j * 0.31, 0.79, 0.4, '#3b3f41'); } for (let j = 0; j <= 8; j++) vc(0.025, 1.0, 0.025, 7.82 + j * 0.2, 0.62, 0.66, '#3a3f42'); for (const q of [0.16, 0.62, 1.12]) vc(1.65, 0.03, 0.03, 8.62, q, 0.66, '#3a3f42'); addBoxCol(7.8, 0, 9.45, 0.7, 1.2, 'gaiola');
