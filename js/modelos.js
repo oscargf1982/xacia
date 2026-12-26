@@ -26,7 +26,7 @@ async function modeloGardado(url) { try { const r = await caches.match(url); ret
 async function modeloGarda(url, datos) {
   try {
     const c = await caches.open(MODELOS_CACHE), novo = new URL(url, location.href);
-    for (const k of await c.keys()) { const u = new URL(k.url); if (u.pathname === novo.pathname && u.href !== novo.href) await c.delete(k); }
+    for (const k of await c.keys()) { const u = new URL(k.url); if (u.pathname === novo.pathname && u.href !== novo.href || /xacia_(terra|auga)\.gltf/.test(u.pathname)) await c.delete(k); }     // os dous modelos vellos da Xacia xa non se usan
     await c.put(url, new Response(datos));
   } catch (e) { }       // sen sitio ou sen permiso: xógase igual, só que se baixará outra vez
 }
