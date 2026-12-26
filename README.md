@@ -41,7 +41,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 
 ## Dónde cambiar cada cosa
 
-- **Memoria en móviles**: `js/memoria.js`. El iPhone cierra la página si gasta demasiada memoria al cargar. En móviles se suelta de la página lo que ya está en la tarjeta gráfica; en iPhone y iPad los dibujos de más de 256 × 256 quedan a la mitad, salvo los que llevan `nitida`. Un lienzo que se usa de pincel para pintar otros lleva `fonte`. Si la página se cae durante la carga, la siguiente vez se abre en calidad baja (`xaciacabe_leve`), hasta que se elige otra calidad en Opciones.
+- **Memoria en iPhone y iPad**: `js/memoria.js`. El iPhone cierra la página si gasta demasiada memoria al cargar. Solo ahí (en Android no se toca nada): las piezas de cada lote se juntan según se construyen y las paredes de las casas se escriben ya en su formato final (`CasaFluxo`, en `js/casas.js`); los vértices se sueltan en cuanto están en la tarjeta gráfica; los dibujos de más de 256 × 256 quedan a la mitad y se guardan comprimidos, con una miniatura mientras están lejos (`MEM_PRETO`, `MEM_LONXE`). Marcas: `t.nitida` no se reduce, `t.viva` se repinta jugando, `lienzo.fonte` se usa de pincel para pintar otros. Quien necesite leer los vértices de un lote tiene que hacerlo antes de `memXeometria`. Si la página se cae durante la carga, la siguiente vez se abre en calidad baja (`xaciacabe_leve2`), hasta que se elige otra en Opciones, y una línea arriba dice en qué momento se cayó.
 - **Personajes** (nombre, ropa, colores, retrato): la tabla `ELENCO`, al principio de `js/personaxes.js`. Cambiar `nome` lo cambia también en los objetivos y en el cuadro de diálogo; los nombres escritos dentro de una frase se cambian en `js/xaciahistoria.js`.
 - **Ropa, cara y pelo de los vecinos**: `TRAXES`, en `js/traxes.js`; ahí también están los modelos de paseante (`PASEANTES`). `js/corpos.js` construye los cuerpos y `js/figuras.js` los mueve y decide cuántos se ven con detalle según la calidad (`FIG_PRETO`). Lo que cada vecino tiene al lado (cesta, cámara, farol) está en `AO_LADO`, en `js/personaxes.js`.
 - **Retratos de los diálogos**: `img/retratos/`, una lámina por vecino hecha con su propio modelo (cinco emociones por tres gestos de boca y ojos). Si cambia la cara o la ropa de alguien, hay que volver a generar su lámina.
@@ -72,6 +72,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Estación de autobuses**: `js/estacionbus.js`: nave, cubierta de las dársenas, patio, verja y autocares sin marca (`ESTBUS`). La punta este de la cubierta se recorta para no invadir Carlos Casares.
 - **Rúa de San Pedro, del 1 al 10**: `js/sanpedro.js`: bloque de ladrillo, bloque de los balcones, casa amarilla, bolardos, semáforos y flechas (`SANPEDRO`). Comercios inventados: `ROTULOS.ruaSanPedro`, `portal1` y `emprego`.
 - **Rúa do Caneiro**: `js/caneiro.js` (`CANEIRO`): casa de la hiedra, casas blancas de enfrente, caseta y aparcamiento, casa naranja, entrada del Club Fluvial con la alambrada de las pulseras de tela, barandilla del canal, naves y muros. El eje de la calle se corrige en `js/osmfix.js`. Taller inventado: `ROTULOS.caneiro`.
+- **Glorieta de la estación**: `js/prazaestacion.js` (`GLORIETA`, coordenadas `(u, v)` desde el centro de la fuente): fuente, isleta, quiosco de Dona Herminia (`G.quiosco`) y los cuatro edificios que la rodean. Los dos carriles se corrigen en `js/osmfix.js`. Hotel, hostal y cafetería inventados (`ROTULOS`).
 - **Casa roja del 211**: entradas `casares211`, `casares211muro` y `nave211` de `js/fachadas.js`. `chapa: true` pone tejado de chapa gris.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
@@ -107,10 +108,23 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · La historia, jugada de principio a fin
+
+- Nombres nuevos: Dona Teresiña (en castellano, Doña Teresa) y Uxío Centella. Por dentro conservan los identificadores `sabela` e `iago`, de los que dependen las partidas guardadas y los retratos.
+- En los diálogos la cámara encuadra siempre a quien habla: también en el río, en lo alto de la torre y en las cuestas (San Vicente). Si alguien se pone en medio, busca otro ángulo; a Uxío se le ve la cara; los rótulos con el nombre se esconden mientras se habla.
+- La Xacia gesticula también dentro del agua, y si llega volando encima de un vecino da un paso atrás.
+- Cinemáticas: los vecinos que cuidan el río ya no salen metidos en el muro del Malecón, la concha y la placa de Nuno van en las manos (`cMans`) y la valla ya no tapa a Anxo al final.
+
 ### Diciembre de 2026 · Cámara bajo las marquesinas
 
 - En el andén de la estación, la gasolinera y las dársenas de autobuses, la cámara baja con la Xacia y ya no queda por encima del tejado.
 - La Xacia ya no atraviesa esas marquesinas: puede posarse encima, y si salta desde abajo da con la cabeza. Se declaran con `addTeito`, en `js/core.js`.
+
+### Diciembre de 2026 · Glorieta de la estación
+
+- El quiosco de Dona Herminia, en su sitio real: la acera de enfrente de la fuente. Caseta oscura con tejado a cuatro aguas y expositores de revistas abiertos a los lados.
+- Fuente de acero corten alargada, con surtidores y chorros a los dos lados, y su isleta con la escultura, las jardineras y el busto (cabeza genérica).
+- Edificios de alrededor y farolas según las fotos de Oscar; donde no coinciden, manda la de 2023.
 
 ### Diciembre de 2026 · Rúa do Caneiro
 

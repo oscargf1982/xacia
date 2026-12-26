@@ -23,14 +23,14 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 /* ---------- Arranque ---------- */
 function detectQuality() {
   const mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && innerWidth < 1100);
-  return mobile ? 'med' : 'high';
+  return MEM.ios ? 'low' : mobile ? 'med' : 'high';   // no iPhone, primeiro que abra: en Opcións pódese subir
 }
 function appMode() { return typeof APP !== 'undefined' && (APP.standalone || APP.mobil); }   // móbil ou app instalada
 function boot() {
   Q = $('optQuality').value = (() => { try { return localStorage.getItem(QUALITY_KEY) || detectQuality(); } catch (e) { return detectQuality(); } })();
   memArranque(); if (MEM.nivel) Q = $('optQuality').value = 'low';
   if (MEM.ios) MAPS = 0.8;
-  QS = QUALITY[Q];
+  QS = MEM.ios && Q === 'low' && !MEM.nivel ? { ...QUALITY.low, pr: 1.25 } : QUALITY[Q];
   renderer = new THREE.WebGLRenderer({ antialias: Q !== 'low', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, QS.pr, appMode() ? 1.25 : 9));
   renderer.setSize(innerWidth, innerHeight, false);   // o tamaño en pantalla ponno o CSS (100%)
@@ -74,7 +74,7 @@ async function arrinca() {
   await anacos(ergueVila(), passo(0.03, 0.7));
   await anacos(primeiroCadro());
   setLoad(0.72, 'Espertando a auga e as luces…'); await anacos(progPide(progObxectos(scene)));
-  await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); await anacos(texturasDaVista(), () => pintaBarra(0.9)); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
+  await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); memFase('texturas'); await memGardado(); if (MEM.on) await memPrepara(); const vista = vistaTexturas(); await anacos(sobeTexturas(vista), () => pintaBarra(0.9)); memFase('primeiro debuxo'); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
   // o que aínda non se ve vaise preparando detrás, sen facer agardar: a Xacia e o de baixo a auga
   await anacos(progPide([XAM.root, ...rioAgochado()].flatMap(o => progObxectos(o, true))));
   setLoad(1, 'Listo'); initXaciaMenu();
@@ -84,7 +84,7 @@ async function arrinca() {
   $('menuMain').hidden = false; memCargou();
 }
 function pintaBarra(f) { $('loadBar').style.transform = `scaleX(${f})`; if (typeof VOO !== 'undefined') VOO.avance(f); }
-function setLoad(f, msg) { pintaBarra(f); $('loadMsg').textContent = trad(msg); }
+function setLoad(f, msg) { memFase(msg); pintaBarra(f); $('loadMsg').textContent = trad(msg); }
 /* sen a Xacia non hai xogo: a pantalla de carga queda ata que chega o seu modelo; se non chega, dise e ofrécese volver probar */
 function agardaXacia(fin) {
   const b = $('btnCarga'), outra = () => { b.hidden = true; xamLoad(); };
@@ -773,9 +773,9 @@ function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(sc
 function loop(now) {
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now - lastT) / 1000); G.real = Math.min(0.25, (now - lastT) / 1000); lastT = now;
-  const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
+  memPasa(dt); const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
-  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); rioQuenta(0.016); draw(); return; }
+  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.on) rioQuenta(0.016); draw(); return; }
   if (dt > 0) {
     readInput();
     simulate(dt, false);

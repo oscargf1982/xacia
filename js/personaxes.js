@@ -77,14 +77,13 @@ function lugarDe(id) {
     case 'nuno': return [28, 267, -Math.PI / 2];
     case 'brais': { const [x, z] = LM.stationOld(229.5, -222); return [x, z, S.yaw(-Math.PI / 2)]; }
     case 'pablo': { const [x, z] = S.pt(313, -9); return [x, z, S.yaw(-Math.PI / 2)]; }
-    case 'herminia': { const q = G.quiosco; return [q.x + Math.sin(q.yaw) * 1.3 + Math.cos(q.yaw) * 2.3, q.z + Math.cos(q.yaw) * 1.3 - Math.sin(q.yaw) * 2.3, q.yaw]; }
+    case 'herminia': { const q = G.quiosco; return [q.x + Math.sin(q.yaw) * 1.25 + Math.cos(q.yaw) * 3.4, q.z + Math.cos(q.yaw) * 1.25 - Math.sin(q.yaw) * 3.4, q.yaw]; }
     case 'ramiro': { const [x, z] = LM.compOld(18, 104); return [x, z, LM.comp.yaw(Math.PI)]; }
   }
 }
-const LOUSADO = { sabela: 0.07, pablo: 0.08, herminia: 0.08, ramiro: 0.08 };      // o que sobe o lousado sobre o terreo onde está cada un: sen isto quedaban cos pés enterrados
+const LOUSADO = { sabela: 0.07, pablo: 0.08, ramiro: 0.08 };      // o que sobe o lousado sobre o terreo onde está cada un: sen isto quedaban cos pés enterrados
 function spawnPersonaxes() {
   cargaRetratos();
-  buildQuiosco();
   for (const id in ELENCO) {
     const E = ELENCO[id], C = world.crowd, [x0, z0, yaw] = lugarDe(id), [x, z] = id === 'iago' ? [x0, z0] : sitioLibre(x0, z0);
     const p = C.peds.find(q => q.state === 'walk' && !q.npc); if (!p) return;
@@ -143,25 +142,6 @@ const AO_LADO = {
     });
   },
 };
-
-/* ---------- quiosco de Dona Herminia, na Praza da Estación ---------- */
-function buildQuiosco() {
-  const S = LM.station, [x, z] = sitioLibre(...S.pt(304, 14)), yaw = S.yaw(Math.PI / 2), y = groundH(x, z), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; G.scene.add(g);
-  const mk = (geo, cor, px, py, pz, o = {}) => { const m = new THREE.Mesh(geo, std({ color: cor, roughness: 0.6, ...o })); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-  // caseta de oito lados con cúpula
-  const oct = (a, b, h) => { const c = new THREE.CylinderGeometry(a, b, h, 8); c.rotateY(Math.PI / 8); return c; };
-  mk(oct(1.45, 1.5, 0.95), '#2a6a70', 0, 0.48, 0); mk(oct(1.3, 1.3, 1.3), '#16343a', 0, 1.6, 0); mk(oct(1.9, 1.75, 0.16), '#e9dfc8', 0, 2.33, 0);
-  mk(new THREE.SphereGeometry(1.55, 8, 6, Math.PI / 8, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1), '#2a6a70', 0, 2.4, 0, { flatShading: true }); mk(new THREE.SphereGeometry(0.14, 12, 8), '#d9b566', 0, 3.32, 0, { metalness: 0.5 });
-  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; mk(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 6), '#e9dfc8', Math.sin(a) * 1.42, 1.6, Math.cos(a) * 1.42); }
-  // mostrador con xornais e caramelos
-  mk(new THREE.BoxGeometry(1.5, 0.08, 0.5), '#8a6a45', 0, 0.98, 1.45);
-  const c = cnv(256, 80), k = c.getContext('2d'); k.fillStyle = '#efe8d8'; k.fillRect(0, 0, 256, 80);
-  for (let i = 0; i < 6; i++) { k.fillStyle = ['#2a6a70', '#c85a8a', '#d9b566', '#3f7f6a', '#6d4a9c', '#e8622a'][i]; k.fillRect(6 + i * 42, 6, 36, 68); k.fillStyle = 'rgba(255,255,255,.8)'; k.fillRect(10 + i * 42, 12, 28, 8); }
-  const rev = mk(new THREE.PlaneGeometry(1.3, 0.42), '#ffffff', 0, 1.05, 1.5, { map: toTex(c, false) }); rev.rotation.x = -Math.PI / 2 + 0.5;
-  const sg = mk(new THREE.PlaneGeometry(1.7, 0.3), '#ffffff', 0, 2.1, 1.62, { map: textTex('XORNAIS · CARAMELOS', { w: 512, h: 90, bg: '#16343a', fg: '#f1e6c8', size: 44 }) }); sg.castShadow = false;
-  addCircCol(x, z, 1.55, 3.2, 'quiosco');
-  G.quiosco = { x, z, yaw };
-}
 
 /* ---------- Uxío dando voltas en bicicleta arredor da fonte ---------- */
 const RONDA = { r: 14.4 };     // polo paseo da fonte, entre o vaso e os bancos

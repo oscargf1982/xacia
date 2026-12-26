@@ -10,22 +10,25 @@ RIO.U.uVento = { value: 0.5 };   // tamén abana as árbores (js/arbores.js)
 const HERBA = { c: 2.5, m: null, cel: new Map(), px: 1e9, pz: 1e9 };
 const _hq = [];
 /* que chan está cuberto (lousas, asfalto, area, pistas...): lese das propias mallas do chan, casas de 1 m */
+let CHANMASK = null;
+const _ch3 = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], _chI = new THREE.Matrix4();
+function chanMarca(g, mat, mw) {
+  if (!g.attributes.position || g.userData.marcada || [MAT.grass, MAT.parkGrass, MAT.rio, MAT.lagoa].includes(mat)) return;
+  if (!CHANMASK) { const bb = NORTE_BB || { x1: MAP.maxX, z0: MAP.minZ }, x0 = MAP.minX - 5, z0 = Math.min(MAP.minZ, bb.z0) - 5, w = Math.ceil(Math.max(MAP.maxX, bb.x1) - x0 + 5), h = Math.ceil(MAP.maxZ - z0 + 5); CHANMASK = { M: new Uint8Array(w * h), x0, z0, w, h }; }
+  const { M, x0, z0, w, h } = CHANMASK, marca = (x, z) => { const i = Math.floor(x - x0), j = Math.floor(z - z0); if (i >= 0 && j >= 0 && i < w && j < h) M[j * w + i] = 1; };
+  const p = g.attributes.position, ix = g.index, n = Math.min(g.drawRange.count, ix ? ix.count : p.count), id = !mw || mw.equals(_chI), a = _ch3[0], b = _ch3[1], c = _ch3[2];
+  for (let k = 0; k + 2 < n; k += 3) {
+    for (let q = 0; q < 3; q++) { _ch3[q].fromBufferAttribute(p, ix ? ix.getX(k + q) : k + q); if (!id) _ch3[q].applyMatrix4(mw); }
+    if (Math.max(a.y, b.y, c.y) - Math.min(a.y, b.y, c.y) > 0.8) continue; const cr = (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x); if (Math.abs(cr) < 0.01) continue;
+    const mx = (a.x + b.x + c.x) / 3, mz = (a.z + b.z + c.z) / 3, my = (a.y + b.y + c.y) / 3, t = Math.max(0, terrainH(mx, mz)); if (my > t + 1 || my < t - 0.6) continue;
+    const L = Math.max(Math.abs(b.x - a.x), Math.abs(c.x - a.x), Math.abs(c.x - b.x), Math.abs(b.z - a.z), Math.abs(c.z - a.z), Math.abs(c.z - b.z)), m = Math.max(1, Math.ceil(L / 0.8));
+    for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const f = i / m, g = j / m; marca(a.x + (b.x - a.x) * f + (c.x - a.x) * g, a.z + (b.z - a.z) * f + (c.z - a.z) * g); }
+  }
+}
 function mascaraChan(scene) {
-  const bb = NORTE_BB || { x1: MAP.maxX, z0: MAP.minZ }, x0 = MAP.minX - 5, z0 = Math.min(MAP.minZ, bb.z0) - 5, w = Math.ceil(Math.max(MAP.maxX, bb.x1) - x0 + 5), h = Math.ceil(MAP.maxZ - z0 + 5), M = new Uint8Array(w * h), v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], I4 = new THREE.Matrix4();
-  const marca = (x, z) => { const i = Math.floor(x - x0), j = Math.floor(z - z0); if (i >= 0 && j >= 0 && i < w && j < h) M[j * w + i] = 1; };
   scene.updateMatrixWorld(true);
-  scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o === G.groundMesh || o === G.water || !o.geometry.attributes.position || [MAT.grass, MAT.parkGrass, MAT.rio, MAT.lagoa].includes(o.material)) return;
-    const p = o.geometry.attributes.position, ix = o.geometry.index, n = ix ? ix.count : p.count, id = o.matrixWorld.equals(I4);
-    for (let k = 0; k + 2 < n; k += 3) {
-      const [a, b, c] = v; for (let q = 0; q < 3; q++) { v[q].fromBufferAttribute(p, ix ? ix.getX(k + q) : k + q); if (!id) v[q].applyMatrix4(o.matrixWorld); }
-      if (Math.max(a.y, b.y, c.y) - Math.min(a.y, b.y, c.y) > 0.8) continue; const cr = (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x); if (Math.abs(cr) < 0.01) continue;
-      const mx = (a.x + b.x + c.x) / 3, mz = (a.z + b.z + c.z) / 3, my = (a.y + b.y + c.y) / 3, t = Math.max(0, terrainH(mx, mz)); if (my > t + 1 || my < t - 0.6) continue;
-      const L = Math.max(Math.abs(b.x - a.x), Math.abs(c.x - a.x), Math.abs(c.x - b.x), Math.abs(b.z - a.z), Math.abs(c.z - a.z), Math.abs(c.z - b.z)), m = Math.max(1, Math.ceil(L / 0.8));
-      for (let i = 0; i <= m; i++) for (let j = 0; j <= m - i; j++) { const f = i / m, g = j / m; marca(a.x + (b.x - a.x) * f + (c.x - a.x) * g, a.z + (b.z - a.z) * f + (c.z - a.z) * g); }
-    }
-  });
-  HERBA.mask = { M, x0, z0, w, h };
+  scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o !== G.groundMesh && o !== G.water) chanMarca(o.geometry, o.material, o.matrixWorld); });
+  HERBA.mask = CHANMASK;
 }
 function cuberto(x, z) { const q = HERBA.mask; if (!q) return false; const i = Math.floor(x - q.x0), j = Math.floor(z - q.z0); return i < 0 || j < 0 || i >= q.w || j >= q.h || q.M[j * q.w + i] === 1; }
 function ehHerba(x, z) {
