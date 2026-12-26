@@ -78,6 +78,7 @@ function buildGasolineira(B, scene) {
 function gasolMarquesina(B, scene) {
   const { teito: P, y0, y1, y2, illas, col, bombas, marca: C } = GASOL, vc = (sx, sy, sz, x, y, z, c, ry = 0) => { const g = boxGeo(sx, sy, sz); xform(g, x, y, z, ry); B.vcol.add(colorize(g, c)); };
   const placa = (Q, a, b, c) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(Q.map(([x, z]) => new THREE.Vector2(x, -z))), { depth: b - a, bevelEnabled: false }); g.rotateX(-Math.PI / 2); g.translate(0, a, 0); if (c) B.vcol.add(colorize(g, c)); return g; };
+  addTeito(P, y0, y2, fpt(11, 6));
   const cx = 12.5, cz = 4.8, dentro = k => P.map(([x, z]) => [cx + (x - cx) * k, cz + (z - cz) * k]);
   placa(P, y1, y2, C.noite); placa(dentro(0.985), y0 + 0.01, y1, '#dcdedb'); placa(dentro(0.99), y2, y2 + 0.04, '#8b8f92');
   // teito de lamas brancas con luces encaixadas

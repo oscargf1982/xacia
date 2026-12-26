@@ -156,6 +156,15 @@ G._frame = null;
 function fpt(x, z) { const f = G._frame; if (!f) return [x, z]; const c = Math.cos(f.rot), s = Math.sin(f.rot); return [f.ox + x * c + z * s, f.oz - x * s + z * c]; }
 function frameRect(x0, z0, x1, z1) { const a = fpt(x0, z0), b = fpt(x1, z1); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])]; }
 function frameAxis() { const f = G._frame; if (!f) return true; const q = f.rot / (Math.PI / 2); return Math.abs(q - Math.round(q)) < 1e-6; }
+/* teito aberto polos lados (marquesiñas): a Xacia non o atravesa e a cámara queda da mesma banda ca ela.
+   P: planta no marco actual; y0, y1: caras de abaixo e de arriba; c: centro (do mapa) se a peza é ríxida co relevo; pend: pendente ao longo do x do marco */
+const TEITOS = [];
+function addTeito(P, y0, y1, c, pend = 0) {
+  const p = P.map(q => fpt(q[0], q[1])), b = polyBox(p), [ax, az] = fpt(0, 0), [bx, bz] = fpt(1, 0);
+  TEITOS.push({ p, b, y0, y1, c, px: pend * (bx - ax), pz: pend * (bz - az), cx: (b.x0 + b.x1) / 2, cz: (b.z0 + b.z1) / 2 });
+}
+const teitoDy = (t, x, z) => (t.c ? relW(t.c[0], t.c[1]) - relW(x, z) : 0) + (x - t.cx) * t.px + (z - t.cz) * t.pz;
+const teitoEn = (t, x, z) => x > t.b.x0 && x < t.b.x1 && z > t.b.z0 && z < t.b.z1 && inPoly(x, z, t.p);
 function pushLamp(o) { const [x, z] = fpt(o.x, o.z); G.lamps.push({ x, y: o.y, z }); }
 function inFrame(B, scene, ox, oz, rot, fn) {
   const LB = {}; for (const k in B) LB[k] = { list: [], add(g) { this.list.push(g); return g; } };

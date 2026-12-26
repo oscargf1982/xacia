@@ -21,7 +21,7 @@ const XA_PASO = 1 / 90;         // a física avanza en pasos curtos: responde ig
 
 /* ---------- grella de edificios para tellados e cornixas ---------- */
 // os monumentos (torre da homenaxe, igrexas, mosteiro...) non están no catastro: tómanse dos seus colisores
-const XA_MONUM = new Set(['torre', 'torreon', 'porta', 'mosteiro', 'igrexa', 'colexio', 'clarisas', 'estacion', 'museo', 'ferroviario', 'conservatorio', 'edificio', 'hostal', 'hotel', 'concello', 'ruína', 'pabellon']);
+const XA_MONUM = new Set(['torre', 'torreon', 'porta', 'mosteiro', 'igrexa', 'colexio', 'clarisas', 'estacion', 'museo', 'ferroviario', 'conservatorio', 'edificio', 'hostal', 'hotel', 'concello', 'ruína', 'pabellon', 'tellado']);
 function xaMonumentos() {
   const out = [];
   for (const o of COLLIDERS) {
@@ -135,6 +135,7 @@ function xaWallHit(x0, z0, x1, z1, y, salvo) {
   }
   return best;
 }
+const XA_ALTO = 1.8;    // o que mide de pé
 const XA_WALLD = 0.6;   // distancia á fachada mentres trepa
 function xaEnterWall(p, w) {
   if (xaTop(w.b, w.hx, w.hz, w.nx, w.nz) - p.y < 1.4) { xaVault(p, w.b, w.hx - w.nx * 0.9, w.hz - w.nz * 0.9); return; }   // un muro baixo: súbese dun chimpo
@@ -211,7 +212,13 @@ function xaFloor(x, z, y) {
     if (b.hm) { const h = xaHM(b, x, z); if (h > f && y >= h - 0.9) f = h; continue; }
     if (b._top > f && y >= b._top - 0.9 && inPoly(x, z, b.poly)) { const h = b._top + xaRoofH(b, x, z); if (!xaTapado(x, z, h)) f = Math.max(f, h); }
   }
+  for (const t of TEITOS) if (teitoEn(t, x, z)) { const h = t.y1 + teitoDy(t, x, z); if (h > f && y >= h - 0.6) f = h; }
   return f;
+}
+/* baixo unha marquesiña a cabeza dá no teito: altura máxima dos pés en (x,z) para quen vén por debaixo */
+function xaBaixoTeito(x, z, y) {
+  for (const t of TEITOS) if (teitoEn(t, x, z)) { const d = teitoDy(t, x, z); if (y < t.y1 + d - 1.2) y = Math.min(y, Math.max(groundH(x, z), t.y0 + d - XA_ALTO)); }
+  return y;
 }
 /* ---------- a onda ----------
    No aire, premer chama a auga: unha onda fórmase baixo a Xacia e lévaa en arco, primeiro a rentes e despois
@@ -426,6 +433,7 @@ function xaPaso(p, h, rx, rz) {
     if (!xaDentro(p.x, p.z, p.y + 0.3)) { nx = p.x; nz = p.z; XA.vx = XA.vz = 0; if (XA.st === 'onda') xaOndaFin(p); }
     else { p.x = nx; p.z = nz; p.y = ny; xaSaca(p, dentro); nx = p.x; nz = p.z; ny = p.y; }
   }
+  { const y = xaBaixoTeito(nx, nz, ny); if (y < ny) { ny = y; XA.vy = Math.min(XA.vy, 0); } }
   p.x = nx; p.z = nz; p.y = ny;
   // aterrar
   const floor = xaFloor(p.x, p.z, p.y + 0.6);
@@ -447,6 +455,7 @@ function xaParede(p, nx, ny, nz) {
   const W = XA.wall, d = (nx - W.px) * W.nx + (nz - W.pz) * W.nz; nx += (XA_WALLD - d) * W.nx; nz += (XA_WALLD - d) * W.nz;
   if (xaDentro(nx, nz, ny + 0.3, W.b)) { nx = p.x; nz = p.z; XA.vlat = 0; }          // outra casa pegada: por aí non se pasa
   { const b = xaDentro(p.x, p.z, ny + 0.3); if (b) { xaSaca(p, b); XA.st = 'air'; XA.wallB = W.b; XA.wall = null; XA.vy = Math.max(XA.vy, 0); XA.airT = 0; return; } }   // recuncho entre dúas casas: sácase fóra e sóltase
+  { const y = xaBaixoTeito(nx, nz, ny); if (y < ny) { ny = y; XA.vy = Math.min(XA.vy, 0); } }
   const bx = nx - W.nx * (XA_WALLD + 0.4), bz = nz - W.nz * (XA_WALLD + 0.4);
   if (ny + 0.2 >= xaTop(W.b, nx - W.nx * XA_WALLD, nz - W.nz * XA_WALLD, W.nx, W.nz)) { xaVault(p, W.b, bx - W.nx * 0.5, bz - W.nz * 0.5); return; }
   if (!inPoly(bx, bz, W.b.poly)) {
