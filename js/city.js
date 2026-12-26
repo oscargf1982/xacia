@@ -597,16 +597,16 @@ function buildStreetProps(B, scene, Q) {
     for (let s = 8; s < r.len - 4; s += r.major ? 26 : 32, k++) {
       const side = k % 2 ? 1 : -1, p = roadPoint(r, s), nx = -p.uz * side, nz = p.ux * side, off = r.hw + (r.sw > 0 ? Math.min(0.6, r.sw * 0.3) : 0.6);
       const x = p.x + nx * off, z = p.z + nz * off;
-      if (inRoad(x, z, -0.2)) continue;
+      if (inRoad(x, z, -0.2) || r.glorieta) continue;
       const yaw = Math.atan2(-nx, -nz), y = terrainH(x, z) + (r.sw > 0 ? 0.16 : 0);
       poles.push([x, y, z, yaw]); G.lamps.push({ x: x + Math.sin(yaw) * 1.7, y: y + 7.4, z: z + Math.cos(yaw) * 1.7 });
       addCircCol(x, z, 0.2, 7, 'farola');
     }
     // aparcamento en liña nas rúas residenciais
-    if (!r.major && r.w >= 6 && r.len > 30) for (let s = 12; s < r.len - 12; s += RR(14, 40)) {
+    if (!r.major && (r.w >= 6 || r.glorieta) && r.len > 30) for (let s = 12; s < r.len - 12; s += RR(14, 40)) {
       const side = r.ow ? 1 : (R() < 0.5 ? -1 : 1), p = roadPoint(r, s), off = r.hw - 1.1;
       const x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
-      if (bridgeAt(x, z) || juncAt(r, 0).length > 1 && s < 14 || juncAt(r, 1).length > 1 && s > r.len - 14) continue;
+      if (bridgeAt(x, z) || juncAt(r, 0).length > 1 && s < 14 || juncAt(r, 1).length > 1 && s > r.len - 14 || r.glorieta) continue;
       G.parking.push({ x, z, yaw: Math.atan2(p.ux, p.uz) + (side > 0 ? Math.PI : 0) });
     }
   }
