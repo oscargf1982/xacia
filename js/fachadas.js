@@ -253,11 +253,6 @@ const FACHADAS = [];
     diamonds(L * 0.45, L * 0.18, g - 0.75);
     P.rect(L * 0.83, 0.05, L * 0.13, g - 0.9, '#4a3a2c'); P.win(L * 0.84, 0.9, L * 0.11, g - 2.0, { frame: '#9a9384', glass: '#2d3640', fw: 0.06 });
   });
-  // medianeira sur: mural de Lois Pereiro (Letras Galegas 2011), adaptación pixel art achegada polo autor
-  add('pereiroMural', ad('Rúa de Juan Ramón Jiménez', '9'), P => {
-    const { L, H } = P, g = Math.min(4.0, H * 0.25); P.rect(0, 0, L, H, '#cbc3bc'); P.blocks(0, 0, L, g, '#bdb4a3', 1.2, 0.6); P.rect(0, g - 0.12, L, 0.16, '#d8d2c4');
-    P.imaxe('img/mural-lois.png', 0, g + 0.04, L, H - g - 0.04);
-  }, { side: 'S' });
   add('sanpedro45', ad('Rúa de San Pedro', '45'), P => { // granito claro en bandas, panos de cores entre as xanelas, correduría no baixo
     const { L, H } = P, g = 3.6, nf = Math.max(1, Math.round((H - g) / 2.9)), fh = (H - g) / nf, C = ['#e8b23a', '#d64a3a', '#3a5fc8', '#eceae4'];
     P.rect(0, 0, L, H, '#cfc8b8'); for (let y = 0; y < H; y += 0.5) P.rect(0, y, L, 0.02, 'rgba(0,0,0,.06)');
@@ -434,12 +429,10 @@ function fachadaTex(F, L, H) {
     awning(a0, a1, y, col, edge, text, tc) { x.fillStyle = col; x.fillRect(a0, y - 0.55, a1 - a0, 0.7); x.fillStyle = edge; x.fillRect(a0, y - 0.6, a1 - a0, 0.08); if (text) P.txt((a0 + a1) / 2, y - 0.2, 0.36, text, tc || '#333', (a1 - a0) * 0.95); },
     txt(cx, cy, size, t, col, maxW) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${Math.round(size * S)}px Arial`; x.fillText(t, cx * S, Hp - cy * S, maxW ? maxW * S : undefined); x.restore(); },
   };
-  let t = null;   // debuxo gardado en img/: píntase cando chega
-  P.imaxe = (src, a, b, w, h) => { const i = new Image(); i.onload = () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(i, a * S, Hp - (b + h) * S, w * S, h * S); x.restore(); if (t) t.needsUpdate = true; }; i.src = src; };
   pinceisPedra(P, x);
   F.draw(P);
   (F.mostras || []).forEach((col, i) => P.gran(i * 0.6, H, 0.62, Hc - H, col)); // franxa oculta: cores das pezas en relevo
-  t = toTex(c, false); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+  const t = toTex(c, false); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
 }
 
 /* ---------- pinceis de cantería (P.gran, P.pilastra, P.fronton...) ---------- */

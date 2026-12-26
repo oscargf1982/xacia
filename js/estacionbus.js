@@ -78,7 +78,7 @@ function estbusNave(L, scene) {
   for (const x of [3, 7, 15]) { const g = new THREE.SphereGeometry(0.16, 10, 8); g.translate(x, y0 - 0.12, -1.2); L.globo.add(g); } pushLamp({ x: 11, y: y0, z: -1.6 }); pushLamp({ x: 18.6, y: y0, z: -14 });
   // torre de celosía vermella ao lado da nave
   { const x = 1.2, z = -7, r = 0.36, yt = 11.2; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cx('vcol', 0.07, yt - y1, 0.07, x + i * r, (yt + y1) / 2, z + j * r, '#7c2a24'); for (let y = y1 + 0.3, k = 0; y < yt; y += 0.72, k++) for (const [sx, sz, ox, oz, q] of [[2 * r, 0.05, 0, r, 0], [2 * r, 0.05, 0, -r, 0], [0.05, 2 * r, r, 0, 1], [0.05, 2 * r, -r, 0, 1]]) { cx('vcol', sx, 0.05, sz, x + ox, y, z + oz, '#7c2a24'); const g = boxGeo(q ? 0.04 : 1.0, 0.04, q ? 1.0 : 0.04); q ? g.rotateX(k % 2 ? 0.79 : -0.79) : g.rotateZ(k % 2 ? 0.79 : -0.79); g.translate(x + ox, y + 0.36, z + oz); L.vcol.add(colorize(g, '#7c2a24')); } const c = new THREE.ConeGeometry(0.55, 0.8, 4); c.rotateY(Math.PI / 4); c.translate(x, yt + 0.4, z); L.vcol.add(colorize(c, '#7c2a24')); }
-  addBoxCol(xa, -fondo + 0.4, pa, zf, 13, 'estbus'); addBoxCol(pb, -fondo + 0.4, xb, zf, 13, 'estbus'); addBoxCol(pa, -fondo + 0.4, pb, zp, 13, 'estbus');
+  addBoxCol(xa, -fondo + 0.4, pa, zf, 13, 'tellado'); addBoxCol(pb, -fondo + 0.4, xb, zf, 13, 'tellado'); addBoxCol(pa, -fondo + 0.4, pb, zp, 13, 'tellado');
 }
 
 /* cuberta das dársenas: faldrón crema, canto claro, piares finos e muro ao fondo */

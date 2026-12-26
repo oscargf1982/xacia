@@ -102,7 +102,7 @@ function iesBloque(L, g) {
   // cheminea e casetóns
   cx('cal', 0.9, 1.5, 0.9, 20.8, H + 0.9, -3.4, '#dedcd4', [4, 4]); cx('vcol', 1.1, 0.12, 1.1, 20.8, H + 1.7, -3.4, '#8f8c84'); cx('cal', 9, 10.6, 6, 26.3, 4.2, -19.8, C.branco, [4, 4]); cx('vcol', 9.6, 0.2, 6.6, 26.3, 9.6, -19.8, '#8f8c84');
   iesPortico(L, g, cx);
-  const F = IES.F; obraMuroCol(F, [65.4, 0], [0, 0], 7.6, H + 4, 'ies'); obraMuroCol(F, [-5.3, -6.6], [15.3, -64.4], 17.4, H + 4, 'ies'); obraMuroCol(F, [0, 0], [-5.3, -6.6], 6, H + 4, 'ies'); addBoxCol(14.5, -16.9, 65.2, -7, 12, 'ies'); addBoxCol(21.8, -22.8, 30.8, -16, 13, 'ies');
+  const F = IES.F; obraMuroCol(F, [65.4, 0], [0, 0], 7.6, H + 4, 'tellado'); obraMuroCol(F, [-5.3, -6.6], [15.3, -64.4], 17.4, H + 4, 'tellado'); obraMuroCol(F, [0, 0], [-5.3, -6.6], 6, H + 4, 'tellado'); addBoxCol(14.5, -16.9, 65.2, -7, 12, 'tellado'); addBoxCol(21.8, -22.8, 30.8, -16, 13, 'tellado');
 }
 /* pórtico: losa branca co letreiro, tres paneis, porta de vidro e as tres bandeiras */
 function iesPortico(L, scene, cx) {
@@ -139,7 +139,7 @@ function iesPavillons(L, scene) {
   perfil([[74.6, -1], [108.8, -1], [108.8, 3.7], [74.6, 3.7]], -49.5, -39.6, '#dddcd5'); teito(74.3, 3.75, 109.3, 3.75, -50, -38.8); for (let k = 0; k <= 11; k++) { const x = 79 + k * 2.68; cx('cal', 0.62, 3.75, 0.24, x, 1.85, -39.55, C.ocre, T4); if (k < 11) cx('fies', 1.9, 0.62, 0.06, x + 1.34, 2.95, -39.55); }
   // construción pequena do patio
   cx('cal', 8.1, 4.6, 9.7, 60.4, 1.3, -44.4, '#dddcd5', T4); cx('vcol', 8.7, 0.22, 10.3, 60.4, 3.7, -44.4, '#a5a298');
-  addBoxCol(65.4, -4.5, 74.8, 0, 8.3, 'ies'); addBoxCol(64.8, -59.7, 74.8, -4.5, 11, 'ies'); addBoxCol(74.6, -49.5, 108.8, -39.6, 7.7, 'ies'); addBoxCol(56.3, -49.3, 64.8, -39.5, 7.6, 'ies');
+  addBoxCol(65.4, -4.5, 74.8, 0, 8.3, 'tellado'); addBoxCol(64.8, -59.7, 74.8, -4.5, 11, 'tellado'); addBoxCol(74.6, -49.5, 108.8, -39.6, 7.7, 'tellado'); addBoxCol(56.3, -49.3, 64.8, -39.5, 7.6, 'tellado');
 }
 
 /* peche: sebe, muro branco co panel azul, portal corredizo, alambrada sobre ladrillo, piares e portal do aparcadoiro */
