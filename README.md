@@ -96,6 +96,14 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Agua, fondo del río y fuentes
+
+- El Cabe refleja las casas, los árboles y, de noche, las farolas de cada orilla. La corriente baja con tramos lisos y rizados, y deja una línea fina de espuma en las orillas.
+- Fondo nuevo: arena, cantos, algas, peñascos con musgo y ramas hundidas, con la luz del sol temblando encima. Las hierbas se tumban con la corriente y hay matas de flores blancas flotando.
+- Peces con aletas, ojos y pintas que ondean al nadar. Bajo el agua se ven rayos de luz de día.
+- El agua de las fuentes se prepara durante la pantalla de carga (`rioQuenta()` en `js/rio.js`). Antes se preparaba al mirarla por primera vez y el juego se paraba un momento al llegar.
+- Los reflejos no son un espejo exacto: `rioRibeiras()` guarda la altura y un color aproximado de lo que hay en cada orilla. En móvil el agua no recibe sombras, para compensar lo que cuestan.
+
 ### Diciembre de 2026 · Fachadas de las casas sin foto
 
 - Las casas genéricas tienen ventanas con recerco de piedra, contras, persianas, balcones de forja, galerías, miradores, portales, garajes, escaparates y toldos.
