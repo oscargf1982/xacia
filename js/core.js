@@ -504,7 +504,7 @@ class Batch {
     if (!this.list.length) return null;
     // en bloques de ~60k vértices para non pasar de índices razoables
     const meshes = []; let cur = [], cnt = 0;
-    const flush = () => { if (!cur.length) return; const m = new THREE.Mesh(mergeGeos(cur), this.mat); m.castShadow = this.cast; m.receiveShadow = this.recv; scene.add(m); meshes.push(m); cur = []; cnt = 0; };
+    const flush = () => { if (!cur.length) return; const m = new THREE.Mesh(mergeGeos(cur), this.mat); memXeometria(m.geometry); m.castShadow = this.cast; m.receiveShadow = this.recv; scene.add(m); meshes.push(m); cur = []; cnt = 0; };
     // agrúpase por zonas de ~320 m para que a cámara (e as sombras) descarten o que non se ve
     const T = 320, buckets = new Map();
     for (const g of this.list) { const a = g.attributes.position.array; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
@@ -598,7 +598,7 @@ function toTex(c, rep = true, srgb = true) {
   const t = new THREE.CanvasTexture(c);
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
   if (srgb) t.encoding = THREE.sRGBEncoding;
-  t.anisotropy = MAXANISO; return t;
+  t.anisotropy = MAXANISO; if (typeof memTextura === 'function') { t.__orixe = c; memTextura(t); } return t;
 }
 function noiseFill(ctx, w, h, base, amp, scale = 1, alpha = 1) {
   const img = ctx.getImageData(0, 0, w, h), d = img.data;

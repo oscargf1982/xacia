@@ -61,3 +61,6 @@ for (const r of OSM.roads) if (r.n === 'Praza do Campo de San Antonio') r.sen = 
   }
   OSM.bldgs = out; OSM.catastro = true;
 })();
+/* Rúa do Caneiro: o eixo de OSM pisaba as casas do Catastro. Vai polo medio do oco real e, diante do aparcadoiro e da entrada do Club Fluvial, sen beirarrúa (js/caneiro.js) */
+{ const r = OSM.roads.find(q => q.n === 'Rúa do Caneiro' && q.p.some(p => p[0] === 278.9 && p[1] === -305.9)); if (r) { const p = r.p, i = p.findIndex(q => q[0] === 299 && q[1] === -351.2), j = p.findIndex(q => q[0] === 354.3 && q[1] === -416.1);
+    OSM.roads.push(Object.assign({}, r, { p: [[295.2, -339.2], ...p.slice(i, j + 1)], sw: 0 }), Object.assign({}, r, { p: p.slice(j) })); r.p = [p[0], [277.1, -308.2], [280.1, -314.9], [287.4, -322], [295.2, -339.2]]; } }

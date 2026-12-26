@@ -42,8 +42,8 @@ function texCachote(nx, ny, cores, xunta = [70, 60, 46], forza = 1.15) {
   return { map: toTex(c), normalMap: normalFrom(h, forza) };
 }
 /* follas de hedra recortadas */
-function texHedra() {
-  const S = 512, c = cnv(S, S), x = c.getContext('2d'), tons = ['#2c4220', '#3a5528', '#486832', '#547438', '#31491f', '#5f7a3a']; x.clearRect(0, 0, S, S);
+function texHedra(tons = ['#2c4220', '#3a5528', '#486832', '#547438', '#31491f', '#5f7a3a']) {
+  const S = 512, c = cnv(S, S), x = c.getContext('2d'); x.clearRect(0, 0, S, S);
   for (let i = 0; i < 900; i++) { const px = R() * S, py = R() * S, r = RR(11, 22), g = R() * 7; for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { if (px + ox < -30 || px + ox > S + 30 || py + oy < -30 || py + oy > S + 30) continue; x.save(); x.translate(px + ox, py + oy); x.rotate(g); x.fillStyle = tons[(i * 7 + (i / 150 | 0)) % 6]; x.beginPath(); x.moveTo(0, r); for (const [u, v] of [[0.75, 0.55], [0.95, -0.1], [0.4, -0.25], [0, -1], [-0.4, -0.25], [-0.95, -0.1], [-0.75, 0.55]]) x.lineTo(u * r, v * r); x.closePath(); x.fill(); x.strokeStyle = 'rgba(190,205,140,.35)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(0, r * 0.8); x.lineTo(0, -r * 0.8); x.stroke(); x.restore(); } }
   return toTex(c);
 }
