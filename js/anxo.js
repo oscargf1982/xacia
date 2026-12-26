@@ -231,7 +231,7 @@ function anxoPose(dt) {
   ANXO.pisco -= dt; if (ANXO.pisco < -0.14) ANXO.pisco = 2 + Math.random() * 3; const pe = ANXO.pisco < 0 || !!ANXO.durme; J.palp.rotation.y = pe ? 1 : ANXO.xesto === 'le' ? 0.25 : 0;
   const ab = ANXO.fala ? 0.35 + 0.65 * Math.abs(Math.sin(T * 11) * Math.sin(T * 6.3 + 1)) : 0; ANXO._b = dt ? lerp(ANXO._b || 0, ab, 1 - Math.exp(-dt * 22)) : ab; J.queixo.rotation.y = ANXO._b * 0.15; J.cella.position.z = ANXO.fala ? 0.004 * Math.sin(T * 2.1) : 0;
   // de lonxe, o mesmo corpo con menos puntos
-  { const c = camera.position, h = ANXO.home.position, l = Math.hypot(c.x - h.x, c.z - h.z) > 16; ANXO.leve.visible = l; ANXO.corpo.visible = !l; }
+  { const c = camera.position, h = ANXO.home.position, l = Math.hypot(c.x - h.x, c.z - h.z) > 24; ANXO.leve.visible = l; ANXO.corpo.visible = !l; }
 }
 const _anM = new THREE.Matrix4(), anxoLibroPos = e => [0.43 + e * 0.04, 0, 1.4 - e * 0.02];
 // o chan que pisa: o lousado do paseo da fonte vai 7 cm por riba do terreo
@@ -297,7 +297,7 @@ function updateAnxo(dt) {
   if (!ANXO.ok) { if (G.started) anxoLoad(); return; }
   if (ANXO.cine) { ANXO.tag.visible = false; anxoPose(dt); return; }              // lévao unha cinemática
   const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped, c = camera.position, fóra = S && S.t === 'boss' || EPI.on;
-  const b = ANXO.bici.position, dc = Math.hypot(c.x - b.x, c.z - b.z); ANXO.g.visible = G.started && !fóra && !(ESC.on && ESC.on.real) && dc < 140; if (!ANXO.g.visible) { ANXO.fala = 0; ANXO.tag.visible = false; return; }
+  const b = ANXO.bici.position, dc = Math.hypot(c.x - b.x, c.z - b.z); ANXO.g.visible = G.started && !fóra && !(ESC.on && ESC.on.real) && dc < 230; if (!ANXO.g.visible) { ANXO.fala = 0; ANXO.tag.visible = false; return; }
   const nt = G.night || 0; for (const [q, s] of ANXO.luces) { q.visible = s.visible = nt > 0.05; s.material.opacity = nt * 0.55; }
   const h = ANXO.pe(), d = Math.hypot(me.x - h.x, me.z - h.z), alto = Math.abs(me.y - h.y) < 3, D = G.dialog, conv = anxoConversa(), el = conv && D.i >= 0 && D.lines[D.i].who === ANXO_NOME, livre = !D && !(S && S.t === 'chase') && !G.cine && !ESC.on && !(X && !X.started) && alto;
   ANXO.fala = el && D.typing ? 1 : 0; ANXO.ditoT -= dt; ANXO.descanso -= dt;
@@ -309,7 +309,7 @@ function updateAnxo(dt) {
   if (conv && el && D.typing) ANXO.xesto = D.i % 2 ? 'saudo' : 'idle';
   // tócalle ao timbre de cando en vez, se hai alguén preto: óese de que lado vén
   if ((ANXO.timbreT = (ANXO.timbreT || 0) - dt) < 0 && d > 7 && d < 70 && !D && !G.cine && !ESC.on) { ANXO.timbreT = 13 + Math.random() * 6; anxoTimbre(b); }
-  ANXO.tag.visible = d < 45 && !conv && !ESC.on && !CINE.on; { const f = Math.max(1, dc / 9); ANXO.tag.scale.copy(ANXO.tagS).multiplyScalar(f); ANXO.tag.position.set(h.x, h.y + 2.05 + 0.3 * f, h.z); }      // o nome, como o resto da xente da historia; de lonxe medra para que se poida ler
+  ANXO.tag.material.opacity = sstep(45, 36, d); ANXO.tag.visible = d < 45 && !conv && !ESC.on && !CINE.on; { const f = Math.max(1, dc / 9); ANXO.tag.scale.copy(ANXO.tagS).multiplyScalar(f); ANXO.tag.position.set(h.x, h.y + 2.05 + 0.3 * f, h.z); }      // o nome, como o resto da xente da historia; de lonxe medra para que se poida ler
   if (d < 1.15 && alto && XA.st === 'ground') { const k = (1.15 - d) / Math.max(d, 0.05); me.x += (me.x - h.x) * k; me.z += (me.z - h.z) * k; }
   // conversa curta, unha soa vez; despois, un dito
   if (livre && d < 3.6 && XA.st === 'ground' && ANXO.ditoT < 0) {

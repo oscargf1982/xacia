@@ -145,7 +145,7 @@ function relevoInit() {
         G.scene.add(n);
         // nivel de detalle: pezas miúdas (travesas, postes, arbustos) só preto. As árbores levan o seu propio reparto en js/arbores.js
         const C = g2.boundingSphere.center, R0 = g2.boundingSphere.radius;
-        if (gr < 2.2 && !n.castShadow) RELEVO.lods.push({ hi: n, lo: null, c: C, r: R0, d: 220 });
+        if (gr < 2.2 && !n.castShadow) RELEVO.lods.push({ hi: n, lo: null, c: C, r: R0, d: 260 });
       }
       G.scene.remove(im);
     }
@@ -217,6 +217,8 @@ float relS(vec2 ij){ ij = clamp(ij, vec2(0.0), relN - 1.0); vec4 t = texture2D(r
 float relieveH(vec2 p){ vec2 g = (p - relO) / relStep; vec2 i = floor(g); vec2 f = g - i;
   return mix(mix(relS(i), relS(i + vec2(1.0, 0.0)), f.x), mix(relS(i + vec2(0.0, 1.0)), relS(i + vec2(1.0, 1.0)), f.x), f.y); }
 `;
+/* o mapa de sombras só cobre un cadrado arredor da Xacia: cara ao bordo as sombras esvaécense, en vez de cortarse */
+THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('return shadow;', 'vec2 bordo = abs( shadowCoord.xy - 0.5 ) * 2.0; shadow = mix( shadow, 1.0, smoothstep( 0.74, 0.98, max( bordo.x, bordo.y ) ) ); return shadow;');
 THREE.Material.prototype.customProgramCacheKey = function () { return (this.userData && this.userData.noRelief) ? 'flat' : RELEVO.on ? 'relevo' : 'plain'; };
 THREE.Material.prototype.onBeforeCompile = function (sh) {
   if (!RELEVO.on || this.isShaderMaterial || (this.userData && this.userData.noRelief)) return;
@@ -247,10 +249,10 @@ gl_Position = projectionMatrix * mvPosition;`);
     const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere();
     sp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
     if (RELEVO.on && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
-    // obxectos pequenos e lonxe da cámara non se debuxan (aforra moitas chamadas de debuxo)
+    // os obxectos pequenos deixan de debuxarse cando xa só ocupan uns 10 píxeles no móbil (aforra moitas chamadas de debuxo)
     // nada máis aló da néboa (QS.lonxe metros, segundo a calidade): o que queda tan lonxe xa non se distingue
     if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > QS.lonxe) return false; }
-    if (sp.radius < 14 && !o.isInstancedMesh && RELEVO.cam) { const c = RELEVO.cam, dx = sp.center.x - c.x, dz = sp.center.z - c.z, lim = 170 + sp.radius * 14; if (dx * dx + dz * dz > lim * lim) return false; }
+    if (sp.radius < 14 && !o.isInstancedMesh && RELEVO.cam) { const c = RELEVO.cam, dx = sp.center.x - c.x, dz = sp.center.z - c.z, lim = Math.max(170 + sp.radius * 14, 130 + sp.radius * 45); if (dx * dx + dz * dz > lim * lim) return false; }
     return this.intersectsSphere(sp);
   };
   THREE.Frustum.prototype.intersectsSprite = function (s) {

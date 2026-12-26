@@ -192,6 +192,16 @@ function buildSkyAndLights() {
   G.pointLights = []; for (let i = 0; i < QS.lights; i++) { const l = new THREE.PointLight(0xffb866, 0, 26, 2); scene.add(l); G.pointLights.push(l); }
   initChuvia(scene);
 }
+/* o cadrado das sombras vai adiantado cara a onde mira a cámara (detrás fan menos falta) e móvese a saltos dun punto do mapa, que se non os bordos tremen */
+const _solC = new THREE.Vector3(), _solA = new THREE.Vector3(), _solB = new THREE.Vector3();
+function solEn(focus) {
+  _solC.set(focus.x, focus.y, focus.z);
+  if (QS.shadow) {
+    if (G.started && !CINE.on && !ESC.on) { camera.getWorldDirection(_solA); _solA.y = 0; const l = _solA.length(); if (l > 0.01) _solC.addScaledVector(_solA, 30 / Math.max(l, 0.3)); }
+    _solA.set(0, 1, 0).cross(_sunDir).normalize(); _solB.crossVectors(_sunDir, _solA); const q = 150 / QS.shadow; for (const e of [_solA, _solB]) { const d = _solC.dot(e); _solC.addScaledVector(e, Math.round(d / q) * q - d); }
+  }
+  sun.target.position.copy(_solC); sun.position.copy(_solC).addScaledVector(_sunDir, 160);
+}
 const _sunDir = new THREE.Vector3(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
 let envVello = null, envTimer = 0, lastEnvHour = -99;
 function updateSky(dt, focus) {
@@ -208,7 +218,7 @@ function updateSky(dt, focus) {
   const low = 1 - sstep(0.05, 0.4, _sunDir.y);
   sun.color.setRGB(1, lerp(0.95, 0.62, low), lerp(0.88, 0.42, low));
   sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * lerp(1, 0.55, neb) * sstep(0, 0.13, _sunDir.y);   // apágase ao chegar aos montes: máis abaixo, a luz de raso deixaba prados claros en plena sombra
-  sun.position.set(focus.x + _sunDir.x * 160, focus.y + _sunDir.y * 160, focus.z + _sunDir.z * 160); sun.target.position.set(focus.x, focus.y, focus.z);
+  solEn(focus);
   moon.intensity = night * 0.62; moon.position.set(focus.x - 140, 220, focus.z - 240);
   hemi.intensity = lerp(0.42, 0.34, night) * lerp(1, 0.9, rain) * (1 - 0.25 * solp);
   hemi.color.setRGB(lerp(0.74, 0.46, night), lerp(0.82, 0.52, night), lerp(0.92, 0.72, night));
@@ -243,6 +253,8 @@ function pickNodeNear(x, z, r0, r1) {
   return c.length ? pick(c) : null;
 }
 const _pnq = [];
+/* ¿veríase aparecer algo aquí? Os coches e a xente só entran en escena fóra da vista, ou tan lonxe (`r` metros) que non se nota */
+function naVista(x, z, r) { return Math.hypot(x - camera.position.x, z - camera.position.z) < r && busNaVista(x, groundH(x, z), z); }
 /* peóns que quedan lonxe reaparecen preto do xogador (o mapa real é grande) */
 function recyclePeds() {
   const me = G.player.ped, C = world.crowd; let k = 0;
@@ -251,6 +263,7 @@ function recyclePeds() {
     if (Math.hypot(p.x - me.x, p.z - me.z) < 240) continue;
     const n = pickNodeNear(me.x, me.z, 70, 200); if (!n) break;
     const e = n.edges.find(e => e.road.urban && e.road.type !== 'track'); if (!e) continue;
+    if (naVista(n.x, n.z, 185) || naVista(p.x, p.z, 185)) continue;
     const dx = e.to.x - n.x, dz = e.to.z - n.z, L = Math.hypot(dx, dz) || 1, off = pedOffset(e.road), sd = R() < 0.5 ? -1 : 1;
     p.from = n; p.edge = e; p.side = sd; p.x = n.x - dz / L * off * sd; p.z = n.z + dx / L * off * sd; p.y = groundH(p.x, p.z); p.visible = true; k++;
   }
@@ -260,7 +273,7 @@ function spawnTraffic(farFrom) {
     const me = G.player.ped || { x: 0, z: 0 };
     const n = pickNodeNear(me.x, me.z, farFrom ? 90 : 0, 300), e = n && pick(n.edges); if (!e || e.road.type !== 'car' || e.blocked || e.len < 12 || e.wrong || e.road.cls === 'service') continue;
     const s = RR(2, e.len - 2), [x, z, L, ux, uz] = lanePoint(n, e.to, e.road, s);
-    if (farFrom && Math.hypot(x - farFrom.x, z - farFrom.z) < 70) continue;
+    if (farFrom && (Math.hypot(x - farFrom.x, z - farFrom.z) < 70 || naVista(x, z, 250))) continue;
     if (world.vehicles.some(v => Math.hypot(v.x - x, v.z - z) < 12)) continue;
     const v = spawnVehicle(pick(CAR_MIX), x, z, Math.atan2(ux, uz));
     v.ai = { mode: 'traffic', cruise: RR(10, 13.5), stuck: 0, ignore: 0 }; aiSetEdge(v, n, e);
@@ -769,7 +782,7 @@ function simulate(dt, menu) {
   for (const v of world.vehicles) {
     if (v === BUS.v) continue;
     const d = Math.hypot(v.x - me.x, v.z - me.z);
-    v.root.visible = d < 260;
+    v.root.visible = d < 300;
     if (v.ai) { if (d < 320) aiDrive(v, dt, world); else { v.inp.throttle = 0; } }
     if (d > 320 && v.ai && !v.driver) continue;
     for (let s = 0; s < steps; s++) v.update(h);
@@ -820,7 +833,7 @@ function simulate(dt, menu) {
       for (let i = world.vehicles.length - 1; i >= 0; i--) {
         const v = world.vehicles[i];
         const d = Math.hypot(v.x - me2.x, v.z - me2.z);
-        if (v.ai && v.ai.mode === 'traffic' && (d > 300 || (v.ai.respawn && d > 60))) { v.remove(scene); world.vehicles.splice(i, 1); }
+        if (v.ai && v.ai.mode === 'traffic' && (d > 300 || (v.ai.respawn && d > 60 && !naVista(v.x, v.z, 250)))) { v.remove(scene); world.vehicles.splice(i, 1); }
       }
       const nT = world.vehicles.filter(v => v.ai && v.ai.mode === 'traffic').length;
       if (nT < QS.traffic) spawnTraffic(me2);
@@ -830,7 +843,7 @@ function simulate(dt, menu) {
       for (const v of world.vehicles) {
         if (moved > 2 || !v.sleep || v.ai || v.type === 'taxi') continue;
         if (Math.hypot(v.x - me2.x, v.z - me2.z) < 380) continue;
-        const cand = G.parking.filter(sp => { const d = Math.hypot(sp.x - me2.x, sp.z - me2.z); return d > 110 && d < 300 && !world.vehicles.some(o => Math.hypot(o.x - sp.x, o.z - sp.z) < 5); });
+        const cand = G.parking.filter(sp => { const d = Math.hypot(sp.x - me2.x, sp.z - me2.z); return d > 110 && d < 300 && !naVista(sp.x, sp.z, 250) && !world.vehicles.some(o => Math.hypot(o.x - sp.x, o.z - sp.z) < 5); });
         if (!cand.length) break; const sp = pick(cand); v.place(sp.x, sp.z, sp.yaw); v.sleep = true; moved++;
       }
     }
