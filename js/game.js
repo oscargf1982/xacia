@@ -60,7 +60,7 @@ function boot() {
         spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene);
         buildMinimapBase();
         setupInput();
-        G.vilaLista = true; anxoLoad();
+        G.vilaLista = true; anxoLoad(); rioQuenta();
         agardaXacia(() => {
           setLoad(1, 'Listo');
           $('loading').hidden = true; $('menuMain').hidden = false;

@@ -155,7 +155,7 @@ function buildStationFountain(B, scene) {
   const F = makeFrame(r.cx, r.cz, -r.ang), y0 = terrainH(r.cx, r.cz);
   const g = new THREE.Group(); g.position.set(F.ox, y0, F.oz); g.rotation.y = F.rot; scene.add(g);
   const mk = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-  const granite = MAT.stone, corten = std({ color: 0x8a4a26, roughness: 0.75, metalness: 0.35 }), water = std({ color: 0x3a5a58, roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.85 });
+  const granite = MAT.stone, corten = std({ color: 0x8a4a26, roughness: 0.75, metalness: 0.35 }), water = augaDaPia(0x4a6e68, r.cx, r.cz, 0.88);
   const L = Math.max(5.6, r.w), W = Math.max(1.4, r.d);
   // vaso afundido con bordo de granito
   const BL = L + 1.6, BW = W + 1.6;

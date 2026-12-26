@@ -71,7 +71,7 @@ function lagoaAuga(scene) {
     for (let k = 0; k <= C; k++) { const s = k / C * 2 - 1, x = p[0] - tz * w * s, z = p[1] + tx * w * s; P.push(x, XA_AUGA, z); N.push(0, 1, 0); U.push(x / 22, z / 22); A.push(Math.max(0, p[2] - 2 - Math.abs(w * s)), -1 - along, w * s); if (i && k) { const o = i * (C + 1) + k, q = o - C - 1; I.push(q - 1, q, o - 1, q, o, o - 1); } }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aRio', new THREE.Float32BufferAttribute(A, 3)); g.setIndex(I); g.userData.noTess = true;
-  const m = new THREE.Mesh(g, MAT.rio); m.receiveShadow = true; m.renderOrder = 2; scene.add(m); RIO.U.uChorro.value.set(LAGOA.chorro[0], LAGOA.chorro[1], 1);
+  const m = new THREE.Mesh(g, MAT.rio); m.receiveShadow = !appMode(); m.renderOrder = 2; scene.add(m); RIO.U.uChorro.value.set(LAGOA.chorro[0], LAGOA.chorro[1], 1);
 }
 
 /* ---------- auga que salta ----------
@@ -295,7 +295,7 @@ function buildGrandFountain(B, scene, cx, cz) {
   for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, q = boxGeo(0.02, 0.1, 0.03); q.rotateY(-a); q.translate(cx + Math.cos(a) * (R0 + 0.42), 0.92, cz + Math.sin(a) * (R0 + 0.42)); B.vcol.add(colorize(q, '#8f8472')); }
   addCircCol(cx, cz, R0 + 0.6, 1.0, 'fonte', -1);
   const chan = new THREE.CircleGeometry(R0, 64); chan.rotateX(-Math.PI / 2); chan.translate(cx, 0.42, cz); B.vcol.add(colorize(chan, '#5fae9e'));
-  const auga = new THREE.Mesh(new THREE.CircleGeometry(R0 - 0.1, 64), std({ color: 0x58b3a4, roughness: 0.12, normalMap: TEX.waterN, normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.86, envMapIntensity: 0.6 })); auga.rotation.x = -Math.PI / 2; auga.position.set(cx, AU, cz); auga.receiveShadow = true; scene.add(auga); { const u = auga.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 5, u.getY(i) * 5); }
+  const auga = new THREE.Mesh(new THREE.CircleGeometry(R0 - 0.1, 64), augaDaPia(0x4fb3a6, cx, cz)); auga.rotation.x = -Math.PI / 2; auga.position.set(cx, AU, cz); auga.receiveShadow = true; scene.add(auga);
   const J = new Chorros(), F = [], h = (i, k) => cenHash(i * 1.9, 77, k);
   // borbotón do medio: columna gorda de escuma
   for (const [r, v, a] of [[0.26, 1.5, 1], [0.4, 0.9, 0.95], [0.55, -0.7, 0.6]]) J.torre(cx, cz, AU, [[0, r * 1.15, a], [1.2, r * 0.95, a], [2.4, r * 0.95, a], [3.2, r * 0.8, a * 0.95], [3.6, r * 0.25, a * 0.7]], { lados: 10, vel: v, ru: 2, rv: 0.45 }); F.push([cx, AU + 0.02, cz, 1.9]);
