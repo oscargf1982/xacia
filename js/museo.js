@@ -28,7 +28,7 @@ function museoLonxe(x, z, P) { return P.reduce((m, a, i) => { const b = P[(i + 1
 function museoEn(P, s) { for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (s <= L || i === P.length - 1) { const t = s / (L || 1); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, Math.atan2(b[0] - a[0], b[1] - a[1])]; } s -= L; } }
 const MU = { amarelo: '#d29a2c', granate: '#6e1f1a', branco: '#c9c6bc', negro: '#1b1c1e' };
 
-function buildMuseo(B, scene, Q) {
+function* buildMuseo(B, scene, Q) {
   if (typeof NORTE === 'undefined' || !NORTE) return; const vila = _rng; _rng = mulberry32(3819);
   const of = k => ({ polygonOffset: true, polygonOffsetFactor: k, polygonOffsetUnits: k }), F = LM.museo = frameAt(0, 0, 1041.2, -1550.9, Math.atan2(-0.322, 0.947));
   const M = {

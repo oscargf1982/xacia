@@ -104,7 +104,7 @@ function buildChemineas(scene) {
   L.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(0, q.an, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, q.k < 0.35 ? c.setHex(0x9c5a40) : q.k < 0.75 ? c.setHex(0xd8d2c6) : c.setHex(0x9b968c)); });
   m.castShadow = m.receiveShadow = true; scene.add(m); G.nChemineas = L.length;
 }
-function initNatureza(scene) { initHerba(scene); plantarVerde(); initArbores(scene); }
+function* initNatureza(scene) { initHerba(scene); yield 'herba'; xaGrid(); yield 'alturas'; yield* plantarVerde(); yield 'verde'; initArbores(scene); }
 function updateNatureza(dt) {
   RIO.U.uVento.value = lerp(RIO.U.uVento.value, 0.25 + TEMPO.nub * 0.3 + TEMPO.chu * 0.55 + 0.2 * Math.sin(G.t * 0.21), Math.min(1, dt * 0.5)); updateHerba();
 }

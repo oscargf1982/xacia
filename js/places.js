@@ -227,13 +227,14 @@ function chanNorte(g, size, seg, cx0, cz0) {
   const une = (v, l) => { const r = new Float32Array(v.length + l.length); r.set(v); r.set(l, v.length); return r; };
   for (const [k, l, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) g.setAttribute(k, new THREE.BufferAttribute(une(g.attributes[k].array, l), s)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
 }
-function buildGround(scene, Q) {
+function* buildGround(scene, Q) {
   const cx0 = (MAP.minX + MAP.maxX) / 2, cz0 = (MAP.minZ + MAP.maxZ) / 2;
   const size = 3000, seg = Q === 'high' ? 460 : Q === 'med' ? 380 : 300;
   const g = new THREE.PlaneGeometry(size, size, seg, seg); g.rotateX(-Math.PI / 2);
   if (NORTE) chanNorte(g, size, seg, cx0, cz0);
   const p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 3), hL = new Float32Array(p.count); G.groundGrid = { x0: cx0 - size / 2, z0: cz0 - size / 2, c: size / seg, n: seg + 1 };
   for (let i = 0; i < p.count; i++) {
+    if (i % 16000 === 15999) yield 'chan';
     const x = p.getX(i) + cx0, z = p.getZ(i) + cz0; p.setX(i, x); p.setZ(i, z);
     MURALLA.off = true; const h = terrainH(x, z); MURALLA.off = false; p.setY(i, h); hL[i] = h;
     uv.setXY(i, x / 14, z / 14);
@@ -244,9 +245,9 @@ function buildGround(scene, Q) {
     const n = 0.9 + 0.2 * Math.max(0, noise2(x * 3, z * 3));
     col[i * 3] = r * n; col[i * 3 + 1] = gg * n; col[i * 3 + 2] = b * n;
   }
-  firmeBaixaChan(p, G.groundGrid);
+  yield 'chan cor'; yield* firmeBaixaChan(p, G.groundGrid); yield 'chan baixo as rúas';
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('altura', new THREE.BufferAttribute(hL, 1));   // altura lóxica: di que parte é fondo do río
-  g.computeVertexNormals(); fondoDoRio(MAT.grass);
+  g.computeVertexNormals(); yield 'chan normais'; fondoDoRio(MAT.grass); yield 'fondo do río';
   const m = new THREE.Mesh(g, MAT.grass); m.receiveShadow = true; scene.add(m);
   G.groundMesh = m;
   const mg = new THREE.CylinderGeometry(NORTE ? 2650 : 2300, NORTE ? 2650 : 2300, 1, 180, 6, true);
@@ -264,7 +265,7 @@ function buildGround(scene, Q) {
 }
 
 /* ---------- Rúa do Cardeal: bares e terrazas ao longo do tramo peonil real ---------- */
-function buildCardealOSM(B, F, scene) {
+function* buildCardealOSM(B, F, scene) {
   const P = LM.cardeal; if (!P.len) return;
   const hw = 3.5, front = hw + 0.35;
   let bi = 0;
@@ -273,7 +274,7 @@ function buildCardealOSM(B, F, scene) {
   const facade = (x, z, nx, nz) => { let best = 99; for (const b of OSM.bldgs) { if (!b.cat) continue; const Q = b.p; let bx = 1e9, bz = 1e9; for (const q of Q) { bx = Math.min(bx, Math.abs(q[0] - x)); bz = Math.min(bz, Math.abs(q[1] - z)); } if (bx > 40 || bz > 40) continue;
     for (let i = 0; i < Q.length; i++) { const a = Q[i], c = Q[(i + 1) % Q.length], ex = c[0] - a[0], ez = c[1] - a[1], den = nx * ez - nz * ex; if (Math.abs(den) < 1e-6) continue; const t = ((a[0] - x) * ez - (a[1] - z) * ex) / den, u = ((a[0] - x) * nz - (a[1] - z) * nx) / den; if (t > 0 && t < best && u >= 0 && u <= 1) best = t; } } return best; };
   // pavimento de beirarrúa a beirarrúa (lousas de granito ata as fachadas)
-  { const lo = new Batch(centroMat(), { cast: false }); centroLousar(P, lo, 13); lo.build(scene); }
+  { const lo = new Batch(centroMat(), { cast: false }); centroLousar(P, lo, 13); lo.build(scene); } yield 'lousas';
   // un bar por casa: escóllense casas da rúa sen outro comercio
   const casas = centroPlano().filter(q => q.rua === 'Rúa do Cardeal Rodrigo de Castro' && q.L > 5 && q.L < 26 && !FACHADAS.some(F => F.at && Math.hypot(F.at[0] - q.m[0], F.at[1] - q.m[1]) < 8) && !COMERCIOS.some(c => Math.hypot(c[2] - q.m[0], c[3] - q.m[1]) < 6 && !POI_BAR.has(c[0])));
   casas.forEach(q => { let bd = 1e9; for (let s = 0; s <= P.len; s += 1) { const p = P.at(s), d = Math.hypot(p.x - q.m[0], p.z - q.m[1]); if (d < bd) { bd = d; q.s = s; q.lado = (q.m[0] - p.x) * -p.uz + (q.m[1] - p.z) * p.ux > 0 ? 1 : -1; } } }); casas.sort((u, v) => u.s - v.s);

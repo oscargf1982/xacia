@@ -52,7 +52,7 @@ function centroPlano() {
   // tiras de menos dun metro que o Catastro pon diante doutras casas (marquesiñas, voos): non se constrúen
   for (const b of OSM.bldgs) if (b.cat && !b.modelo && S.some(s => Math.hypot(b.p[0][0] - s[0][0], b.p[0][1] - s[0][1]) < 90)) { let per = 0; b.p.forEach((q, i) => { const w = b.p[(i + 1) % b.p.length]; per += Math.hypot(w[0] - q[0], w[1] - q[1]); }); if (2 * Math.abs(polyArea(b.p)) / per < 1.1) b.modelo = 1; }
   const casas = OSM.bldgs.filter(b => (b.cat || CENTRO.publicos.includes(b.n)) && b.p.length > 2 && !b.modelo && (enCarude(b.p[0][0], b.p[0][1]) || enClara(b.p[0][0], b.p[0][1]) || enCasares(b.p[0][0], b.p[0][1]) || enCampo(b.p[0][0], b.p[0][1]) || S.some(s => Math.min(Math.abs(b.p[0][0] - s[0][0]), Math.abs(b.p[0][0] - s[1][0])) < 90 && Math.min(Math.abs(b.p[0][1] - s[0][1]), Math.abs(b.p[0][1] - s[1][1])) < 90)));
-  const dentro = (x, z, b0) => casas.some(b => b !== b0 && inPoly(x, z, b.p));
+  const caixa = casas.map(b => polyBox(b.p)), dentro = (x, z, b0) => casas.some((b, i) => { const q = caixa[i]; return x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1 && b !== b0 && inPoly(x, z, b.p); });
   const cal = (mx, mz, nx, nz) => {
     let best = null, bd = 14; for (const [p, q, n] of S) { const dx = q[0] - p[0], dz = q[1] - p[1], t = clamp(((mx - p[0]) * dx + (mz - p[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), ex = p[0] + dx * t - mx, ez = p[1] + dz * t - mz, d = Math.hypot(ex, ez); if (d < bd && (ex * nx + ez * nz) / (d || 1) > 0.5) { bd = d; best = n; } }
     for (const k in CENTRO.prazas) for (const o of [3, 7, 12]) if (!best && inPoly(mx + nx * o, mz + nz * o, CENTRO.prazas[k])) best = k;
