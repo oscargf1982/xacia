@@ -71,7 +71,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Carga de los modelos 3D**: `js/modelos.js`. Reintenta si la descarga falla o se para y guarda el modelo en el móvil (caché `xacia-cabe-modelos`, que se conserva entre versiones). Si cambias un archivo de `models/`, sube el `?v=` de su dirección. La partida no se abre hasta que la Xacia está cargada (`agardaXacia` en `js/game.js`).
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
-- **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
+- **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, matas y flores** (especies, reparto por zonas y colores): `js/arbores.js`. **Hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
 - **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`. Los monumentos (clase `mon`) llevan su historia en la misma tabla, con la leyenda o tradición aparte, y su zona en `segMonumentos`, o en `G.tesouros` si el edificio se construye en otro archivo; sin zona, el monumento no aparece ni se cuenta. `segPistas` decide cuándo hay avisos y pistas: solo con la historia terminada.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.
@@ -95,6 +95,14 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Agua, fondo del río y fuentes
+
+- El Cabe refleja las casas, los árboles y, de noche, las farolas de cada orilla. La corriente baja con tramos lisos y rizados, y deja una línea fina de espuma en las orillas.
+- Fondo nuevo: arena, cantos, algas, peñascos con musgo y ramas hundidas, con la luz del sol temblando encima. Las hierbas se tumban con la corriente y hay matas de flores blancas flotando.
+- Peces con aletas, ojos y pintas que ondean al nadar. Bajo el agua se ven rayos de luz de día.
+- El agua de las fuentes se prepara durante la pantalla de carga (`rioQuenta()` en `js/rio.js`). Antes se preparaba al mirarla por primera vez y el juego se paraba un momento al llegar.
+- Los reflejos no son un espejo exacto: `rioRibeiras()` guarda la altura y un color aproximado de lo que hay en cada orilla. En móvil el agua no recibe sombras, para compensar lo que cuestan.
 
 ### Diciembre de 2026 · Fachadas de las casas sin foto
 
