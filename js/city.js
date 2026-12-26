@@ -265,82 +265,18 @@ function buildPlayground(B, cx, cz, rot) {
 
 /* ---------- Edificios de OSM (planta real) ---------- */
 const OSM_SKIP = new Set(['Castelo de Monforte de Lemos', 'Igrexa de San Vicente do Pino', 'Torre da Homenaxe', 'Torre Pequena', 'Colexio da Nosa Señora da Antiga', 'Convento das Clarisas', 'Monforte de Lemos', 'Colexio Privado Ferroviario', 'Edificio Multiúsos de Monforte de Lemos']);
-/* ---------- usos: texturas de nave industrial e de alpendre agrario ---------- */
-function useTextures() {
-  if (TEX.nave) return;
-  const mk = (draw) => { const c = cnv(256, 256), x = c.getContext('2d'); draw(x); return toTex(c); };
-  TEX.nave = mk(x => { x.fillStyle = '#9aa2a8'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 256; i += 8) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(i, 0, 2, 256); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(i + 3, 0, 2, 256); }
-    x.fillStyle = '#5a6a78'; x.fillRect(0, 0, 256, 18); for (let i = 0; i < 400; i++) { x.fillStyle = `rgba(110,70,40,${RR(0.02, 0.08)})`; x.fillRect(R() * 256, 180 + R() * 76, 3, 3); }
-    x.fillStyle = '#c8ccd0'; x.fillRect(150, 120, 90, 136); for (let k = 124; k < 256; k += 9) { x.fillStyle = 'rgba(0,0,0,.18)'; x.fillRect(150, k, 90, 2); } x.fillStyle = '#e8e000'; x.fillRect(150, 118, 90, 4); });
-  // planta baixa de vivenda: zócalo de granito e unha xanela pequena con reixa (tesela de 4 × 3,6 m)
-  TEX.baixo = mk(x => { x.fillStyle = '#8f897d'; x.fillRect(0, 0, 256, 256);
-    for (let r = 0, k = 0; r < 256; r += 32, k++) for (let c = -(k % 2) * 40; c < 256; c += 80) { const v = RI(-12, 12); x.fillStyle = `rgb(${150 + v},${144 + v},${132 + v})`; x.fillRect(c + 2, r + 2, 76, 28); x.fillStyle = 'rgba(0,0,0,.06)'; x.fillRect(c + 2, r + 26, 76, 4); }
-    x.fillStyle = '#6f6a60'; x.fillRect(0, 0, 256, 10);                       // imposta
-    x.fillStyle = '#d8d2c4'; x.fillRect(84, 54, 88, 92);                      // cerco de pedra
-    x.fillStyle = '#26303a'; x.fillRect(94, 62, 68, 76);                      // vidro
-    x.fillStyle = 'rgba(160,190,210,.25)'; x.fillRect(96, 64, 30, 34);
-    x.fillStyle = '#1c1c1c'; for (let k = 100; k < 162; k += 10) x.fillRect(k, 62, 3, 76); x.fillRect(94, 98, 68, 3); // reixa
-    x.fillStyle = '#c9c2b2'; x.fillRect(80, 146, 96, 8); });
-  // portais: catro portas de madeira/metal nun atlas (cada unha 1,4 × 2,6 m)
-  TEX.portas = (() => { const c = cnv(256, 128), x = c.getContext('2d');
-    const cols = [['#5b3a22', '#3e2715'], ['#7a2f22', '#521d14'], ['#2f3b46', '#1d252c'], ['#6e5a3a', '#4b3c25']];
-    cols.forEach(([a, b], i) => { const ox = i * 64;
-      x.fillStyle = '#d6cfbf'; x.fillRect(ox, 0, 64, 128);                     // cerco de granito
-      x.fillStyle = a; x.fillRect(ox + 7, 10, 50, 118);
-      x.fillStyle = b; for (const [yy, hh] of [[16, 40], [62, 58]]) { x.fillRect(ox + 12, yy, 18, hh); x.fillRect(ox + 34, yy, 18, hh); }
-      x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(ox + 7, 10, 2, 118);
-      x.fillStyle = '#c9a54a'; x.fillRect(ox + 46, 70, 4, 6);                  // manilla
-      x.fillStyle = '#e8e2d2'; x.fillRect(ox + 26, 2, 12, 7); x.fillStyle = '#334'; x.fillRect(ox + 30, 4, 4, 3); // número
-      if (i % 2) { x.fillStyle = 'rgba(30,45,60,.85)'; x.fillRect(ox + 14, 16, 36, 22); } });                 // montante de vidro
-    return toTex(c, false); })();
-  TEX.alpendre = mk(x => { x.fillStyle = '#8a8070'; x.fillRect(0, 0, 256, 256); for (let r = 0; r < 256; r += 22) for (let k = -20 + (r / 22 % 2) * 20; k < 256; k += 40) { const v = RI(-14, 14); x.fillStyle = `rgb(${135 + v},${125 + v},${110 + v})`; x.fillRect(k + 2, r + 2, 36, 18); }
-    x.fillStyle = '#5a3a20'; x.fillRect(90, 130, 80, 126); for (let k = 92; k < 170; k += 12) { x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(k, 130, 2, 126); } });
-}
 const POI_LABEL = { pharmacy: 'FARMACIA', chemist: 'DROGARÍA', bakery: 'PANADARÍA', cafe: 'CAFETARÍA', bar: 'BAR', pub: 'PUB', restaurant: 'RESTAURANTE', fast_food: 'COMIDA RÁPIDA', supermarket: 'SUPERMERCADO', hairdresser: 'PERRUQUERÍA', butcher: 'CARNICERÍA', greengrocer: 'FROITERÍA', bank: 'BANCO', books: 'LIBRARÍA', clothes: 'MODA', shoes: 'ZAPATARÍA', optician: 'ÓPTICA', florist: 'FLORISTERÍA', hardware: 'FERRETERÍA', confectionery: 'PASTELARÍA', stationery: 'PAPELARÍA', laundry: 'LAVANDARÍA', dentist: 'CLÍNICA DENTAL', tattoo: 'TATTOO', deli: 'ULTRAMARINOS', variety_store: 'BAZAR', computer: 'INFORMÁTICA', copyshop: 'COPISTERÍA', furniture: 'MOBLES', second_hand: 'SEGUNDA MAN', motorcycle: 'MOTOS', bicycle: 'BICICLETAS', car_parts: 'RECAMBIOS', fitness_centre: 'XIMNASIO', kiosk: 'QUIOSCO', car: 'CONCESIONARIO', car_repair: 'TALLER', convenience: 'ALIMENTACIÓN', association: 'ASOCIACIÓN', employment_agency: 'AXENCIA DE EMPREGO', advertising_agency: 'PUBLICIDADE', it: 'INFORMÁTICA', key_cutter: 'CHAVES', shoemaker: 'ZAPATEIRO', winery: 'ADEGA', post_office: 'CORREOS', doors: 'PORTAS', doityourself: 'BRICOLAXE', clinic: 'CLÍNICA', ticket: 'BILLETES', funeral_directors: 'FUNERARIA', music_school: 'ESCOLA DE MÚSICA', cinema: 'CINE', ice_cream: 'XEADOS', veterinary: 'VETERINARIO', doctors: 'CONSULTA MÉDICA', insurance: 'SEGUROS', estate_agent: 'INMOBILIARIA', lawyer: 'AVOGADOS', jewelry: 'XOIARÍA', gift: 'AGASALLOS', beauty: 'ESTÉTICA', mobile_phone: 'TELEFONÍA', electronics: 'ELECTRÓNICA', pet: 'MASCOTAS', toys: 'XOGUETES', sports: 'DEPORTES', travel_agency: 'VIAXES', photo: 'FOTOGRAFÍA', wine: 'VIÑOS', alcohol: 'BEBIDAS', seafood: 'PESCADARÍA', tobacco: 'ESTANCO', lottery: 'LOTARÍAS', newsagent: 'PRENSA' };
 /* categorías de baixo comercial: cada unha co seu escaparate, en versión tradicional (edificio vello) ou moderna */
 const SHOP_CAT = t => /^(cafe|bar|pub|restaurant|fast_food|ice_cream|winery)$/.test(t) ? 'bar' : /^(greengrocer|butcher|bakery|confectionery|deli|convenience|supermarket|seafood|wine|alcohol)$/.test(t) ? 'comida'
   : /^(pharmacy|chemist|optician|dentist|clinic|doctors|veterinary)$/.test(t) ? 'saude' : /^(bank|association|employment_agency|advertising_agency|it|post_office|insurance|estate_agent|lawyer|travel_agency|music_school)$/.test(t) ? 'oficina'
   : /^(clothes|shoes|hairdresser|tattoo|florist|jewelry|gift|beauty|shoemaker|toys|sports|mobile_phone|photo)$/.test(t) ? 'moda' : /^(car|motorcycle|car_repair|car_parts|bicycle|hardware|doors|doityourself|furniture|key_cutter)$/.test(t) ? 'taller' : 'tenda';
-function shopFrontTex(cat, old) {
-  const W = 512, H = 192, c = cnv(W, H), x = c.getContext('2d'), e = cnv(W, H), ex = e.getContext('2d'); ex.fillStyle = '#000'; ex.fillRect(0, 0, W, H);
-  const frame = old ? '#b3ab9b' : '#3a3d42', wood = old ? '#5a3a22' : '#26292d';
-  x.fillStyle = old ? '#a8a091' : '#d6d3cc'; x.fillRect(0, 0, W, H); noiseFill(x, W, H, 0, old ? 18 : 8);
-  for (let i = 0; i < 2; i++) {
-    const X = i * W / 2 + 14, w = W / 2 - 28;
-    x.fillStyle = frame; x.fillRect(X - 8, 18, w + 16, H - 18);
-    if (old) { x.fillStyle = 'rgba(0,0,0,.12)'; for (let k = 18; k < H; k += 22) x.fillRect(X - 8, k, 8, 2); for (let k = 18; k < H; k += 22) x.fillRect(X + w, k, 8, 2); }
-    if (cat === 'taller') { // persiana metálica e porta pequena
-      x.fillStyle = '#8e9296'; x.fillRect(X, 30, w * 0.7, H - 30); for (let k = 30; k < H; k += 6) { x.fillStyle = 'rgba(0,0,0,.2)'; x.fillRect(X, k, w * 0.7, 2); }
-      x.fillStyle = '#20262b'; x.fillRect(X, 120, w * 0.7, H - 120); ex.fillStyle = 'rgba(255,230,190,.5)'; ex.fillRect(X, 124, w * 0.7, H - 126);
-      x.fillStyle = wood; x.fillRect(X + w * 0.74, 50, w * 0.26, H - 50); x.fillStyle = 'rgba(90,110,125,.8)'; x.fillRect(X + w * 0.78, 60, w * 0.18, 50);
-      continue;
-    }
-    const gl = x.createLinearGradient(X, 34, X + w, H); const tint = { bar: ['#3a2a1e', '#6b4a2c'], comida: ['#2c3a2a', '#5a6a4a'], saude: ['#dfe9e6', '#f4f8f6'], oficina: ['#2b3640', '#6f8594'], moda: ['#2a2a30', '#7d7a80'], tenda: ['#27323a', '#5f7381'] }[cat];
-    gl.addColorStop(0, tint[0]); gl.addColorStop(0.5, tint[1]); gl.addColorStop(1, '#1d2328'); x.fillStyle = gl; x.fillRect(X, 34, w, H - 34);
-    // carpintería: madeira con cuarteiróns (vello) ou aluminio con vidro grande (moderno)
-    x.fillStyle = wood; x.fillRect(X, 34, w, 5); x.fillRect(X + w * 0.66, 34, 5, H - 34); x.fillRect(X, H - 26, w * 0.66, 26);
-    if (old) for (let k = 1; k < 3; k++) x.fillRect(X + k * w * 0.22, 34, 3, H - 60); else x.fillRect(X + w * 0.33, 34, 3, H - 60);
-    if (cat === 'comida') { for (let k = 0; k < 10; k++) { x.fillStyle = pick(['#c0392b', '#e67e22', '#f1c40f', '#27ae60', '#8e44ad']); x.beginPath(); x.arc(X + 14 + k * w * 0.06, H - 34, 7, 0, 7); x.fill(); }
-      for (let k = 0; k < w; k += 20) { x.fillStyle = k / 20 % 2 ? '#f4f2ea' : (old ? '#2e6b3a' : '#c0392b'); x.fillRect(X + k, 22, 20, 18); } }
-    if (cat === 'bar') { x.fillStyle = 'rgba(255,190,110,.35)'; x.fillRect(X, 40, w * 0.66, H - 66); x.fillStyle = '#2a1d14'; x.fillRect(X + 10, 120, w * 0.6, 24); for (let k = 0; k < 6; k++) { x.fillStyle = pick(['#7a1f3d', '#355f2e', '#c7a14a']); x.fillRect(X + 20 + k * 26, 74, 8, 22); } }
-    if (cat === 'saude') { x.fillStyle = '#e8eeec'; for (let k = 0; k < 4; k++) x.fillRect(X + 10, 60 + k * 26, w * 0.55, 4); x.fillStyle = '#18a050'; x.fillRect(X + w * 0.3, 44, 18, 6); x.fillRect(X + w * 0.3 + 6, 38, 6, 18); ex.fillStyle = 'rgba(80,255,140,.9)'; ex.fillRect(X + w * 0.3, 38, 18, 18); }
-    if (cat === 'moda') for (let k = 0; k < 3; k++) { const mx = X + 26 + k * w * 0.18; x.fillStyle = pick(['#c0392b', '#2c3e50', '#d4a017', '#7d3c98', '#e8e4dc']); x.fillRect(mx - 9, 70, 18, 46); x.fillStyle = '#d8c0a8'; x.beginPath(); x.arc(mx, 60, 7, 0, 7); x.fill(); x.fillStyle = '#333'; x.fillRect(mx - 1, 116, 2, 30); }
-    if (cat === 'oficina') { x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(X + 8, 70, w * 0.5, 10); x.fillStyle = '#6f8594'; x.fillRect(X + 8, 100, w * 0.25, 40); }
-    if (cat === 'tenda') for (let k = 0; k < 4; k++) { x.fillStyle = pick(['#c7a14a', '#5d6d7e', '#a04030', '#e8e4dc']); x.fillRect(X + 12 + k * 30, 110 - RI(0, 30), 22, 34); }
-    const lit = cat === 'bar' ? 'rgba(255,170,90,.95)' : cat === 'saude' ? 'rgba(235,255,245,.95)' : `rgba(255,${220 + RI(0, 30)},${180 + RI(0, 60)},.8)`;
-    ex.fillStyle = lit; ex.fillRect(X + 2, 40, w * 0.64, H - 66);
-    // franxa do rótulo (o nome vai no letreiro aparte)
-    x.fillStyle = { bar: '#6b2c1c', comida: '#2e6b3a', saude: '#18a050', oficina: '#24425e', moda: '#1c1c1e', tenda: pick(['#7a1f3d', '#8a5a1c', '#1e5f66']) }[cat]; x.fillRect(X - 8, 2, w + 16, 20);
-  }
-  return { map: toTex(c), emissive: toTex(e) };
-}
 const POI_BAR = new Set(['cafe', 'bar', 'pub', 'restaurant', 'fast_food']);
 const SHOP_STREETS = new Set(['Rúa do Doutor Casares', 'Rúa do Cardeal Rodrigo de Castro', 'Rúa do Comercio', 'Rúa de Ourense', 'Rúa de Chantada', 'Rúa de Roberto Baamonde', 'Rúa de Concepción Arenal', 'Rúa de Abelardo Baanante', 'Rúa da Duquesa de Alba', 'Rúa de Leopoldo Calvo Sotelo', 'Rúa de Curros Enríquez', 'Rúa da Coruña', 'Rúa de San Pedro', 'Rúa de Pontevedra', 'Rúa de Ricardo Quiroga', 'Rúa Zapaterías', 'Rúa de Santo Domingo', 'Rúa Pescaderías', 'Rúa Bailén', 'Rúa Teceláns', 'Rúa do Burato', 'Praza de España', 'Rúa de Armando Cotarelo']);
 function buildOSMBuildings(B, F) {
-  useTextures();
-  const BN = new Batch(nightMat(std({ map: TEX.nave, roughness: 0.6, metalness: 0.3 }), 0, 0)), BA = new Batch(std({ map: TEX.alpendre, roughness: 0.95 }));
-  const SBT = new Map(), shopBatch = (cat, old) => { const k = cat + (old ? 'V' : 'M'); let b = SBT.get(k); if (!b) { const T = shopFrontTex(cat, old); b = new Batch(nightMat(std({ map: T.map, emissiveMap: T.emissive, emissive: 0xffffff, roughness: 0.6 }), cat === 'bar' ? 0.35 : 0.05, cat === 'bar' ? 1.3 : 1.1)); SBT.set(k, b); } return b; };
-  const BB = new Batch(std({ map: TEX.baixo, roughness: 0.9 })), BD = new Batch(std({ map: TEX.portas, roughness: 0.7 }));
+  casasLamina(typeof Q === 'string' ? Q : 'med');
+  // as láminas de antes gastaban estas tiradas do azar ao debuxarse: sen elas cambiarían as casas, as árbores e a xente de toda a vila
+  const TIRADAS = { bar: 98318, comida: 98330, saude: 98306, oficina: 98310, moda: 98316, taller: 98304, tenda: 98326 }, gastado = new Set(), gasta = n => { for (let i = 0; i < n; i++) R(); }; gasta(1316);
+  const BC = new Batch(CASAS.mat), BV = new Batch(CASAS.ferro);   // casas (casas.js): paredes e varandas
   G.useStats_portas = 0;
   // números de portal (enderezos.js): índice espacial e atlas de placas
   const ADR = [], AG = new Map(), akey = (x, z) => Math.floor(x / 20) + ',' + Math.floor(z / 20);
@@ -423,6 +359,13 @@ function buildOSMBuildings(B, F) {
   if (typeof centroPon === 'function') centroPon(SPEC, SPEC_SEGS, poiOf);   // casco antigo (centro.js)
   const tenis = AREAS.filter(a => a.t === 'pitch' && a.sp === 'tennis').map(a => a.p);
   const onTennis = (P, cx, cz) => tenis.some(q => { const [a, b] = polyCentroid(q); return inPoly(cx, cz, q) || inPoly(a, b, P); });
+  const alturaDe = b => { const lv = b.lv || (b.b === 'church' || b.b === 'chapel' ? 3 : b.b === 'industrial' || b.b === 'retail' ? 2 : b.b === 'apartments' ? 5 : 3);
+    let H = b.h || (b.b === 'church' ? 14 : 3.6 + Math.max(0, lv - 1) * 3.1);
+    if (b.mh) { const tol = Math.max(2.5, H * 0.25); H = clamp(b.mh, H - tol, H + tol); } // altura medida co LiDAR
+    return { lv, H }; };
+  // casa pegada nun punto (medianeiras): grella de 30 m; devolve ata que altura tapa
+  const VEC = new Map(); for (const b of OSM.bldgs) { if (b.p.length < 3 || b.modelo || b.b === 'roof' || b.b === 'ruins') continue; const bb = polyBox(b.p); for (let i = Math.floor(bb.x0 / 30); i <= Math.floor(bb.x1 / 30); i++) for (let j = Math.floor(bb.z0 / 30); j <= Math.floor(bb.z1 / 30); j++) { const k = i * 1e4 + j; let l = VEC.get(k); if (!l) VEC.set(k, l = []); l.push([b, bb]); } }
+  const teito = new Map(), pegada = (b0, x, z) => { for (const [b, q] of VEC.get(Math.floor(x / 30) * 1e4 + Math.floor(z / 30)) || []) if (b !== b0 && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inPoly(x, z, b.p)) { let t = teito.get(b); if (t === undefined) { let y = 1e9; for (const [u, v] of b.p) y = Math.min(y, terrainH(u, v)); const c = polyCentroid(b.p); teito.set(b, t = Math.max(0, y) + alturaDe(b).H + (typeof relW === 'function' ? relW(c[0], c[1]) : 0)); } return t; } return null; };
   for (const b of OSM.bldgs) {
     azar(b); const P = b.p; if (P.length < 3) continue;
     const [cx, cz] = polyCentroid(P);
@@ -436,9 +379,7 @@ function buildOSMBuildings(B, F) {
       if (!forced && customCover(P) > 0.25) continue;
     } else if (reservedAt(cx, cz) || G.monumentZones.some(q => inPoly(cx, cz, q))) continue;
     if (b.b === 'roof' || b.b === 'ruins') continue;
-    const lv = b.lv || (b.b === 'church' || b.b === 'chapel' ? 3 : b.b === 'industrial' || b.b === 'retail' ? 2 : b.b === 'apartments' ? 5 : 3);
-    let H = b.h || (b.b === 'church' ? 14 : 3.6 + Math.max(0, lv - 1) * 3.1);
-    if (b.mh) { const tol = Math.max(2.5, H * 0.25); H = clamp(b.mh, H - tol, H + tol); } // altura medida co LiDAR
+    const { lv, H: H0 } = alturaDe(b); let H = H0;
     let y0 = 1e9; for (const [x, z] of P) y0 = Math.min(y0, terrainH(x, z)); y0 = Math.max(0, y0);
     // fachada propia: F.H fixa a altura, F.ref o punto de apoio común das casas pegadas, F.muro a cor das outras paredes
     const spF = SPEC.has(b) ? [...SPEC.get(b).values()][0].F : null, [rx, rz] = spF && spF.ref || [cx, cz];
@@ -452,7 +393,8 @@ function buildOSMBuildings(B, F) {
     const LOOK = { colegio: B.colegio, pedra: B.stone, moderno: F[5], estacion: B.station };
     if (b.modelo || b.cat && G.foraModelo.some(q => inPoly(cx, cz, q))) continue;   // anacos que o modelo do Colexio xa inclúe (despois do azar, para non cambiar as demais casas)
     if (b.look === 'moderno') style = 5;
-    const wallBatch = b.look && LOOK[b.look] ? LOOK[b.look] : b.b === 'church' || b.b === 'chapel' ? B.stone : nave ? BN : alpendre ? BA : F[style];
+    const wallBatch = b.look && LOOK[b.look] ? LOOK[b.look] : b.b === 'church' || b.b === 'chapel' ? B.stone : F[style];
+    const propia = !(b.look && LOOK[b.look]) && b.b !== 'church' && b.b !== 'chapel';   // casa montada con pezas (casas.js)
     if (nave) G.useStats.nave++; if (alpendre) G.useStats.alpendre++; if (use === 4) G.useStats.oficina++; if (use === 6) G.useStats.publico++;
     // baixos comerciais: comercio do Catastro, tendas de OSM ou rúas comerciais
     const poi = !nave && !alpendre ? poiOf.get(b) || null : null;
@@ -462,17 +404,18 @@ function buildOSMBuildings(B, F) {
     else if (use === 4) shopMode = 'oficina';
     else if (use === 5) shopMode = 'tenda';
     else if (b.cat && use === 1 && lv >= 3) { const h = (Math.abs(Math.sin(cx * 12.9898 + cz * 78.233)) * 43758.5453) % 1; if (h < 0.8) shopMode = h < 0.12 ? 'bar' : h < 0.24 ? 'comida' : h < 0.34 ? 'moda' : h < 0.4 ? 'saude' : h < 0.46 ? 'taller' : 'tenda'; }
-    const shopOld = (b.y && b.y < 1950) || style === 3;
+    const D = propia ? casaDeseno(b, cx, cz, H, use || (nave ? 3 : 0), style === 5 && !b.roof) : null, X = propia ? new CasaXeo() : null;
+    const shopOld0 = !!(b.y && b.y < 1950) || style === 3, shopOld = shopOld0 || D && (D.fam === 'soar' || D.fam === 'eclectica');
     // paredes, aresta a aresta (as que dan á rúa levan baixo comercial)
     let A2 = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A2 += P[j][0] * P[i][1] - P[i][0] * P[j][1];
     // relevo: o edificio queda ríxido (horizontal) á altura do seu centro; as paredes baixan ata o chan polo lado de embaixo
     let drop = 0; if (typeof relW === 'function') { const wc = relW(rx, rz); for (const [x, z] of P) drop = Math.max(drop, wc - relW(x, z)); }
     const yb = y0 - 2 - drop;
-    const geo = { wall: { pos: [], uv: [], idx: [] }, shop: { pos: [], uv: [], idx: [] }, bar: { pos: [], uv: [], idx: [] }, baixo: { pos: [], uv: [], idx: [] }, door: { pos: [], uv: [], idx: [] }, plate: { pos: [], uv: [], idx: [] }, muro: { pos: [], uv: [], idx: [] } };
+    const geo = { wall: { pos: [], uv: [], idx: [] }, plate: { pos: [], uv: [], idx: [] }, muro: { pos: [], uv: [], idx: [] } };
     const spB = SPEC.get(b), specG = new Map();
     const quad = (g, a, c, yA, yB, u0, u1, vA, vB) => { const v = g.pos.length / 3; g.pos.push(a[0], yA, a[1], c[0], yA, c[1], c[0], yB, c[1], a[0], yB, a[1]); g.uv.push(u0, vA, u1, vA, u1, vB, u0, vB); g.idx.push(v, v + 1, v + 2, v, v + 2, v + 3); };
     const toGeo = g => { const w = new THREE.BufferGeometry(); w.setAttribute('position', new THREE.Float32BufferAttribute(g.pos, 3)); w.setAttribute('uv', new THREE.Float32BufferAttribute(g.uv, 2)); w.setIndex(g.idx); w.computeVertexNormals(); return typeof relRigid === 'function' ? relRigid(w, rx, rz) : w; };
-    let acc = 0, shopEdge = null, bestL = 0, signEdge = null;
+    let acc = 0, bestL = 0, signEdge = null, nTendas = 0;
     // vivendas: planta baixa de granito con portal na fachada que dá á rúa (ou na máis longa)
     const resid = !nave && !alpendre && !b.look && b.b !== 'church' && b.b !== 'chapel' && use !== 6;
     let doorI = -1;
@@ -504,30 +447,22 @@ function buildOSMBuildings(B, F) {
       if (spF && spF.muro) { quad(geo.muro, a, c, yb, y0 + H, 0, L, yb - y0, H); acc += L; continue; }
       if (spF && spF.centro && b.medianeiras.has(i)) { const w = { pos: [], uv: [], idx: [] }; quad(w, a, c, yb, y0 + H, 0, L, 0, 1); G.scene && B.vcol.add(colorize(toGeo(w), spF.medianeira)); acc += L; continue; }
       let street = null; if (shopMode && L >= 2.5) { const pr = poi ? 6 : 3, px = mx + ox * pr, pz = mz + oz * pr; street = inStreet(px, pz, 1) || inRoad(px, pz, 1, true); if (street && !poi && use === 1 && !SHOP_STREETS.has(street.name)) street = null; }
-      const fu0 = acc / FAC_TILE[0], fu1 = (acc + L) / FAC_TILE[0];
-      if (street && H > 4.5) {
-        const sg = geo.shop;
-        quad(sg, a, c, yb, y0 + 3.6, acc / SHOP_TILE[0], (acc + L) / SHOP_TILE[0], -2 / SHOP_TILE[1], 1);
-        quad(geo.wall, a, c, y0 + 3.6, y0 + H, fu0, fu1, 0.25, (H - 3.6) / FAC_TILE[1] + 0.25);
-        if (L > bestL) { bestL = L; signEdge = { a, c, ox, oz, L }; }
-      } else if (resid && H > 3) {
-        const gt = Math.min(3.6, H);
-        quad(geo.baixo, a, c, yb, y0 + gt, acc / 4, (acc + L) / 4, (yb - y0) / 3.6, gt / 3.6);
-        if (H > gt + 0.3) quad(geo.wall, a, c, y0 + gt, y0 + H, fu0, fu1, 0.25, (H - 3.6) / FAC_TILE[1] + 0.25);
-        for (const dr of doors.get(i) || []) { // portal (no sitio do portal real se se coñece), lixeiramente saído, coa placa do número
-          const k = Math.floor((Math.abs(Math.sin(cx * 3.7 + cz * 1.3 + dr.t * 9)) * 1000) % 4), dw = Math.min(1.4, L - 0.6) / 2, tc = clamp(dr.t * L, dw + 0.2, L - dw - 0.2), m0 = (tc - dw) / L, m1 = (tc + dw) / L;
-          const pa = [a[0] + dx * m0 + ox * 0.05, a[1] + dz * m0 + oz * 0.05], pc = [a[0] + dx * m1 + ox * 0.05, a[1] + dz * m1 + oz * 0.05];
-          quad(geo.door, pa, pc, y0 - 0.05, y0 + 2.6, k / 4 + 0.002, (k + 1) / 4 - 0.002, 0, 1); G.useStats_portas++;
-          if (dr.n && LBI.has(dr.n)) { const [u0, u1, v0, v1] = plateUV(dr.n), q0 = (tc - 0.2) / L, q1 = (tc + 0.2) / L;
-            quad(geo.plate, [a[0] + dx * q0 + ox * 0.07, a[1] + dz * q0 + oz * 0.07], [a[0] + dx * q1 + ox * 0.07, a[1] + dz * q1 + oz * 0.07], y0 + 2.68, y0 + 2.88, u0, u1, v0, v1); G.useStats_numeros++; }
-        }
-      } else quad(geo.wall, a, c, yb, y0 + H, fu0, fu1, (yb - y0) / FAC_TILE[1], H / FAC_TILE[1]);
+      if (!propia) { quad(geo.wall, a, c, yb, y0 + H, acc / FAC_TILE[0], (acc + L) / FAC_TILE[0], (yb - y0) / FAC_TILE[1], H / FAC_TILE[1]); acc += L; continue; }
+      X.marco(a, dx / L, dz / L, y0);
+      const portas = doors.get(i) || [], w0 = typeof relW === 'function' ? relW(rx, rz) : 0;
+      // parede contra outra casa: só se traballa o que asoma por riba
+      const vec = portas.length || street ? [null] : (L < 1 ? [0.5] : [0.15, 0.5, 0.85]).map(t => pegada(b, a[0] + dx * t + ox * 0.6, a[1] + dz * t + oz * 0.6));
+      if (vec.every(t => t !== null)) { casaMedianeira(X, D, L, H, yb, Math.min(...vec) - w0 - 0.4); acc += L; continue; }
+      const tenda = !!street && H > 4.5, fronte = portas.length > 0 || tenda || facingOf(P, A2, i) > 0;
+      if (tenda && L > bestL) { bestL = L; signEdge = { a, c, ox, oz, L }; }
+      if (tenda) nTendas++;
+      for (const [u, num] of casaParede(X, D, L, H, { fronte, portas, tenda: tenda ? shopMode : null, poi, vello: shopOld, yb, acTenda: Math.floor(cenHash(cx, cz, 299) * 4) })) { G.useStats_portas++;
+        if (LBI.has(num)) { const [u0, u1, v0, v1] = plateUV(num), p = k => { const t = clamp(u + k, 0, L) / L; return [a[0] + dx * t + ox * 0.03, a[1] + dz * t + oz * 0.03]; }; quad(geo.plate, p(-0.2), p(0.2), y0 + 2.92, y0 + 3.12, u0, u1, v0, v1); G.useStats_numeros++; } }
       acc += L;
     }
     if (geo.wall.idx.length) wallBatch.add(toGeo(geo.wall));
-    if (geo.shop.idx.length) { shopBatch(shopMode, shopOld).add(toGeo(geo.shop)); if (shopMode === 'bar') G.useStats.bar++; else G.useStats.shop++; (G.useStats.cat = G.useStats.cat || {})[shopMode] = (G.useStats.cat[shopMode] || 0) + 1; }
-    if (geo.baixo.idx.length) BB.add(toGeo(geo.baixo));
-    if (geo.door.idx.length) BD.add(toGeo(geo.door));
+    if (nTendas) { const k = shopMode + shopOld0; if (!gastado.has(k)) { gastado.add(k); gasta(TIRADAS[shopMode]); } if (shopMode === 'bar') G.useStats.bar++; else G.useStats.shop++; (G.useStats.cat = G.useStats.cat || {})[shopMode] = (G.useStats.cat[shopMode] || 0) + 1; }
+    if (X && X.i.length) BC.add(relRigid(X.xeo(), rx, rz)); if (X && X.fi.length) BV.add(relRigid(X.xeoFerro(), rx, rz));
     if (geo.plate.idx.length) BP.add(toGeo(geo.plate));
     if (geo.muro.idx.length) { const m = new THREE.Mesh(toGeo(geo.muro), std({ color: new THREE.Color(spF.muro).convertSRGBToLinear(), roughness: 0.9 })); m.castShadow = m.receiveShadow = true; G.scene.add(m); }
     for (const [F, sg] of specG) { if (F.centro) { const g = toGeo(sg), v = sg.vol && (typeof relRigid === 'function' ? relRigid(sg.vol, rx, rz) : sg.vol), t = v ? mergeGeos([g, v]) : g; t.userData.noTess = true; centroMalla(F, sg, H, y0, t, rx, rz); continue; }
@@ -548,13 +483,13 @@ function buildOSMBuildings(B, F) {
     if (b.cat && polyArea(P) < r.w * r.d * 0.82 || spF && spF.centro && polyArea(P) < r.w * r.d * 0.95) { // planta en L/U: colisión parede a parede para non invadir a rúa
       for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.3) continue; addOBB((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, L / 2, 0.25, -Math.atan2(c[1] - a[1], c[0] - a[0]), H + 4, 'edif', y0 - 2); }
     } else addOBB(r.cx, r.cz, r.w / 2, r.d / 2, -r.ang, H + 2, b.b === 'church' ? 'igrexa' : 'edif', y0 - 2);
-    G.buildingsList.push({ cx, cz, poly: P, H, y0, name: b.n, use, shop: shopMode, roof: b.roof, rise: b.rise });
+    G.buildingsList.push({ cx, cz, poly: P, H, y0, name: b.n, use, shop: shopMode, roof: b.roof, rise: b.rise, fam: D && D.fam });
     if (b.n) G.namedZones.push({ n: b.n, p: P });
   }
   azar();
   if (typeof centroFin === 'function') centroFin(G.scene);
   carudeTellados(B);
-  BN.build(G.scene); BA.build(G.scene); BB.build(G.scene); BD.build(G.scene); BP.build(G.scene); for (const b of SBT.values()) b.build(G.scene);
+  casasCompacta(BC.build(G.scene)); BV.build(G.scene); BP.build(G.scene);
   // rótulos (unha soa textura atlas para todos)
   if (signs.length) {
     const per = 4, rows = Math.ceil(signs.length / per), cw = 1024, rh = 64, c = cnv(cw, rows * rh), x = c.getContext('2d');
