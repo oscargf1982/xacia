@@ -42,7 +42,7 @@ function xamLuaPon(dt, voa) {   // no aire dálle de cheo; con nubes ou néboa, 
   U.value = dt > 0 ? lerp(U.value, quer, 1 - Math.exp(-dt * 4)) : quer;
 }
 
-const XAM_FICHA = ['models/xacia.glb?v=1', 3179960];   // dirección e bytes
+const XAM_FICHA = ['models/xacia.glb?v=1', 3495336];   // dirección e bytes
 /* a descarga comeza co arranque; a partida non se abre ata que XAM.ok (agardaXacia en game.js) */
 async function xamLoad() {
   if (XAM.loading || XAM.ok) return; XAM.loading = true; XAM.fallo = XAM.amodo = false;
@@ -61,7 +61,7 @@ function xamForm(gl) {
     if (o.isBone) { F.bones[o.name] = o; F.rest[o.name] = o.quaternion.clone(); }
     if (o.isMesh) {
       o.frustumCulled = false; if (o.morphTargetInfluences && o.morphTargetInfluences.length) F.palpebras.push(o.morphTargetInfluences);
-      const m = o.material; if (!m.userData.lista) { m.userData.lista = true; m.metalness = Math.min(m.metalness, 0.4); xamLuar(m); m.needsUpdate = true; }
+      const m = o.material; if (!m.userData.lista) { m.userData.lista = true; m.metalness = Math.min(m.metalness, 0.4); if (m.name === 'Pelo') m.envMapIntensity = 0.4; xamLuar(m); m.needsUpdate = true; }
     }
   });
   for (const c of gl.animations) {
