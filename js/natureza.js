@@ -1,34 +1,10 @@
 'use strict';
 /* ==========================================================
    A lenda da Xacia do Cabe · verde e tellados
-   Copas con follas que abanan, herba e flores arredor da Xacia,
+   Herba e flores arredor da Xacia,
    e chemineas nos tellados. Todo instanciado: poucas chamadas.
    ========================================================== */
-RIO.U.uVento = { value: 0.5 };
-const VENTO_GLSL = `
-{ vec3 wp = (instanceMatrix * vec4(position, 1.)).xyz; float wa = max(0., position.y - 2.5) * .02 * (.4 + uVento * 1.3);
-  transformed.x += (sin(uT * 1.25 + wp.x * .13 + wp.z * .09) + .45 * sin(uT * 3.1 + wp.z * .9 + position.y)) * wa;
-  transformed.z += (cos(uT * 1.05 + wp.z * .12) + .45 * sin(uT * 2.7 + wp.x * .9)) * wa * .8; }`;
-/* as copas deixan de ser bólas lisas: masas de follas con luz por riba, sombra por dentro e bordo recortado */
-function follaxe(mat, chave, tam, corte) {
-  mat.flatShading = false;
-  parcheMaterial(mat, chave, sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uT, uVento; varying vec3 vFo; varying vec3 vFoC;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFo = position; vFoC = vec3(0.);\n#ifdef USE_INSTANCING\nvFoC = instanceMatrix[3].xyz;' + VENTO_GLSL + '\n#endif');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vFo; varying vec3 vFoC;
-float foH(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-vec4 foCel(vec3 p){ vec3 c = floor(p), f = fract(p); float m = 9.; vec3 id = c; for (int i = 0; i < 8; i++) { vec3 g = vec3(mod(float(i), 2.), mod(floor(float(i) / 2.), 2.), floor(float(i) / 4.)) - step(f, vec3(.5)); vec3 q = c + g; vec3 o = vec3(foH(q), foH(q + 19.), foH(q + 47.)); float d = length((g + o * .7 + .15 - f) * vec3(1., 1.5, 1.)); if (d < m) { m = d; id = q; } } return vec4(id, m); }`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-float foD = length(vViewPosition), foP = 1. - smoothstep(35., 90., foD);
-vec4 foA = foCel(vFo * ${tam.toFixed(1)}); float foR = foH(foA.xyz + floor(vFoC.x)), foG = foH(floor(vFo * .9) + 5.);
-diffuseColor.rgb *= mix(1., (.55 + .75 * foR) * (1.15 - .45 * smoothstep(.25, .75, foA.w)), foP) * (.86 + .28 * foG) * mix(.62, 1.18, smoothstep(2.5, 9., vFo.y));
-diffuseColor.rgb *= mix(vec3(1.), vec3(1.18, 1.05, .72), foH(floor(vFoC.xzx)) * .55);`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-{ vec3 foN = vec3(foH(foA.xyz + 3.), foH(foA.xyz + 11.), foH(foA.xyz + 29.)) - .5; normal = normalize(normal + foN * 1.05 * foP); if (${corte.toFixed(2)} > 0. && foD < 90. && abs(dot(normalize(vNormal), normalize(vViewPosition))) < ${corte.toFixed(2)} * (.35 + foR) * foP && foA.w > .28) discard; }`);
-  });
-  mat.needsUpdate = true;
-}
+RIO.U.uVento = { value: 0.5 };   // tamén abana as árbores (js/arbores.js)
 
 /* ---------- herba e flores preto da Xacia ---------- */
 const HERBA = { c: 2.5, m: null, cel: new Map(), px: 1e9, pz: 1e9 };
@@ -67,10 +43,12 @@ function initHerba(scene) {
   mascaraChan(scene);
   HERBA.areas = AREAS.filter(a => a.p.length > 2 && ['park', 'grass', 'cemetery', 'wood', 'pitch', 'parking', 'plaza', 'play', 'water', 'fountain', 'platform', 'stadium'].includes(a.t)).map(a => ({ p: a.p, b: polyBox(a.p), verde: a.t === 'park' || a.t === 'grass' || a.t === 'wood' }));
   HERBA.R = Q === 'high' ? 26 : Q === 'med' ? 18 : 0; if (!HERBA.R) return;
-  HERBA.por = Q === 'high' ? 13 : 7;
+  HERBA.por = Q === 'high' ? 24 : 11;
   const V = [], N = [], C = [], I = [], F = [];
-  for (let k = 0; k < 6; k++) { const a = k * 1.05 + 0.3, x = Math.cos(a) * 0.1, z = Math.sin(a) * 0.1, dx = Math.sin(a) * 0.04, dz = -Math.cos(a) * 0.04, h = 0.6 + 0.4 * Math.sin(k * 2.7) ** 2, o = V.length / 3; V.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 2.4, h, z * 2.4); N.push(0, 1, 0, 0, 1, 0, 0, 1, 0); C.push(0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1.15, 1.15, 0.9); F.push(0, 0, 0); I.push(o, o + 1, o + 2); }
-  { const o = V.length / 3, h = 0.95; for (let k = 0; k < 5; k++) { const a = k * 1.257; V.push(Math.cos(a) * 0.09, h + 0.03, Math.sin(a) * 0.09); N.push(0, 1, 0); C.push(1, 1, 1); F.push(1); } V.push(0, h, 0); N.push(0, 1, 0); C.push(1, 1, 1); F.push(1.5); for (let k = 0; k < 5; k++) I.push(o + 5, o + (k + 1) % 5, o + k); }
+  // sete follas finas que se dobran cara a fóra, cada unha en dous anacos
+  for (let k = 0; k < 7; k++) { const a = k * 2.4 + 0.3, r = 0.05 + 0.02 * k, x = Math.cos(a) * r, z = Math.sin(a) * r, dx = Math.sin(a) * 0.035, dz = -Math.cos(a) * 0.035, h = 0.55 + 0.5 * Math.sin(k * 2.7) ** 2, o = V.length / 3; V.push(x - dx, 0, z - dz, x + dx, 0, z + dz, x * 1.7 - dx * 0.8, h * 0.6, z * 1.7 - dz * 0.8, x * 1.7 + dx * 0.8, h * 0.6, z * 1.7 + dz * 0.8, x * 3.4, h, z * 3.4); for (let i = 0; i < 5; i++) { const l = i < 2 ? 0.45 : i < 4 ? 0.85 : 1.25; N.push(x * 2, 1, z * 2); C.push(l, l, i === 4 ? 0.95 : l); F.push(0); } I.push(o, o + 1, o + 3, o, o + 3, o + 2, o + 2, o + 3, o + 4); }
+  // a flor: talo e sete pétalos separados arredor do botón
+  { const o = V.length / 3, h = 0.95, p = (x, y, z, f) => { V.push(x, y, z); N.push(0, 1, 0); C.push(1, 1, 1); F.push(f); }; for (let k = 0; k < 7; k++) { const a = k * 0.8976; p(Math.cos(a - 0.3) * 0.11, h + 0.03, Math.sin(a - 0.3) * 0.11, 1); p(Math.cos(a + 0.3) * 0.11, h + 0.03, Math.sin(a + 0.3) * 0.11, 1); p(0, h, 0, 1); I.push(o + k * 3 + 2, o + k * 3 + 1, o + k * 3); } const c = V.length / 3; for (let k = 0; k < 4; k++) p(Math.cos(k * 1.57) * 0.045, h + 0.035, Math.sin(k * 1.57) * 0.045, 1.5); I.push(c, c + 2, c + 1, c, c + 3, c + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('aFlor', new THREE.Float32BufferAttribute(F, 1)); g.setIndex(I);
   const lado = Math.ceil(HERBA.R / HERBA.c), max = Math.ceil(Math.PI * (lado + 1) ** 2) * HERBA.por;
   const cor = new THREE.InstancedBufferAttribute(new Float32Array(max), 1); cor.setUsage(THREE.DynamicDrawUsage); g.setAttribute('aCor', cor);
@@ -84,16 +62,16 @@ function initHerba(scene) {
   vec2 d = hp - uXac.xy; float l = length(d); transformed.xz += d / max(l, .1) * smoothstep(1.1, .2, l) * .55 * hy; transformed.y *= 1. - .5 * smoothstep(.9, .1, l);
   transformed *= smoothstep(uCentro.z, uCentro.z * .72, length(hp - uCentro.xy)); }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFlor, vCor;').replace('#include <color_fragment>', `#include <color_fragment>
-if (vFlor > .5) { float k = fract(vCor * 37.); diffuseColor.rgb = vFlor > 1.25 ? vec3(.8, .55, .05) : k < .4 ? vec3(.85, .85, .8) : k < .7 ? vec3(.85, .62, .06) : vec3(.45, .2, .6); }
-else diffuseColor.rgb *= mix(vec3(.075, .17, .03), vec3(.17, .25, .055), fract(vCor * 13.));`);
+if (vFlor > .5) { float k = (vCor - .72) * 3.57; diffuseColor.rgb = vFlor > 1.25 ? vec3(.8, .52, .04) : k < .38 ? vec3(.88, .88, .84) : k < .62 ? vec3(.88, .6, .04) : k < .8 ? vec3(.5, .24, .72) : vec3(.8, .06, .03); }
+else diffuseColor.rgb *= mix(vec3(.085, .2, .035), vec3(.2, .3, .06), fract(vCor * 13.));`);
   });
   HERBA.m = new THREE.InstancedMesh(g, m, max); HERBA.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); HERBA.m.count = 0; HERBA.m.frustumCulled = false; HERBA.m.receiveShadow = true; HERBA.m.userData.vivo = true; scene.add(HERBA.m); HERBA.cor = cor;
 }
 function herbaCela(i, j) {
   const k = i * 100003 + j; let L = HERBA.cel.get(k); if (L) return L;
   if (HERBA.cel.size > 4000) HERBA.cel.clear();
-  L = []; const rnd = mulberry32(((i * 73856093) ^ (j * 19349663)) >>> 0), c = HERBA.c, denso = 0.35 + 0.65 * Math.abs(Math.sin(i * 0.31) * Math.cos(j * 0.27));
-  for (let q = 0; q < HERBA.por; q++) { const x = (i + rnd()) * c, z = (j + rnd()) * c, s = 0.16 + rnd() * 0.24, a = rnd() * 6.28, f = rnd(); if (rnd() < denso && ehHerba(x, z)) L.push([x, Math.max(0, terrainH(x, z)) + 0.02, z, s, a, f]); }
+  L = []; const rnd = mulberry32(((i * 73856093) ^ (j * 19349663)) >>> 0), c = HERBA.c, denso = 0.45 + 0.55 * Math.abs(Math.sin(i * 0.31) * Math.cos(j * 0.27)), flor = 0.06 + 0.5 * Math.max(0, Math.sin(i * 0.47 + j * 0.21) * Math.cos(j * 0.39 - i * 0.13)), ton = Math.abs(Math.sin(i * 0.083 + 2) * Math.cos(j * 0.071));   // as flores van en manchas
+  let u = 0, v = 0; for (let q = 0; q < HERBA.por; q++) { if (q % 5 === 0) { u = rnd(); v = rnd(); } const x = (i + u + (rnd() - 0.5) * 0.36) * c, z = (j + v + (rnd() - 0.5) * 0.36) * c, s = 0.12 + rnd() * rnd() * 0.3, a = rnd() * 6.28, f = rnd() < flor ? 0.72 + 0.28 * ((ton + rnd() * 0.3) % 1) * 0.999 : rnd() * 0.72; if (rnd() < denso && ehHerba(x, z)) L.push([x, Math.max(0, terrainH(x, z)) + 0.02, z, s, a, f]); }
   HERBA.cel.set(k, L); return L;
 }
 function updateHerba() {
@@ -126,7 +104,7 @@ function buildChemineas(scene) {
   L.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(0, q.an, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, q.k < 0.35 ? c.setHex(0x9c5a40) : q.k < 0.75 ? c.setHex(0xd8d2c6) : c.setHex(0x9b968c)); });
   m.castShadow = m.receiveShadow = true; scene.add(m); G.nChemineas = L.length;
 }
-function initNatureza(scene) { follaxe(MAT.leaves, 'folla', 4.2, 0.55); follaxe(MAT.pine, 'pino', 4.6, 0.4); initHerba(scene); }
+function initNatureza(scene) { initHerba(scene); plantarVerde(); initArbores(scene); }
 function updateNatureza(dt) {
   RIO.U.uVento.value = lerp(RIO.U.uVento.value, 0.25 + TEMPO.nub * 0.3 + TEMPO.chu * 0.55 + 0.2 * Math.sin(G.t * 0.21), Math.min(1, dt * 0.5)); updateHerba();
 }

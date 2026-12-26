@@ -117,6 +117,11 @@ function relevoInit() {
       p.setY(i, p.getY(i) + c - k * 1.2 - 0.05); }
     p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
     G.groundMesh.material.userData.noRelief = true;
+    // a herba dos parques érguea a tarxeta gráfica, pero coa normal de chan chairo: ao solpor a aba en sombra brillaba coma un areal. Dáselle a pendente real
+    if (G.scene) G.scene.traverse(o => { if (!o.isMesh || o.material !== MAT.parkGrass) return;
+      const q = o.geometry.attributes.position, n = o.geometry.attributes.normal; if (!n) return;
+      for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), y = n.getY(i) || 1, a = n.getX(i) / y + (relH(x - 4, z) - relH(x + 4, z)) / 8, b = n.getZ(i) / y + (relH(x, z - 4) - relH(x, z + 4)) / 8, l = Math.hypot(a, 1, b); n.setXYZ(i, a / l, 1 / l, b / l); }
+      n.needsUpdate = true; });
   } else if (G.groundMesh) { // sen relevo: nas ladeiras do monte a malla grosa tapaba as rúas; báixase só ao pé delas
     const g = G.groundMesh.geometry, p = g.attributes.position, sp = G.groundGrid.c * 0.6;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), c = hillH(x, z); if (!inStreet(x, z, G.groundGrid.c)) continue; let k = 0; for (const [dx, dz] of [[sp, 0], [0, sp], [sp * .7, sp * .7], [sp * .7, -sp * .7]]) k = Math.max(k, (hillH(x + dx, z + dz) + hillH(x - dx, z - dz)) / 2 - c); if (k > 0.005) p.setY(i, p.getY(i) - k * 1.2 - 0.03); }
@@ -138,14 +143,9 @@ function relevoInit() {
         g2.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + gr * sc);
         n.instanceMatrix.needsUpdate = true; if (n.instanceColor) n.instanceColor.needsUpdate = true;
         G.scene.add(n);
-        // nivel de detalle: copas de árbore simplificadas lonxe; pezas miúdas (travesas, postes, arbustos) só preto
+        // nivel de detalle: pezas miúdas (travesas, postes, arbustos) só preto. As árbores levan o seu propio reparto en js/arbores.js
         const C = g2.boundingSphere.center, R0 = g2.boundingSphere.radius;
-        if (im.material === MAT.leaves || im.material === MAT.pine) {
-          const lg = im.material === MAT.leaves ? new THREE.IcosahedronGeometry(2.9, 0).translate(0.3, 6.0, 0.15) : new THREE.ConeGeometry(2.6, 9.5, 6).translate(0, 6.6, 0);
-          lg.boundingSphere = g2.boundingSphere.clone();
-          const lo = new THREE.InstancedMesh(lg, im.material, l.length); lo.instanceMatrix.copy(n.instanceMatrix); if (n.instanceColor) lo.instanceColor = n.instanceColor; lo.castShadow = n.castShadow; lo.receiveShadow = n.receiveShadow; lo.visible = false; G.scene.add(lo);
-          RELEVO.lods.push({ hi: n, lo, c: C, r: R0, d: 160 });
-        } else if (gr < 2.2 && !n.castShadow) RELEVO.lods.push({ hi: n, lo: null, c: C, r: R0, d: 220 });
+        if (gr < 2.2 && !n.castShadow) RELEVO.lods.push({ hi: n, lo: null, c: C, r: R0, d: 220 });
       }
       G.scene.remove(im);
     }
@@ -269,6 +269,7 @@ function relevoBegin(scene, camera) {
   const now = performance.now();
   if (now - _relLightT > 2000) { _relLightT = now; _relLights = []; scene.traverse(o => { if (o.isPointLight || o.isSpotLight || o.isDirectionalLight) _relLights.push(o); }); }
   for (const L of RELEVO.lods) { const d = Math.hypot(L.c.x - camera.position.x, L.c.z - camera.position.z) - L.r, near = d < L.d; L.hi.visible = near; if (L.lo) L.lo.visible = !near; }
+  if (typeof arbRepartir === 'function') arbRepartir(camera.position);
   _relSaved.length = 0; RELEVO.cam = camera.position; if (!RELEVO.on) return;
   const lift = (o, dy) => { _relSaved.push(o, o.position.y); o.position.y += dy; o.updateMatrixWorld(); };
   lift(camera, relH(camera.position.x, camera.position.z));

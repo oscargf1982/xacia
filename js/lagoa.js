@@ -71,7 +71,7 @@ function lagoaAuga(scene) {
     for (let k = 0; k <= C; k++) { const s = k / C * 2 - 1, x = p[0] - tz * w * s, z = p[1] + tx * w * s; P.push(x, XA_AUGA, z); N.push(0, 1, 0); U.push(x / 22, z / 22); A.push(Math.max(0, p[2] - 2 - Math.abs(w * s)), -1 - along, w * s); if (i && k) { const o = i * (C + 1) + k, q = o - C - 1; I.push(q - 1, q, o - 1, q, o, o - 1); } }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('aRio', new THREE.Float32BufferAttribute(A, 3)); g.setIndex(I); g.userData.noTess = true;
-  const m = new THREE.Mesh(g, MAT.rio); m.receiveShadow = true; m.renderOrder = 2; scene.add(m); RIO.U.uChorro.value.set(LAGOA.chorro[0], LAGOA.chorro[1], 1);
+  const m = new THREE.Mesh(g, MAT.rio); m.receiveShadow = !appMode(); m.renderOrder = 2; scene.add(m); RIO.U.uChorro.value.set(LAGOA.chorro[0], LAGOA.chorro[1], 1);
 }
 
 /* ---------- auga que salta ----------
@@ -295,7 +295,7 @@ function buildGrandFountain(B, scene, cx, cz) {
   for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, q = boxGeo(0.02, 0.1, 0.03); q.rotateY(-a); q.translate(cx + Math.cos(a) * (R0 + 0.42), 0.92, cz + Math.sin(a) * (R0 + 0.42)); B.vcol.add(colorize(q, '#8f8472')); }
   addCircCol(cx, cz, R0 + 0.6, 1.0, 'fonte', -1);
   const chan = new THREE.CircleGeometry(R0, 64); chan.rotateX(-Math.PI / 2); chan.translate(cx, 0.42, cz); B.vcol.add(colorize(chan, '#5fae9e'));
-  const auga = new THREE.Mesh(new THREE.CircleGeometry(R0 - 0.1, 64), std({ color: 0x58b3a4, roughness: 0.12, normalMap: TEX.waterN, normalScale: new THREE.Vector2(0.5, 0.5), transparent: true, opacity: 0.86, envMapIntensity: 0.6 })); auga.rotation.x = -Math.PI / 2; auga.position.set(cx, AU, cz); auga.receiveShadow = true; scene.add(auga); { const u = auga.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 5, u.getY(i) * 5); }
+  const auga = new THREE.Mesh(new THREE.CircleGeometry(R0 - 0.1, 64), augaDaPia(0x4fb3a6, cx, cz)); auga.rotation.x = -Math.PI / 2; auga.position.set(cx, AU, cz); auga.receiveShadow = true; scene.add(auga);
   const J = new Chorros(), F = [], h = (i, k) => cenHash(i * 1.9, 77, k);
   // borbotón do medio: columna gorda de escuma
   for (const [r, v, a] of [[0.26, 1.5, 1], [0.4, 0.9, 0.95], [0.55, -0.7, 0.6]]) J.torre(cx, cz, AU, [[0, r * 1.15, a], [1.2, r * 0.95, a], [2.4, r * 0.95, a], [3.2, r * 0.8, a * 0.95], [3.6, r * 0.25, a * 0.7]], { lados: 10, vel: v, ru: 2, rv: 0.45 }); F.push([cx, AU + 0.02, cz, 1.9]);
@@ -330,10 +330,10 @@ function buildPrazaFonte(B, scene, cx, cz) {
   for (const [u, v] of PRAZA.papeleiras) { const [x, z] = PRAZA.pt(u, v), q = new THREE.CylinderGeometry(0.24, 0.2, 0.75, 10); q.translate(x, 0.5, z); B.vcol.add(colorize(q, '#6d7274')); addCircCol(x, z, 0.26, 1, 'papeleira'); }
 }
 /* as árbores do plano: cada especie co seu ton; cedros e ciprés, de agulla. Sen azar do mundo */
-function prazaArbores(scene, tronco, copa) {
-  const o = new THREE.Object3D(), c = new THREE.Color(), A = PRAZA.arbores, K = PRAZA.coniferas, pon = (M, P, f) => { const l = M.map(([g, m]) => new THREE.InstancedMesh(g, m, P.length)); P.forEach((p, i) => { const [x, z] = PRAZA.pt(p[0], p[1]), s = p[2]; o.position.set(x, terrainH(x, z), z); o.rotation.set(0, i * 2.3, 0); o.scale.set(s, s, s); o.updateMatrix(); l.forEach((m, j) => { m.setMatrixAt(i, o.matrix); if (j && f) m.setColorAt(i, f(p)); }); addCircCol(x, z, 0.35 * s, 6, 'arbore'); }); for (const m of l) { m.castShadow = m.receiveShadow = true; scene.add(m); } };
-  pon([[tronco, MAT.trunk], [copa, MAT.leaves]], A, p => c.setHSL(p[3], p[4], p[5]).convertSRGBToLinear());
-  const cono = (r, h, y) => xform(new THREE.ConeGeometry(r, h, 9), 0, y, 0); pon([[tronco, MAT.trunk], [mergeGeos([cono(3, 3.2, 3.6), cono(2.5, 3.2, 5.6), cono(1.9, 3, 7.6), cono(1.2, 3, 9.6)]), MAT.pine]], K);
+function prazaArbores() {
+  const c = new THREE.Color(), pon = (k, p, i) => { const [x, z] = PRAZA.pt(p[0], p[1]), s = p[2]; arbore(k, x, terrainH(x, z), z, s, i * 2.3, c); addCircCol(x, z, 0.35 * s, 6, 'arbore'); };
+  PRAZA.arbores.forEach((p, i) => { const rosa = p[3] > 0.9 && p[5] > 0.4, k = rosa ? 'florida' : p[5] < 0.19 ? 'magnolio' : ['platano', 'castineiro', 'carballo'][i % 3]; c.setHSL(p[3], p[4], p[5]).convertSRGBToLinear(); if (rosa) c.setRGB(...ARB_FLOR[0]); else c.multiplyScalar(1.35); pon(k, p, i); });
+  PRAZA.coniferas.forEach((p, i) => { ARB_TON.cedro(c, cenHash(i, 5), cenHash(i, 6)); pon('cedro', p, i); });
 }
 /* o camiño de OpenStreetMap cruza a fonte polo medio: a xente dá a volta polo paseo */
 function prazaDesvio() {

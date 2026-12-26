@@ -13,7 +13,7 @@ let Q = 'high', QS = QUALITY.high;
 let renderer, scene, camera, sky, skyScene, pmrem, envRT, sun, moon, hemi;
 const world = { vehicles: [], crowd: null, train: null, skids: null, smoke: null };
 G.player = { ped: null };
-G.hour = 19.0; G.timeScale = 1 / 60; G.night = 0; G.rain = false; G.shake = 0; G.paused = true; G.started = false;
+G.hour = 19.0; G.timeScale = 1 / 60; G.night = 0; G.luces = 0; G.rain = false; G.shake = 0; G.paused = true; G.started = false;
 // claves propias: este xogo e GTA Lemos comparten enderezo en GitHub Pages (oscargf1982.github.io)
 const SAVE_KEY = 'xaciacabe_v1', QUALITY_KEY = 'xaciacabe_q';
 let save = { xacia: null };
@@ -60,7 +60,7 @@ function boot() {
         spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene);
         buildMinimapBase();
         setupInput();
-        G.vilaLista = true; anxoLoad();
+        G.vilaLista = true; anxoLoad(); rioQuenta();
         agardaXacia(() => {
           setLoad(1, 'Listo');
           $('loading').hidden = true; $('menuMain').hidden = false;
@@ -110,13 +110,33 @@ function watchScreen() {
 }
 
 /* ---------- Ceo, sol, néboa ---------- */
-const SKY_VS = `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = p.xyww; }`;
+const SKY_VS = `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position = vec4(p.xy, p.w * .99999, p.w); }`;
 const SKY_FS = `
-uniform vec3 sunDir; uniform float night; uniform float time; uniform float rain; uniform float neb; uniform vec3 corNeb; uniform float nivel; varying vec3 vDir;
+uniform vec3 sunDir; uniform float night; uniform float time; uniform float rain; uniform float neb; uniform vec3 corNeb; uniform float nivel; uniform vec3 solpor; varying vec3 vDir;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
 float fbm(vec2 p){ float v=0., a=.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=.5; } return v; }
 float estrelas(vec2 p, float lim){ vec2 i=floor(p), f=fract(p)-.5; float h=hash(i); if(h<lim) return 0.; float b=(h-lim)/(1.-lim); vec2 o=(vec2(hash(i+7.3),hash(i+3.1))-.5)*.6; return smoothstep(.10+.12*b,.0,length(f-o))*(.3+.9*b*b); }
+/* o solpor de Monforte: a franxa vermella pegada aos montes, laranxa, amarelo, rosa e azul gris arriba, con nubes finas.
+   Son cores tal como se ven na pantalla (van despois do mapa de tons). solpor = canto se ve, luz de día que queda, escuro de despois */
+vec3 ceoSolpor(vec3 d, float cara){
+  float e = max(d.y - .06, 0.) * .75, o = smoothstep(-.35, .95, cara), lume = smoothstep(.45, 1., cara);
+  vec3 a = vec3(.96, .27, .05); a = mix(a, vec3(1., .50, .07), smoothstep(.004, .045, e)); a = mix(a, vec3(.98, .68, .31), smoothstep(.035, .095, e));
+  a = mix(a, vec3(.88, .70, .54), smoothstep(.08, .15, e)); a = mix(a, vec3(.67, .64, .65), smoothstep(.13, .27, e));
+  vec3 b = mix(vec3(.50, .42, .46), vec3(.62, .52, .55), smoothstep(.0, .1, e)); b = mix(b, vec3(.46, .48, .56), smoothstep(.1, .3, e));
+  vec3 lado = mix(vec3(.80, .52, .36), vec3(.76, .64, .56), smoothstep(.0, .12, e)); lado = mix(lado, vec3(.56, .56, .60), smoothstep(.1, .3, e));
+  vec3 c = mix(b, lado, smoothstep(.0, .6, o)); c = mix(c, a, smoothstep(.5, 1., o));
+  c = mix(c, mix(vec3(.42, .46, .55), vec3(.25, .33, .44), smoothstep(.4, .9, e)), smoothstep(.2, .52, e));
+  // nubes finas, estiradas: rosadas no alto e acesas preto dos montes
+  vec2 uv = d.xz / (d.y + .16); uv = vec2(uv.x * .82 + uv.y * .57, uv.y * .82 - uv.x * .57) + vec2(60. + time * .003, 40.);
+  float w = fbm(uv * 1.1 + 4.), f = fbm(vec2(uv.x * 1.1 + w * 1.3, uv.y * 4.2 + w * 2.2)), n = smoothstep(.44, .74, f) * smoothstep(.0, .04, d.y);
+  vec3 cn = mix(vec3(.66, .47, .50), vec3(.80, .50, .42), o); cn = mix(cn, vec3(.93, .36, .16), lume * smoothstep(.17, .03, e)); cn = mix(cn, vec3(.45, .43, .50), smoothstep(.2, .6, e) * .7);
+  c = mix(c, cn, n * .62);
+  c = mix(c, vec3(.99, .80, .48), lume * smoothstep(.55, .32, f) * smoothstep(.02, .06, e) * smoothstep(.16, .08, e) * .45);
+  c = mix(c, vec3(.92, .80, .62) * (.75 + .35 * o), solpor.y * .3 * smoothstep(.5, .0, e));                                      // co sol aínda alto, máis dourado
+  c *= mix(vec3(1.), mix(vec3(.62, .40, .42), vec3(.20, .25, .38), smoothstep(.0, .22, e + (1. - o) * .2)), solpor.z);          // e despois vaise apagando de arriba a abaixo
+  return pow(c, vec3(2.2));
+}
 void main(){
   vec3 d = normalize(vDir); float h = max(d.y, 0.); float sunH = sunDir.y;
   vec3 zen = mix(vec3(.13,.32,.66), vec3(.008,.012,.035), night);
@@ -132,31 +152,35 @@ void main(){
   col += vec3(1., .86, .62) * (pow(sd, 1400.) * 22. + pow(sd, 10.) * .22 * (1. - night)) * (1. - rain * .85);
   vec3 md = normalize(vec3(-.35, .55, -.6)); float mv = dot(d, md);
   col += vec3(.85, .9, 1.) * smoothstep(.9993, .9996, mv) * night + vec3(.15,.18,.28)*pow(max(mv,0.),60.)*night*.6;
-  if (night > .05 && d.y > 0.) { vec2 sp = d.xz / (d.y + .45); float alto = smoothstep(0., .2, d.y) * night * (1. - rain);
+  float sp = solpor.x * smoothstep(-.03, .0, d.y);                                                        // co solpor de cheo non fai falta debuxar o ceo que tapa
+  if (night > .05 && d.y > 0. && sp < .99) { vec2 sp = d.xz / (d.y + .45); float alto = smoothstep(0., .2, d.y) * night * (1. - rain);
     float banda = dot(d, vec3(.3015, .6428, .7043)); float via = exp(-banda * banda * 14.);                  // a Vía Láctea cruza por riba do Colexio
     float po = fbm(sp * 5.); col += vec3(.13, .17, .30) * via * smoothstep(.25, .8, po) * alto * .55;
     float e = estrelas(sp * 58., .93 - via * .10) * .8 + estrelas(sp * 30. + 17., .955) * 1.5;
     col += mix(vec3(1., .93, .82), vec3(.78, .87, 1.), hash(floor(sp * 30.))) * e * alto * (.8 + .2 * sin(time * 2. + sp.x * 90.)); }
-  if (d.y > 0.) { vec2 uv = d.xz / (d.y + .07) * 1.4 + vec2(time * .006, time * .0025);
+  if (d.y > 0. && sp < .99) { vec2 uv = d.xz / (d.y + .07) * 1.4 + vec2(time * .006, time * .0025);
     float c = fbm(uv) * .7 + fbm(uv * 3.1) * .3; float cover = mix(.5, .26, rain); c = smoothstep(cover, cover + .3, c);
     vec3 cc = mix(vec3(1.), vec3(.52, .55, .6), rain); cc = mix(cc, vec3(1., .62, .42), sunset * .7); cc *= mix(1., .06, night);
     float lit = .75 + .25 * pow(sd, 4.); col = mix(col, cc * lit, c * smoothstep(0., .12, d.y) * .92); }
   col = mix(col, vec3(.48, .5, .54) * mix(1., .09, night), rain * .5);
   col = mix(col, corNeb, max(smoothstep(.09, -.02, d.y) * .55, neb * (.35 + .65 * smoothstep(.75, .05, d.y))));
+  col = mix(col, corNeb, solpor.x * smoothstep(.0, -.03, d.y));
   gl_FragColor = vec4(col * nivel, 1.);
   #include <tonemapping_fragment>
+  if (sp > .002) { vec3 cs = ceoSolpor(d, dot(hz, sz)); cs = mix(cs, vec3(1., .80, .42), clamp(pow(sd, 1400.) * 1.6 + pow(sd, 60.) * .4 * solpor.y, 0., 1.));
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, cs * nivel, sp); }
   #include <encodings_fragment>
 }`;
 /* o ceo reflectido vai máis baixo ca o que se ve: as sombras gardan contraste e o río segue verde */
 const ENV_NIVEL = 0.42;
 function reflexosDoCeo() {
   const cam = RELEVO.cam, n = skyScene.children[0].material.uniforms.nivel;
-  RELEVO.cam = null; n.value = ENV_NIVEL;                        // sen soltar a cámara, o recorte por distancia descarta os planos do filtro e os reflexos saen negros
+  RELEVO.cam = null; n.value = ENV_NIVEL * (1 - 0.35 * sky.material.uniforms.solpor.value.x);                        // sen soltar a cámara, o recorte por distancia descarta os planos do filtro e os reflexos saen negros
   const t = pmrem.fromScene(skyScene, 0.02);
   RELEVO.cam = cam; n.value = 1; return t;
 }
 function buildSkyAndLights() {
-  const skyMat = new THREE.ShaderMaterial({ uniforms: { sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, time: { value: 0 }, rain: { value: 0 }, neb: { value: 0 }, corNeb: { value: new THREE.Color(0xa8b8c4) }, nivel: { value: 1 } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false });
+  const skyMat = new THREE.ShaderMaterial({ uniforms: { sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, time: { value: 0 }, rain: { value: 0 }, neb: { value: 0 }, corNeb: { value: new THREE.Color(0xa8b8c4) }, nivel: { value: 1 }, solpor: { value: new THREE.Vector3() } }, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false });
   sky = new THREE.Mesh(new THREE.SphereGeometry(2800, 32, 16), skyMat); sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
   skyScene = new THREE.Scene(); skyScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat));
   pmrem = new THREE.PMREMGenerator(renderer);
@@ -177,22 +201,26 @@ function updateSky(dt, focus) {
   const night = 1 - sstep(-0.14, 0.1, _sunDir.y); G.night = night;
   const u = sky.material.uniforms; u.sunDir.value.copy(_sunDir); u.night.value = night; u.time.value = G.t; updateTempo(dt); u.rain.value = TEMPO.nub; u.neb.value = TEMPO.neb;
   const rain = TEMPO.nub, neb = TEMPO.neb;
+  // solpor: medra segundo baixa o sol, está no seu punto cando toca os montes e apágase coa noite. Ao amencer, máis suave; con nubes ou néboa case non se ve
+  const sy = _sunDir.y, solp = sstep(0.36, 0.1, sy) * (1 - sstep(-0.13, -0.27, sy)) * (h > 13 ? 1 : 0.6) * (1 - sstep(0.1, 0.7, rain)) * (1 - sstep(0.1, 0.6, neb));
+  u.solpor.value.set(solp, sstep(0.04, 0.3, sy), sstep(0, -0.2, sy)); G.luces = Math.max(night, sstep(0.12, -0.03, sy) * 0.9);   // as luces da vila acéndense antes de que sexa noite
   // luz solar
   const low = 1 - sstep(0.05, 0.4, _sunDir.y);
   sun.color.setRGB(1, lerp(0.95, 0.62, low), lerp(0.88, 0.42, low));
-  sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * lerp(1, 0.55, neb) * sstep(-0.05, 0.08, _sunDir.y);
+  sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * lerp(1, 0.55, neb) * sstep(0, 0.13, _sunDir.y);   // apágase ao chegar aos montes: máis abaixo, a luz de raso deixaba prados claros en plena sombra
   sun.position.set(focus.x + _sunDir.x * 160, focus.y + _sunDir.y * 160, focus.z + _sunDir.z * 160); sun.target.position.set(focus.x, focus.y, focus.z);
   moon.intensity = night * 0.62; moon.position.set(focus.x - 140, 220, focus.z - 240);
-  hemi.intensity = lerp(0.42, 0.34, night) * lerp(1, 0.9, rain);
+  hemi.intensity = lerp(0.42, 0.34, night) * lerp(1, 0.9, rain) * (1 - 0.25 * solp);
   hemi.color.setRGB(lerp(0.74, 0.46, night), lerp(0.82, 0.52, night), lerp(0.92, 0.72, night));
   hemi.groundColor.setRGB(lerp(0.38, 0.17, night), lerp(0.33, 0.17, night), lerp(0.27, 0.2, night));
   renderer.toneMappingExposure = lerp(0.92, 1.45, night);
   // néboa da cor do horizonte
-  const sunset = sstep(0.35, -0.02, _sunDir.y) * (1 - sstep(-0.02, -0.22, _sunDir.y));
+  const sunset = sstep(0.35, -0.02, sy) * (1 - sstep(-0.02, -0.22, sy));
   _c1.setRGB(0.66, 0.75, 0.84).lerp(_c2.setRGB(0.1, 0.12, 0.18), night).lerp(_c2.setRGB(0.95, 0.6, 0.42), sunset * 0.45).lerp(_c2.setRGB(0.48, 0.5, 0.54).multiplyScalar(lerp(1, 0.12, night)), rain * 0.6).lerp(_c2.setRGB(0.62, 0.66, 0.68).multiplyScalar(lerp(1, 0.16, night)), neb * 0.75);
-  scene.fog.color.copy(_c1); scene.fog.density = QS.neboa + rain * 0.0007 + TEMPO.chu * 0.0024 + neb * 0.0085 + night * 0.0004; u.corNeb.value.copy(_c1);
+  _c1.lerp(_c2.setRGB(0.2, 0.125, 0.135).multiplyScalar(lerp(1, 0.3, u.solpor.value.z) * lerp(1, 1.9, u.solpor.value.y)), solp * 0.9);   // os montes quedan en silueta contra o lume
+  scene.fog.color.copy(_c1); scene.fog.density = QS.neboa + rain * 0.0007 + TEMPO.chu * 0.0024 + neb * 0.0085 + night * 0.0004; if (appMode()) scene.fog.density *= 1 - 0.2 * solp; u.corNeb.value.copy(_c1);
   // materiais nocturnos
-  for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + night * n.k;
+  for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + G.luces * n.k;
   // estrada mollada
   const wet = TEMPO.mollado; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
   // mapa de contorno (reflexos) cada certo tempo
@@ -813,7 +841,7 @@ function simulate(dt, menu) {
     lightT = 0.4;
     const f = menu ? camera.position : pl.ped, cand = G.lamps.concat(G.cardealLights || []);
     cand.sort((a, b) => ((a.x - f.x) ** 2 + (a.z - f.z) ** 2) - ((b.x - f.x) ** 2 + (b.z - f.z) ** 2));
-    G.pointLights.forEach((l, i) => { const c = cand[i]; if (!c) return; l.position.set(c.x, c.y - 0.4, c.z); l.intensity = G.night * 1.6; l.distance = c.y < 7 ? 16 : 24; });
+    G.pointLights.forEach((l, i) => { const c = cand[i]; if (!c) return; l.position.set(c.x, c.y - 0.4, c.z); l.intensity = G.luces * 1.6; l.distance = c.y < 7 ? 16 : 24; });
   }
   // auga e animacións
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }

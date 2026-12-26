@@ -45,9 +45,6 @@ function makeMaterials(Q) {
   MAT.lampHead = nightMat(std({ color: 0xfff1d0, emissive: 0xffc77a, emissiveIntensity: 0.1, roughness: 0.4 }), 0.05, 3.2);
   MAT.bulb = nightMat(std({ color: 0xfff1c4, emissive: 0xffd08a, emissiveIntensity: 0.2, roughness: 0.4 }), 0.25, 4);
   MAT.bronze = std({ color: 0x4f5a40, roughness: 0.45, metalness: 0.85 });
-  MAT.trunk = std({ color: 0x5a4632, roughness: 0.95 });
-  MAT.leaves = std({ color: 0xffffff, roughness: 0.9, flatShading: true });
-  MAT.pine = std({ color: 0x2f4a2a, roughness: 0.95, flatShading: true });
   MAT.canvas = std({ color: 0xffffff, roughness: 0.9, side: THREE.DoubleSide, vertexColors: false });
   MAT.water = std({ color: 0x26423c, roughness: 0.06, metalness: 0.25, normalMap: TEX.waterN, normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.92 });
   MAT.waterJet = std({ color: 0xcfe8f0, roughness: 0.1, transparent: true, opacity: 0.55 });
