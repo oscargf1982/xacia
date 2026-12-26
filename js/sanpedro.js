@@ -61,7 +61,7 @@ function sanpSur(L, scene) {
     // piares de ladrillo entre ocos
     for (let m = 0; m < 4; m++) { const O = pezas.map(([u, w]) => m % 2 ? [mod - (u + w) * e, w * e] : [u * e, w * e]).sort((p, q) => p[0] - q[0]); let x = 0; for (const [u, w] of [...O, [mod, 0]]) { if (u - x > 0.02) cx('lad', u - x, 1.46, v, m * mod + (x + u) / 2, y + bh + 0.72, v / 2, 0, T2); x = u + w; } } }
   // beiril de lousa inclinado e canto lateral
-  { const g2 = boxGeo(l + 0.5, 0.14, 2.6); g2.rotateX(0.5); g2.translate(l / 2, H + 0.42, -0.05); K.pon(L.vcol, g2, S.cor.pizarra); } cx('vcol', l + 0.5, 0.14, 0.14, l / 2, H - 0.12, 1.12, '#8f9290');
+  { const f = new THREE.Shape([[-1.2, H], [-1.18, H + 0.12], [1.5, H + 1.3], [1.5, H]].map(q => new THREE.Vector2(...q))); const g2 = new THREE.ExtrudeGeometry(f, { depth: l + 0.3, bevelEnabled: false }); g2.rotateY(Math.PI / 2); g2.translate(-0.15, 0, 0); K.pon(L.vcol, g2, S.cor.pizarra); } cx('vcol', l + 0.5, 0.14, 0.14, l / 2, H - 0.12, 1.12, '#8f9290');
   for (const x of [0.02, l - 0.02]) cx('lad', 0.12, H - g, v, x, (H + g) / 2, v / 2, 0, T2); for (const x of [mod, 3 * mod]) cx('vcol', 0.1, H - g, 0.1, x, (H + g) / 2, v + 0.05, '#85847c');
   // cara a Doutor Casares e traseiras
   const P = S.P24; sanpCara(L, [304.3, -276], [292.7, -262.1], { H, g, n, paso: 3 }); { const q = obraCara([304.3, -276], [292.7, -262.1]); q.pon(L.lad, obraCaixa(q.L, 0.5, 0.1, q.L / 2, g + 0.25, 0.08, T2)); }
