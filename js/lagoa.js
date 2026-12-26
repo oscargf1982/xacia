@@ -330,10 +330,10 @@ function buildPrazaFonte(B, scene, cx, cz) {
   for (const [u, v] of PRAZA.papeleiras) { const [x, z] = PRAZA.pt(u, v), q = new THREE.CylinderGeometry(0.24, 0.2, 0.75, 10); q.translate(x, 0.5, z); B.vcol.add(colorize(q, '#6d7274')); addCircCol(x, z, 0.26, 1, 'papeleira'); }
 }
 /* as árbores do plano: cada especie co seu ton; cedros e ciprés, de agulla. Sen azar do mundo */
-function prazaArbores(scene, tronco, copa) {
-  const o = new THREE.Object3D(), c = new THREE.Color(), A = PRAZA.arbores, K = PRAZA.coniferas, pon = (M, P, f) => { const l = M.map(([g, m]) => new THREE.InstancedMesh(g, m, P.length)); P.forEach((p, i) => { const [x, z] = PRAZA.pt(p[0], p[1]), s = p[2]; o.position.set(x, terrainH(x, z), z); o.rotation.set(0, i * 2.3, 0); o.scale.set(s, s, s); o.updateMatrix(); l.forEach((m, j) => { m.setMatrixAt(i, o.matrix); if (j && f) m.setColorAt(i, f(p)); }); addCircCol(x, z, 0.35 * s, 6, 'arbore'); }); for (const m of l) { m.castShadow = m.receiveShadow = true; scene.add(m); } };
-  pon([[tronco, MAT.trunk], [copa, MAT.leaves]], A, p => c.setHSL(p[3], p[4], p[5]).convertSRGBToLinear());
-  const cono = (r, h, y) => xform(new THREE.ConeGeometry(r, h, 9), 0, y, 0); pon([[tronco, MAT.trunk], [mergeGeos([cono(3, 3.2, 3.6), cono(2.5, 3.2, 5.6), cono(1.9, 3, 7.6), cono(1.2, 3, 9.6)]), MAT.pine]], K);
+function prazaArbores() {
+  const c = new THREE.Color(), pon = (k, p, i) => { const [x, z] = PRAZA.pt(p[0], p[1]), s = p[2]; arbore(k, x, terrainH(x, z), z, s, i * 2.3, c); addCircCol(x, z, 0.35 * s, 6, 'arbore'); };
+  PRAZA.arbores.forEach((p, i) => { const rosa = p[3] > 0.9 && p[5] > 0.4, k = rosa ? 'florida' : p[5] < 0.19 ? 'magnolio' : ['platano', 'castineiro', 'carballo'][i % 3]; c.setHSL(p[3], p[4], p[5]).convertSRGBToLinear(); if (rosa) c.setRGB(...ARB_FLOR[0]); else c.multiplyScalar(1.35); pon(k, p, i); });
+  PRAZA.coniferas.forEach((p, i) => { ARB_TON.cedro(c, cenHash(i, 5), cenHash(i, 6)); pon('cedro', p, i); });
 }
 /* o camiño de OpenStreetMap cruza a fonte polo medio: a xente dá a volta polo paseo */
 function prazaDesvio() {

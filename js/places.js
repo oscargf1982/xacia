@@ -421,7 +421,7 @@ function arboresNorte(trees, Q) {
 function viaPreto(x, z, m) { return OSM.rails.some(r => { const P = r.p; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (Math.min(a[1], b[1]) - m > z || Math.max(a[1], b[1]) + m < z || Math.min(a[0], b[0]) - m > x || Math.max(a[0], b[0]) + m < x) continue; const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < m) return true; } return false; }); }
 function buildTrees(scene, Q) {
   treeInBuilding.grid = null;
-  const trees = [];
+  const trees = [], marca = sitio => { for (const t of trees) if (!t.sitio) t.sitio = sitio; };   // cada sitio leva as súas especies (js/arbores.js)
   // parques e xardíns de OSM
   for (const a of AREAS) {
     if (a.t !== 'park' && a.t !== 'grass' && a.t !== 'cemetery' || a.norte) continue;
@@ -435,7 +435,8 @@ function buildTrees(scene, Q) {
       trees.push([x, z, RR(0.8, 1.25)]); k++;
     }
   }
-  for (const t of G.extraTrees || []) trees.push(t);
+  marca('parque'); for (const t of G.extraTrees || []) trees.push(t);
+  marca('campo');
   // beiras do río
   for (const s of [-1, 1]) for (let i = 0; i < RIVER.length - 1; i++) {
     const a = RIVER[i], b2 = RIVER[i + 1], L = Math.hypot(b2[0] - a[0], b2[1] - a[1]) || 1, tx = (b2[0] - a[0]) / L, tz = (b2[1] - a[1]) / L;
@@ -448,12 +449,14 @@ function buildTrees(scene, Q) {
       trees.push([x, z, RR(0.8, 1.25)]);
     }
   }
+  marca('rio');
   // avenidas arboradas
   for (const r of ROADS) if (r.type === 'car' && r.major && r.urban && !r.bridge && !r.norte) for (let s = 10; s < r.len - 6; s += 16) {
     const p = roadPoint(r, s), side = (Math.floor(s / 16) % 2) ? 1 : -1, off = r.hw + Math.max(1.2, r.sw * 0.7), x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
     const bx = p.x - p.uz * side * (off + 4), bz = p.z + p.ux * side * (off + 4);
     if (!inRoad(x, z, 0.4) && !obbOverlaps(x, z, 0.8, 0.8, 0, 0) && !G.lamps.some(l => Math.abs(l.x - x) < 4 && Math.abs(l.z - z) < 4) && !G.monumentZones.some(q => inPoly(bx, bz, q))) trees.push([x, z, RR(0.7, 0.95)]);
   }
+  marca('rua');
   // campo: arboredo e carballeiras alen do núcleo urbano
   const nOut = Q === 'low' ? 500 : Q === 'med' ? 900 : 1400;
   for (let i = 0, k = 0; i < nOut * 3 && k < nOut; i++) {
@@ -464,33 +467,20 @@ function buildTrees(scene, Q) {
     trees.push([x, z, RR(0.8, 1.4)]); k++;
   }
   for (let i = 0; i < (Q === 'low' ? 200 : 500); i++) { const a = R() * Math.PI * 2, d = RR(80, 380), x = (MAP.minX + MAP.maxX) / 2 + Math.cos(a) * ((MAP.maxX - MAP.minX) / 2 + d), z = (MAP.minZ + MAP.maxZ) / 2 + Math.sin(a) * ((MAP.maxZ - MAP.minZ) / 2 + d); if (trainDist(x, z) < 20 && z > -1002) continue; const h = terrainH(x, z), k = RR(1.2, 2); if (foraD(x, z) > 2) trees.push([x, z, k, h]); }
-  const nVila = trees.length; if (NORTE) arboresNorte(trees, Q);
-  const crown = new THREE.IcosahedronGeometry(2.6, 1); const cp = crown.attributes.position;
-  for (let i = 0; i < cp.count; i++) { const k = 0.85 + Math.abs(noise2(cp.getX(i) * 40, cp.getZ(i) * 40 + cp.getY(i) * 20)) * 0.35; cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k * 0.9, cp.getZ(i) * k); }
-  crown.computeVertexNormals(); crown.translate(0, 6.2, 0);
-  const crown2 = new THREE.IcosahedronGeometry(1.8, 1); crown2.translate(1.3, 5.2, 0.6);
-  const crownG = mergeGeos([crown, crown2]);
-  const trunk = new THREE.CylinderGeometry(0.18, 0.32, 5, 7); trunk.translate(0, 2.5, 0);
+  const nVila = trees.length; if (NORTE) arboresNorte(trees, Q); marca('campo');
   // unha árbore que tapa unha fachada propia trasládase ao oco que indique a fachada (F.arbore)
   if (typeof FACHADAS !== 'undefined') for (const F of FACHADAS) if (F.arbore) for (const t of trees) if (Math.hypot(t[0] - F.at[0], t[1] - F.at[1]) < F.arbore.r) { [t[0], t[1]] = F.arbore.a; break; }
   { const n = trees.length; let k = 0; let nV = 0; for (const t of trees) if (!(G.semArbores || []).some(q => inPoly(t[0], t[1], q)) && !treeBlocked(t[0], t[1], t[2])) { trees[k++] = t; if (!t.norte) nV++; } trees.length = k; G.nTreesOff = n - k; trees.nV = nV; }
-  lagoaArbores(trees); prazaArbores(scene, trunk, crownG);
-  const ti = new THREE.InstancedMesh(trunk, MAT.trunk, trees.length), ci = new THREE.InstancedMesh(crownG, MAT.leaves, trees.length), o = new THREE.Object3D(), c = new THREE.Color();
+  lagoaArbores(trees); prazaArbores();
+  const c = new THREE.Color();
   trees.forEach((t, i) => { const [x, z, s, h] = t; if (i === trees.nV) azar({ norte: 1 });
-    const y = h !== undefined ? h : Math.max(0, terrainH(x, z));
-    o.position.set(x, y, z); o.rotation.set(0, R() * 6.28, 0); o.scale.set(s, s * RR(0.9, 1.15), s); o.updateMatrix();
-    ti.setMatrixAt(i, o.matrix); ci.setMatrixAt(i, o.matrix);
-    c.setHSL(RR(0.2, 0.3), RR(0.35, 0.55), RR(0.22, 0.34)).convertSRGBToLinear(); if (LAGOA.magnolios.has(t)) c.setHSL(0.3, 0.42, 0.17).convertSRGBToLinear(); ci.setColorAt(i, c);
+    const y = h !== undefined ? h : Math.max(0, terrainH(x, z)), xiro = R() * 6.28, alto = s * RR(0.9, 1.15), k = LAGOA.magnolios.has(t) ? 'magnolio' : t.tipo || arbEspecie(t.sitio, x, z);
+    c.setHSL(RR(0.2, 0.3), RR(0.35, 0.55), RR(0.22, 0.34)).convertSRGBToLinear(); if (ARB_TON[k]) ARB_TON[k](c, cenHash(x, z, 5), cenHash(x, z, 6));
+    arbore(k, x, y, z, s, xiro, c, alto);
     if (h === undefined) addCircCol(x, z, 0.35 * s, 6, 'arbore');
   }); azar();
-  ti.castShadow = ci.castShadow = true; ti.receiveShadow = ci.receiveShadow = true;
-  scene.add(ti, ci);
   const pines = G.hillPines.filter(([x, , z]) => !(G.semArbores || []).some(q => inPoly(x, z, q)) && !treeBlocked(x, z, 1)); G.nTreesOff += G.hillPines.length - pines.length; G.hillPines = pines;
-  const pc = mergeGeos([xform(new THREE.ConeGeometry(2.2, 5, 8), 0, 6.5, 0), xform(new THREE.ConeGeometry(1.6, 4, 8), 0, 9, 0), xform(new THREE.ConeGeometry(2.6, 4, 8), 0, 4.5, 0)]);
-  const pt = new THREE.CylinderGeometry(0.15, 0.28, 6, 6); pt.translate(0, 3, 0);
-  const pti = new THREE.InstancedMesh(pt, MAT.trunk, pines.length), pci = new THREE.InstancedMesh(pc, MAT.pine, pines.length);
-  pines.forEach(([x, y, z], i) => { const s = RR(0.8, 1.3); o.position.set(x, y - 0.2, z); o.rotation.set(RR(-0.05, 0.05), R() * 6, 0); o.scale.set(s, s, s); o.updateMatrix(); pti.setMatrixAt(i, o.matrix); pci.setMatrixAt(i, o.matrix); addCircCol(x, z, 0.4 * s, 8, 'pino'); });
-  pti.castShadow = pci.castShadow = true; scene.add(pti, pci);
+  pines.forEach(([x, y, z]) => { const s = RR(0.8, 1.3); RR(-0.05, 0.05); ARB_TON.pineiro(c, cenHash(x, z, 5), cenHash(x, z, 6)); arbore('pineiro', x, y - 0.2, z, s, R() * 6, c); addCircCol(x, z, 0.4 * s, 8, 'pino'); });
   G.nTrees = trees.length;
 }
 
