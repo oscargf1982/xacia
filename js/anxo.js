@@ -5,14 +5,14 @@
    polo Parque dos Condes e péchaa na noite dos farois (cinematicas.js e epilogo.js). Non dá misións,
    obxectos nin recompensas, nin leva marca no mapa.
    models/anxo.glb é o modelo do autor (clips Anxo_Idle, Anxo_Pedalar, Anxo_Saudar, Anxo_Contar_Conto).
-   Aquí arránxase ao cargalo: cores, normais, raios das rodas, pedais, asento e remolque no seu sitio,
-   e engádeselle o que falta (ollos, lentes redondas, andel de libros...). O ficheiro non se toca.
+   Aquí arránxase ao cargalo: cores, normais, raios das rodas, pedais, asento e remolque no seu sitio, e o
+   andel de libros. Del quedan as articulacións e os clips; o corpo e o traxe cósense en anxocorpo.js. O ficheiro non se toca.
    Eixos do modelo: X adiante, Y esquerda, Z arriba. Todo o de aquí dentro vai neses eixos; ANX_BASE pásao aos do xogo.
    ========================================================== */
 const ANXO = { ok: false, loading: false, volta: 0, g: null, falou: false, modo: 'monta', xesto: 'idle', v: 0, dist: 0, fala: 0, mira: 0, miraY: 0, volante: 0, cine: false, pisco: 2, peso: {}, sitios: null };
 const ANXO_NOME = 'Anxo O dos Contos', ANX_K = 0.8;             // o modelo mide 2,33 co sombreiro: queda en 1,86 m
 const ANX_BASE = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0)).scale(new THREE.Vector3(ANX_K, ANX_K, ANX_K));
-const ANX_EIXO = 0.35, ANX_SELA = [0.62, 0, 0.06], ANX_REM = -0.3;   // eixe traseiro · onde vai sentado · canto se recúa o remolque
+const ANX_EIXO = 0.35, ANX_SELA = [0.62, 0, 0.0], ANX_REM = -0.3;   // eixe traseiro · onde vai sentado · canto se recúa o remolque
 const ANX_LINK = 1.1 * ANX_K;                                        // do enganche ao eixe do remolque
 
 
@@ -87,9 +87,10 @@ async function anxoMonta(gl) {
   sc.traverse(o => { if (o.isMesh) soltas.push(o); });
   const RODA = { front: J('joint_rotate_front_wheel'), rear: J('joint_rotate_rear_wheel'), left: J('joint_rotate_trailer_wheel_left'), right: J('joint_rotate_trailer_wheel_right') }, crank = J('joint_rotate_crank'), lombo = J('joint_spine'), testa = J('joint_head');
   const marco = { bici: new THREE.Group(), dir: new THREE.Group(), remol: new THREE.Group() }; for (const k in marco) { marco[k].name = 'anx_' + k; marco[k].updateMatrixWorld(true); }
-  const fora = /^(upper_arm|forearm|lens|spectacle_arm|hair_cap|hand|handlebar|seat|book_|tow_bar|crank|flag_pole|trailer_wheel_(left|right)_hub)/;
+  const dela = o => { while ((o = o.parent)) if (/^joint_(hip|shoulder|head|spine)/.test(o.name)) return true; return false; };      // o corpo vello non se usa
+  const fora = /^(handlebar|seat|book_|tow_bar|crank|flag_pole|trailer_wheel_(left|right)_hub)/;
   for (const o of soltas) {
-    const n = o.name, c = corDe(o); if (fora.test(n)) continue;
+    const n = o.name, c = corDe(o); if (fora.test(n) || dela(o)) continue;
     let nodo = o.parent, m = mat;
     if (/^front_wheel_(hub|spoke)/.test(n)) nodo = RODA.front; else if (/^rear_wheel_(hub|spoke)/.test(n)) nodo = RODA.rear; else if (/^trailer_wheel_left/.test(n)) nodo = RODA.left; else if (/^trailer_wheel_right/.test(n)) nodo = RODA.right;
     else if (/^frame/.test(n)) nodo = marco.bici; else if (/^trailer_/.test(n)) nodo = marco.remol; else if (/^seat_post/.test(n)) nodo = marco.bici;
@@ -101,36 +102,6 @@ async function anxoMonta(gl) {
   const raios = [[29, 40, RODA.front], [43, 54, RODA.rear], [66, 77, RODA.left], [80, 91, RODA.right]], I = new THREE.Matrix4();
   await Promise.all(raios.map(async ([a, b, r]) => { for (let i = a; i <= b; i++) { const q = await gl.parser.getDependency('mesh', i).catch(() => null); if (q && q.geometry) mete(r, colorize(tira(q.geometry, I, r), anxLin('#b9c2c4')), metal); } }));
   const x = o => new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);
-  // ---- corpo: o do modelo (camisa crema, chaleco vermello); só se lle poñen botóns
-  const l = (g, y = lombo) => { const c = x(y); g.translate(-c.x, -c.y, -c.z); mete(y, g); };
-  for (const [bx, bz] of [[0.372, 1.36], [0.396, 1.26], [0.39, 1.15]]) l(anxEsf(bx, 0, bz, 0.012, 0.018, 0.018, '#e2b64a', 10));
-  l(anxEsf(0, 0, 0.88, 0.22, 0.2, 0.13, '#5a6a44'));   // pantalón na cadeira
-  // ---- cara: ollos vivos, lentes redondas, bigote, boca e barba mesta
-  const cara = g => l(g, testa);
-  for (const s of [-1, 1]) {
-    cara(anxEsf(0.196, s * 0.086, 1.925, 0.03, 0.042, 0.046, '#fbf7ee')); cara(anxEsf(0.222, s * 0.082, 1.922, 0.009, 0.02, 0.022, '#5a3d22', 12)); cara(anxEsf(0.229, s * 0.081, 1.922, 0.005, 0.011, 0.012, '#0d0b0a', 10)); cara(anxEsf(0.232, s * 0.081 + 0.007, 1.93, 0.003, 0.004, 0.004, '#ffffff', 8));
-    cara(anxAro(0.25, s * 0.09, 1.925, 0.07, 0.0085, '#2b2119')); cara(anxTubo([[0.25, s * 0.16, 1.935], [0.12, s * 0.215, 1.94], [0.02, s * 0.215, 1.935]], 0.007, '#2b2119', 6));
-    cara(anxCor(xform(new THREE.SphereGeometry(1, 12, 8), 0.238, s * 0.09, 2.018, 0, s * -0.06, 0, 0.022, 0.06, 0.015), '#4f4337'));
-    cara(anxCor(xform(new THREE.SphereGeometry(1, 16, 10), 0.262, s * 0.058, 1.815, 0, s * 0.35, 0, 0.045, 0.078, 0.03), '#5e4f42'));
-    for (const [bx, by, bz, r, c] of [[0.17, 0.15, 1.73, 0.075, '#5b4d40'], [0.11, 0.185, 1.81, 0.06, '#574a3e'], [0.06, 0.2, 1.88, 0.045, '#574a3e'], [0.21, 0.1, 1.62, 0.085, '#625446'], [0.12, 0.12, 1.6, 0.08, '#574a3e']]) cara(anxEsf(bx, s * by, bz, r, r, r * 1.25, c, 12));
-    cara(anxEsf(-0.02, s * 0.185, 2.02, 0.11, 0.05, 0.075, '#685b4c', 14));
-  }
-  cara(anxCor(xform(new THREE.TorusGeometry(0.024, 0.007, 6, 14, Math.PI), 0.252, 0, 1.93, 0, Math.PI / 2, Math.PI / 2), '#2b2119'));
-  for (const [bx, by, bz, r] of [[0.24, 0, 1.55, 0.095], [0.26, 0.05, 1.68, 0.07], [0.26, -0.05, 1.66, 0.07], [0.19, 0, 1.47, 0.07]]) cara(anxEsf(bx, by, bz, r, r, r * 1.2, '#5f5143', 14));
-  { const h = soltas.find(o => /^hair_cap/.test(o.name)), g = tira(h.geometry, h.matrixWorld, testa), z0 = x(testa).z; g.translate(-0.012, 0, z0 - 2.06); g.scale(1, 1, 0.62); g.translate(0, 0, 2.085 - z0); mete(testa, colorize(g, corDe(h))); }
-  cara(anxEsf(-0.07, 0, 1.98, 0.175, 0.205, 0.16, '#685b4c', 20));
-  // pálpebras e boca: móvense á parte
-  const extra = (pai, geo, c, px, py, pz) => { const m = new THREE.Mesh(anxCor(geo, c), mat); m.position.set(px - x(testa).x, py, pz - x(testa).z); pai.add(m); return m; };
-  ANXO.palp = [-1, 1].map(s => extra(testa, new THREE.SphereGeometry(1, 14, 10).scale(0.035, 0.046, 0.05), '#dba07f', 0.198, s * 0.086, 1.925)); ANXO.boca = extra(testa, new THREE.SphereGeometry(1, 14, 10).scale(0.02, 0.05, 0.03), '#6a2320', 0.312, 0, 1.768);
-  // ---- brazos: os cilindros do ficheiro non pasaban polas articulacións e ao dobrar víase un oco; van de xunta a xunta, cos mesmos grosores e cores
-  for (const s of ['-1', '1']) {
-    const cor = n => corDe(soltas.find(o => o.name === n + s)), tramo = (de, a, r0, r1, c) => { const v = J(a + s).position, L = v.length(), g = new THREE.CylinderGeometry(r1, r0, L, 18, 1, true); g.translate(0, L / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()))); mete(J(de + s), colorize(g.toNonIndexed(), c)); };
-    const bola = (n, r, c) => mete(J(n + s), colorize(new THREE.SphereGeometry(r, 18, 12).toNonIndexed(), c)), v = cor('upper_arm'), b = cor('forearm');
-    tramo('joint_shoulder', 'joint_elbow', 0.088, 0.076, v); bola('joint_shoulder', 0.088, v); tramo('joint_elbow', 'joint_wrist', 0.07, 0.056, b); bola('joint_elbow', 0.0755, v);
-    mete(J('joint_knee_' + s), colorize(new THREE.SphereGeometry(0.088, 18, 12).toNonIndexed(), cor('lower_leg_')));
-  }
-  // ---- mans con polgar
-  for (const s of ['-1', '1']) { const m = J('joint_wrist' + s), k = +s; mete(m, anxEsf(0.05, 0.005 * k, -0.045, 0.05, 0.045, 0.07, '#dba07f', 14)); mete(m, anxEsf(0.075, -0.045 * k, -0.02, 0.022, 0.02, 0.045, '#dba07f', 10)); }
   // ---- bicicleta: sela, guiador curvo cara atrás, cesta, manivelas e pedais
   const B = g => mete(marco.bici, g), Bm = g => mete(marco.bici, g, metal), D = g => mete(marco.dir, g), Dm = g => mete(marco.dir, g, metal);
   B(anxEsf(0.63, -0.02, 0.87, 0.15, 0.085, 0.045, '#5a3220')); B(anxEsf(0.75, -0.02, 0.87, 0.09, 0.04, 0.035, '#5a3220')); Bm(anxTubo([[0.69, -0.02, 0.76], [0.66, -0.02, 0.86]], 0.022, '#9aa4a6'));
@@ -158,7 +129,7 @@ async function anxoMonta(gl) {
     for (const s of [-1, 1]) { hed(t => [-0.9 + t * 0.1, -0.02 + s * 0.35, 1.0 - t * 0.42], 16); hed(t => [-0.15, -0.02 + s * 0.35, 1.0 - t * 0.25], 10); hed(t => [-0.9, -0.02 + s * 0.29, 0.98 + t * 0.44], 12); } }
   // ---- o libro aberto
   { const b = ANXO.libro.base, pg = s => { const g = new THREE.PlaneGeometry(0.2, 0.27, 8, 1), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) { const u = P.getX(i) / 0.2 + 0.5, q = s > 0 ? 1 - u : u; P.setZ(i, Math.sin(q * Math.PI * 0.8) * 0.022 + 0.008); U.setXY(i, (s > 0 ? u * 0.5 : 0.5 + u * 0.5), 1 - lerp(1024, 712, U.getY(i)) / 1024); } g.translate(-s * 0.1, 0, 0); g.computeVertexNormals(); return g; };
-    const p = new THREE.Mesh(mergeGeos([pg(1), pg(-1)]), papel), c = new THREE.Mesh(mergeGeos([anxCaixa(-0.104, 0, -0.004, 0.21, 0.29, 0.012, '#7a2a22'), anxCaixa(0.104, 0, -0.004, 0.21, 0.29, 0.012, '#7a2a22'), anxCaixa(-0.1, 0, 0.004, 0.19, 0.265, 0.012, '#f3ead0'), anxCaixa(0.1, 0, 0.004, 0.19, 0.265, 0.012, '#f3ead0')]), mat); const h = ANXO.pax = new THREE.Group(); h.add(p, c); b.add(h); ANXO.lam = p; }
+    const p = new THREE.Mesh(mergeGeos([pg(1), pg(-1)]), papel), c = new THREE.Mesh(mergeGeos([anxCaixa(-0.104, 0, -0.004, 0.21, 0.29, 0.012, '#7a2a22'), anxCaixa(0.104, 0, -0.004, 0.21, 0.29, 0.012, '#7a2a22'), anxCaixa(-0.1, 0, 0.004, 0.19, 0.265, 0.012, '#f3ead0'), anxCaixa(0.1, 0, 0.004, 0.19, 0.265, 0.012, '#f3ead0')]), mat); const h = ANXO.pax = new THREE.Group(), t = new THREE.Mesh(anxTapa(0.19, 0.27, 7).rotateY(Math.PI).translate(0.104, 0, -0.0115), papel); h.add(p, c, t); b.add(h); ANXO.lam = p; }
   // ---- luces de noite: o faro da bici e unha guirnalda de lampadiñas nos paus do remolque
   { const L = ANXO.luces = [], luz = (pai, px, py, pz, r, h) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: 0xffb850, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); b.position.set(px, py, pz); s.position.copy(b.position); s.scale.setScalar(h); pai.add(b, s); L.push([b, s]); };
     luz(marco.dir, 1.14, -0.02, 0.98, 0.045, 0.9); for (const s of [-1, 1]) for (const px of [-0.9, -0.52, -0.14]) luz(marco.remol, px, -0.02 + s * 0.31, 1.43, 0.028, 0.5); }
@@ -171,10 +142,26 @@ async function anxoMonta(gl) {
   for (const o of soltas) if (o.parent) o.parent.remove(o);
   ANXO.g.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
   Object.assign(V, { hip: [J('joint_hip_-1'), J('joint_hip_1')], knee: [J('joint_knee_-1'), J('joint_knee_1')], ank: [J('joint_ankle_-1'), J('joint_ankle_1')], sho: [J('joint_shoulder-1'), J('joint_shoulder1')], elb: [J('joint_elbow-1'), J('joint_elbow1')], wri: [J('joint_wrist-1'), J('joint_wrist1')], head: testa, spine: lombo, crank, RODA });
+  anxoViste(adentro.home);
   ANXO.adentro = adentro; ANXO.mix = new THREE.AnimationMixer(ANXO.g); ANXO.act = {};
   for (const c of gl.animations) { c.tracks = c.tracks.filter(t => !/wheel|crank/.test(t.name)); const a = ANXO.act[c.name.replace('Anxo_', '')] = ANXO.mix.clipAction(c); a.play(); a.setEffectiveWeight(0); }   // as rodas móveas a distancia percorrida
   const bl = new THREE.CircleGeometry(0.5, 18); bl.rotateX(-Math.PI / 2); ANXO.sombra = [[0.42, 1.0], [0.42, 0.6], [0.34, 0.34]].map(([w, h]) => { const m = new THREE.Mesh(bl, new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.26, depthWrite: false })); m.scale.set(w * 1.6, 1, h * 1.9); ANXO.g.add(m); return m; });
   ANXO.tag = anxoLetreiro(); ANXO.tagS = ANXO.tag.scale.clone(); ANXO.tag.visible = false; G.scene.add(ANXO.g, ANXO.tag); ANXO.ok = true; anxoColoca(...anxoRuta(0), 'monta');
+}
+
+/* pon as articulacións do modelo onde as pide o corpo novo e pégao a elas */
+function anxoViste(casa) {
+  const V = ANXO.J, K = ANXC_K / ANX_K, X = ANXC_XUNTA, en = i => new THREE.Vector3(X[i][2], X[i][0], X[i][1]).multiplyScalar(K), novo = (pai, i) => { const o = new THREE.Object3D(); pai.add(o); return [o, i]; };
+  const L = [[casa, -1], [V.spine, OSO.torso], [V.head, OSO.testa]]; for (const s of [0, 1]) L.push([V.hip[s], OSO.coxa[s]], [V.knee[s], OSO.perna[s]], [V.ank[s], OSO.pe[s]], [V.sho[s], OSO.brazo[s]], [V.elb[s], OSO.antebrazo[s]], [V.wri[s], ANXO_OSO.man[s]]);
+  V.dedo = [0, 1].map(s => { const q = novo(V.wri[s], ANXO_OSO.dedo[s]); L.push(q); return q[0]; }); V.punta = [0, 1].map(s => { const q = novo(V.dedo[s], ANXO_OSO.punta[s]); L.push(q); return q[0]; });
+  const xeo = anxoCorpo(Q === 'low' ? 0.72 : 1), leve = anxoCorpo(0.42), { y, z } = xeo.userData.ollos;
+  for (const [k, i] of [['palp', OSO.palpebra], ['queixo', OSO.queixo], ['cella', OSO.cella]]) { const q = novo(V.head, i); V[k] = q[0]; L.push(q); }
+  // a xunta da pálpebra está no ollo; as outras dúas, na da testa
+  const abs = i => i < 0 ? new THREE.Vector3() : i === OSO.palpebra ? new THREE.Vector3(z, 0, y).multiplyScalar(K) : en(i), de = new Map(L.map(([o, i]) => [o, abs(i)])), osos = [], inv = [], S = new THREE.Matrix4().makeScale(ANXC_K, ANXC_K, ANXC_K);
+  for (const [o, i] of L) { const p = de.get(o), pai = de.get(o.parent); o.position.copy(p); if (pai) o.position.sub(pai); osos[Math.max(0, i)] = o; inv[Math.max(0, i)] = new THREE.Matrix4().multiplyMatrices(ANX_BASE, new THREE.Matrix4().makeTranslation(p.x, p.y, p.z)).invert().multiply(S); }
+  V.rep = { spine: de.get(V.spine), head: de.get(V.head), sho: V.sho.map(o => de.get(o)) };
+  const E = new THREE.Skeleton(osos, inv), M = teas(), malla = g => { const m = new THREE.SkinnedMesh(tingue(g, ANXC_CORES), g.userData.mats.map(k => M[k])); m.bind(E, new THREE.Matrix4()); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.name = 'anxcorpo'; ANXO.g.add(m); return m; };
+  ANXO.corpo = malla(xeo); ANXO.leve = malla(leve); ANXO.leve.visible = false;
 }
 
 /* o nome sobre fondo escuro: pola fonte adiante, as letras soltas pérdense entre os chorros */
@@ -194,6 +181,12 @@ function anxAlcanza(a, b, c, tx, ty, tz, px, py, pz, k = 1) {
   _aq.setFromUnitVectors(_ay.copy(b.position).normalize(), _ae.normalize()); a.quaternion.slerp(_aq, k);
   _ar.copy(_aq).invert(); _az.applyQuaternion(_ar).normalize(); _aq.setFromUnitVectors(_ay.copy(c.position).normalize(), _az); b.quaternion.slerp(_aq, k);
 }
+/* orienta a man: `f` cara a onde van os dedos e `p` cara a onde mira a palma (adiante, esquerda, arriba) */
+const _mA = new THREE.Matrix4(), _mB = new THREE.Matrix4(), _mq = new THREE.Quaternion();
+function anxMan(i, f, p, k = 1) {
+  if (k <= 0) return; const J = ANXO.J, s = i ? 1 : -1; _ax.set(...f).normalize(); _ay.set(...p); _ay.addScaledVector(_ax, -_ay.dot(_ax)).normalize(); _mA.makeBasis(_ax, _ay, _az.crossVectors(_ax, _ay));
+  _ax.set(0, 0, -1); _ay.set(0, -s, 0); _mB.makeBasis(_ax, _ay, _az.crossVectors(_ax, _ay)).transpose(); _mq.setFromRotationMatrix(_mA.multiply(_mB)); _ar.copy(J.sho[i].quaternion).multiply(J.elb[i].quaternion).invert(); J.wri[i].quaternion.slerp(_ar.multiply(_mq), k);
+}
 const anxPeso = (k, quere, dt, v = 5) => ANXO.peso[k] = dt ? lerp(ANXO.peso[k] || 0, quere, 1 - Math.exp(-dt * v)) : quere;
 function anxoPose(dt) {
   const J = ANXO.J, T = G.t, monta = ANXO.modo === 'monta', X = ANXO.xesto, A = ANXO.act, w = (k, q) => anxPeso(k, q, dt), ha = ANXO.adentro.home;
@@ -204,40 +197,51 @@ function anxoPose(dt) {
   const P = [-1, 1].map(s => { const a = pd + (s > 0 ? Math.PI : 0); return [0.75 + Math.sin(a) * -0.14 * -1 * 1, s * 0.135, 0.43 + Math.cos(a) * 0.14]; }); P.forEach((q, i) => ANXO.pedal[i].position.set(...q));
   // corpo: sentado na sela ou de pé
   const abala = Math.sin(pd) * 0.02 * Math.min(1, ANXO.v); if (monta) ha.position.set(ANX_SELA[0] - ANX_EIXO, 0, ANX_SELA[2]); else ha.position.set(0, 0, 0);
-  J.spine.rotation.set(abala, monta ? 0.1 : 0.02 * Math.sin(T * 1.4) + wL * 0.03, 0); J.head.position.x = monta ? 0.085 : 0;
+  J.spine.rotation.set(abala, monta ? 0.17 : 0.012 * Math.sin(T * 1.4) + wL * 0.03, 0); 
+  for (const [o, r] of [[J.head, J.rep.head], [J.sho[0], J.rep.sho[0]], [J.sho[1], J.rep.sho[1]]]) o.position.copy(r).sub(J.rep.spine).applyQuaternion(J.spine.quaternion).add(J.rep.spine);
   // pernas: aos pedais ou firmes
   J.hip.forEach((h, i) => {
-    const s = i ? 1 : -1; if (monta) anxAlcanza(h, J.knee[i], J.ank[i], P[i][0] - ANX_SELA[0] - 0.06, s * 0.13, P[i][2] - ANX_SELA[2] + 0.17, 1, s * 0.12, 0.4);
-    else { const m = Math.min(1, ANXO.v / 1.2), f = ANXO.dist * 3.4 + (i ? Math.PI : 0), b = Math.sin(f) * 0.16 * m; anxAlcanza(h, J.knee[i], J.ank[i], 0.01 + b, s * 0.14, 0.2 + Math.max(0, Math.cos(f)) * 0.07 * m, 1, 0, 0.1); }
+    const s = i ? 1 : -1; if (monta) anxAlcanza(h, J.knee[i], J.ank[i], P[i][0] - ANX_SELA[0] - 0.06, s * 0.13, P[i][2] - ANX_SELA[2] + 0.095, 1, s * 0.22, 0.4);
+    else { const m = Math.min(1, ANXO.v / 1.2), f = ANXO.dist * 3.4 + (i ? Math.PI : 0), b = Math.sin(f) * 0.16 * m; anxAlcanza(h, J.knee[i], J.ank[i], 0.01 + b, s * 0.14, 0.078 + Math.max(0, Math.cos(f)) * 0.07 * m, 1, 0, 0.1); }
     J.ank[i].quaternion.copy(J.hip[i].quaternion).multiply(J.knee[i].quaternion).invert(); if (monta) J.ank[i].quaternion.multiply(_aq.setFromAxisAngle(_ax.set(0, 1, 0), 0.12 + Math.sin(pd + i * Math.PI) * 0.15));
   });
   // brazos: guiador, libro ou libres (saudar e contar, dos clips, con máis vida nas mans)
   const cv = Math.cos(ANXO.volante), sv = Math.sin(ANXO.volante), man = s => { const dx = 0.93 - 1.04, dy = s * 0.33; return [1.04 + dx * cv - dy * sv - ANX_SELA[0], dx * sv + dy * cv, 1.255 - ANX_SELA[2]]; };
   J.sho.forEach((h, i) => {
-    const s = i ? 1 : -1; if (monta) { const [x, y, z] = man(s); anxAlcanza(h, J.elb[i], J.wri[i], x - 0.05, y, z + 0.05, -0.3, s * 1, -0.5, i && wS > 0.02 ? 1 - wS : 1); }
+    const s = i ? 1 : -1; if (monta) { const [x, y, z] = man(s); anxAlcanza(h, J.elb[i], J.wri[i], x - 0.02, y + s * 0.03, z + 0.09, -0.5, s * 1, -0.5, i && wS > 0.02 ? 1 - wS : 1); }
     else {
       const z = 1.2 + Math.sin(T * 1.3 + i) * 0.01; anxAlcanza(h, J.elb[i], J.wri[i], 0.13, s * 0.36, z - 0.03, -1, s * 0.6, 0, i && wS > 0.02 ? 1 - wS : 1);
       if (wC > 0.01) { const f = T * 1.9 + i * 1.9, a = Math.sin(f), b = Math.sin(f * 0.53 + 1); anxAlcanza(h, J.elb[i], J.wri[i], 0.36 + a * 0.05, s * (0.34 + b * 0.09), 1.42 + a * 0.13 + b * 0.06, -0.2, s, -0.7, wC); }
-      if (wL > 0.01) { const L = anxoLibroPos(wE); anxAlcanza(h, J.elb[i], J.wri[i], L[0] - 0.05, L[1] + s * 0.15, L[2] - 0.08, -0.1, s, -0.9, wL); }
+      if (wL > 0.01) { const L = anxoLibroPos(wE); anxAlcanza(h, J.elb[i], J.wri[i], L[0] + lerp(-0.085, 0.1, wE), L[1] + s * lerp(0.13, 0.15, wE), L[2] - lerp(0.125, 0.2, wE), -0.1, s, -0.9, wL); }
       if (wG > 0.01 && i) anxAlcanza(h, J.elb[i], J.wri[i], 0.2, 0.62, 1.32, -0.5, 0.6, -0.8, wG);
     }
-    if (i && wS > 0.01) anxAlcanza(h, J.elb[i], J.wri[i], 0.26, 0.55 + Math.sin(T * 6.5) * 0.09, 1.8, 0, 1, -0.6, wS);     // man en alto: o clip só estira o brazo
-    J.wri[i].quaternion.identity(); if (wC > 0.3) J.wri[i].rotation.set(0, -0.5 + Math.sin(T * 2.1 + i) * 0.3, 0);
+    if (i && wS > 0.01) anxAlcanza(h, J.elb[i], J.wri[i], 0.2, 0.56 + Math.sin(T * 6.5) * 0.05, 1.9, 0, 1, -0.6, wS);     // man en alto: o clip só estira o brazo
+    // mans: agarran o guiador, sosteñen o libro, abren a palma ao contar e saúdan
+    J.wri[i].quaternion.identity(); let pecha = 0.5; const da = (k, f, p, c) => { anxMan(i, f, p, k); pecha = lerp(pecha, c, k); };
+    if (monta) da(1, [0.25, 0, -1], [0, -s, 0], 1.45); else {
+      da(wC, [0.8, s * 0.35, 0.35 + Math.sin(T * 2.1 + i) * 0.25], [-0.25, -s * 0.45, 1], 0.22); da(wL, [lerp(0.8, -0.62, wE), -s * 0.3, lerp(0.6, 0.72, wE)], [lerp(-0.6, 0.73, wE), 0, lerp(0.8, 0.68, wE)], 0.04); if (i) da(wG, [0.8, 0, -0.5], [0, 0, -1], 1.3); }
+    if (i) da(wS, [0, Math.sin(T * 6.5) * 0.3, 1], [1, -0.2, 0], 0.06);
+    J.dedo[i].rotation.x = -s * pecha * 0.9; J.punta[i].rotation.x = -s * pecha;
   });
-  { const v = wL > 0.35 && !monta, L = anxoLibroPos(wE), h = ANXO.pax; ANXO.libro.visible = v; if (v) { h.position.set(...L); h.rotation.set(0, 0, 0); h.quaternion.setFromRotationMatrix(_anM.makeBasis(_ax.set(0, 1, 0).multiplyScalar(wE > 0.5 ? 1 : -1), _ay.set(Math.sin(L[3]), 0, Math.cos(L[3])).multiplyScalar(wE > 0.5 ? 1 : -1).multiplyScalar(wE > 0.5 ? 1 : -1), _az.crossVectors(_ax, _ay))); } }
+  { const v = wL > 0.35 && !monta, L = anxoLibroPos(wE), h = ANXO.pax; ANXO.libro.visible = v; if (v) { h.position.set(...L); if (wE > 0.5) { _ax.set(0, 1, 0); _ay.set(-0.68, 0, 0.733); } else { _ax.set(0, -1, 0); _ay.set(0.8, 0, 0.6); } h.quaternion.setFromRotationMatrix(_anM.makeBasis(_ax, _ay, _az.crossVectors(_ax, _ay)));      // cara a el para ler, cara a quen mira para ensinar
+  } }
   // cabeza, pestanexo e boca
   const mira = clamp(ANXO.mira, -1.1, 1.1); ANXO._m = dt ? lerp(ANXO._m || 0, mira, 1 - Math.exp(-dt * 5)) : mira; ANXO._my = dt ? lerp(ANXO._my || 0, ANXO.miraY, 1 - Math.exp(-dt * 5)) : ANXO.miraY; const nod = ANXO.fala ? Math.sin(T * 5.1) * 0.035 + Math.sin(T * 2.3) * 0.03 : Math.sin(T * 1.1) * 0.012;
   J.head.rotation.set(Math.sin(T * 0.9) * 0.02 + (ANXO.fala ? Math.sin(T * 1.7) * 0.05 : 0), nod + wL * (1 - wE) * 0.3 - ANXO._my, ANXO._m, 'ZYX');
-  ANXO.pisco -= dt; if (ANXO.pisco < -0.14) ANXO.pisco = 2 + Math.random() * 3; const pe = ANXO.pisco < 0 || !!ANXO.durme; ANXO.palp.forEach(p => p.scale.set(1, 1, pe ? 1 : 0.02)); ANXO.palp.forEach(p => p.visible = pe);
-  const ab = ANXO.fala ? 0.35 + 0.65 * Math.abs(Math.sin(T * 11) * Math.sin(T * 6.3 + 1)) : 0.25; ANXO.boca.scale.set(1, 1.1 - ab * 0.2, ab);
+  ANXO.pisco -= dt; if (ANXO.pisco < -0.14) ANXO.pisco = 2 + Math.random() * 3; const pe = ANXO.pisco < 0 || !!ANXO.durme; J.palp.rotation.y = pe ? 1 : ANXO.xesto === 'le' ? 0.25 : 0;
+  const ab = ANXO.fala ? 0.35 + 0.65 * Math.abs(Math.sin(T * 11) * Math.sin(T * 6.3 + 1)) : 0; ANXO._b = dt ? lerp(ANXO._b || 0, ab, 1 - Math.exp(-dt * 22)) : ab; J.queixo.rotation.y = ANXO._b * 0.15; J.cella.position.z = ANXO.fala ? 0.004 * Math.sin(T * 2.1) : 0;
+  // de lonxe, o mesmo corpo con menos puntos
+  { const c = camera.position, h = ANXO.home.position, l = Math.hypot(c.x - h.x, c.z - h.z) > 16; ANXO.leve.visible = l; ANXO.corpo.visible = !l; }
 }
-const _anM = new THREE.Matrix4(), anxoLibroPos = e => [0.43 + e * 0.04, 0, 1.4 - e * 0.02, -0.75];
+const _anM = new THREE.Matrix4(), anxoLibroPos = e => [0.43 + e * 0.04, 0, 1.4 - e * 0.02];
+// o chan que pisa: o lousado do paseo da fonte vai 7 cm por riba do terreo
+const anxoChan = (x, z) => groundH(x, z) + (Math.hypot(x - LM.parkC.x, z - LM.parkC.z) < PRAZA.r ? 0.075 : 0);
 /* coloca a bicicleta (eixe traseiro), o remolque detrás e el enriba ou a carón */
 function anxoColoca(x, z, yaw, modo) {
-  ANXO.modo = modo; const b = ANXO.bici; b.position.set(x, groundH(x, z), z); b.rotation.set(0, yaw, 0); ANXO.ry = yaw; anxoSegue(0, true);
+  ANXO.modo = modo; const b = ANXO.bici; b.position.set(x, anxoChan(x, z), z); b.rotation.set(0, yaw, 0); ANXO.ry = yaw; anxoSegue(0, true);
 }
 function anxoSegue(dt, seco) {   // o remolque xira polo enganche
-  const b = ANXO.bici, r = ANXO.remol, yaw = b.rotation.y; if (seco) ANXO.ry = yaw; r.position.copy(b.position); r.rotation.y = ANXO.ry; const ex = b.position.x - Math.sin(ANXO.ry) * ANX_LINK, ez = b.position.z - Math.cos(ANXO.ry) * ANX_LINK; r.rotation.set(-Math.atan2(b.position.y - groundH(ex, ez), ANX_LINK) , ANXO.ry, 0, 'YXZ');
+  const b = ANXO.bici, r = ANXO.remol, yaw = b.rotation.y; if (seco) ANXO.ry = yaw; r.position.copy(b.position); r.rotation.y = ANXO.ry; const ex = b.position.x - Math.sin(ANXO.ry) * ANX_LINK, ez = b.position.z - Math.cos(ANXO.ry) * ANX_LINK; r.rotation.set(-Math.atan2(b.position.y - anxoChan(ex, ez), ANX_LINK) , ANXO.ry, 0, 'YXZ');
   if (ANXO.modo === 'monta') { ANXO.home.position.copy(b.position); ANXO.home.rotation.copy(b.rotation); ANXO.adentro.home.position.x = ANX_SELA[0] - ANX_EIXO; }
   ANXO.libro.position.copy(ANXO.home.position); ANXO.libro.rotation.copy(ANXO.home.rotation);
   const [s0, s1, s2] = ANXO.sombra, y = b.position.y + 0.03, f = 0.36; s0.position.set(b.position.x + Math.sin(yaw) * f, y, b.position.z + Math.cos(yaw) * f); s0.rotation.y = yaw; s1.position.set(ex, y, ez); s1.rotation.y = ANXO.ry; s2.visible = ANXO.modo !== 'monta'; s2.position.set(ANXO.home.position.x, ANXO.home.position.y + 0.032, ANXO.home.position.z);
@@ -245,7 +249,7 @@ function anxoSegue(dt, seco) {   // o remolque xira polo enganche
 /* avanza montado: v en m/s, cara a yaw */
 function anxoPedalea(yaw, v, dt) {
   const b = ANXO.bici, d = angDiff(b.rotation.y, yaw), xi = clamp(d, -1.6 * dt * Math.max(0.25, v), 1.6 * dt * Math.max(0.25, v)), n = b.rotation.y + xi, m = v * dt; ANXO.v = v; ANXO.dist += m; ANXO.volante = lerp(ANXO.volante, clamp(d * 1.4, -0.55, 0.55), 1 - Math.exp(-dt * 6));
-  b.rotation.set(0, n, 0); b.rotation.z = -clamp(xi / Math.max(dt, 1e-3) * v * 0.03, -0.12, 0.12); b.position.x += Math.sin(n) * m; b.position.z += Math.cos(n) * m; b.position.y = groundH(b.position.x, b.position.z); ANXO.ry += Math.sin(angDiff(ANXO.ry, n)) * m / ANX_LINK; anxoSegue(dt);
+  b.rotation.set(0, n, 0); b.rotation.z = -clamp(xi / Math.max(dt, 1e-3) * v * 0.03, -0.12, 0.12); b.position.x += Math.sin(n) * m; b.position.z += Math.cos(n) * m; b.position.y = anxoChan(b.position.x, b.position.z); ANXO.ry += Math.sin(angDiff(ANXO.ry, n)) * m / ANX_LINK; anxoSegue(dt);
 }
 
 /* ---------- no Parque dos Condes ---------- */
