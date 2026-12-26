@@ -55,11 +55,12 @@ function _manPon(O, o, T, pos, q) { _manM[3].compose(pos, q, _manUn); O[o].matri
 function figMans(F, sempre) {
   const p = F.p, O = F.osos, T = O[OSO.torso].matrixWorld, S = p._sm, E = F.man || (F.man = [0, 1].map(() => ({ k: 0, x: [...MAN_XEITO.solta], g: null }))), dt = Math.min(0.05, Math.max(0, G.t - (F.manT || 0))), novo = F.manS !== S || !(G.t - F.manT < 1); F.manT = G.t; F.manS = S;
   const quedo = !S || p.arms ? (p.arms ? 0 : 1) : (1 - S.w) * (1 - S.sit) * (1 - S.lie), inv = _manM[0].copy(T).invert();
+  const leva = p.manP && p.xeito ? p.xeito.leva || '-' : null;      // bolsa na dereita; móbil, bastón ou paraugas na esquerda (xente.js)
   for (const i of [0, 1]) {
     const s = i ? 1 : -1, e = E[i], agora = p.garra && p.garra[i], g = agora || (sempre && sempre[i]), solta = !agora && i && sempre && g && !g.fixa ? sstep(0.04, 0.16, S ? S.arm : 0) : 0, quer = g ? agora ? 1 : quedo * (1 - solta) : 0;
     if (g) e.g = g; e.k = novo ? quer : e.k + clamp(quer - e.k, -dt * 4, dt * 4); const k = e.g ? _suaveM(e.k) : 0;
     // os dedos
-    const X = MAN_XEITO[k > 0.35 ? e.g.man || 'pau' : p.mans || (p.manP ? 'pau' : 'solta')], v = novo ? 1 : 1 - Math.exp(-dt * 9); for (let j = 0; j < 5; j++) e.x[j] += (X[j] - e.x[j]) * v;
+    const X = MAN_XEITO[k > 0.35 ? e.g.man || 'pau' : p.mans || (leva && (i ? p.pg > 0.02 || leva !== 'bolsa' && leva !== '-' : leva === 'bolsa') ? 'pau' : 'solta')], v = novo ? 1 : 1 - Math.exp(-dt * 9); for (let j = 0; j < 5; j++) e.x[j] += (X[j] - e.x[j]) * v;
     const a = OSO.brazo[i], b = OSO.antebrazo[i], h = MAN_OSO.man[i];
     if (k > 0.001) {
       const C = e.g, Sh = _manV[0].set(s * 0.235, 0.23, 0), P = _manV[1], d = _manV[2], n = _manV[3], cob = _manV[4], m = F.manTam || 1;

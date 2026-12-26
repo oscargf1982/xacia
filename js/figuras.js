@@ -53,8 +53,12 @@ function facerVecino(n) {
   p.fig = new Figura(p, world.crowd, geo, figCores(p, T.cores), leve); p.fig.garra = T.garra ? T.garra((a, y, off) => facerTronco(T)(a, y, off)) : null; p.fig.manTam = T.muller ? 0.92 : 1.04; if (T.leva) p.fig.leva = facerLeva(T.leva); FIG.lista.push(p.fig); return p.fig;
 }
 /* alguén da rúa: patrón segundo a idade, o sexo e a manga */
+function traxeDe(p) {
+  const g = p.scale < 0.8 ? 'neno' : p.old ? p.female ? 'avoa' : 'avo' : p.female ? 'muller' : 'home', L = PASEANTES[g], A = g === 'neno' ? L : L.filter(q => !!q.curta === !!p.col.sleeve && !!q.deporte === !!p.corre), T = A[(p.idx * 7 + (p.idx >> 2)) % A.length];
+  return [T, g + L.indexOf(T)];
+}
 function facerPaseante(p, C) {
-  const g = p.scale < 0.8 ? 'neno' : p.old ? p.female ? 'avoa' : 'avo' : p.female ? 'muller' : 'home', L = PASEANTES[g], A = g === 'neno' ? L : L.filter(q => !!q.curta === !!p.col.sleeve), T = A[(p.idx * 7 + (p.idx >> 2)) % A.length], k = g + L.indexOf(T);
+  const [T, k] = traxeDe(p);
   const X = FIG.xeo[k] || (FIG.xeo[k] = facerCorpo(T, Q === 'low' ? 0.42 : 0.56)); return p.fig = new Figura(p, C, X, figCores(p));
 }
 /* os oito veciños: despois da pose e antes de Crowd.flush */
