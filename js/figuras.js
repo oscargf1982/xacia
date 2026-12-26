@@ -6,8 +6,8 @@
    Cada figura copia a pose de Crowd.pose; aquí engádense o pestanexo, a boca ao falar e as cellas.
    ========================================================== */
 const FIG = { lista: [], xeo: {}, veciños: 130, n: 0, outra: null, outraT: 0 };
-const FIG_PRETO = { high: [22, 46], med: [13, 36], low: [6, 22] };   // [cantas figuras detalladas á vez, ata cantos metros]
-const FIG_LEVE = 14;
+const FIG_PRETO = { high: [24, 60], med: [16, 50], low: [7, 28] };   // [cantas figuras detalladas á vez, ata cantos metros]
+const FIG_LEVE = 22;
 const FIG_INV = OSO_XUNTA.map(([x, y, z]) => new THREE.Matrix4().makeTranslation(-x, -y, -z));
 const FIG_PARTES = [['hips', 1, 0], ['torso', 1, 1], ['head', 1, 2], ['uarm', 2, 3], ['farm', 2, 5], ['thigh', 2, 7], ['shin', 2, 9], ['shoe', 2, 11]];
 const _fa = new THREE.Matrix4(), _fb = new THREE.Matrix4();

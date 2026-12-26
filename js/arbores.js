@@ -4,10 +4,11 @@
    Cada especie ten tronco con casca, pólas e ramallos de follas.
    Preto da cámara debúxase completa (unha soa chamada por especie);
    lonxe, unha versión lixeira por zonas. Os dous niveis repártense
-   polo mesmo círculo (uArb), así que nunca se ven á vez.
+   polo mesmo círculo (uArb: centro, raio e banda): na banda do bordo vaise
+   entrando un e saíndo o outro grao a grao, para que non se vexa o cambio.
    Nada disto gasta R(): o resto da vila queda igual.
    ========================================================== */
-const ARB = { L: {}, hi: {}, U: { uCeoV: { value: new THREE.Vector3(2.5, 2.5, 2.8) }, uArb: { value: new THREE.Vector4(0, 0, 0, 0) } }, x: 1e9, z: 1e9, r: -1, n: 0 };
+const ARB = { L: {}, hi: {}, U: { uCeoV: { value: new THREE.Vector3(2.5, 2.5, 2.8) }, uArb: { value: new THREE.Vector4(0, 0, 0, 0) } }, x: 1e9, z: 1e9, r: -1, n: 0, mata: 190 };
 /* tipo, posición do pé, tamaño, xiro, cor das follas (lineal) e alto relativo */
 function arbore(tipo, x, y, z, s, ry, cor, sy) { (ARB.L[tipo] = ARB.L[tipo] || []).push([x, y, z, s, ry || 0, cor.r, cor.g, cor.b, sy || s]); }
 
@@ -115,19 +116,24 @@ const FORMAS = {
 const SEN_SOMBRA = new Set(['fento', 'xunco', 'prado', 'prado2']);
 
 /* ---------- material ---------- */
-function arbMaterial(map, lonxe) {
-  const pre = `#include <common>\nattribute float aT; varying float vT; uniform float uT, uVento; uniform vec3 uCeoV; ${lonxe ? 'uniform vec4 uArb;' : ''}`;
-  const move = sombra => `#include <begin_vertex>\nvT = aT;
+/* `ata`: distancia á que a versión de lonxe acaba de esvaecerse (só as matas) */
+function arbMaterial(map, lonxe, ata = 0) {
+  const pre = `#include <common>\nattribute float aT; varying float vT, vK; uniform float uT, uVento; uniform vec3 uCeoV; uniform vec4 uArb;`;
+  const move = sombra => `#include <begin_vertex>\nvT = aT; vK = 0.;
 #ifdef USE_INSTANCING
-${lonxe ? 'if (distance(instanceMatrix[3].xz, uArb.xy) < uArb.z) transformed *= 0.; else' : ''}
+float aD = distance(instanceMatrix[3].xz, uArb.xy); vK = clamp((aD - uArb.z + uArb.w) / max(uArb.w, .01), 0., 1.) * 2. - 1.;
+${lonxe ? `vK = -vK; ${ata ? `vK = max(vK, smoothstep(${(ata * 0.8).toFixed(1)}, ${ata.toFixed(1)}, aD));` : ''}` : ''}
+if (vK >= 1.) transformed *= 0.; else
 { vec3 wp = (instanceMatrix * vec4(position, 1.)).xyz; float wa = max(0., position.y - 2.) * .018 * (.4 + uVento * 1.3);
   transformed.x += (sin(uT * 1.25 + wp.x * .13 + wp.z * .09) + .45 * sin(uT * 3.1 + wp.z * .9 + position.y)) * wa; transformed.z += (cos(uT * 1.05 + wp.z * .12) + .45 * sin(uT * 2.7 + wp.x * .9)) * wa * .8;
   ${lonxe || sombra ? '' : 'if (aT < .5 || (aT > 1.5 && aT < 2.5)) transformed += normal * sin(uT * 4.2 + wp.x * 2.1 + wp.y * 1.7 + wp.z * 2.6) * .022 * (.35 + uVento);'} }
 #endif`;
   // de lonxe a transparencia media das follas baixa: súbese co nivel da textura para que a copa non rale
   const alfa = `vec4 aTx = texture2D(map, vUv); { vec2 dx = dFdx(vUv) * 1024., dy = dFdy(vUv) * 1024.; float lod = max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy)))); aTx.a = vT > 2.5 || (vT > .5 && vT < 1.5) ? 1. : aTx.a * (1. + lod * .3); }`;
+  // o cambio de nivel, por píxeles soltos: na metade de preto da banda vai entrando a versión lixeira e só despois vai saíndo a completa, así a árbore nunca se transparenta
+  const funde = `if (vK > 0.) { float q = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (q < vK) discard; }`;
   // a luz calcúlase por vértice: coas normais redondeadas da copa queda igual de ben e nos móbiles aforra moito, que as follas píntanse unhas enriba doutras
-  const m = parcheMaterial(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'verde' + (lonxe ? 'L' : 'P'), sh => {
+  const m = parcheMaterial(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'verde' + (lonxe ? 'L' + ata : 'P'), sh => {
     Object.assign(sh.uniforms, ARB.U);
     sh.vertexShader = '#undef DOUBLE_SIDED\n' + sh.vertexShader.replace('#include <common>', pre + ' varying vec3 vTin, vMira;').replace('#include <begin_vertex>', move(false)).replace('#include <color_vertex>', `vColor = color; vTin = vec3(1.);
 #ifdef USE_INSTANCING_COLOR
@@ -138,15 +144,15 @@ vMira = -mvPosition.xyz; vIndirectFront *= uCeoV;
 #if NUM_DIR_LIGHTS > 0
 if (aT < .5) vLightFront += vec3(1., 1., .6) * directionalLights[0].color * pow(max(0., dot(normalize(mvPosition.xyz), directionalLights[0].direction)), 3.) * .5;   // a contraluz as follas deixan pasar o sol
 #endif`);
-    sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT; varying vec3 vTin, vMira;').replace('#include <map_fragment>', `${alfa}
+    sh.fragmentShader = '#undef DOUBLE_SIDED\n' + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT, vK; varying vec3 vTin, vMira;').replace('#include <map_fragment>', `${funde} ${alfa}
 ${lonxe ? '' : 'if (vT < .5) aTx.a *= smoothstep(.02, .22, abs(dot(normalize(cross(dFdx(vMira), dFdy(vMira))), normalize(vMira))));   // os ramallos vistos de canto non se debuxan'}
 if (aTx.a < .5) discard;
 aTx = mapTexelToLinear(aTx); if (vT > 1.5 && vT < 2.5) aTx.rgb *= .8 * mix(vTin, vec3(.8), smoothstep(.4, .75, (aTx.g - aTx.b) / (aTx.g + .01))); diffuseColor *= aTx;`);
   });
-  const d = parcheMaterial(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 }), 'verdeS' + (lonxe ? 'L' : 'P'), sh => {
+  const d = parcheMaterial(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 }), 'verdeS' + (lonxe ? 'L' + ata : 'P'), sh => {
     Object.assign(sh.uniforms, ARB.U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', pre).replace('#include <begin_vertex>', move(true));
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT;').replace('#include <map_fragment>', `${alfa} diffuseColor *= aTx;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT, vK;').replace('#include <map_fragment>', `${funde} ${alfa} diffuseColor *= aTx;`);
   });
   return { m, d };
 }
@@ -155,8 +161,8 @@ aTx = mapTexelToLinear(aTx); if (vT > 1.5 && vT < 2.5) aTx.rgb *= .8 * mix(vTin,
 const _arbM = new THREE.Matrix4(), _arbQ = new THREE.Quaternion(), _arbE = new THREE.Vector3(0, 1, 0), _arbP = new THREE.Vector3(), _arbS = new THREE.Vector3();
 const arbMatriz = (t, k = 1, h = 1) => _arbM.compose(_arbP.set(t[0], t[1], t[2]), _arbQ.setFromAxisAngle(_arbE, t[4]), _arbS.set(t[3] * k, t[8] * h, t[3] * k));
 function initArbores(scene) {
-  const map = arbAtlas(), P = arbMaterial(map, false), F = arbMaterial(map, true), tiles = new Map(), T = 440; MAT.verde = P.m; MAT.verdeLonxe = F.m;
-  ARB.R = Q === 'high' ? 80 : Q === 'med' ? 46 : 26;
+  const map = arbAtlas(), P = arbMaterial(map, false), F = arbMaterial(map, true), FM = arbMaterial(map, true, ARB.mata), tiles = new Map(), T = 440; MAT.verde = P.m; MAT.verdeLonxe = F.m;
+  ARB.R = Q === 'high' ? 95 : Q === 'med' ? 68 : 34;
   for (const k in ARB.L) {
     const L = ARB.L[k], g = ESPECIES[k]().xeo(), m = new THREE.InstancedMesh(g, P.m, L.length); m.count = 0; m.frustumCulled = false; m.customDepthMaterial = P.d; m.castShadow = !SEN_SOMBRA.has(k); m.receiveShadow = true; m.userData.vivo = true;
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(L.length * 3), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); scene.add(m); ARB.hi[k] = m; ARB.n += L.length;
@@ -165,20 +171,21 @@ function initArbores(scene) {
   const X = {}, c = new THREE.Color();
   for (const [q, l] of tiles) {
     const k = q.split('|')[0], b = X[k] || (X[k] = FORMAS[k]().xeo()), g = new THREE.BufferGeometry(); for (const a in b.attributes) g.setAttribute(a, b.attributes[a]); g.setIndex(b.index);
-    const m = new THREE.InstancedMesh(g, F.m, l.length); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, s = 0;
+    const m = new THREE.InstancedMesh(g, k === 'mata' ? FM.m : F.m, l.length); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, s = 0;
     l.forEach(([t, f], i) => { m.setMatrixAt(i, arbMatriz(t, f[1], f[2])); m.setColorAt(i, c.setRGB(t[5], t[6], t[7])); x0 = Math.min(x0, t[0]); x1 = Math.max(x1, t[0]); y0 = Math.min(y0, t[1]); y1 = Math.max(y1, t[1]); z0 = Math.min(z0, t[2]); z1 = Math.max(z1, t[2]); s = Math.max(s, t[3], t[8]); });
     const e = b.boundingSphere, r = (e.radius + e.center.length()) * s * 1.15; g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + r);
-    m.customDepthMaterial = F.d; m.castShadow = m.receiveShadow = true; scene.add(m);
-    if (k === 'mata') RELEVO.lods.push({ hi: m, lo: null, c: g.boundingSphere.center, r: g.boundingSphere.radius, d: 120 });
+    m.customDepthMaterial = k === 'mata' ? FM.d : F.d; m.castShadow = m.receiveShadow = true; scene.add(m);
+    if (k === 'mata') RELEVO.lods.push({ hi: m, lo: null, c: g.boundingSphere.center, r: g.boundingSphere.radius, d: ARB.mata });
   }
 }
 /* chámao relevoBegin antes de cada debuxo: enche o círculo de preto cando a cámara se move uns metros */
 function arbRepartir(cam) {
   { const v = lerp(4.2, 2.3, G.night); ARB.U.uCeoV.value.set(v, v, v * 1.08); }   // claridade do ceo nas follas en sombra
   if (!ARB.R) return; const h = Math.max(0, cam.y - Math.max(0, terrainH(cam.x, cam.z)) - 6), R = Math.sqrt(Math.max(0, ARB.R * ARB.R - h * h));
-  if (Math.hypot(cam.x - ARB.x, cam.z - ARB.z) < 4 && Math.abs(R - ARB.r) < 4) return; ARB.x = cam.x; ARB.z = cam.z; ARB.r = R; ARB.U.uArb.value.set(cam.x, cam.z, R, 0);
+  ARB.U.uArb.value.set(cam.x, cam.z, R, R * 0.36);   // o círculo segue a cámara en cada imaxe; a lista leva 8 m de máis e só se refai de cando en vez
+  if (Math.hypot(cam.x - ARB.x, cam.z - ARB.z) < 4 && Math.abs(R - ARB.r) < 4) return; ARB.x = cam.x; ARB.z = cam.z; ARB.r = R;
   for (const k in ARB.hi) {
-    const m = ARB.hi[k], L = ARB.L[k], C = m.instanceColor, r = SEN_SOMBRA.has(k) ? R * 0.8 : R; let n = 0; const S = [];
+    const m = ARB.hi[k], L = ARB.L[k], C = m.instanceColor, r = R > 0 ? R + 8 : 0; let n = 0; const S = [];
     for (const t of L) { const dx = t[0] - cam.x, dz = t[2] - cam.z; if (dx * dx + dz * dz >= r * r) continue; t.d = dx * dx + dz * dz; S.push(t); }
     S.sort((a, b) => a.d - b.d);   // de preto a lonxe: o que queda tapado non se pinta
     for (const t of S) { arbMatriz(t).toArray(m.instanceMatrix.array, n * 16); C.array[n * 3] = t[5]; C.array[n * 3 + 1] = t[6]; C.array[n * 3 + 2] = t[7]; n++; }
