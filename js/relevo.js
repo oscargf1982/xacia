@@ -221,7 +221,8 @@ float relieveH(vec2 p){ vec2 g = (p - relO) / relStep; vec2 i = floor(g); vec2 f
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('return shadow;', 'vec2 bordo = abs( shadowCoord.xy - 0.5 ) * 2.0; shadow = mix( shadow, 1.0, smoothstep( 0.74, 0.98, max( bordo.x, bordo.y ) ) ); return shadow;');
 THREE.Material.prototype.customProgramCacheKey = function () { return (this.userData && this.userData.noRelief) ? 'flat' : RELEVO.on ? 'relevo' : 'plain'; };
 THREE.Material.prototype.onBeforeCompile = function (sh) {
-  if (!RELEVO.on || this.isShaderMaterial || (this.userData && this.userData.noRelief)) return;
+  if (this.isShaderMaterial) return; if (typeof lucesMaterial === 'function') lucesMaterial(this, sh);
+  if (!RELEVO.on || (this.userData && this.userData.noRelief)) return;
   Object.assign(sh.uniforms, RELEVO.U);
   if (this.isSpriteMaterial || this.isPointsMaterial || this.isLineBasicMaterial || this.isMeshDepthMaterial || this.isMeshDistanceMaterial) this.skinning = true;   // three só lles manda a viewMatrix se levan esta marca; sen ela, fume, halos e sombras quedaban sen debuxar
   let v = sh.vertexShader;

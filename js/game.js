@@ -5,9 +5,9 @@
    ========================================================== */
 const $ = id => document.getElementById(id);
 const QUALITY = {
-  high: { pr: 1.5, shadow: 2048, peds: 84, traffic: 24, parked: 40, lights: 6, rain: 3500, neboa: 0.0016, lonxe: 950 },
-  med: { pr: 1.0, shadow: 1024, peds: 53, traffic: 16, parked: 26, lights: 3, rain: 2000, neboa: 0.0016, lonxe: 950 },
-  low: { pr: 0.8, shadow: 0, peds: 29, traffic: 10, parked: 14, lights: 0, rain: 1000, neboa: 0.0024, lonxe: 680 },
+  high: { pr: 1.5, shadow: 2048, peds: 84, traffic: 24, parked: 40, rain: 3500, neboa: 0.0016, lonxe: 950 },
+  med: { pr: 1.0, shadow: 1024, peds: 53, traffic: 16, parked: 26, rain: 2000, neboa: 0.0016, lonxe: 950 },
+  low: { pr: 0.8, shadow: 0, peds: 29, traffic: 10, parked: 14, rain: 1000, neboa: 0.0024, lonxe: 680 },
 };
 let Q = 'high', QS = QUALITY.high;
 let renderer, scene, camera, sky, skyScene, pmrem, envRT, sun, moon, hemi;
@@ -57,7 +57,7 @@ function boot() {
       setLoad(0.75, 'Chamando aos veciños e ao tráfico…');
       setTimeout(() => {
         vehicleMats();
-        spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene);
+        spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene); lucesMapa();
         buildMinimapBase();
         setupInput();
         G.vilaLista = true; anxoLoad(); rioQuenta();
@@ -189,7 +189,6 @@ function buildSkyAndLights() {
   scene.add(sun, sun.target);
   moon = new THREE.DirectionalLight(0x8fa6d8, 0); moon.position.set(-140, 220, -240); scene.add(moon);
   hemi = new THREE.HemisphereLight(0xbcd2ec, 0x5b5040, 0.6); scene.add(hemi);
-  G.pointLights = []; for (let i = 0; i < QS.lights; i++) { const l = new THREE.PointLight(0xffb866, 0, 26, 2); scene.add(l); G.pointLights.push(l); }
   initChuvia(scene);
 }
 /* o cadrado das sombras vai adiantado cara a onde mira a cámara (detrás fan menos falta) e móvese a saltos dun punto do mapa, que se non os bordos tremen */
@@ -231,6 +230,7 @@ function updateSky(dt, focus) {
   scene.fog.color.copy(_c1); scene.fog.density = QS.neboa + rain * 0.0007 + TEMPO.chu * 0.0024 + neb * 0.0085 + night * 0.0004; if (appMode()) scene.fog.density *= 1 - 0.2 * solp; u.corNeb.value.copy(_c1);
   // materiais nocturnos
   for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + G.luces * n.k;
+  updateLuces(dt);
   // estrada mollada
   const wet = TEMPO.mollado; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
   // mapa de contorno (reflexos) cada certo tempo
@@ -751,7 +751,7 @@ function initOpcions() {
   // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) G.sfx.ac.suspend(); });
 }
-let lastT = 0, fpsAcc = 0, fpsN = 0, lightT = 0;
+let lastT = 0, fpsAcc = 0, fpsN = 0;
 const _cc = [];
 function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); if (CINE.on) cineDespois(); relevoEnd(); }
 function loop(now) {
@@ -847,14 +847,6 @@ function simulate(dt, menu) {
         if (!cand.length) break; const sp = pick(cand); v.place(sp.x, sp.z, sp.yaw); v.sleep = true; moved++;
       }
     }
-  }
-  // luces dinámicas
-  lightT -= dt;
-  if (lightT <= 0 && G.pointLights.length) {
-    lightT = 0.4;
-    const f = menu ? camera.position : pl.ped, cand = G.lamps.concat(G.cardealLights || []);
-    cand.sort((a, b) => ((a.x - f.x) ** 2 + (a.z - f.z) ** 2) - ((b.x - f.x) ** 2 + (b.z - f.z) ** 2));
-    G.pointLights.forEach((l, i) => { const c = cand[i]; if (!c) return; l.position.set(c.x, c.y - 0.4, c.z); l.intensity = G.luces * 1.6; l.distance = c.y < 7 ? 16 : 24; });
   }
   // auga e animacións
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }
