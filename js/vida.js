@@ -73,7 +73,7 @@ function initVida(scene) {
   for (let i = 0; i < 9; i++) VIDA.ping.L.push({ x: 1e9, y: 0, z: 0, yaw: 0, st: 'agocha', t: vRnd(0, 4), f: vRnd(0, 6), s: 0, vy: 0, a: i / 9 * 6.28 });
   // capítulo 1: as cinco primeiras acompañan á Xacia; cada unha leva o seu halo, que só se ve cando esperta
   VIDA.forzas = Array.from({ length: 5 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: 0x6ff4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); s.visible = false; scene.add(s); return { s, k: 0, pulo: 0, x: 0, y: 0, z: 0, posta: false }; });
-  VIDA.on = true;
+  initAves(scene); VIDA.on = true;
 }
 
 /* ---------- comportamento ---------- */
@@ -240,5 +240,5 @@ function vPingotas(dt, me, v) {
 }
 function updateVida(dt) {
   if (!VIDA.on || !G.started || !(dt > 0)) return; const me = G.player.ped, v = Math.hypot(XA.vx, XA.vy, XA.vz);
-  vPombas(dt, me, v); vPatos(dt, me, v); lagoaPatos(dt, me, v); vCeo(dt, me); vGatos(dt, me, v); vInsectos(dt, me); vPingotas(dt, me, v);
+  vPombas(dt, me, v); vPatos(dt, me, v); lagoaPatos(dt, me, v); vCeo(dt, me); vGatos(dt, me, v); vInsectos(dt, me); vPingotas(dt, me, v); updateAves(dt);
 }
