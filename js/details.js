@@ -21,7 +21,7 @@ function graniteBench(scene, x, z, ry) {
 function buildCardealDetails(B, scene) {
   const P = LM.cardeal; if (!P.len) return;
   const side = -1;
-  centroCardeal(B, scene); centroFarois(B, scene); centroEspana(B, scene); centroOutrasRuas(B, scene); buildCarude(B, scene); buildSantaClara(B, scene); buildRegoa(B, scene); buildDavina(B, scene); buildMuralla(B, scene); buildGaibor(B, scene); buildCampo(B, scene); buildBarcas(scene); buildBidueiros(scene);   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
+  centroCardeal(B, scene); centroFarois(B, scene); centroEspana(B, scene); centroOutrasRuas(B, scene); buildCarude(B, scene); buildSantaClara(B, scene); buildRegoa(B, scene); buildDavina(B, scene); buildSagrado(B, scene); buildGasolineira(B, scene); buildMuralla(B, scene); buildGaibor(B, scene); buildCampo(B, scene); buildBarcas(scene); buildBidueiros(scene);   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
   const binM = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.55, metalness: 0.4 });
   for (const s of [5, 6.2, 7.4]) { const p = P.at(s), x = p.x - p.uz * side * 3.1, z = p.z + p.ux * side * 3.1, b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 1.1, 12), binM); b.position.set(x, terrainH(x, z) + 0.55, z); b.castShadow = true; scene.add(b); addCircCol(x, z, 0.32, 1.1, 'colector'); }
   // pancarta de lado a lado da rúa
@@ -93,60 +93,6 @@ function buildDetails(B, scene) {
   buildCardealDetails(B, scene);
   buildMaleconDetails(B, scene);
   buildStationFountain(B, scene);
-  { const C = LM.gas; inFrame(B, G.scene, C.ox, C.oz, C.rot, (LB, g) => buildGasStation(LB, g)); }
-}
-
-/* ---------- Gasolineira (Rúa da Coruña) — marca inventada ---------- */
-function gasTex() {
-  const c = cnv(1024, 96), x = c.getContext('2d');
-  x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 1024, 96); x.fillStyle = '#1f7a4a'; x.fillRect(0, 70, 1024, 26); x.fillRect(0, 0, 1024, 8);
-  x.fillStyle = '#1f7a4a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 56px "Big Shoulders Display", "Arial Narrow", Impact, sans-serif'; x.fillText('GASOLINEIRA ' + ROTULOS.gasolineira, 512, 38);
-  return toTex(c, false);
-}
-function priceTex() {
-  const c = cnv(256, 512), x = c.getContext('2d');
-  x.fillStyle = '#1f7a4a'; x.fillRect(0, 0, 256, 512); x.fillStyle = '#f4f4f0'; x.fillRect(12, 12, 232, 120);
-  x.fillStyle = '#1f7a4a'; x.textAlign = 'center'; x.font = '900 48px "Big Shoulders Display", Impact, sans-serif'; x.fillText(ROTULOS.gasolineira, 128, 70); x.font = '600 22px Barlow, sans-serif'; x.fillText('24 h · autoservizo', 128, 112);
-  const rows = [['SIN CHUMBO 95', '1,629'], ['SIN CHUMBO 98', '1,779'], ['GASÓLEO', '1,519']];
-  rows.forEach(([n, p], i) => { const y = 170 + i * 110; x.fillStyle = '#0d0f10'; x.fillRect(16, y, 224, 92); x.fillStyle = '#f4f4f0'; x.font = '700 20px Barlow, sans-serif'; x.fillText(n, 128, y + 26); x.fillStyle = '#ffb21a'; x.font = '700 46px "Courier New", monospace'; x.fillText(p, 128, y + 72); });
-  return toTex(c, false);
-}
-function buildGasStation(B, scene) {
-  const g = new THREE.Group(); scene.add(g);
-  const mk = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-  const white = std({ color: 0xf2f2ee, roughness: 0.5 }), green = std({ color: 0x1f7a4a, roughness: 0.45 }), grey = std({ color: 0x5d6166, roughness: 0.6, metalness: 0.3 });
-  // pavimento da área de servizo
-  const pv = new THREE.PlaneGeometry(26, 17.5); pv.rotateX(-Math.PI / 2); xform(pv, 0, 0.07, 2.25); { const p = pv.attributes.position, uv = pv.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 12, p.getZ(i) / 12); } B.asphRoad.add(pv);
-  // marquesiña sobre catro columnas
-  const CH = 5.3, CW = 17, CD = 8.5;
-  const roof = mk(new THREE.BoxGeometry(CW, 0.9, CD), white, 0, CH + 0.45, 0);
-  const under = new THREE.Mesh(new THREE.PlaneGeometry(CW - 0.4, CD - 0.4), nightMat(std({ color: 0xf6f6f2, emissive: 0xfff4dc, emissiveIntensity: 0.1, roughness: 0.6 }), 0.1, 1.6)); under.rotation.x = Math.PI / 2; under.position.set(0, CH - 0.01, 0); g.add(under);
-  const band = gasTex();
-  for (const [z, ry] of [[-CD / 2 - 0.01, Math.PI], [CD / 2 + 0.01, 0]]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(CW, 0.9), std({ map: band, roughness: 0.5 })); b.position.set(0, CH + 0.45, z); b.rotation.y = ry; g.add(b); }
-  for (const [x, ry] of [[-CW / 2 - 0.01, -Math.PI / 2], [CW / 2 + 0.01, Math.PI / 2]]) mk(new THREE.BoxGeometry(0.02, 0.9, CD), green, x, CH + 0.45, 0);
-  for (const x of [-4, 4]) { mk(new THREE.BoxGeometry(0.45, CH, 0.45), white, x, CH / 2, 0); addCircCol(x, 0, 0.35, CH, 'columna'); }
-  // illas de surtidores
-  for (const x of [-4, 4]) {
-    mk(new THREE.BoxGeometry(1.1, 0.22, 5.2), std({ color: 0xbfbcb4, roughness: 0.8 }), x, 0.11, 0);
-    for (const z of [-1.5, 1.5]) {
-      const pump = mk(new THREE.BoxGeometry(0.8, 1.8, 0.55), white, x, 1.12, z);
-      mk(new THREE.BoxGeometry(0.82, 0.3, 0.57), green, x, 1.95, z);
-      for (const s of [-1, 1]) { const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.28), nightMat(std({ color: 0x0c1410, emissive: 0x3cff9a, emissiveIntensity: 0.3 }), 0.3, 1)); scr.position.set(x + s * 0.411, 1.55, z); scr.rotation.y = s * Math.PI / 2; g.add(scr); }
-      for (const s of [-1, 1]) { const h = mk(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), std({ color: 0x111111 }), x + s * 0.45, 1.0, z + 0.15); h.rotation.z = s * 0.25; }
-      addCircCol(x, z, 0.5, 2, 'surtidor');
-    }
-  }
-  // tenda con fachada de vidro
-  mk(new THREE.BoxGeometry(12, 3.6, 5), white, 0, 1.8, 8.5);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.6), nightMat(std({ color: 0x2b3a44, roughness: 0.1, metalness: 0.4, emissive: 0xfff0d0, emissiveIntensity: 0.05 }), 0.05, 1.0)); glass.position.set(0, 1.5, 5.99); glass.rotation.y = Math.PI; g.add(glass);
-  const sb = new THREE.Mesh(new THREE.PlaneGeometry(12, 0.7), std({ map: band, roughness: 0.5 })); sb.position.set(0, 3.25, 5.99); sb.rotation.y = Math.PI; g.add(sb);
-  addBoxCol(-6, 6, 6, 11, 3.8, 'tenda');
-  // tótem de prezos xunto á rúa
-  mk(new THREE.BoxGeometry(1.6, 0.4, 0.5), grey, 11, 0.2, -4.6);
-  const tot = new THREE.Mesh(new THREE.BoxGeometry(1.4, 5.0, 0.35), green); tot.position.set(11, 2.9, -4.6); tot.castShadow = true; g.add(tot);
-  for (const [z, ry] of [[-4.79, Math.PI], [-4.41, 0]]) { const pt = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.6 * 1.0), nightMat(std({ map: priceTex(), emissiveMap: priceTex(), emissive: 0xffffff, emissiveIntensity: 0.15, roughness: 0.5 }), 0.15, 0.9)); pt.position.set(11, 3.6, z); pt.rotation.y = ry; g.add(pt); }
-  addCircCol(11, -4.6, 0.8, 5.4, 'totem');
-  pushLamp({ x: 0, y: CH - 0.3, z: -2 }); pushLamp({ x: 0, y: CH - 0.3, z: 2 });
 }
 
 /* ---------- Glorieta Pablo Iglesias (Praza da Estación): fonte de aceiro corten e escultura ---------- */

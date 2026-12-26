@@ -471,7 +471,7 @@ function buildOSMBuildings(B, F) {
     // tellado
     const sh = new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)));
     let hip = b.roof && b !== CARUDE.casa.pedra && b !== CARUDE.casa.galerias ? hipRoofPoly(P, b.roof, b.rise, y0 + H) : null; if (hip && typeof relRigid === 'function') relRigid(hip, rx, rz);
-    if (hip) { (nave ? B.flat : !enClara(cx, cz) && (b.look === 'pedra' || style === 3 && use !== 1) ? B.slate : B.tile).add(hip); G.useStats.hip = (G.useStats.hip || 0) + 1; }
+    if (hip) { (nave || spF && spF.chapa ? B.flat : !enClara(cx, cz) && (b.look === 'pedra' || style === 3 && use !== 1) ? B.slate : B.tile).add(hip); G.useStats.hip = (G.useStats.hip || 0) + 1; }
     else {
     const rg = new THREE.ShapeGeometry(sh); rg.rotateX(-Math.PI / 2); rg.translate(0, y0 + H + 0.02, 0);
     const ru = rg.attributes.uv, rp = rg.attributes.position; for (let i = 0; i < ru.count; i++) ru.setXY(i, rp.getX(i) / 4, rp.getZ(i) / 4);

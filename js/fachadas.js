@@ -12,26 +12,52 @@ const FACHADAS = [];
   const add = (id, at, draw, o = {}) => { if (at) FACHADAS.push(Object.assign({ id, at, draw }, o)); };
   // ---- utilidades de debuxo en metros (orixe abaixo á esquerda, y cara arriba) ----
   // P = { x: ctx, L, H, rect(x,y,w,h,c), line(...), win(...), door(...), rail(...), txt(...), blocks(...) }
-  add('casares211', ad(DC, '211'), P => { // casa vermella de dúas plantas con tres arcos
-    const { L, H } = P, g = H * 0.45, f1 = H * 0.8, red = '#a3262a', cr = '#eadcc0';
-    P.rect(0, 0, L, H, red);
-    P.rect(0, 0, 0.35, H, cr); P.rect(L - 0.35, 0, 0.35, H, cr);
-    P.rect(0, g - 0.18, L, 0.22, cr); P.rect(0, f1 - 0.1, L, 0.25, cr); P.rect(0, H - 0.18, L, 0.18, cr);
-    for (const k of [0.25, 0.5, 0.75]) { const cx = L * k; P.rect(cx - 0.3, f1 + 0.25, 0.6, H - f1 - 0.45, red); P.rect(cx - 0.32, f1 + 0.4, 0.04, 0.2, cr); // rombos do peitoril
-      P.x.save(); P.x.strokeStyle = cr; P.x.lineWidth = 0.08; P.x.beginPath(); const yy = (f1 + H) / 2; P.x.moveTo(cx - 0.45, yy); P.x.lineTo(cx, yy + 0.18); P.x.lineTo(cx + 0.45, yy); P.x.lineTo(cx, yy - 0.18); P.x.closePath(); P.x.stroke(); P.x.restore(); }
-    for (const [k, w] of [[0.2, 1.0], [0.5, 1.7], [0.8, 1.0]]) { const cx = L * k, h = g - 0.6; P.rect(cx - w / 2 - 0.25, 0, w + 0.5, h + 0.3, cr); P.door(cx - w / 2, 0.15, w, h - 0.15, '#5b3d27', { arch: true, transom: '#2a2a2a' }); }
-    for (const k of [0.25, 0.5, 0.75]) P.win(L * k - 0.5, g + 0.35, 1.0, f1 - g - 0.7, { frame: cr, glass: '#3a4752', blind: '#e8e4dc' });
-    P.rail(L * 0.12, L * 0.88, g + 0.1, 0.9, '#1d1d1d', cr);
-    P.rect(0, 0, L, 0.15, '#7d7a72');
-  });
-  add('padel', (() => { const a = ad(DC, '211'), b = ad(DC, '213'); if (!a || !b) return null; const dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz); return [a[0] + dx / l * 9, a[1] + dz / l * 9]; })(), P => {
-    const { L, H } = P, g = Math.min(3.4, H * 0.5);
-    P.rect(0, 0, L, H, '#e6e8ea'); for (let x = 0; x < L; x += 0.25) P.rect(x, g, 0.05, H - g, 'rgba(0,0,0,.08)');
-    P.blocks(0, 0, L, g, '#9a9a96', 0.4, 0.2);
-    P.rect(L * 0.08, 0.1, L * 0.3, g - 0.4, '#d8dad6'); P.rect(L * 0.08, 0.1, 0.04, g - 0.4, '#aaa');
-    P.win(L * 0.62, g - 1.6, 0.9, 1.0, { frame: '#d8d8d4', glass: '#2f3a42' });
-    P.txt(L * 0.5, g + (H - g) * 0.55, Math.min(1.1, (H - g) * 0.45), 'PÁDEL', '#1f5f9f');
-  });
+  // Casa vermella do 211: ocos de esquinas redondas con cerco crema, portas de castiñeiro con reixa, balcón corrido de forxa e peitoril con rombos
+  const VM = '#6c2b27', NT = '#d8bf98', FJ = '#1b1c1e', ocos211 = [[1.68, 1.02, 3.0], [4.3, 2.55, 3.1], [7.2, 1.62, 3.1]], altos211 = [1.72, 4.42, 7.2], f211 = { b: 3.72, c: 7.05, p: 7.35, t: 8.35 };
+  const curvo = (P, a, b, w, h, r, col) => { const x = P.x; x.fillStyle = col; x.beginPath(); x.moveTo(a, b); x.lineTo(a, b + h - r); x.quadraticCurveTo(a, b + h, a + r, b + h); x.lineTo(a + w - r, b + h); x.quadraticCurveTo(a + w, b + h, a + w, b + h - r); x.lineTo(a + w, b); x.closePath(); x.fill(); };
+  add('casares211', ad(DC, '211'), P => {
+    const { L, H } = P, k = L / 8.95, x = P.x, { b, c, p, t } = f211;
+    P.gran(0, 0, L, H, VM, 0.6); for (let i = 0; i < 26; i++) { const u = (i * 0.6180339 % 1) * L, l = 0.5 + (i * 7 % 9) * 0.16, g = x.createLinearGradient(0, c, 0, c - l); g.addColorStop(0, 'rgba(20,6,6,.2)'); g.addColorStop(1, 'rgba(20,6,6,0)'); x.fillStyle = g; x.fillRect(u, c - l, 0.05 + (i % 4) * 0.05, l); }
+    // pilastras das esquinas e zócolo alto con moldura
+    for (const u of [0, L - 0.42]) { P.gran(u, 0, 0.42, c, NT); P.rect(u ? u - 0.03 : u + 0.42, 1.1, 0.03, c - 1.1, 'rgba(30,8,6,.4)'); }
+    P.gran(0, 0, L, 1.06, NT); P.moldura(0, 1.0, L, 0.12, NT, 2); P.rect(0, 0, L, 0.16, 'rgba(60,46,30,.35)');
+    ocos211.forEach(([cx, w, h], i) => { const u = cx * k - w / 2, g = 0.34, dint = h - 0.52;
+      curvo(P, u - g - 0.035, 0, w + 2 * g + 0.07, h + g + 0.035, 0.5, 'rgba(30,8,6,.45)'); curvo(P, u - g, 0, w + 2 * g, h + g, 0.48, NT); curvo(P, u - 0.09, 0, w + 0.18, h + 0.09, 0.26, '#a98d68'); curvo(P, u, 0.05, w, h - 0.05, 0.2, '#0f0e0e');
+      if (i === 0) { x.strokeStyle = '#3a3a3a'; x.lineWidth = 0.025; for (let q = 0; q < 5; q++) { x.beginPath(); x.arc(u + 0.14 + q * 0.185, dint + 0.3, 0.085, 0, 7); x.stroke(); P.rect(u + 0.13 + q * 0.185, dint + 0.08, 0.02, 0.42, '#3a3a3a'); } }
+      P.gran(u, dint - 0.06, w, 0.15, i ? NT : '#8d7352'); if (i) for (let q = u + 0.04; q < u + w - 0.05; q += 0.09) P.rect(q, dint - 0.05, 0.045, 0.07, 'rgba(70,45,25,.55)'); P.rect(u, dint - 0.1, w, 0.04, 'rgba(0,0,0,.6)');
+      const n = i === 1 ? 4 : 2, fw = w / n, hp = dint - 0.18; // follas: cuarteirón alto, reixa de forxa no medio e taboleiro abaixo
+      for (let f = 0; f < n; f++) { const a = u + f * fw; P.gran(a, 0.08, fw, hp, i ? '#4a2f1f' : '#40301f', 0.5); const pn = (y0, y1) => { P.rect(a + 0.07, 0.08 + y0 * hp, fw - 0.14, (y1 - y0) * hp, 'rgba(0,0,0,.38)'); P.canto(a + 0.07, 0.08 + y0 * hp, fw - 0.14, (y1 - y0) * hp, 0.025); P.gran(a + 0.12, 0.12 + y0 * hp, fw - 0.24, (y1 - y0) * hp - 0.08, '#5c3c27', 0.5); };
+        pn(0.04, 0.32); pn(0.86, 0.97); P.rect(a + 0.08, 0.08 + 0.37 * hp, fw - 0.16, 0.45 * hp, '#1a120d'); const y0 = 0.08 + 0.37 * hp, y1 = y0 + 0.45 * hp, m = a + fw / 2; x.strokeStyle = i ? '#5b4a3a' : '#7a5b3c'; x.lineWidth = 0.02;
+        if (i) { for (let q = a + 0.12; q < a + fw - 0.1; q += 0.075) P.rect(q, y0, 0.018, y1 - y0, '#5b4a3a'); for (const [dy, r] of [[0.72, 0.085], [0.56, 0.06], [0.12, 0.05], [0.9, 0.05]]) for (const s of [-1, 1]) { x.beginPath(); x.arc(m + s * r, y0 + dy * (y1 - y0), r, 0, 7); x.stroke(); } P.rect(a + 0.08, y0 + 0.16, fw - 0.16, 0.02, '#5b4a3a'); }
+        else for (let q = 0; q < 7; q++) for (const s of [-1, 1]) { x.beginPath(); x.arc(m + s * 0.07, y0 + 0.08 + q * (y1 - y0 - 0.1) / 6.4, 0.06, 0, 7); x.stroke(); }
+        P.rect(a - 0.012, 0.08, 0.024, hp, 'rgba(0,0,0,.65)'); P.rect(a, 0.08, fw, 0.4, 'rgba(150,120,90,.12)'); }
+      if (i === 1) { const a = u + w * 0.62; P.rect(a - 0.15, 1.72, 0.3, 0.5, '#e9e4d0'); x.fillStyle = '#b8242a'; x.beginPath(); x.arc(a, 2.04, 0.12, 0, 7); x.fill(); x.fillStyle = '#28489a'; x.beginPath(); x.arc(a, 2.04, 0.085, 0, 7); x.fill(); x.save(); x.translate(a, 2.04); x.rotate(0.8); x.fillStyle = '#b8242a'; x.fillRect(-0.09, -0.016, 0.18, 0.032); x.restore(); P.txt(a, 1.83, 0.075, 'VADO', '#222'); P.rect(a - 0.12, 1.75, 0.24, 0.03, '#d8b92c'); }
+      if (i === 2) { const a = u + w * 0.56; for (let q = 0; q < 6; q++) P.rect(a, 1.1 + q * 0.2, 0.66, 0.1, '#8a4a28'); P.rect(a + 0.05, 1.42, 0.5, 0.36, '#b9b7ad'); P.canto(a + 0.05, 1.42, 0.5, 0.36); P.rect(a + 0.32, 1.52, 0.14, 0.14, '#3a4348'); P.rect(a + 0.36, 2.55, 0.24, 0.32, '#c8c6bc'); for (const q of [0.6, 0.66]) P.rect(a + q, 1.35, 0.035, 1.6, '#8f9296'); } });
+    // piso: tres portas balconeiras brancas co caixón da persiana
+    altos211.forEach(cx => { const u = cx * k - 0.62, g = 0.27; P.rect(u - g - 0.03, b, 1.24 + 2 * g + 0.06, 2.58, 'rgba(30,8,6,.45)'); P.gran(u - g, b, 1.24 + 2 * g, 2.55, NT); P.rect(u - 0.05, b, 1.34, 2.3, '#a98d68'); P.fiestra(u, b + 0.02, 1.24, 1.92, { marco: '#e4e4e0', vidro: '#63757f', barras: [0.3] }); P.rect(u, b + 1.92, 1.24, 0.34, '#d9d9d4'); for (let q = 0; q < 4; q++) P.rect(u, b + 1.95 + q * 0.08, 1.24, 0.014, 'rgba(0,0,0,.25)'); P.rect(u, b + 1.88, 1.24, 0.05, 'rgba(0,0,0,.35)'); });
+    P.gran(0, 3.5, L, 0.24, NT); P.canto(0, 3.5, L, 0.24);
+    // cornixa e peitoril: catro pés dereitos e tres rombos
+    P.moldura(0, c, L, p - c, NT, 3); P.rect(0, c - 0.14, L, 0.14, 'rgba(20,5,5,.4)'); P.gran(0, t - 0.13, L, 0.13, NT); P.canto(0, t - 0.13, L, 0.13); P.gran(0, t, L, H - t, NT);
+    for (let i = 0; i < 4; i++) { const u = clamp(i * L / 3 - 0.2, 0, L - 0.4); P.gran(u, p, 0.4, H - p, NT); P.canto(u, p, 0.4, H - p); }
+    for (let i = 0; i < 3; i++) { const m = (i + 0.5) * L / 3, y = (p + t - 0.13) / 2; x.lineJoin = 'miter'; for (const [d, w, col] of [[-0.03, 0.12, 'rgba(20,5,5,.5)'], [0, 0.1, NT]]) { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(m - 0.72, y + d); x.lineTo(m, y + 0.3 + d); x.lineTo(m + 0.72, y + d); x.lineTo(m, y - 0.3 + d); x.closePath(); x.stroke(); } }
+  }, { r: 4, px: 130, H: 8.7, muro: '#8d877b', mostras: [NT, FJ, '#d9d9d4', '#b9b7ad'], relevo(V) { const { L, H } = V, k = L / 8.95, { b, c, p, t } = f211;
+    for (const u of [0, L - 0.42]) V.saca(u, 0, 0.42, c, 0.1); let u0 = 0; for (const [cx, w, h] of [...ocos211, [9.4, 0, 0]]) { const u1 = Math.min(L, cx * k - w / 2); V.saca(u0, 0, u1 - u0, 1.1, 0.14); u0 = cx * k + w / 2; }
+    for (const [cx, w, h] of ocos211) { const u = cx * k - w / 2; for (const a of [u - 0.34, u + w]) V.saca(a, 1.1, 0.34, h - 1.24, 0.08); V.saca(u + 0.14, h, w - 0.28, 0.34, 0.08); }
+    V.peza(0, 0.3, 3.52, L - 0.6, 0.2, 0.78); V.peza(0, 0.38, 3.42, L - 0.76, 0.1, 0.62); V.varanda(1, 0.36, L - 0.36, b, 0.98, 0.72, true); // balcón corrido
+    for (let q = 0.5; q < L - 0.45; q += 0.28) { V.peza(1, q, b + 0.16, 0.05, 0.3, 0.75, 0.7); V.peza(1, q - 0.05, b + 0.3, 0.15, 0.025, 0.75, 0.7); }
+    for (const cx of altos211) { const u = cx * k - 0.62; for (const a of [u - 0.27, u + 1.24]) V.saca(a, b, 0.27, 2.28, 0.08); V.saca(u - 0.27, b + 2.26, 1.78, 0.29, 0.1); V.peza(2, u, b + 1.92, 1.24, 0.33, 0.05); }
+    V.saca(0, c, L, 0.14, 0.14); V.peza(0, -0.05, c + 0.14, L + 0.1, p - c - 0.14, 0.3); V.peza(0, 0, t - 0.1, L, 0.1, 0.12, -0.1);
+    for (let i = 0; i < 4; i++) { const u = clamp(i * L / 3 - 0.2, 0, L - 0.4); V.saca(u, p, 0.4, H - p, 0.12); V.peza(0, u - 0.05, H - 0.06, 0.5, 0.12, 0.2, -0.3); }
+    const q = 7.2 * k - 0.81 + 1.62 * 0.56; V.saca(q + 0.05, 1.42, 0.5, 0.36, 0.16); V.saca(q + 0.36, 2.55, 0.24, 0.32, 0.12); } });
+  add('casares211muro', [433.55, -496.5], P => { P.gran(0, 0, P.L, P.H, '#6c2b27', 0.6); P.rect(0, 0, P.L, 0.35, 'rgba(40,30,24,.4)'); P.rect(0, P.H - 0.12, P.L, 0.12, '#8f8a80'); }, { r: 3, H: 3.3, muro: '#8d877b', terraza: true });
+  add('nave211', (() => { const a = ad(DC, '211'), b = ad(DC, '213'); if (!a || !b) return null; const dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz); return [a[0] + dx / l * 9, a[1] + dz / l * 9]; })(), P => { // nave gris: bloque de formigón, chapa ondulada e dúas fiestras altas
+    const { L, H } = P, g = 3.25;
+    P.gran(0, g, L, H - g, '#a9adae', 0.3); for (let x = 0; x < L; x += 0.2) { P.rect(x, g, 0.05, H - g, 'rgba(20,26,30,.22)'); P.rect(x + 0.1, g, 0.05, H - g, 'rgba(255,255,255,.16)'); } P.rect(0, H - 0.2, L, 0.2, '#c9cccc');
+    P.sillares(0, 0, L, g, '#74746f', 0.42, 0.21); P.rect(0, 0, L, 0.4, 'rgba(40,36,28,.25)'); P.rect(0, g - 0.05, L, 0.1, '#4f5150');
+    for (const u of [L * 0.2, L * 0.46, L * 0.8]) { P.rect(u - 0.1, 1.72, 1.3, 1.1, '#a5a59f'); P.fiestra(u, 1.8, 1.1, 0.94, { marco: '#c9cac6', vidro: '#4a565d' }); for (let q = 0.12; q < 1.1; q += 0.14) P.rect(u + q, 1.8, 0.02, 0.94, '#2a2d30'); }
+    P.rect(L * 0.6, 0.05, 2.6, 2.75, '#8a9092'); for (let y = 0.1; y < 2.75; y += 0.11) P.rect(L * 0.6, y, 2.6, 0.02, 'rgba(0,0,0,.3)'); P.canto(L * 0.6, 0.05, 2.6, 2.75);
+    P.rect(L - 0.16, 0, 0.1, H, '#3b3d3e');
+  }, { px: 56, mostras: ['#b9bcbc'], chapa: true, relevo(V) { const { L, H } = V; for (const u of [0, L * 0.34, L * 0.72]) V.peza(0, u, 0, 0.24, H - 0.1, 0.14); V.peza(0, 0, H - 0.16, L, 0.16, 0.22); V.peza(0, 0, 3.2, L, 0.1, 0.08); } });
   add('casares176', ad(DC, '176'), P => { // casa vella amarela, tres portas e tres balcóns
     const { L, H } = P, g = H * 0.48, y = '#d8c79a', cr = '#c9bd98';
     P.rect(0, 0, L, H, y); P.rect(0, H - 0.5, L, 0.5, '#bdb18c'); P.rect(0, g - 0.1, L, 0.15, cr); P.rect(0, 0, L, 0.6, '#b9ad8a');
@@ -228,6 +254,10 @@ const FACHADAS = [];
     P.rect(L * 0.83, 0.05, L * 0.13, g - 0.9, '#4a3a2c'); P.win(L * 0.84, 0.9, L * 0.11, g - 2.0, { frame: '#9a9384', glass: '#2d3640', fw: 0.06 });
   });
   // medianeira sur: mural de Lois Pereiro (Letras Galegas 2011), adaptación pixel art achegada polo autor
+  add('pereiroMural', ad('Rúa de Juan Ramón Jiménez', '9'), P => {
+    const { L, H } = P, g = Math.min(4.0, H * 0.25); P.rect(0, 0, L, H, '#cbc3bc'); P.blocks(0, 0, L, g, '#bdb4a3', 1.2, 0.6); P.rect(0, g - 0.12, L, 0.16, '#d8d2c4');
+    P.imaxe('img/mural-lois.png', 0, g + 0.04, L, H - g - 0.04);
+  }, { side: 'S' });
   add('estacionBus', [362, -256], P => { // estación de autobuses: banda de chapa co rótulo en letras azuis e fronte de vidro
     const { L, H } = P, g = Math.min(3.4, H * 0.6);
     P.rect(0, 0, L, H, '#cfc8b6'); for (let xx = 0; xx < L; xx += 0.3) P.rect(xx, g, 0.05, H - g, 'rgba(0,0,0,.12)');
@@ -275,19 +305,6 @@ const FACHADAS = [];
     for (let k = 0; k < 4; k++) { const x0 = L * (0.08 + k * 0.22); P.win(x0, 0.2, L * 0.16, g - 1.3, { frame: '#d8d4c8', glass: '#4b5a64', fw: 0.08 }); P.rect(x0 + L * 0.03, 0.6, L * 0.1, 0.6, '#f4f4f0'); }
     for (const [k, t] of [[0.2, 'OCASIÓN'], [0.45, ROTULOS.concesionario], [0.65, ROTULOS.concesionario], [0.88, 'TALLER']]) { P.rect(L * k - 0.9, g - 0.85, 1.8, 0.55, t === ROTULOS.concesionario ? '#1f3f8f' : '#f2f2f0'); P.txt(L * k, g - 0.57, 0.3, t, t === ROTULOS.concesionario ? '#f2f2f0' : '#222', 1.7); }
   }, { r: 12 });
-  add('igrexaEstacion', [484, -461], P => { // igrexa do Sagrado Corazón: cantería, nicho coa imaxe e porta enreixada
-    const { L, H } = P, st = '#cbbf9f';
-    P.blocks(0, 0, L, H, st, 1.2, 0.6);
-    const c0 = L * 0.28, c1 = L * 0.72;
-    P.rect(c0, 0, c1 - c0, H, '#d2c7a8'); P.blocks(c0, 0, c1 - c0, H, '#d4c9aa', 1.0, 0.5);
-    P.rect(c0 + 0.4, H * 0.55, c1 - c0 - 0.8, H * 0.33, '#b6aa8a');
-    P.rect((c0 + c1) / 2 - 0.5, H * 0.55, 1.0, H * 0.06, '#9d927a');
-    P.x.save(); P.x.fillStyle = '#e4dcc6'; P.x.beginPath(); const sx = (c0 + c1) / 2, sy = H * 0.61; P.x.ellipse(sx, sy + 1.7, 0.28, 0.32, 0, 0, 7); P.x.fill(); P.x.fillRect(sx - 0.4, sy, 0.8, 1.45); P.x.restore();
-    P.rect(c0 + 0.5, H * 0.3, c1 - c0 - 1, 0.35, '#b9ad8e'); // marquesiña
-    P.door(sx - 1.3, 0.35, 2.6, H * 0.3 - 0.4, '#2c3236', { grille: true });
-    P.rect(c0 - 0.3, 0, c1 - c0 + 0.6, 0.35, '#9f9680'); P.rect(c0 - 0.6, 0, c1 - c0 + 1.2, 0.18, '#8f8670');
-    P.rect(sx - 0.06, H - 0.9, 0.12, 0.9, '#6f6a60'); P.rect(sx - 0.3, H - 0.6, 0.6, 0.1, '#6f6a60');
-  }, { r: 16, inside: true });
   /* ---------- Rúa do Cardeal Rodrigo de Castro 38, 40 e 44 (fotos de referencia enviadas por Oscar) ---------- */
   // Casa do 38: pedra tostada e muro rosado, pilastras acanaladas, frontóns e balcón corrido de balaústres
   const PT = '#8b7a62', MR = '#b7a398', FE = '#26282a';
@@ -435,10 +452,12 @@ function fachadaTex(F, L, H) {
     awning(a0, a1, y, col, edge, text, tc) { x.fillStyle = col; x.fillRect(a0, y - 0.55, a1 - a0, 0.7); x.fillStyle = edge; x.fillRect(a0, y - 0.6, a1 - a0, 0.08); if (text) P.txt((a0 + a1) / 2, y - 0.2, 0.36, text, tc || '#333', (a1 - a0) * 0.95); },
     txt(cx, cy, size, t, col, maxW) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold ${Math.round(size * S)}px Arial`; x.fillText(t, cx * S, Hp - cy * S, maxW ? maxW * S : undefined); x.restore(); },
   };
+  let t = null;   // debuxo gardado en img/: píntase cando chega
+  P.imaxe = (src, a, b, w, h) => { const i = new Image(); i.onload = () => { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false; x.drawImage(i, a * S, Hp - (b + h) * S, w * S, h * S); x.restore(); if (t) t.needsUpdate = true; }; i.src = src; };
   pinceisPedra(P, x);
   F.draw(P);
   (F.mostras || []).forEach((col, i) => P.gran(i * 0.6, H, 0.62, Hc - H, col)); // franxa oculta: cores das pezas en relevo
-  const t = toTex(c, false); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+  t = toTex(c, false); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
 }
 
 /* ---------- pinceis de cantería (P.gran, P.pilastra, P.fronton...) ---------- */
