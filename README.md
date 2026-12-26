@@ -41,6 +41,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 
 ## Dónde cambiar cada cosa
 
+- **Memoria en móviles**: `js/memoria.js`. El iPhone cierra la página si gasta demasiada memoria al cargar. En móviles se suelta de la página lo que ya está en la tarjeta gráfica; en iPhone y iPad los dibujos de más de 256 × 256 quedan a la mitad, salvo los que llevan `nitida`. Un lienzo que se usa de pincel para pintar otros lleva `fonte`. Si la página se cae durante la carga, la siguiente vez se abre en calidad baja (`xaciacabe_leve`), hasta que se elige otra calidad en Opciones.
 - **Personajes** (nombre, ropa, colores, retrato): la tabla `ELENCO`, al principio de `js/personaxes.js`. Cambiar `nome` lo cambia también en los objetivos y en el cuadro de diálogo; los nombres escritos dentro de una frase se cambian en `js/xaciahistoria.js`.
 - **Ropa, cara y pelo de los vecinos**: `TRAXES`, en `js/traxes.js`; ahí también están los modelos de paseante (`PASEANTES`). `js/corpos.js` construye los cuerpos y `js/figuras.js` los mueve y decide cuántos se ven con detalle según la calidad (`FIG_PRETO`). Lo que cada vecino tiene al lado (cesta, cámara, farol) está en `AO_LADO`, en `js/personaxes.js`.
 - **Retratos de los diálogos**: `img/retratos/`, una lámina por vecino hecha con su propio modelo (cinco emociones por tres gestos de boca y ojos). Si cambia la cara o la ropa de alguien, hay que volver a generar su lámina.
