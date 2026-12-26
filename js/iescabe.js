@@ -102,7 +102,7 @@ function iesBloque(L, g) {
   // cheminea e casetóns
   cx('cal', 0.9, 1.5, 0.9, 20.8, H + 0.9, -3.4, '#dedcd4', [4, 4]); cx('vcol', 1.1, 0.12, 1.1, 20.8, H + 1.7, -3.4, '#8f8c84'); cx('cal', 9, 10.6, 6, 26.3, 4.2, -19.8, C.branco, [4, 4]); cx('vcol', 9.6, 0.2, 6.6, 26.3, 9.6, -19.8, '#8f8c84');
   iesPortico(L, g, cx);
-  const F = IES.F; obraMuroCol(F, [65.4, 0], [0, 0], 7.6, H + 4, 'tellado'); obraMuroCol(F, [-5.3, -6.6], [15.3, -64.4], 17.4, H + 4, 'tellado'); obraMuroCol(F, [0, 0], [-5.3, -6.6], 6, H + 4, 'tellado'); addBoxCol(14.5, -16.9, 65.2, -7, 12, 'tellado'); addBoxCol(21.8, -22.8, 30.8, -16, 13, 'tellado');
+  const F = IES.F; obraMuroCol(F, [0, 0], [65.4, 0], 7.6, H + 4, 'tellado'); obraMuroCol(F, [15.3, -64.4], [-5.3, -6.6], 17.4, H + 4, 'tellado'); obraMuroCol(F, [-5.3, -6.6], [0, 0], 6, H + 4, 'tellado'); addBoxCol(14.5, -16.9, 65.2, -7, 12, 'tellado'); addBoxCol(21.8, -22.8, 30.8, -16, 13, 'tellado');
 }
 /* pórtico: losa branca co letreiro, tres paneis, porta de vidro e as tres bandeiras */
 function iesPortico(L, scene, cx) {
@@ -169,7 +169,7 @@ function iesPeche(B, M, scene, F, pon) {
 function iesXardin(B, M, F, pon) {
   const c = new THREE.Color(), planta = (tipo, x, z, s, sy, h, sat, l, r) => { const [a, b] = F.pt(x, z), y = terrainH(a, b); arbore(tipo, a, y - 0.1, b, s, x * 1.7, c.setHSL(h, sat, l).convertSRGBToLinear(), sy); if (r) addCircCol0(a, b, r, 8, 'arbore', y - 1); };
   chanCosta(F, [[5.4, 9.9], [9.9, 9.9], [14.6, 3.5], [8, 3.5]], M.chan, 0.06, 5, 3); chanCosta(F, [[65.4, 9.9], [81, 9.9], [81, -39.6], [78, -39.6], [78, 0], [65.4, 0]], M.chan, 0.062, 5, 3); chanCosta(F, [[-13.6, 9.7], [80.6, 9.7], [80.6, 10.25], [-13.6, 10.25]], M.chan, 0.05, 5, 3);
-  for (let x = -12.6; x < 0; x += 0.95) for (const [y, e] of [[0.85, 1.05], [1.75, 0.95]]) { const [a, b] = F.pt(x + cenHash(x, y) * 0.3, 8.4 + cenHash(x, y, 2) * 0.4); arbore('mata', a, terrainH(a, b) + y, b, e, x * 2.3, c.setHSL(0.27 + cenHash(x, y, 3) * 0.03, 0.42, 0.17 + cenHash(x, y, 4) * 0.05).convertSRGBToLinear(), e * 0.95); } obraMuroCol(F, [-13, 9.1], [0, 9.1], -1.4, 7, 'sebe');
+  for (let x = -12.6; x < 0; x += 0.95) for (const [y, e] of [[0.85, 1.05], [1.75, 0.95]]) { const [a, b] = F.pt(x + cenHash(x, y) * 0.3, 8.4 + cenHash(x, y, 2) * 0.4); arbore('mata', a, terrainH(a, b) + y, b, e, x * 2.3, c.setHSL(0.27 + cenHash(x, y, 3) * 0.03, 0.42, 0.17 + cenHash(x, y, 4) * 0.05).convertSRGBToLinear(), e * 0.95); } obraMuroCol(F, [-13, 9.1], [0, 9.1], 1.4, 7, 'sebe');
   for (let z = 6; z > -31; z -= 1.15) { const x = -11.9 + (8.5 - z) * 0.24, [a, b] = F.pt(x + cenHash(z, 5) * 0.3, z); arbore('mata', a, terrainH(a, b) + 0.9 + cenHash(z, 1) * 0.35, b, 1.15, z * 2.3, c.setHSL(0.27 + cenHash(z, 3) * 0.03, 0.42, 0.18 + cenHash(z, 4) * 0.05).convertSRGBToLinear(), 1.25); }
   // coníferas do xardín de diante: as altas e escuras no medio, algunha máis nova cara aos lados
   for (const [x, z, s, sy, h, l] of [[26.4, 5, 0.95, 0.92, 0.36, 0.17], [30.6, 6.4, 1.05, 1.0, 0.22, 0.17], [38.6, 5.4, 0.95, 0.9, 0.33, 0.16], [47.5, 5.8, 0.72, 0.78, 0.34, 0.17], [53.6, 5.2, 0.62, 0.98, 0.3, 0.15], [58.2, 6.6, 0.5, 0.52, 0.42, 0.2], [61.2, 3, 0.42, 0.44, 0.4, 0.22]]) planta('cedro', x, z, s, sy, h, 0.34, l, 0.35);

@@ -67,6 +67,9 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **IES Daviña Rey y Doutor Casares**: `js/davina.js`: tres fachadas en `FACHADAS`, entrada, casas de `CENTRO.casas` y pavimento de la calle.
 - **Iglesia de la estación (Sagrado Corazón)**: `js/sagrado.js`: fachada de piedra con hornacina e imagen, pórtico con reja, naves, atrio con cadena y plátano podado. El edificio de OSM lleva `modelo = 1` para que no se dibuje dos veces.
 - **Gasolinera de Doutor Casares**: `js/gasolineira.js`: marquesina, surtidores, tienda, tótem y explanada (`GASOL`). Nombres y logotipo inventados: `ROTULOS.gasolineira` y `ROTULOS.tendaGas`.
+- **IES Río Cabe**: `js/iescabe.js`: bloque de tres plantas, ala lateral, pórtico, pabellones bajos, muro, alambradas y jardín (`IES`). Contiene también las herramientas comunes `obra…` (marcos de fachada, revoco, ladrillo, malla) que usan los archivos siguientes.
+- **Estación de autobuses**: `js/estacionbus.js`: nave, cubierta de las dársenas, patio, verja y autocares sin marca (`ESTBUS`). La punta este de la cubierta se recorta para no invadir Carlos Casares.
+- **Rúa de San Pedro, del 1 al 10**: `js/sanpedro.js`: bloque de ladrillo, bloque de los balcones, casa amarilla, bolardos, semáforos y flechas (`SANPEDRO`). Comercios inventados: `ROTULOS.ruaSanPedro`, `portal1` y `emprego`.
 - **Casa roja del 211**: entradas `casares211`, `casares211muro` y `nave211` de `js/fachadas.js`. `chapa: true` pone tejado de chapa gris.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
@@ -101,6 +104,11 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Rúa de San Pedro
+
+- El IES Río Cabe, la estación de autobuses y los bloques hasta el cruce con Doutor Casares, rehechos según las fotos. Se retiran las entradas `iesRioCabe` y `estacionBus` de `js/fachadas.js`.
+- Imaginado, por no verse en las fotos: traseras, patio del instituto y fachada de Doutor Casares del bloque de la esquina.
 
 ### Diciembre de 2026 · El mural, su solar y las casas de Juan Ramón Jiménez
 
