@@ -85,7 +85,7 @@ function buildMaleconDetails(B, scene) {
   // bancos de granito ao longo do peitoril
   for (let s = 20; s < L - 4; s += 9) { const d = Math.max(edge + 2.5, maleconBank(s) - 0.5) - 1.1, p = maleconAt(s, d); graniteBench(scene, p.x, p.z, Math.atan2(-p.nx, -p.nz)); }
   // plataneiros e farolas negras
-  for (let s = 4; s < L - 2; s += 8) { const p = maleconAt(s, edge + 1.1); G.extraTrees.push([p.x, p.z, RR(1.0, 1.25)]); }
+  for (let s = 4; s < L - 2; s += 8) { const p = maleconAt(s, edge + 1.1); G.extraTrees.push(Object.assign([p.x, p.z, RR(1.0, 1.25)], { tipo: 'platano' })); }
   G.parkLampPts = G.parkLampPts || [];
   for (let s = 14; s < L - 2; s += 16) { const d = Math.max(edge + 2.5, maleconBank(s) - 0.5) - 0.6, p = maleconAt(s, d); G.parkLampPts.push([p.x, p.z]); }
 }
@@ -172,8 +172,7 @@ function buildStationFountain(B, scene) {
   const PL = L + 1.0, PZ = BW / 2 + 1.9;
   for (const [w, d, x, z] of [[PL, 0.35, 0, PZ - 1.1], [PL, 0.35, 0, PZ + 1.1], [0.35, 2.2, -PL / 2, PZ], [0.35, 2.2, PL / 2, PZ]]) mk(new THREE.BoxGeometry(w, 0.55, d), granite, x, 0.27, z);
   const soil = new THREE.Mesh(new THREE.PlaneGeometry(PL - 0.3, 1.9), std({ color: 0x3b2a1c, roughness: 1 })); soil.rotation.x = -Math.PI / 2; soil.position.set(0, 0.45, PZ); g.add(soil);
-  const bush = new THREE.IcosahedronGeometry(0.7, 1), bm = std({ color: 0x3f6a2c, roughness: 0.95, flatShading: true });
-  for (let i = 0; i < 5; i++) { const b = mk(bush, bm, -PL / 2 + 0.9 + i * (PL - 1.8) / 4, 0.8, PZ); b.scale.set(RR(0.8, 1.1), RR(0.7, 0.9), 0.8); }
+  for (let i = 0; i < 5; i++) { const [x, z] = F.pt(-PL / 2 + 0.9 + i * (PL - 1.8) / 4, PZ); arbore(i % 2 ? 'matafl' : 'mata', x, g.position.y + 0.85, z, 0.62 * RR(0.8, 1.1), i, i % 2 ? new THREE.Color(0.75, 0.12, 0.16) : new THREE.Color(0.24, 0.42, 0.17), 0.72 * RR(0.7, 0.9)); }
   addOBB(F.ox, F.oz, BL / 2, BW / 2, F.rot, 0.9, 'fonte');
   { const [px, pz] = F.pt(0, PZ); addOBB(px, pz, PL / 2, 1.1, F.rot, 0.6, 'xardineira'); }
   // escultura «Monforte aos ferroviarios» nunha illa con flores (posición OSM)

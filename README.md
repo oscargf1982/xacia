@@ -71,7 +71,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
 - **Carga de los modelos 3D**: `js/modelos.js`. Reintenta si la descarga falla o se para y guarda el modelo en el móvil (caché `xacia-cabe-modelos`, que se conserva entre versiones). Si cambias un archivo de `models/`, sube el `?v=` de su dirección. La partida no se abre hasta que la Xacia está cargada (`agardaXacia` en `js/game.js`).
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
-- **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
+- **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, matas y flores** (especies, reparto por zonas y colores): `js/arbores.js`. **Hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
 - **Descubrimientos** (nombres, textos, pistas y recompensas en los dos idiomas): tablas `SEG_LISTA` y `SEG_CLASES`, al principio de `js/segredos.js`. El lugar de cada uno está en `segSitios`. Los monumentos (clase `mon`) llevan su historia en la misma tabla, con la leyenda o tradición aparte, y su zona en `segMonumentos`, o en `G.tesouros` si el edificio se construye en otro archivo; sin zona, el monumento no aparece ni se cuenta. `segPistas` decide cuándo hay avisos y pistas: solo con la historia terminada.
 - **Tarjetas de capítulo, escenas y cámara de los diálogos**: `js/escena.js` (resúmenes en `ESC_CAP`).
 - **Reflejos del cielo**: `ENV_NIVEL` en `js/game.js`.

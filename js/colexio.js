@@ -198,7 +198,7 @@ function colexioXardins(B, scene, Q) {
   const bx = [[-48.6, 87.5, 1.55], [-48.6, 95.5, 1.45], [-21.4, 80.5, 1.6], [-21.4, 97.5, 1.5], [-56, 94.5, 1.3], [-64.5, 96, 1.2], [-10, 97.5, 1.45], [2, 98.5, 1.3], [13.5, 99.5, 1.4], [-10, 86, 1.3]], G2 = new THREE.SphereGeometry(1, 18, 12), a = G2.attributes.position; for (let i = 0; i < a.count; i++) { const k = 0.96 + 0.05 * Math.sin(a.getX(i) * 11 + a.getY(i) * 7) * Math.cos(a.getZ(i) * 9); a.setXYZ(i, a.getX(i) * k, Math.max(-0.75, a.getY(i) * k) * 0.84, a.getZ(i) * k); } G2.computeVertexNormals();
   const cb = cnv(128, 128), xb = cb.getContext('2d'); xb.fillStyle = '#2c4d22'; xb.fillRect(0, 0, 128, 128); for (let i = 0; i < 1400; i++) { xb.fillStyle = ['#3d6a2e', '#22401b', '#4c7c38', '#1b3316'][i % 4]; xb.fillRect(R() * 128, R() * 128, 2 + R() * 2, 2 + R() * 2); } const tb = toTex(cb); tb.repeat.set(4, 3);
   const ib = new THREE.InstancedMesh(G2, std({ map: tb, roughness: 1, envMapIntensity: 0.3 }), bx.length); bx.forEach(([u, v, s], i) => { o.position.set(u, 0.62 * s, v); o.scale.set(s, s, s); o.rotation.set(0, i, 0); o.updateMatrix(); ib.setMatrixAt(i, o.matrix); addCircCol(u, v, 0.92 * s, 1.5 * s, 'buxo'); }); ib.castShadow = ib.receiveShadow = true; scene.add(ib);
-  for (const [u, v, k] of [[25, 137, 1.5], [26, 153, 1.35], [-91, 139, 1.25]]) G.extraTrees.push([...LM.comp.pt(u, v), k]);   // cedros nos extremos da explanada
+  for (const [u, v, k] of [[25, 137, 1.5], [26, 153, 1.35], [-91, 139, 1.25]]) G.extraTrees.push(Object.assign([...LM.comp.pt(u, v), k * 0.85], { tipo: 'cedro' }));   // cedros nos extremos da explanada
 }
 
 /* ---------- á esquerda da fachada: portada das instalacións deportivas e muro de cachotería ao longo da rúa empedrada ---------- */

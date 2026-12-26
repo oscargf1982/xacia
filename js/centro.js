@@ -262,11 +262,7 @@ function centroLousar(P, batch, max) {
 }
 /* magnolios de copa escura e densa, como os da rúa */
 function centroMagnolios(scene, L) {
-  if (!L.length) return; const copa = new THREE.IcosahedronGeometry(1.7, 1), cp = copa.attributes.position; for (let i = 0; i < cp.count; i++) { const k = 0.88 + Math.abs(Math.sin(cp.getX(i) * 5.1 + cp.getY(i) * 3.7 + cp.getZ(i) * 4.3)) * 0.24; cp.setXYZ(i, cp.getX(i) * k, cp.getY(i) * k * 0.95, cp.getZ(i) * k); } copa.computeVertexNormals(); copa.translate(0, 4.1, 0); const c2 = new THREE.IcosahedronGeometry(1.15, 1); c2.translate(0.9, 3.4, 0.4); const c3 = new THREE.IcosahedronGeometry(1.1, 1); c3.translate(-0.8, 3.5, -0.5);
-  const tr = new THREE.CylinderGeometry(0.1, 0.16, 3.2, 7); tr.translate(0, 1.6, 0);
-  const ti = new THREE.InstancedMesh(tr, MAT.trunk, L.length), ci = new THREE.InstancedMesh(mergeGeos([copa, c2, c3]), MAT.leaves, L.length), o = new THREE.Object3D(), c = new THREE.Color();
-  L.forEach(([x, z], i) => { const k = 0.85 + cenHash(x, z) * 0.35; o.position.set(x, terrainH(x, z), z); o.rotation.set(0, cenHash(x, z, 1) * 6, 0); o.scale.set(k, k, k); o.updateMatrix(); ti.setMatrixAt(i, o.matrix); ci.setMatrixAt(i, o.matrix); c.setHSL(0.24 + cenHash(x, z, 2) * 0.05, 0.42, 0.17 + cenHash(x, z, 3) * 0.05).convertSRGBToLinear(); ci.setColorAt(i, c); addCircCol(x, z, 0.22, 4.5, 'magnolio'); });
-  ti.castShadow = ci.castShadow = true; ci.receiveShadow = true; scene.add(ti, ci);
+  const c = new THREE.Color(); L.forEach(([x, z]) => { const k = 0.85 + cenHash(x, z) * 0.35; c.setHSL(0.24 + cenHash(x, z, 2) * 0.05, 0.42, 0.21 + cenHash(x, z, 3) * 0.05).convertSRGBToLinear(); arbore('magnoliza', x, terrainH(x, z), z, k * 0.72, cenHash(x, z, 1) * 6, c); addCircCol(x, z, 0.22, 4.5, 'magnolio'); });
 }
 /* banco de granito cunha xardineira detrás */
 function centroBanco(LB, x, z, yaw) {

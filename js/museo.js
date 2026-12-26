@@ -148,8 +148,7 @@ function museoXardin(Z) {
   // chopos de tronco groso
   const copas = [];
   for (const [x, z, s, m] of [[1027.2, -1437.6, 1.1, 1], [1035.8, -1447.2, 1, 0], [1038.7, -1456, 1.08, 0], [1043.5, -1464.5, 0.95, 0], [1034.7, -1462, 0.9, 1]]) museoChopo(Z, x, z, s, m, copas);
-  { const g = new THREE.IcosahedronGeometry(1, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const f = 0.8 + Math.abs(Math.sin(q.getX(i) * 9 + q.getY(i) * 13 + q.getZ(i) * 11)) * 0.36; q.setXYZ(i, q.getX(i) * f * 2.4, 6.2 + q.getY(i) * f * 2.1, q.getZ(i) * f * 2.4); } g.computeVertexNormals();   // á mesma altura ca as outras copas: o sombreado das follas depende dela
-    const m = new THREE.InstancedMesh(g, MAT.leaves, copas.length), o = new THREE.Object3D(), c = new THREE.Color(); copas.forEach(([x, y, z, e, h], i) => { e /= 2.4; o.position.set(x, y - 6.2 * e, z); o.rotation.set(0, h * 6.28, 0); o.scale.set(e, e, e); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setHSL(0.21 + h * 0.06, 0.4, 0.24 + h * 0.08).convertSRGBToLinear()); }); m.castShadow = m.receiveShadow = true; Z.scene.add(m); }
+  { const c = new THREE.Color(); for (const [x, y, z, e, h] of copas) arbore('mata', x, y, z, e, h * 6.28, c.setHSL(0.21 + h * 0.06, 0.4, 0.3 + h * 0.08).convertSRGBToLinear(), e * 0.88); }
   // bancos de travesas e mesa
   for (const [x, z, r] of [[1038.9, -1450.6, 0.5], [1040.8, -1460.4, 0.4], [1047.2, -1474, 0.35], [1024.8, -1431, 2.2]]) { for (const s of [-1, 1]) pon(B.vcol, cx(0.24, 0.42, 0.4, s * 0.75, 0.21, 0), x, z, r, '#3b2d20'); pon(B.vcol, cx(2.1, 0.14, 0.46, 0, 0.48, 0), x, z, r, '#5a4028'); addOBB(x, z, 1.05, 0.25, r, 0.85, 'banco', T(x, z) - 0.3); G.seats.push({ x, z, yaw: r, y: T(x, z), sit: true }); }
   // sinal de luces branco e negro no medio do céspede
@@ -161,7 +160,7 @@ function museoChopo({ M, pon, T }, x, z, s, seco, copas) {
   const cana = (a, b, r0, r1, l = 9) => { const d = b.clone().sub(a), k = d.length(), g = new THREE.CylinderGeometry(r1, r0, k * 1.05, l, 2), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const f = 1 + Math.sin(Math.atan2(q.getZ(i), q.getX(i)) * 5 + q.getY(i) * 1.3) * 0.09; q.setX(i, q.getX(i) * f); q.setZ(i, q.getZ(i) * f); } g.computeVertexNormals(); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.clone().normalize()))); g.translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); poe(M.casca, g, cor); };
   cana(V(0, -0.3, 0), V(0.05, 0.6, 0), 1, 0.66, 11); cana(V(0.05, 0.5, 0), V((h() - 0.5) * 0.4, 3.4, (h() - 0.5) * 0.4), 0.66, 0.52, 11);
   const puntas = []; for (let k = 0; k < 4; k++) { const a = k * 1.57 + h(), p = V(0, 3.1, 0), q = V(Math.cos(a) * 1.3, 5 + h(), Math.sin(a) * 1.3), t = V(Math.cos(a) * 2, 7 + h() * 1.4, Math.sin(a) * 2); cana(p, q, 0.34, 0.2, 7); cana(q, t, 0.2, 0.07, 6); puntas.push(q, t); }
-  // a copa vai coas follas das demais árbores do xogo (MAT.leaves), en mallas instanciadas
+  // a copa vai coas follas das demais árbores do xogo (matas de js/arbores.js)
   for (let k = 0; k < (seco ? 6 : 22); k++) { const p = puntas[k % 8], a = h() * 6.28, r = seco ? 0.4 : 1.6; copas.push([x + (p.x + Math.cos(a) * r) * s, T(x, z) + (p.y + (h() - 0.35) * (seco ? 1 : 2.6)) * s, z + (p.z + Math.sin(a) * r) * s, ((seco ? 0.6 : 1.05) + h() * 0.75) * s, h()]); }
   addCircCol0(x, z, 0.72 * s, 5, 'arbore', T(x, z) - 0.5);
 }

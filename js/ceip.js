@@ -94,8 +94,8 @@ function buildCEIP(B, scene) {
     const sand = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), std({ color: 0xe0cc95, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 })); sand.rotation.x = -Math.PI / 2; sand.position.set(cx + 2, y0 + 0.06, cz + 4); g.add(sand);
     for (const [w, d, x, z] of [[4.3, 0.2, 0, -1.6], [4.3, 0.2, 0, 1.6], [0.2, 3.2, -2.1, 0], [0.2, 3.2, 2.1, 0]]) mesh(new THREE.BoxGeometry(w, 0.3, d), std({ color: 0x8a5a34 }), cx + 2 + x, y0 + 0.15, cz + 4 + z);
     // ---- zona de árbores pequenas e areeiros diante do edificio ----
-    const trunkM = MAT.trunk, leafM = std({ color: 0x5c8a3a, roughness: 0.9, flatShading: true });
-    for (const [px, py] of [[160, 700], [240, 720], [320, 690], [190, 800], [270, 820], [180, 1000], [250, 1150], [190, 1300], [260, 1450]]) { const [x, z] = ceipL(px, py); mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.8, 6), trunkM, x, y0 + 0.9, z); mesh(new THREE.IcosahedronGeometry(0.9, 0), leafM, x, y0 + 2.1, z); }
+    const corA = new THREE.Color();
+    for (const [px, py] of [[160, 700], [240, 720], [320, 690], [190, 800], [270, 820], [180, 1000], [250, 1150], [190, 1300], [260, 1450]]) { const [x, z] = ceipL(px, py); const [a, b] = F.pt(x, z); ARB_TON.bidueiro(corA, cenHash(px, py), 0.3); arbore('ameneiro', a, y0, b, 0.4, px, corA); }
     for (const [px, py] of [[220, 760], [300, 1050]]) { const [x, z] = ceipL(px, py); const s2 = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), std({ color: 0xe0cc95, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3 })); s2.rotation.x = -Math.PI / 2; s2.position.set(x, y0 + 0.06, z); g.add(s2); }
   });
   // ---- valla de balaústres de formigón ao longo da rúa (cunha porta) ----
