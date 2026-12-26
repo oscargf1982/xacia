@@ -85,7 +85,7 @@ const tarFin = i => () => { const a = ESC_CAP[i].anaco; G.sfx.win(); if (a) escT
    APERTURA
    ========================================================== */
 const PARQ = { x: -262, z: 524, yaw: 1.0 };       // onde Anxo parou a bicicleta
-function anxoEn(x, z, yaw, modo, xesto, dx = 0.9, dz = 0.4, xiro = 0.5) { ANXO.cine = true; ANXO.g.visible = true; ANXO.v = 0; ANXO.volante = 0.25; anxoColoca(x, z, yaw, modo); if (modo !== 'monta') { const h = ANXO.home, a = x + Math.cos(yaw) * dx + Math.sin(yaw) * dz, b = z - Math.sin(yaw) * dx + Math.cos(yaw) * dz; h.position.set(a, groundH(a, b), b); h.rotation.set(0, yaw + xiro, 0); anxoSegue(0); } ANXO.xesto = xesto; ANXO.mira = 0; ANXO.miraY = 0; }
+function anxoEn(x, z, yaw, modo, xesto, dx = 0.9, dz = 0.4, xiro = 0.5) { ANXO.cine = true; ANXO.g.visible = true; ANXO.v = 0; ANXO.volante = 0.25; anxoColoca(x, z, yaw, modo); if (modo !== 'monta') { const h = ANXO.home, a = x + Math.cos(yaw) * dx + Math.sin(yaw) * dz, b = z - Math.sin(yaw) * dx + Math.cos(yaw) * dz; h.position.set(a, anxoChan(a, b), b); h.rotation.set(0, yaw + xiro, 0); anxoSegue(0); } ANXO.xesto = xesto; ANXO.mira = 0; ANXO.miraY = 0; }
 const anxP = (a, b, c) => { const h = ANXO.home, s = Math.sin(h.rotation.y), q = Math.cos(h.rotation.y); return [h.position.x + s * a + q * b, h.position.y + c, h.position.z + q * a - s * b]; };   // adiante, esquerda, arriba
 const _lp = new THREE.Vector3(), libroP = (x, y, z) => { ANXO.pax.updateWorldMatrix(true, false); return _lp.set(x, y, z).applyMatrix4(ANXO.pax.matrixWorld).toArray(); };   // dereita, arriba e adiante das páxinas
 function cineApertura() {

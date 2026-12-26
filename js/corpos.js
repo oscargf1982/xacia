@@ -93,7 +93,7 @@ function tingue(geo, cores) {
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
 }
 
-/* ---------- tecidos: seis materiais para toda a vila ---------- */
+/* ---------- tecidos: os mesmos materiais para toda a vila ---------- */
 const TEAS = {};
 function teas() {
   if (TEAS.tea) return TEAS; const d = dado(5);
@@ -102,8 +102,11 @@ function teas() {
   const punto = debuxo(64, x => { x.lineCap = 'round'; for (let j = -1; j < 9; j++) for (let i = 0; i < 8; i++) { x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1.6; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(i * 8 + 4, j * 8 + 8); x.lineTo(i * 8 + 4 + s * 4, j * 8 + 1); x.stroke(); } } });
   const cadros = debuxo(128, x => { x.fillStyle = 'rgba(0,0,0,.42)'; for (const k of [0, 64]) { x.fillRect(k, 0, 26, 128); x.fillRect(0, k, 128, 26); } x.fillStyle = 'rgba(255,240,200,.55)'; for (const k of [44, 108]) { x.fillRect(k, 0, 4, 128); x.fillRect(0, k, 128, 4); } for (let j = 0; j < 128; j += 2) { x.fillStyle = 'rgba(0,0,0,.05)'; x.fillRect(0, j, 128, 1); x.fillRect(j, 0, 1, 128); } });
   const pelo = debuxo(128, x => { for (let i = 0; i < 420; i++) { x.strokeStyle = d() < 0.6 ? `rgba(0,0,0,${0.04 + d() * 0.11})` : `rgba(255,255,255,${d() * 0.3})`; x.lineWidth = 0.7 + d() * 1.2; const u = d() * 128; x.beginPath(); x.moveTo(u, -4); x.bezierCurveTo(u + d() * 6 - 3, 40, u + d() * 6 - 3, 90, u, 132); x.stroke(); } });
+  const feltro = debuxo(128, x => { for (let i = 0; i < 2600; i++) { x.strokeStyle = d() < 0.55 ? `rgba(0,0,0,${0.05 + d() * 0.12})` : `rgba(255,255,255,${d() * 0.4})`; x.lineWidth = 0.8; const u = d() * 128, v = d() * 128, a = d() * 6.28; x.beginPath(); x.moveTo(u, v); x.lineTo(u + Math.cos(a) * 5, v + Math.sin(a) * 5); x.stroke(); } });
+  const pana = debuxo(64, x => { for (let i = 0; i < 8; i++) { const g = x.createLinearGradient(i * 8, 0, i * 8 + 8, 0); g.addColorStop(0, 'rgba(0,0,0,.42)'); g.addColorStop(0.35, 'rgba(0,0,0,.02)'); g.addColorStop(0.65, 'rgba(0,0,0,.02)'); g.addColorStop(1, 'rgba(0,0,0,.42)'); x.fillStyle = g; x.fillRect(i * 8, 0, 8, 64); } });
   const M = (o, b) => { if (b && Q !== 'low') { o.bumpMap = o.map; o.bumpScale = b; } return new THREE.MeshStandardMaterial({ vertexColors: true, skinning: true, envMapIntensity: 0.45, side: THREE.DoubleSide, ...o }); };
   TEAS.tea = M({ map: tea, roughness: 0.92 }, 0.0012); TEAS.punto = M({ map: punto, roughness: 1 }, 0.004); TEAS.cadros = M({ map: cadros, roughness: 0.92 });
+  TEAS.feltro = M({ map: feltro, roughness: 1 }, 0.004); TEAS.pana = M({ map: pana, roughness: 0.95 }, 0.004);
   TEAS.pel = M({ roughness: 0.56, side: THREE.FrontSide }); TEAS.pelo = M({ map: pelo, roughness: 0.62 }, 0.003); TEAS.pelo.color.setScalar(1.4); TEAS.lis = M({ roughness: 0.28 });
   return TEAS;
 }
@@ -264,10 +267,11 @@ function facerCorpo(E, d = 1) {
     const pel = [X(0.24, 1.36, 0, 0.044, 0.047), X(0.24, 1.26, 0, 0.04), X(0.238, 1.21, -0.002, 0.039), X(0.237, 1.15, 0.001, 0.0385), X(0.236, 1.05, 0.002, 0.0305), X(0.235, 0.985, 0.003, 0.0255, 0.0275)];
     if (E.manga !== 'ningunha') {
       if (a1) B.tubo(E.teaManga || tA, [...S0, X(0.242, 1.33, 0, 0.0555, 0.0575), X(0.243, 1.285, 0, 0.0575, 0.0585)], pesoBrazo, E.corManga || cA, { seg: 18, mod: eng, tom: tomA });
-      else B.tubo(E.teaManga || tA, [...S0, X(0.24, 1.3, 0, 0.0515 * folg), X(0.238, 1.225, -0.003, 0.0485 * folg), X(0.237, 1.14, 0, 0.0465 * folg), X(0.236, 1.05, 0.002, 0.0405 * folg), X(0.235, 0.992, 0.003, 0.0365 * folg)], pesoBrazo, E.corManga || cA, { seg: 18, mod: eng, tom: tomA });
-      const yp = a1 ? 1.288 : 0.998, ap = a1 ? 0.06 : 0.0335 * folg + 0.0045; B.tubo(E.teaManga || tA, [X(a1 ? 0.243 : 0.235, yp + (a1 ? 0.014 : 0.034), 0.002, ap), X(a1 ? 0.243 : 0.235, yp - 0.012, 0.003, ap)], pesoBrazo, E.corPuno || E.corManga || cA, { seg: 18, sub: 2, e: 2, tapa: 0, tom: () => 0.86 });
+      else B.tubo(E.teaManga || tA, [...S0, X(0.24, 1.3, 0, 0.0515 * folg), X(0.238, 1.225, -0.003, 0.0485 * folg), X(0.237, 1.14, 0, 0.0465 * folg), X(0.236, 1.05, 0.002, 0.0405 * folg), X(0.235, E.punoR ? 1.01 : 0.992, 0.003, E.punoR || 0.0365 * folg)], pesoBrazo, E.corManga || cA, { seg: 18, mod: eng, tom: tomA });
+      const yp = a1 ? 1.288 : 0.998, ap = a1 ? 0.06 : E.punoR ? E.punoR + 0.002 : 0.0335 * folg + 0.0045; B.tubo(E.teaManga || tA, [X(a1 ? 0.243 : 0.235, yp + (a1 ? 0.014 : 0.034), 0.002, ap), X(a1 ? 0.243 : 0.235, yp - 0.012, 0.003, ap)], pesoBrazo, E.corPuno || E.corManga || cA, { seg: 18, sub: 2, e: 2, tapa: 0, tom: () => 0.86 });
     }
     if (a1 || E.manga === 'ningunha') B.tubo('pel', E.manga === 'ningunha' ? [...S0.map(q => q.map((k, i) => i > 2 ? k * 0.8 : k)), ...pel.slice(1)] : pel, pesoBrazo, 'pel', { seg: 14 });
+    if (E.mans) { E.mans(B, s); continue; }
     // man: palma, catro dedos medio dobrados e polgar
     const f = OSO.antebrazo[s > 0 ? 1 : 0], W = [[f, 1]], cm = E.luvas || 'pel', mm = E.luvas ? 'tea' : 'pel', m = (E.muller ? 0.92 : 1.04) * (E.neno ? 0.95 : 1), M = (x, y, z, a, b) => [s * (0.211 - x * m), 0.985 - y * m, 0.004 + z * m, a * m, b * m], cu = E.puno ? 1 : 0;
     B.tubo('pel', [M(0, -0.02, 0, 0.022, 0.0245), M(0, 0.008, 0.001, 0.0185, 0.0265)], W, 'pel', { seg: 12, sub: 2 });
