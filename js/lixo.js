@@ -2,7 +2,7 @@
 /* ==========================================================
    A lenda da Xacia do Cabe · o lixo do capítulo 2
    Seis montóns repartidos por uns 260 m do Cabe: dous aboian nunha mancha de sucidade e catro están
-   no fondo, con latas, plásticos e a zapatilla da que fala Dona Sabela. Os do fondo só se apañan
+   no fondo, con latas, plásticos e a zapatilla da que fala Dona Teresiña. Os do fondo só se apañan
    mergullándose; por riba soben burbullas e a auga vai turbia, sen marcar o punto exacto.
    Ao recollelos, a mancha desfaise, o lixo marcha e a auga queda limpa.
    É lixo da historia, inventado: non di nada do estado real do río.

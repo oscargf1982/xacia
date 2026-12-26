@@ -127,7 +127,7 @@ function computeLandmarks() {
   if (typeof fluvialLandmarks === 'function') fluvialLandmarks();
   if (typeof arenalLandmarks === 'function') arenalLandmarks();
   if (typeof pulperiaLandmarks === 'function') pulperiaLandmarks();
-  if (typeof plazaHotelsLandmarks === 'function') plazaHotelsLandmarks();
+  if (typeof prazaLandmarks === 'function') prazaLandmarks();
   if (typeof goyanesLandmarks === 'function') goyanesLandmarks();
   if (typeof concelloLandmarks === 'function') concelloLandmarks();
   if (typeof zonasLandmarks === 'function') zonasLandmarks(); if (typeof ceipLandmarks === 'function') ceipLandmarks();

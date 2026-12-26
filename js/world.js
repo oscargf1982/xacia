@@ -117,7 +117,7 @@ function* buildWorld(scene, Q) {
   buildClubFluvial(B, scene); yield 'fluvial';
   buildArenal(B, scene); yield 'arenal';
   buildPulperia(B, scene); yield 'pulpería';
-  buildPlazaHotels(B, scene); yield 'praza';
+  buildPrazaEdificios(B, scene); yield 'praza';
   if (typeof buildConcello === 'function') { yield* buildConcello(B, scene); yield 'concello'; }
   if (typeof buildAbeledos === 'function') buildAbeledos(B, scene); yield 'abeledos';
   buildGoyanes(B, scene); yield 'goyanes';

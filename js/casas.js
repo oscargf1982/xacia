@@ -197,7 +197,7 @@ function casaDeseno(b, cx, cz, H, use, chan) {
 
 /* ---------- xeometría ---------- */
 class CasaXeo {
-  constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.fp = []; this.fu = []; this.fi = []; }
+  constructor(fluxo) { this.fluxo = fluxo; this.p = []; this.n = []; this.u = []; this.c = []; this.i = []; this.fp = []; this.fu = []; this.fi = []; }
   marco(a, ux, uz, y0) { Object.assign(this, { ax: a[0], az: a[1], ux, uz, ox: -uz, oz: ux, y0 }); }
   pt(u, q) { return [this.ax + this.ux * u + this.ox * q, this.az + this.uz * u + this.oz * q]; }
   /* pano vertical de (uA,qA) a (uB,qB), da altura yA a yB; r: anaco da peza en metros [u0, v0, u1, v1] */
@@ -209,8 +209,9 @@ class CasaXeo {
     const t = CASAS.uv[cela], A = this.pt(u0, q1), B = this.pt(u1, q1), C = this.pt(u1, q0), D = this.pt(u0, q0), l = arriba > 0 ? [A, B, C, D] : [D, C, B, A];
     this.catro([].concat(...l.map(q => [q[0], y, q[1]])), 0, arriba, 0, t, [0.1, 0.1, 2.9, 0.8], cor, 0, ac); }
   catro(P, nx, ny, nz, t, r, cor, luz, ac) {
-    const v = this.p.length / 3, k = casaCor(cor), a = t[2] / CASAS.A, b = t[2] / t[3], u0 = t[0] + r[0] * a + luz, u1 = t[0] + r[2] * a + luz, v0 = t[1] + r[1] * b + ac, v1 = t[1] + r[3] * b + ac;
-    for (const e of P) this.p.push(e); for (let i = 0; i < 4; i++) { this.n.push(nx, ny, nz); this.c.push(k.r, k.g, k.b); } this.u.push(u0, v0, u1, v0, u1, v1, u0, v1); this.i.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+    const k = casaCor(cor), a = t[2] / CASAS.A, b = t[2] / t[3], u0 = t[0] + r[0] * a + luz, u1 = t[0] + r[2] * a + luz, v0 = t[1] + r[1] * b + ac, v1 = t[1] + r[3] * b + ac;
+    if (this.fluxo) return this.fluxo.catro(P, nx, ny, nz, [u0, v0, u1, v0, u1, v1, u0, v1], k);
+    const v = this.p.length / 3; for (const e of P) this.p.push(e); for (let i = 0; i < 4; i++) { this.n.push(nx, ny, nz); this.c.push(k.r, k.g, k.b); } this.u.push(u0, v0, u1, v0, u1, v1, u0, v1); this.i.push(v, v + 1, v + 2, v, v + 2, v + 3); }
   /* caixa que sae da parede: fronte, lados, e tapas de arriba e abaixo */
   caixa(u0, u1, y0, y1, q, cor, cela = 'liso', q0 = 0) {
     const r = [0.1, 0.1, 2.9, clamp(y1 - y0, 0.1, 2.8) + 0.1]; this.pano(cela, u0, q, u1, q, y0, y1, cor, r); this.pano(cela, u0, q0, u0, q, y0, y1, cor, r); this.pano(cela, u1, q, u1, q0, y0, y1, cor, r); this.chan(cela, u0, u1, q0, q, y0, -1, cor); if (!CASAS.leve || y1 - y0 < 0.2) this.chan(cela, u0, u1, q0, q, y1, 1, cor); }
@@ -221,9 +222,38 @@ class CasaXeo {
   xeoFerro() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.fp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.fu, 2)); g.setIndex(this.fi); g.computeVertexNormals(); return g; }
 }
 
+/* No iPhone as paredes non pasan por listas de números, que gastan o cuádruplo: escríbense en anacos xa feitos ao tamaño da tarxeta gráfica,
+   un xogo por zona de 320 m. Como todo son cadros, os índices son os mesmos para todos */
+class CasaFluxo {
+  constructor(mat) { this.mat = mat; this.zonas = new Map(); this.novo(4096); this.n = 0; }
+  novo(m) { const a = this.t; this.t = CasaFluxo.anaco(m); if (a) for (const k of ['p', 'n', 'u', 'c']) this.t[k].set(a[k]); }
+  static anaco(m) { return { v: 0, m, p: new Float32Array(m * 3), n: new Int8Array(m * 4), u: new Float32Array(m * 2), c: new Uint8Array(m * 4) }; }
+  catro(P, nx, ny, nz, U, k) {
+    if (this.n + 4 > this.t.m) this.novo(this.t.m * 2); const t = this.t; let v = this.n; this.n += 4;
+    for (let i = 0; i < 4; i++, v++) { t.p[v * 3] = P[i * 3]; t.p[v * 3 + 1] = P[i * 3 + 1]; t.p[v * 3 + 2] = P[i * 3 + 2]; t.u[v * 2] = U[i * 2]; t.u[v * 2 + 1] = U[i * 2 + 1]; t.n[v * 4] = Math.round(nx * 127); t.n[v * 4 + 1] = Math.round(ny * 127); t.n[v * 4 + 2] = Math.round(nz * 127); t.c[v * 4] = Math.round(k.r * 255); t.c[v * 4 + 1] = Math.round(k.g * 255); t.c[v * 4 + 2] = Math.round(k.b * 255); }
+  }
+  /* rematou unha casa: ao anaco da súa zona */
+  casa(rx, rz) {
+    const { t, n } = this; this.n = 0; if (!n) return; const T = 320, w0 = relW(rx, rz); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (let i = 0; i < n; i++) { const x = t.p[i * 3], z = t.p[i * 3 + 2]; t.p[i * 3 + 1] += w0 - relW(x, z); x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const q = Math.floor((x0 + x1) / 2 / T) + ',' + Math.floor((z0 + z1) / 2 / T); let L = this.zonas.get(q); if (!L) this.zonas.set(q, L = []);
+    for (let i = 0; i < n;) { let a = L[L.length - 1]; if (!a || a.v === a.m) L.push(a = CasaFluxo.anaco(L.length ? 16384 : 4096)); const m = Math.min(n - i, a.m - a.v); for (const [k, s] of [['p', 3], ['n', 4], ['u', 2], ['c', 4]]) a[k].set(t[k].subarray(i * s, (i + m) * s), a.v * s); a.v += m; i += m; }
+  }
+  * build(scene) {
+    const I = new Uint16Array(16384 * 1.5); for (let q = 0, v = 0; q < I.length; q += 6, v += 4) { I[q] = I[q + 3] = v; I[q + 1] = v + 1; I[q + 2] = I[q + 4] = v + 2; I[q + 5] = v + 3; } const indice = new THREE.BufferAttribute(I, 1);
+    for (const [q, L] of this.zonas) { this.zonas.delete(q); while (L.length) { const a = L.pop();     // cada anaco sóltase en canto está na tarxeta
+      const g = new THREE.BufferGeometry(), x = (k, s) => a.v < a.m ? a[k].slice(0, a.v * s) : a[k], b = (k, s) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(x(k, s), s), 3, 0, true);
+      g.setAttribute('position', new THREE.BufferAttribute(x('p', 3), 3)); g.setAttribute('normal', b('n', 4)); g.setAttribute('uv', new THREE.BufferAttribute(x('u', 2), 2)); g.setAttribute('color', b('c', 4)); g.setIndex(indice); g.setDrawRange(0, a.v * 1.5); g.computeBoundingSphere(); g.computeBoundingBox(); memXeometria(g, this.mat);
+      const m = new THREE.Mesh(g, this.mat); m.castShadow = m.receiveShadow = true; scene.add(m); yield 'casas';
+    } }
+    this.zonas = this.t = null;
+  }
+}
+
 /* normais e cores nun byte por compoñente: as casas gastan case a metade de memoria */
 function casasCompacta(mallas) {
-  for (const m of mallas || []) { const g = m.geometry, n = g.attributes.normal.array, c = g.attributes.color.array, a = new Int8Array(n.length), b = new Uint8Array(c.length); for (let i = 0; i < n.length; i++) { a[i] = Math.round(n[i] * 127); b[i] = Math.round(c[i] * 255); }
+  for (const m of mallas || []) { const g = m.geometry; if (!(g.attributes.normal.array instanceof Float32Array)) continue;   // no iPhone xa o fixo js/memoria.js
+    const n = g.attributes.normal.array, c = g.attributes.color.array, a = new Int8Array(n.length), b = new Uint8Array(c.length); for (let i = 0; i < n.length; i++) { a[i] = Math.round(n[i] * 127); b[i] = Math.round(c[i] * 255); }
     g.setAttribute('normal', new THREE.BufferAttribute(a, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(b, 3, true)); }
 }
 

@@ -16,7 +16,7 @@ const GORRO = {
   viseira(B, H, mat, cor, y, r, l, cae, ancho = 1.15) { B.rella(mat, B.n(22, 10), 5, (u, v) => { const a = (u - 0.5) * 2 * ancho, k = Math.cos((u - 0.5) * 3.1416) ** 0.7, q = v < 0.5 ? v * 2 : (1 - v) * 2, R = r + l * k * q, z = Math.cos(a) * R * 1.1; return [...H.pon(Math.sin(a) * R, y - cae * q * k * l * 10 * 0.1 - Math.abs(Math.sin(a)) * 0.004 + (v < 0.5 ? 0.003 : -0.002), z - 0.006), H.T1, cor, v < 0.5 ? 1 : 0.6]; }); },
 };
 const TRAXES = {
-  /* ---- Dona Sabela: neta de lavandeiras. Sombreiro de palla, blusa, toquilla, saia longa e mandil ---- */
+  /* ---- Dona Teresiña: neta de lavandeiras. Sombreiro de palla, blusa, toquilla, saia longa e mandil ---- */
   sabela: {
     cores: { iris: '#5f7a4a', saia: '#6a2f3f', mandil: '#efe6d2', toca: '#d8c39a' }, repouso: [-0.3, 0.4, 0.8, -0.34, -0.42, 0.8],
     muller: 1, idade: 1, barriga: 0.45, peito: 1.15, encorvado: 0.5, cara: { ancho: 1.02, queixada: 0.55, queixo: 0.9, nariz: 1.0, narizA: 1.12, meixela: 1.5, riso: 1.0, idade: 1, beizo: 0.8, ollo: 1.0 },
@@ -52,7 +52,7 @@ const TRAXES = {
       for (let k = 0; k < 22; k++) { const t = k / 21, x = lerp(0.215, 0.268, t), y = lerp(1.42, 1.655, t), z = lerp(0.115, 0.0, t); B.tubo('tea', [[x, y - 0.012, z, 0.003, 0.003], [x + 0.012, y - 0.075, z + 0.012, 0.005, 0.005]], W, k % 2 ? '#e8c34a' : 'veludo', { seg: 5, sub: 1, tapa: 2 }); }
     },
   },
-  /* ---- Iago Centella: ciclista. Maillot, casco con buracos, luvas e a mochila do anaco ---- */
+  /* ---- Uxío Centella: ciclista. Maillot, casco con buracos, luvas e a mochila do anaco ---- */
   iago: {
     cores: { iris: '#3a2416' }, puno: 1, luvas: '#24262e', cara: { ancho: 0.96, queixada: 0.42, queixo: 1.0, nariz: 0.92, narizA: 1.1, riso: 0.9, ollo: 1.1, beizo: 1.15, meixela: 1.05 }, pelo: { grosor: 0.012, tupe: 0.014 }, manga: 'curta', bordo: 0.93, coloAlto: 0.035, corColo: 'raia', corPuno: 'raia', perna: 0.93, sola: '#f4f1ea', cordon: '#ffffff',
     extra(B, H, U) {

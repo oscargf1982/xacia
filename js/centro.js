@@ -221,7 +221,7 @@ function centroFin(scene) {
     for (const [k, z] of [[p.x, 1], [p.y, 0.5]]) { k.save(); k.beginPath(); k.rect((X0 - M) * z, (Y0 - M) * z, q.w * z, q.h * z); k.clip(); k.setTransform(W / q.L * z, 0, 0, -Hp / (q.H + 0.6) * z, X0 * z, (Y0 + Hp) * z); }
     centroDebuxa(q.F, q.L, q.H, p.x, p.y); p.x.restore(); p.y.restore();
     const u = q.ge.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (X0 + clamp(u.getX(i), 0, 1) * W) / N, 1 - (Y0 + (1 - clamp(u.getY(i), 0, 1)) * Hp) / N); p.xeo.push(q.ge); }
-  for (const p of pax) { const m = toTex(p.c, false), e = toTex(p.e, false); m.nitida = true; m.anisotropy = 8; const b = new Batch(nightMat(std({ map: m, emissiveMap: e, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.85 }), 0, 1.05)); p.xeo.forEach(g => b.add(g)); b.build(scene); }
+  for (const p of pax) { const m = toTex(p.c, false), e = toTex(p.e, false); m.nitida = e.nitida = true; m.anisotropy = 8; const b = new Batch(nightMat(std({ map: m, emissiveMap: e, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.85 }), 0, 1.05)); p.xeo.forEach(g => b.add(g)); b.build(scene); }
   centroFerro(X, scene); CENTRO.laminas = pax.length; CENTRO.todas = [];
 }
 /* balcóns de forxa: paneis cunha textura de barrotes e volutas */

@@ -7,7 +7,7 @@
    ========================================================== */
 const ELENCO = {
   sabela: {
-    nome: 'Dona Sabela', dito: 'O río fala baixiño, pero fala.',
+    nome: 'Dona Teresiña', dito: 'O río fala baixiño, pero fala.',
     corpo: { scale: 0.94, fat: 1.12 }, look: { female: 1, old: 1, smile: 1 },
     cores: { skin: '#e6b592', hair: '#8d8580', shirt: '#3f7f6a', pants: '#6a2f3f', shoe: '#3a2a20', sleeve: false },
     retrato: { skin: '#e6b592', skinD: '#c48f6e', hair: '#8d8580', shirt: '#3f7f6a', collar: '#f1ece0', hat: '#d9b566', hatBand: '#6a2f3f', smile: true, bg: '#1f4a4a', bg2: '#4f8a8b' },
@@ -19,7 +19,7 @@ const ELENCO = {
     retrato: { skin: '#c98e65', skinD: '#a06d49', hair: '#8a3a1c', hairStyle: 'curly', shirt: '#ece4d2', lapel: '#4a5a3c', smile: true, bg: '#4a2f1a', bg2: '#a8743a' },
   },
   iago: {
-    nome: 'Iago Centella', dito: 'Non podo parar! É longo de explicar!',
+    nome: 'Uxío Centella', dito: 'Non podo parar! É longo de explicar!',
     corpo: { scale: 0.95, fat: 0.9 }, look: { smile: 1 },
     cores: { skin: '#b97a52', hair: '#1a1512', shirt: '#1f9fb0', pants: '#24262e', shoe: '#e05a2a', sleeve: true },
     retrato: { skin: '#b97a52', skinD: '#935d3c', hair: '#1a1512', shirt: '#1f9fb0', stripe: '#f2f2f2', helmet: '#e8622a', smile: true, bg: '#1d3a4a', bg2: '#3f8aa6' },
@@ -77,14 +77,13 @@ function lugarDe(id) {
     case 'nuno': return [28, 267, -Math.PI / 2];
     case 'brais': { const [x, z] = LM.stationOld(229.5, -222); return [x, z, S.yaw(-Math.PI / 2)]; }
     case 'pablo': { const [x, z] = S.pt(313, -9); return [x, z, S.yaw(-Math.PI / 2)]; }
-    case 'herminia': { const q = G.quiosco; return [q.x + Math.sin(q.yaw) * 1.3 + Math.cos(q.yaw) * 2.3, q.z + Math.cos(q.yaw) * 1.3 - Math.sin(q.yaw) * 2.3, q.yaw]; }
+    case 'herminia': { const q = G.quiosco; return [q.x + Math.sin(q.yaw) * 1.25 + Math.cos(q.yaw) * 3.4, q.z + Math.cos(q.yaw) * 1.25 - Math.sin(q.yaw) * 3.4, q.yaw]; }
     case 'ramiro': { const [x, z] = LM.compOld(18, 104); return [x, z, LM.comp.yaw(Math.PI)]; }
   }
 }
-const LOUSADO = { sabela: 0.07, pablo: 0.08, herminia: 0.08, ramiro: 0.08 };      // o que sobe o lousado sobre o terreo onde está cada un: sen isto quedaban cos pés enterrados
+const LOUSADO = { sabela: 0.07, pablo: 0.08, ramiro: 0.08 };      // o que sobe o lousado sobre o terreo onde está cada un: sen isto quedaban cos pés enterrados
 function spawnPersonaxes() {
   cargaRetratos();
-  buildQuiosco();
   for (const id in ELENCO) {
     const E = ELENCO[id], C = world.crowd, [x0, z0, yaw] = lugarDe(id), [x, z] = id === 'iago' ? [x0, z0] : sitioLibre(x0, z0);
     const p = C.peds.find(q => q.state === 'walk' && !q.npc); if (!p) return;
@@ -144,26 +143,7 @@ const AO_LADO = {
   },
 };
 
-/* ---------- quiosco de Dona Herminia, na Praza da Estación ---------- */
-function buildQuiosco() {
-  const S = LM.station, [x, z] = sitioLibre(...S.pt(304, 14)), yaw = S.yaw(Math.PI / 2), y = groundH(x, z), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = yaw; G.scene.add(g);
-  const mk = (geo, cor, px, py, pz, o = {}) => { const m = new THREE.Mesh(geo, std({ color: cor, roughness: 0.6, ...o })); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-  // caseta de oito lados con cúpula
-  const oct = (a, b, h) => { const c = new THREE.CylinderGeometry(a, b, h, 8); c.rotateY(Math.PI / 8); return c; };
-  mk(oct(1.45, 1.5, 0.95), '#2a6a70', 0, 0.48, 0); mk(oct(1.3, 1.3, 1.3), '#16343a', 0, 1.6, 0); mk(oct(1.9, 1.75, 0.16), '#e9dfc8', 0, 2.33, 0);
-  mk(new THREE.SphereGeometry(1.55, 8, 6, Math.PI / 8, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.55, 1), '#2a6a70', 0, 2.4, 0, { flatShading: true }); mk(new THREE.SphereGeometry(0.14, 12, 8), '#d9b566', 0, 3.32, 0, { metalness: 0.5 });
-  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; mk(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 6), '#e9dfc8', Math.sin(a) * 1.42, 1.6, Math.cos(a) * 1.42); }
-  // mostrador con xornais e caramelos
-  mk(new THREE.BoxGeometry(1.5, 0.08, 0.5), '#8a6a45', 0, 0.98, 1.45);
-  const c = cnv(256, 80), k = c.getContext('2d'); k.fillStyle = '#efe8d8'; k.fillRect(0, 0, 256, 80);
-  for (let i = 0; i < 6; i++) { k.fillStyle = ['#2a6a70', '#c85a8a', '#d9b566', '#3f7f6a', '#6d4a9c', '#e8622a'][i]; k.fillRect(6 + i * 42, 6, 36, 68); k.fillStyle = 'rgba(255,255,255,.8)'; k.fillRect(10 + i * 42, 12, 28, 8); }
-  const rev = mk(new THREE.PlaneGeometry(1.3, 0.42), '#ffffff', 0, 1.05, 1.5, { map: toTex(c, false) }); rev.rotation.x = -Math.PI / 2 + 0.5;
-  const sg = mk(new THREE.PlaneGeometry(1.7, 0.3), '#ffffff', 0, 2.1, 1.62, { map: textTex('XORNAIS · CARAMELOS', { w: 512, h: 90, bg: '#16343a', fg: '#f1e6c8', size: 44 }) }); sg.castShadow = false;
-  addCircCol(x, z, 1.55, 3.2, 'quiosco');
-  G.quiosco = { x, z, yaw };
-}
-
-/* ---------- Iago dando voltas en bicicleta arredor da fonte ---------- */
+/* ---------- Uxío dando voltas en bicicleta arredor da fonte ---------- */
 const RONDA = { r: 14.4 };     // polo paseo da fonte, entre o vaso e os bancos
 function makeBike() {
   const g = new THREE.Group(), cadro = std({ color: 0xe8e4da, roughness: 0.35, metalness: 0.3 }), dark = std({ color: 0x151515, roughness: 0.6 }), chrome = std({ color: 0xcfd4d8, metalness: 1, roughness: 0.25 }), up = new THREE.Vector3(0, 1, 0);
@@ -205,7 +185,7 @@ function updatePersonaxes(dt) {
   for (const n of NPCS) {
     const p = n.p; if (n.id === 'iago' && !n.festa) updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
     const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z);
-    n.tag.material.opacity = n.festa ? sstep(7, 5.5, d) : sstep(40, 32, d); n.tag.visible = d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
+    n.tag.material.opacity = n.festa ? sstep(7, 5.5, d) : sstep(40, 32, d); n.tag.visible = !G.dialog && d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto
     n.ditoT -= dt; const S = X && X.def.steps[X.s];
     if (conta && n.ditoT < 0 && !(n.festa && X && S && S.t === 'farol') && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(n.festa ? EPI_DITO[n.id][0] : ELENCO[n.id].dito)}»`, 4); }
