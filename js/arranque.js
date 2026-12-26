@@ -22,7 +22,7 @@ async function anacos(xer, nota) {
    córtase a preparación de cada material xusto cando ía preguntar polo resultado, e acábaa three.js cando lle toque debuxar. */
 const PROG = { feitos: new Set(), pend: [] };
 function progObxectos(raiz, todos) {   // un obxecto por cada mestura de material e xeito de debuxar
-  const L = [], mira = o => { if (!todos && !o.visible) return; if (o.material && o.geometry) for (const m of [].concat(o.material)) { const g = o.geometry.attributes, k = [m.uuid, m.version, !!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.receiveShadow, !!g.color, !!g.tangent, !!o.morphTargetInfluences, o.type].join(); if (!PROG.feitos.has(k)) { PROG.feitos.add(k); L.push([o, m]); } } for (const c of o.children) mira(c); };
+  const L = [], mira = o => { if (!todos && !o.visible) return; if (o.material && o.geometry) for (const m of [].concat(o.material)) { const g = o.geometry.attributes, k = [m.uuid, !!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, o.receiveShadow, !!g.color, !!g.tangent, !!o.morphTargetInfluences, o.type].join(); if (!PROG.feitos.has(k)) { PROG.feitos.add(k); L.push([o, m]); } } for (const c of o.children) mira(c); };
   mira(raiz); return L;
 }
 function* progPide(lista) {
@@ -32,7 +32,8 @@ function* progPide(lista) {
     renderer.debug.checkShaderErrors = false; gl.getProgramParameter = function (p, q) { if (q === gl.ACTIVE_UNIFORMS) throw PROG; return le.call(gl, p, q); };
     scene.traverse = f => f(uno);                 // compile() só ve este obxecto, pero coas luces e a néboa da escena
     try { renderer.compile(scene, camera); } catch (e) { if (e !== PROG) console.warn('programa', m.name || m.type, e); }
-    finally { delete scene.traverse; delete gl.getProgramParameter; renderer.debug.checkShaderErrors = erros; }
+    finally { delete scene.traverse; delete gl.getProgramParameter; renderer.debug.checkShaderErrors = erros;
+      m.needsUpdate = true; }   // ao cortala, three.js apunta o programa novo pero queda co de antes: o ceo saía na pantalla co dos reflexos (aneis no sol, nubes recortadas). Así volve escoller
     for (const p of renderer.info.programs.slice(n)) PROG.pend.push(p.program);
     yield 'programa';
   }
