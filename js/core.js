@@ -611,11 +611,14 @@ function blotches(ctx, w, h, n, rMin, rMax, color, aMin = 0.03, aMax = 0.1) {
 function normalFrom(hc, strength = 2) {
   const w = hc.width, h = hc.height, src = hc.getContext('2d').getImageData(0, 0, w, h).data;
   const out = cnv(w, h), octx = out.getContext('2d'), img = octx.createImageData(w, h), d = img.data;
-  const H = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const dx = (H(x + 1, y) - H(x - 1, y)) * strength, dy = (H(x, y + 1) - H(x, y - 1)) * strength;
-    const l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
-    d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  const k = strength / 255;
+  for (let y = 0; y < h; y++) {
+    const fila = y * w, riba = (y ? y - 1 : h - 1) * w, baixo = (y < h - 1 ? y + 1 : 0) * w;
+    for (let x = 0; x < w; x++) {
+      const dx = (src[(fila + (x < w - 1 ? x + 1 : 0)) * 4] - src[(fila + (x ? x - 1 : w - 1)) * 4]) * k, dy = (src[(baixo + x) * 4] - src[(riba + x) * 4]) * k;
+      const l = 127.5 / Math.sqrt(dx * dx + dy * dy + 1), i = (fila + x) * 4;
+      d[i] = 127.5 - dx * l; d[i + 1] = 127.5 + dy * l; d[i + 2] = 127.5 + l; d[i + 3] = 255;
+    }
   }
   octx.putImageData(img, 0, 0);
   return toTex(out, true, false);

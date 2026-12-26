@@ -300,9 +300,10 @@ function buildOSMBuildings(B, F) {
   // cada tenda de OSM vai a un só edificio: o que a contén ou o de parede máis próxima
   const poiOf = new Map(), segD = (x, z, a, c) => { const dx = c[0] - a[0], dz = c[1] - a[1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
   // cada comercio ao edificio que o contén ou ao máis próximo; se xa está ocupado, ao veciño libre máis próximo (ata 12 m)
+  const CAIXA = OSM.bldgs.map(b => polyBox(b.p || []));
   for (const q of shopPois) {
     const cand = [];
-    for (const b of OSM.bldgs) { if (!b.cat || b.p.length < 3) continue; const P = b.p; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } if (q.p[0] < x0 - 12 || q.p[0] > x1 + 12 || q.p[1] < z0 - 12 || q.p[1] > z1 + 12) continue;
+    for (let i = 0; i < OSM.bldgs.length; i++) { const b = OSM.bldgs[i]; if (!b.cat || b.p.length < 3) continue; const P = b.p, { x0, x1, z0, z1 } = CAIXA[i]; if (q.p[0] < x0 - 12 || q.p[0] > x1 + 12 || q.p[1] < z0 - 12 || q.p[1] > z1 + 12) continue;
       let d = inPoly(q.p[0], q.p[1], P) ? -1 : 1e9; if (d > 0) for (let i = 0; i < P.length; i++) d = Math.min(d, segD(q.p[0], q.p[1], P[i], P[(i + 1) % P.length])); if (d < 12) cand.push([d, b]); }
     cand.sort((u, v) => u[0] - v[0]);
     const free = cand.find(([d, b]) => !poiOf.has(b) && (b.lv || 1) >= 1 && b.use !== 3 && b.use !== 2);
@@ -312,7 +313,7 @@ function buildOSMBuildings(B, F) {
   const SPEC = new Map(), SPEC_SEGS = [];
   // parede doutro edificio que coincide (paralela e a menos de 1,6 m) cunha fachada singular: non se debuxa, para que esta se vexa
   const underSpec = (b, a, c) => { const mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz) || 1;
-    for (const S of SPEC_SEGS) { if (S.b === b) continue; const sx = S.c[0] - S.a[0], sz = S.c[1] - S.a[1], SL = Math.hypot(sx, sz) || 1; if (Math.abs(dx * sz - dz * sx) / (L * SL) > 0.25) continue;
+    for (const S of SPEC_SEGS) { if (S.b === b) continue; if (S.r === undefined) { S.mx = (S.a[0] + S.c[0]) / 2; S.mz = (S.a[1] + S.c[1]) / 2; S.r = Math.hypot(S.c[0] - S.a[0], S.c[1] - S.a[1]) * 0.61 + 2; } if (Math.abs(mx - S.mx) > S.r || Math.abs(mz - S.mz) > S.r) continue; const sx = S.c[0] - S.a[0], sz = S.c[1] - S.a[1], SL = Math.hypot(sx, sz) || 1; if (Math.abs(dx * sz - dz * sx) / (L * SL) > 0.25) continue;
       const t = ((mx - S.a[0]) * sx + (mz - S.a[1]) * sz) / (SL * SL); if (t < -0.1 || t > 1.1) continue; if (Math.abs((mx - S.a[0]) * sz - (mz - S.a[1]) * sx) / SL < 1.6) return true; } return false; };
   const facingOf = (P, A2, i) => { let a = P[i], c = P[(i + 1) % P.length]; if (A2 > 0) { const t = a; a = c; c = t; } const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 2) return 0; for (const o of [3.5, 7]) { const px = (a[0] + c[0]) / 2 - dz / L * o, pz = (a[1] + c[1]) / 2 + dx / L * o; if (inStreet(px, pz, 1) || inRoad(px, pz, 1, true)) return L; } return 0; };
   const area2 = P => { let A2 = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A2 += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return A2; };
@@ -326,9 +327,9 @@ function buildOSMBuildings(B, F) {
       for (const { b, i, L } of T) { const e = SPEC.get(b) || new Map(); e.set(i, { F, Lt, u0: acc / Lt, u1: (acc + L) / Lt }); acc += L; SPEC.set(b, e); SPEC_SEGS.push({ b, a: b.p[i], c: b.p[(i + 1) % b.p.length] }); }
       G.fachadasOK = (G.fachadasOK || 0) + 1; continue; }
     let best = null, bd = F.r || 9;
-    for (const b of OSM.bldgs) {
-      if (!b.p || b.p.length < 3) continue; const P = b.p;
-      const [ax, az] = F.at; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    for (let n = 0; n < OSM.bldgs.length; n++) {
+      const b = OSM.bldgs[n]; if (!b.p || b.p.length < 3) continue; const P = b.p;
+      const [ax, az] = F.at, { x0, x1, z0, z1 } = CAIXA[n];
       if (ax < x0 - bd || ax > x1 + bd || az < z0 - bd || az > z1 + bd) continue;
       const A2 = area2(P);
       if ((F.multi || F.inside || F.side) && inPoly(ax, az, P)) { best = { b, i: -1 }; bd = 0; break; }

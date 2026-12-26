@@ -50,16 +50,27 @@ button, select { font: inherit; }
 :focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
 
 /* ---------- carga ---------- */
-#loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(120% 80% at 50% 100%, #2a2f2a 0%, var(--slate) 60%); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.load-inner { width: min(420px, 100%); }
+#loading { position: fixed; inset: 0; z-index: 50; background: linear-gradient(#0b1e2b, #1c4658 45%, #5f8d96 70%, #14505f 74%, #082a35); touch-action: none; cursor: crosshair; }
+#loading.aberta { background: none; }
+#vooLenzo { position: absolute; inset: 0; width: 100%; height: 100%; }
+.voo-cab, .voo-pe, #vooGotas { transition: opacity .45s; } #loading.fora .voo-cab, #loading.fora .voo-pe, #loading.fora #vooGotas { opacity: 0; pointer-events: none; }
 .wordmark { font-family: var(--display); font-weight: 900; letter-spacing: .01em; line-height: .82; text-transform: uppercase; }
 .wordmark .num { white-space: nowrap; color: var(--ouro); display: block; }
 .wordmark .pre { display: block; font-size: .42em; letter-spacing: .12em; color: #8fd8e2; margin-bottom: .1em; }
-#loading .wordmark { font-size: clamp(52px, 12vw, 92px); }
-.load-track { height: 4px; background: #ffffff1a; margin-top: 22px; overflow: hidden; }
-#loadBar { height: 100%; background: linear-gradient(90deg, var(--auga), var(--ouro)); transform-origin: 0 50%; transform: scaleX(0); transition: transform .4s; }
-#btnCarga { margin-top: 16px; }
-#loadMsg { font-family: var(--hud); font-size: 15px; letter-spacing: .06em; color: var(--granite-dim); margin-top: 10px; text-transform: uppercase; }
+.voo-cab { position: absolute; left: max(24px, env(safe-area-inset-left, 0px)); top: max(18px, env(safe-area-inset-top, 0px)); pointer-events: none; text-shadow: 0 1px 12px #06151ccc; }
+#loading .wordmark { font-size: clamp(34px, min(11vw, 12.5vh), 84px); margin-top: 6px; }
+#vooGotas { position: absolute; right: max(24px, env(safe-area-inset-right, 0px)); top: max(18px, env(safe-area-inset-top, 0px)); font: 700 20px var(--hud); letter-spacing: .03em; color: #c9f6ff; text-shadow: 0 1px 8px #06151c; font-variant-numeric: tabular-nums; pointer-events: none; }
+.voo-pe { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px max(24px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px)); background: linear-gradient(#06202a00, #06202acc 40%); display: grid; gap: 8px; }
+#vooFrase { min-height: 2.6em; max-width: 62ch; font: 500 clamp(16px, 4.3vh, 21px)/1.3 var(--hud); letter-spacing: .01em; color: var(--granite); opacity: 0; transition: opacity .35s; pointer-events: none; } #vooFrase.ve { opacity: 1; }
+#vooClase { font-weight: 700; color: var(--ouro); margin-right: .5em; } #vooClase[data-c=lenda] { color: #8fd8e2; }
+.load-track { height: 4px; background: #ffffff2b; overflow: hidden; }
+#loadBar { height: 100%; background: linear-gradient(90deg, #3fa9bd, var(--ouro)); transform-origin: 0 50%; transform: scaleX(0); transition: transform .4s; }
+.voo-fila { display: flex; justify-content: space-between; gap: 16px; font: 500 15px/1.3 var(--hud); color: #c3cfce; } #loading.guiada #vooDica { visibility: hidden; }
+#btnCarga, #btnEntra { position: absolute; right: max(24px, env(safe-area-inset-right, 0px)); bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 34px); }
+#btnEntra { background: var(--ouro); color: #10242b; animation: entra .5s cubic-bezier(.2, .8, .3, 1); } #btnEntra:hover { background: #ffd98a; }
+@keyframes entra { from { opacity: 0; transform: translateY(14px); } } #loading.lista #vooFrase { max-width: min(62ch, calc(100% - 340px)); }
+#loading.lista .voo-fila { visibility: hidden; } #btnEntra { white-space: nowrap; }
+@media (max-width: 560px) { .voo-cab .kicker { letter-spacing: .1em; } #vooGotas { top: calc(max(18px, env(safe-area-inset-top, 0px)) + 30px); } #loading.lista .voo-pe { padding-bottom: 92px; } #loading.lista #vooFrase { max-width: none; } #loading.lista #btnEntra { left: 24px; right: 24px; bottom: max(20px, env(safe-area-inset-bottom, 0px)); text-align: center; } }
 
 /* ---------- menú ---------- */
 #menu { position: fixed; inset: 0; z-index: 40; display: flex; align-items: stretch; pointer-events: none; }
@@ -309,14 +320,21 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
 <div id="vignette"></div>
 
 <div id="loading">
-  <div class="load-inner">
+  <canvas id="vooLenzo" aria-hidden="true"></canvas>
+  <div class="voo-cab">
     <div class="kicker">Monforte de Lemos · Terra de Lemos</div>
     <div class="wordmark"><span class="pre">A lenda da</span>Xacia<span class="num">do Cabe</span></div>
+  </div>
+  <div id="vooGotas"></div>
+  <div class="voo-pe">
+    <div id="vooFrase"><span id="vooClase"></span><span id="vooTexto"></span></div>
     <div class="load-track"><div id="loadBar"></div></div>
-    <div id="loadMsg" role="status">Erguendo a Torre da Homenaxe…</div>
+    <div class="voo-fila"><span id="loadMsg" role="status">Erguendo a Torre da Homenaxe…</span><span id="vooDica"></span></div>
     <button class="btn" id="btnCarga" type="button" hidden>Tentar de novo</button>
+    <button class="btn" id="btnEntra" type="button" hidden></button>
   </div>
 </div>
+<script src="js/voo.js?v=49"></script>
 
 <div id="menu">
   <div class="menu-panel" id="menuMain" hidden>

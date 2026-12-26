@@ -32,8 +32,11 @@ function visto(g) { const p = g.attributes.position; for (let i = 0; i < p.count
 function texCachote(nx, ny, cores, xunta = [70, 60, 46], forza = 1.15) {
   const S = 512, c = cnv(S, S), x = c.getContext('2d'), h = cnv(S, S), y = h.getContext('2d'), a = x.createImageData(S, S), b = y.createImageData(S, S), P = [], sx = S / nx, sy = S / ny;
   for (let i = 0; i < nx * ny; i++) { const q = cores[Math.floor(R() * cores.length)], v = RR(-20, 18); P.push([(i % nx + ((i / nx | 0) % 2 ? 0.5 : 0) + RR(0.08, 0.92)) * sx, ((i / nx | 0) + RR(0.22, 0.78)) * sy, q.map(t => t + v), RR(0.8, 1.25)]); }
+  // as quince pedras veciñas búscanse unha vez por cela, non en cada punto
+  let V = null, celaA = -1; for (const p of P) p[4] = p[0] % S;
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const ci = i / sx | 0, cj = j / sy | 0; let d1 = 1e9, d2 = 1e9, q = null;
-    for (let u = -2; u <= 2; u++) for (let w = -1; w <= 1; w++) { const p = P[((cj + w + ny) % ny) * nx + (ci + u + nx) % nx]; let dx = Math.abs(p[0] % S - i), dy = Math.abs(p[1] - j); dx = Math.min(dx, S - dx) / sx; dy = Math.min(dy, S - dy) / sy; const d = (Math.max(dx, dy) * 0.55 + Math.hypot(dx, dy) * 0.6) * p[3]; if (d < d1) { d2 = d1; d1 = d; q = p; } else if (d < d2) d2 = d; }
+    if (celaA !== cj * nx + ci) { celaA = cj * nx + ci; V = []; for (let u = -2; u <= 2; u++) for (let w = -1; w <= 1; w++) V.push(P[((cj + w + ny) % ny) * nx + (ci + u + nx) % nx]); }
+    for (let v = 0; v < 15; v++) { const p = V[v]; let dx = p[4] - i, dy = p[1] - j; if (dx < 0) dx = -dx; if (dy < 0) dy = -dy; if (dx > S - dx) dx = S - dx; if (dy > S - dy) dy = S - dy; dx /= sx; dy /= sy; const d = ((dx > dy ? dx : dy) * 0.55 + Math.sqrt(dx * dx + dy * dy) * 0.6) * p[3]; if (d < d1) { d2 = d1; d1 = d; q = p; } else if (d < d2) d2 = d; }
     const k = clamp((d2 - d1) / 0.13, 0, 1), n = (Math.random() - 0.5) * 22, o = (j * S + i) * 4, l = 1 - 0.16 * clamp((j / sy - q[1] / sy) * 2, -1, 1); for (let t = 0; t < 3; t++) { a.data[o + t] = lerp(xunta[t] + n * 0.4, (q[2][t] + n) * (2 - l), Math.sqrt(k)); b.data[o + t] = 255 * Math.sqrt(k) - Math.random() * 14; } a.data[o + 3] = b.data[o + 3] = 255; }
   x.putImageData(a, 0, 0); y.putImageData(b, 0, 0); blotches(x, S, S, 16, 30, 110, '#2e2a1c', 0.05, 0.2); blotches(x, S, S, 9, 20, 70, '#59602f', 0.05, 0.22);
   return { map: toTex(c), normalMap: normalFrom(h, forza) };

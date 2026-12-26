@@ -23,9 +23,11 @@ function rixido(B, scene, F, px, pz, fn) {
 function texLaxas(N = 9, ton = [6, -2, -16], escuras = 0.09) {
   const S = 512, c = cnv(S, S), x = c.getContext('2d'), h = cnv(S, S), y = h.getContext('2d'), a = x.createImageData(S, S), b = y.createImageData(S, S), P = [];
   for (let i = 0; i < N * N; i++) { const v = RI(118, 168), esc = R() < escuras; P.push([(i % N + RR(0.12, 0.88)) / N * S, ((i / N | 0) + RR(0.12, 0.88)) / N * S, esc ? [84, 88, 92] : ton.map(t => v + t)]); }
+  let V = null, celaA = -1;
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const ci = i / S * N | 0, cj = j / S * N | 0; let d1 = 1e9, d2 = 1e9, q = null;
-    for (let u = -1; u <= 1; u++) for (let w = -1; w <= 1; w++) { const p = P[((cj + w + N) % N) * N + (ci + u + N) % N]; let dx = Math.abs(p[0] - i), dy = Math.abs(p[1] - j); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); const d = Math.hypot(dx, dy); if (d < d1) { d2 = d1; d1 = d; q = p; } else if (d < d2) d2 = d; }
-    const k = clamp((d2 - d1) / 5, 0, 1), n = (Math.random() - 0.5) * 16, o = (j * S + i) * 4; for (let t = 0; t < 3; t++) { a.data[o + t] = lerp(78 - t * 6, q[2][t] + n, k); b.data[o + t] = 255 * k; } a.data[o + 3] = b.data[o + 3] = 255; }
+    if (celaA !== cj * N + ci) { celaA = cj * N + ci; V = []; for (let u = -1; u <= 1; u++) for (let w = -1; w <= 1; w++) V.push(P[((cj + w + N) % N) * N + (ci + u + N) % N]); }
+    for (let v = 0; v < 9; v++) { const p = V[v]; let dx = p[0] - i, dy = p[1] - j; if (dx < 0) dx = -dx; if (dy < 0) dy = -dy; if (dx > S - dx) dx = S - dx; if (dy > S - dy) dy = S - dy; const d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; q = p; } else if (d < d2) d2 = d; }
+    const k = clamp((Math.sqrt(d2) - Math.sqrt(d1)) / 5, 0, 1), n = (Math.random() - 0.5) * 16, o = (j * S + i) * 4; for (let t = 0; t < 3; t++) { a.data[o + t] = lerp(78 - t * 6, q[2][t] + n, k); b.data[o + t] = 255 * k; } a.data[o + 3] = b.data[o + 3] = 255; }
   x.putImageData(a, 0, 0); y.putImageData(b, 0, 0); return { map: toTex(c), normalMap: normalFrom(h, 2) };
 }
 
