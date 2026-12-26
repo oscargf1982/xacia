@@ -42,7 +42,7 @@ function ehHerba(x, z) {
 function initHerba(scene) {
   mascaraChan(scene);
   HERBA.areas = AREAS.filter(a => a.p.length > 2 && ['park', 'grass', 'cemetery', 'wood', 'pitch', 'parking', 'plaza', 'play', 'water', 'fountain', 'platform', 'stadium'].includes(a.t)).map(a => ({ p: a.p, b: polyBox(a.p), verde: a.t === 'park' || a.t === 'grass' || a.t === 'wood' }));
-  HERBA.R = Q === 'high' ? 26 : Q === 'med' ? 18 : 0; if (!HERBA.R) return;
+  HERBA.R = Q === 'high' ? 34 : Q === 'med' ? 25 : 0; if (!HERBA.R) return;
   HERBA.por = Q === 'high' ? 24 : 11;
   const V = [], N = [], C = [], I = [], F = [];
   // sete follas finas que se dobran cara a fóra, cada unha en dous anacos
@@ -60,7 +60,7 @@ function initHerba(scene) {
   if (aFlor > .5 && aCor < .72) transformed *= 0.;
   transformed.x += sin(uT * 1.7 + hp.x * .5 + hp.y * .3) * .16 * hy * (.4 + uVento); transformed.z += cos(uT * 1.4 + hp.y * .5) * .12 * hy * (.4 + uVento);
   vec2 d = hp - uXac.xy; float l = length(d); transformed.xz += d / max(l, .1) * smoothstep(1.1, .2, l) * .55 * hy; transformed.y *= 1. - .5 * smoothstep(.9, .1, l);
-  transformed *= smoothstep(uCentro.z, uCentro.z * .72, length(hp - uCentro.xy)); }`);
+  float hr = uCentro.z * (.5 + .5 * fract(aCor * 7.31)); transformed *= smoothstep(hr, hr * .7, length(hp - uCentro.xy)); }   // cada mata nace á súa distancia: non se ve ningún bordo`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFlor, vCor;').replace('#include <color_fragment>', `#include <color_fragment>
 if (vFlor > .5) { float k = (vCor - .72) * 3.57; diffuseColor.rgb = vFlor > 1.25 ? vec3(.8, .52, .04) : k < .38 ? vec3(.88, .88, .84) : k < .62 ? vec3(.88, .6, .04) : k < .8 ? vec3(.5, .24, .72) : vec3(.8, .06, .03); }
 else diffuseColor.rgb *= mix(vec3(.085, .2, .035), vec3(.2, .3, .06), fract(vCor * 13.));`);

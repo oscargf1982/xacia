@@ -6,7 +6,7 @@
    co tempo xusto para chegar á parada máis próxima á hora do cartel, fai as paradas seguintes e, cando se perde
    de vista, volve quedar pendente do horario. O modelo está en js/busmodelo.js e o horario en js/busdatos.js.
    ========================================================== */
-const BUS_LONXE = 275;        // máis alá de onde se debuxan os coches (260)
+const BUS_LONXE = 275;        // de tan lonxe case non se ve entrar; con máis distancia as viaxes alónganse e sáltase saídas
 const BUS_VEL = 11, BUS_FREA = 1.7, BUS_PARA = 4;   // m/s, m/s², segundos coas portas abertas
 const BUS = { v: null, liñas: [], paradas: new Map(), falta: 0, plan: 0, r: null };
 

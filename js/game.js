@@ -5,9 +5,9 @@
    ========================================================== */
 const $ = id => document.getElementById(id);
 const QUALITY = {
-  high: { pr: 1.5, shadow: 2048, peds: 84, traffic: 24, parked: 40, lights: 6, rain: 3500, neboa: 0.0016, lonxe: 950 },
-  med: { pr: 1.0, shadow: 1024, peds: 53, traffic: 16, parked: 26, lights: 3, rain: 2000, neboa: 0.0016, lonxe: 950 },
-  low: { pr: 0.8, shadow: 0, peds: 29, traffic: 10, parked: 14, lights: 0, rain: 1000, neboa: 0.0024, lonxe: 680 },
+  high: { pr: 1.5, shadow: 2048, peds: 84, traffic: 24, parked: 40, rain: 3500, neboa: 0.0016, lonxe: 950 },
+  med: { pr: 1.0, shadow: 1024, peds: 53, traffic: 16, parked: 26, rain: 2000, neboa: 0.0016, lonxe: 950 },
+  low: { pr: 0.8, shadow: 0, peds: 29, traffic: 10, parked: 14, rain: 1000, neboa: 0.0024, lonxe: 680 },
 };
 let Q = 'high', QS = QUALITY.high;
 let renderer, scene, camera, sky, skyScene, pmrem, envRT, sun, moon, hemi;
@@ -57,7 +57,7 @@ function boot() {
       setLoad(0.75, 'Chamando aos veciños e ao tráfico…');
       setTimeout(() => {
         vehicleMats();
-        spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene);
+        spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene); lucesMapa();
         buildMinimapBase();
         setupInput();
         G.vilaLista = true; anxoLoad(); rioQuenta();
@@ -189,8 +189,17 @@ function buildSkyAndLights() {
   scene.add(sun, sun.target);
   moon = new THREE.DirectionalLight(0x8fa6d8, 0); moon.position.set(-140, 220, -240); scene.add(moon);
   hemi = new THREE.HemisphereLight(0xbcd2ec, 0x5b5040, 0.6); scene.add(hemi);
-  G.pointLights = []; for (let i = 0; i < QS.lights; i++) { const l = new THREE.PointLight(0xffb866, 0, 26, 2); scene.add(l); G.pointLights.push(l); }
   initChuvia(scene);
+}
+/* o cadrado das sombras vai adiantado cara a onde mira a cámara (detrás fan menos falta) e móvese a saltos dun punto do mapa, que se non os bordos tremen */
+const _solC = new THREE.Vector3(), _solA = new THREE.Vector3(), _solB = new THREE.Vector3();
+function solEn(focus) {
+  _solC.set(focus.x, focus.y, focus.z);
+  if (QS.shadow) {
+    if (G.started && !CINE.on && !ESC.on) { camera.getWorldDirection(_solA); _solA.y = 0; const l = _solA.length(); if (l > 0.01) _solC.addScaledVector(_solA, 30 / Math.max(l, 0.3)); }
+    _solA.set(0, 1, 0).cross(_sunDir).normalize(); _solB.crossVectors(_sunDir, _solA); const q = 150 / QS.shadow; for (const e of [_solA, _solB]) { const d = _solC.dot(e); _solC.addScaledVector(e, Math.round(d / q) * q - d); }
+  }
+  sun.target.position.copy(_solC); sun.position.copy(_solC).addScaledVector(_sunDir, 160);
 }
 const _sunDir = new THREE.Vector3(), _c1 = new THREE.Color(), _c2 = new THREE.Color();
 let envVello = null, envTimer = 0, lastEnvHour = -99;
@@ -208,7 +217,7 @@ function updateSky(dt, focus) {
   const low = 1 - sstep(0.05, 0.4, _sunDir.y);
   sun.color.setRGB(1, lerp(0.95, 0.62, low), lerp(0.88, 0.42, low));
   sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * lerp(1, 0.55, neb) * sstep(0, 0.13, _sunDir.y);   // apágase ao chegar aos montes: máis abaixo, a luz de raso deixaba prados claros en plena sombra
-  sun.position.set(focus.x + _sunDir.x * 160, focus.y + _sunDir.y * 160, focus.z + _sunDir.z * 160); sun.target.position.set(focus.x, focus.y, focus.z);
+  solEn(focus);
   moon.intensity = night * 0.62; moon.position.set(focus.x - 140, 220, focus.z - 240);
   hemi.intensity = lerp(0.42, 0.34, night) * lerp(1, 0.9, rain) * (1 - 0.25 * solp);
   hemi.color.setRGB(lerp(0.74, 0.46, night), lerp(0.82, 0.52, night), lerp(0.92, 0.72, night));
@@ -221,6 +230,7 @@ function updateSky(dt, focus) {
   scene.fog.color.copy(_c1); scene.fog.density = QS.neboa + rain * 0.0007 + TEMPO.chu * 0.0024 + neb * 0.0085 + night * 0.0004; if (appMode()) scene.fog.density *= 1 - 0.2 * solp; u.corNeb.value.copy(_c1);
   // materiais nocturnos
   for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + G.luces * n.k;
+  updateLuces(dt);
   // estrada mollada
   const wet = TEMPO.mollado; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
   // mapa de contorno (reflexos) cada certo tempo
@@ -243,6 +253,8 @@ function pickNodeNear(x, z, r0, r1) {
   return c.length ? pick(c) : null;
 }
 const _pnq = [];
+/* ¿veríase aparecer algo aquí? Os coches e a xente só entran en escena fóra da vista, ou tan lonxe (`r` metros) que non se nota */
+function naVista(x, z, r) { return Math.hypot(x - camera.position.x, z - camera.position.z) < r && busNaVista(x, groundH(x, z), z); }
 /* peóns que quedan lonxe reaparecen preto do xogador (o mapa real é grande) */
 function recyclePeds() {
   const me = G.player.ped, C = world.crowd; let k = 0;
@@ -251,6 +263,7 @@ function recyclePeds() {
     if (Math.hypot(p.x - me.x, p.z - me.z) < 240) continue;
     const n = pickNodeNear(me.x, me.z, 70, 200); if (!n) break;
     const e = n.edges.find(e => e.road.urban && e.road.type !== 'track'); if (!e) continue;
+    if (naVista(n.x, n.z, 185) || naVista(p.x, p.z, 185)) continue;
     const dx = e.to.x - n.x, dz = e.to.z - n.z, L = Math.hypot(dx, dz) || 1, off = pedOffset(e.road), sd = R() < 0.5 ? -1 : 1;
     p.from = n; p.edge = e; p.side = sd; p.x = n.x - dz / L * off * sd; p.z = n.z + dx / L * off * sd; p.y = groundH(p.x, p.z); p.visible = true; k++;
   }
@@ -260,7 +273,7 @@ function spawnTraffic(farFrom) {
     const me = G.player.ped || { x: 0, z: 0 };
     const n = pickNodeNear(me.x, me.z, farFrom ? 90 : 0, 300), e = n && pick(n.edges); if (!e || e.road.type !== 'car' || e.blocked || e.len < 12 || e.wrong || e.road.cls === 'service') continue;
     const s = RR(2, e.len - 2), [x, z, L, ux, uz] = lanePoint(n, e.to, e.road, s);
-    if (farFrom && Math.hypot(x - farFrom.x, z - farFrom.z) < 70) continue;
+    if (farFrom && (Math.hypot(x - farFrom.x, z - farFrom.z) < 70 || naVista(x, z, 250))) continue;
     if (world.vehicles.some(v => Math.hypot(v.x - x, v.z - z) < 12)) continue;
     const v = spawnVehicle(pick(CAR_MIX), x, z, Math.atan2(ux, uz));
     v.ai = { mode: 'traffic', cruise: RR(10, 13.5), stuck: 0, ignore: 0 }; aiSetEdge(v, n, e);
@@ -680,6 +693,8 @@ G.sfx = (() => {
     else if (k === 'miau') { tone(520, 0.22, 'triangle', 0.05 * a, 860); tone(860, 0.32, 'triangle', 0.045 * a, 470, 0.2); }
     else if (k === 'ronron') for (let i = 0; i < 16; i++) tone(i % 8 < 4 ? 52 : 46, 0.055, 'sawtooth', 0.05 * a, null, i * 0.07);
     else if (k === 'pinga') { const f = 700 + Math.random() * 500; tone(f, 0.09, 'sine', 0.06 * a, f * 1.9); tone(f * 1.5, 0.08, 'sine', 0.035 * a, f * 2.6, 0.09); }
+    else if (k === 'garza') { tone(300, 0.34, 'sawtooth', 0.05 * a, 190); tone(455, 0.3, 'square', 0.014 * a, 270); burst(0.3, 900, 0.07 * a, 'bandpass'); }      // un berro rouco
+    else if (k === 'chif') for (let i = 0; i < 3; i++) tone(5200, 0.09, 'sine', 0.035 * a, 6100, i * 0.15);                   // asubío agudo do martiño
     else if (k === 'aleteo') for (let i = 0; i < 9; i++) { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + i * 0.055 + Math.random() * 0.02; s.buffer = noiseBuf; fl.type = 'bandpass'; fl.frequency.value = 700 + Math.random() * 500; g.gain.setValueAtTime(0.13 * a * (1 - i / 10), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + 0.06); }
   }
   let zonaT = 0; const Z = { verde: 0, urbe: 1 };
@@ -738,7 +753,7 @@ function initOpcions() {
   // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) G.sfx.ac.suspend(); });
 }
-let lastT = 0, fpsAcc = 0, fpsN = 0, lightT = 0;
+let lastT = 0, fpsAcc = 0, fpsN = 0;
 const _cc = [];
 function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); if (CINE.on) cineDespois(); relevoEnd(); }
 function loop(now) {
@@ -769,7 +784,7 @@ function simulate(dt, menu) {
   for (const v of world.vehicles) {
     if (v === BUS.v) continue;
     const d = Math.hypot(v.x - me.x, v.z - me.z);
-    v.root.visible = d < 260;
+    v.root.visible = d < 300;
     if (v.ai) { if (d < 320) aiDrive(v, dt, world); else { v.inp.throttle = 0; } }
     if (d > 320 && v.ai && !v.driver) continue;
     for (let s = 0; s < steps; s++) v.update(h);
@@ -820,7 +835,7 @@ function simulate(dt, menu) {
       for (let i = world.vehicles.length - 1; i >= 0; i--) {
         const v = world.vehicles[i];
         const d = Math.hypot(v.x - me2.x, v.z - me2.z);
-        if (v.ai && v.ai.mode === 'traffic' && (d > 300 || (v.ai.respawn && d > 60))) { v.remove(scene); world.vehicles.splice(i, 1); }
+        if (v.ai && v.ai.mode === 'traffic' && (d > 300 || (v.ai.respawn && d > 60 && !naVista(v.x, v.z, 250)))) { v.remove(scene); world.vehicles.splice(i, 1); }
       }
       const nT = world.vehicles.filter(v => v.ai && v.ai.mode === 'traffic').length;
       if (nT < QS.traffic) spawnTraffic(me2);
@@ -830,18 +845,10 @@ function simulate(dt, menu) {
       for (const v of world.vehicles) {
         if (moved > 2 || !v.sleep || v.ai || v.type === 'taxi') continue;
         if (Math.hypot(v.x - me2.x, v.z - me2.z) < 380) continue;
-        const cand = G.parking.filter(sp => { const d = Math.hypot(sp.x - me2.x, sp.z - me2.z); return d > 110 && d < 300 && !world.vehicles.some(o => Math.hypot(o.x - sp.x, o.z - sp.z) < 5); });
+        const cand = G.parking.filter(sp => { const d = Math.hypot(sp.x - me2.x, sp.z - me2.z); return d > 110 && d < 300 && !naVista(sp.x, sp.z, 250) && !world.vehicles.some(o => Math.hypot(o.x - sp.x, o.z - sp.z) < 5); });
         if (!cand.length) break; const sp = pick(cand); v.place(sp.x, sp.z, sp.yaw); v.sleep = true; moved++;
       }
     }
-  }
-  // luces dinámicas
-  lightT -= dt;
-  if (lightT <= 0 && G.pointLights.length) {
-    lightT = 0.4;
-    const f = menu ? camera.position : pl.ped, cand = G.lamps.concat(G.cardealLights || []);
-    cand.sort((a, b) => ((a.x - f.x) ** 2 + (a.z - f.z) ** 2) - ((b.x - f.x) ** 2 + (b.z - f.z) ** 2));
-    G.pointLights.forEach((l, i) => { const c = cand[i]; if (!c) return; l.position.set(c.x, c.y - 0.4, c.z); l.intensity = G.luces * 1.6; l.distance = c.y < 7 ? 16 : 24; });
   }
   // auga e animacións
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }

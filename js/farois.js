@@ -106,7 +106,6 @@ void main(){ float r = length(vUv2); if (r > 1. || vLuz < .01) discard; float on
     }
     if (g.L.length) F.G.push(g);
   });
-  F.luces = F.fachos.map(([x, z]) => ({ x, y: groundH(x, z) + 2.3, z }));
   farFachos(scene); _rng = vello; faroisVer(false);
 }
 /* fachos cravados na herba, coa lapa que baila */
@@ -132,7 +131,7 @@ function faroisCampo(n, x0, x1, z0, z1, y0, y1) {
 }
 /* deixa o ceo baleiro e a xente por chegar, para empezar a escena de cero */
 function faroisCero() {
-  const F = FAROIS; for (let i = 0; i < F.cap; i++) F.voo.setW(i, 0); F.voo.needsUpdate = true; if (F.on) { const L = new Set(F.luces); G.cardealLights = G.cardealLights.filter(l => !L.has(l)); } F.on = false; F.fin = F.noite = 0;
+  const F = FAROIS; for (let i = 0; i < F.cap; i++) F.voo.setW(i, 0); F.voo.needsUpdate = true; F.on = false; F.fin = F.noite = 0;
 }
 /* na festa soltan todos á vez, cada un entre `a` e `b` segundos despois */
 function faroisTodos(a, b) { for (const g of FAROIS.G) if (g.solta && (g.st === 'espera' || g.st === 'prende')) { if (g.st === 'espera') { g.st = 'prende'; g.t = a + Math.random() * (b - a); farGrupo(g); } } }
@@ -150,12 +149,12 @@ function updateFarois(dt) {
   const U = F.U; U.uT.value = G.t; U.uNeb.value = TEMPO.neb;
   const E = EPI.on, quer = E ? EPI.xente : festaFeita() && G.night > 0.5 && TEMPO.chu < 0.3, antes = F.noite; F.noite = G.night;
   if (quer && !F.on) {
-    F.on = true; F.xuntos = G.t + 26; G.cardealLights = (G.cardealLights || []).concat(F.luces);
+    F.on = true; F.xuntos = G.t + 26;
     const salto = E ? EPI.salto : G.night - antes > 0.2 || antes === 0 && G.night > 0.9;                    // cambiou a hora de golpe: o ceo xa ten farois
     F.G.forEach(g => { g.st = salto ? 'espera' : 'vén'; g.t = salto ? vRnd(0, 9) : g.chega * 14; for (const p of g.L) { p.visible = salto; if (salto) { p.x = p.sx; p.z = p.sz; p.yaw = p.syaw; } } });
     if (salto && !E) faroisCeo(F.cap * 0.7 | 0, 0, F.vida); F.gota = 0;
     F.fin = 1e9;
-  } else if (!quer && F.on) { F.on = false; F.fin = G.t + F.vida; const L = new Set(F.luces); G.cardealLights = G.cardealLights.filter(l => !L.has(l)); for (const g of F.G) if (g.st !== 'fóra') { g.st = 'marcha'; g.t = g.chega * 8; } }
+  } else if (!quer && F.on) { F.on = false; F.fin = G.t + F.vida; for (const g of F.G) if (g.st !== 'fóra') { g.st = 'marcha'; g.t = g.chega * 8; } }
   const vivos = F.on || G.t < (F.fin || 0); F.corpo.visible = F.halo.visible = vivos && !CAM.baixo; F.espello.visible = vivos && espelloSeVe(); if (F.espello.visible) F.UR.uEsp.value = espelloAltura();
   torreLuz(dt, quer);
   if (!vivos) { if (F.vese) { F.vese = false; faroisVer(false); } return; }
