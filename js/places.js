@@ -245,6 +245,7 @@ function buildGround(scene, Q) {
     const n = 0.9 + 0.2 * Math.max(0, noise2(x * 3, z * 3));
     col[i * 3] = r * n; col[i * 3 + 1] = gg * n; col[i * 3 + 2] = b * n;
   }
+  firmeBaixaChan(p, G.groundGrid);
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('altura', new THREE.BufferAttribute(hL, 1));   // altura lóxica: di que parte é fondo do río
   g.computeVertexNormals(); fondoDoRio(MAT.grass);
   const m = new THREE.Mesh(g, MAT.grass); m.receiveShadow = true; scene.add(m);

@@ -26,17 +26,16 @@ function wallStrip(pts, y0, y1, yFn) {
   return mergeGeos([g, g2]);
 }
 /* teselas que enchen un polígono seguindo o terreo */
-function fillPoly(P, batch, { step = 5, yOff = 0.03, uv = 8, skip = null } = {}) {
-  const bb = polyBox(P);
+function fillPoly(P, batch, { step = 5, yOff = 0.03, uv = 8, skip = null, menos = null } = {}) {   // menos(anaco): polígonos convexos que hai que descontar (js/firme.js)
+  const bb = polyBox(P), T = firmeCortes(P);
   for (let x = Math.floor(bb.x0 / step) * step; x < bb.x1; x += step) for (let z = Math.floor(bb.z0 / step) * step; z < bb.z1; z += step) {
     const cx = x + step / 2, cz = z + step / 2;
-    if (!inPoly(cx, cz, P)) continue;
     if (riverDistRaw(cx, cz) < RIVER_HW + 0.5) continue;
     if (skip && skip(cx, cz)) continue;
-    const g = new THREE.PlaneGeometry(step + 0.04, step + 0.04, 1, 1); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position, u = g.attributes.uv;
-    for (let i = 0; i < p.count; i++) { const px = p.getX(i) + cx, pz = p.getZ(i) + cz; p.setXYZ(i, px, Math.max(terrainH(px, pz), -0.5) + yOff, pz); u.setXY(i, px / uv, pz / uv); }
-    g.computeVertexNormals(); batch.add(g);
+    const C = firmeOrde([[x, z], [x + step, z], [x + step, z + step], [x, z + step]]), cb = { x0: x, x1: x + step, z0: z, z1: z + step }; let V = [];
+    for (const t of T) if (firmeToca(t, cb)) { let q = C; for (let i = 0; i < 3 && q; i++) q = firmeParte(q, t.P[i], t.P[(i + 1) % 3])[0]; if (q) V.push(q); }
+    if (menos) V = V.flatMap(q => firmeResta(q, menos(q)));
+    if (V.length) batch.add(firmeXeo(V, ([px, pz]) => [px, Math.max(terrainH(px, pz), -0.5) + yOff, pz, px / uv, pz / uv]));
   }
 }
 /* edificio rotado: cx,cz centro, rot (marco), w ao longo de local x, d en local z */
@@ -130,6 +129,7 @@ function obbOverlaps(cx, cz, hx, hz, rot, pad = 0.2, skip = null) {
 
 /* ---------- Rúas ---------- */
 function buildRoadsOSM(B) {
+  firmeInicio();
   const yo = r => r.major ? 0.06 : r.cls === 'service' ? 0.04 : 0.05;
   const markedB = B.road, plainB = B.asphRoad;
   for (const r of ROADS) {
@@ -137,36 +137,28 @@ function buildRoadsOSM(B) {
     if (r.bridge && (r.bridge.type === 'wood' || r.bridge.type === 'parque')) continue;
     if (r.type === 'car') {
       const marked = r.w >= 7.5 && !r.ow && r.cls !== 'service';
-      (marked ? markedB : plainB).add(ribbon(r.pts, r.w, { step: 3, vScale: 12, yFn: yF, yOff: yo(r) }));
+      const g = ribbon(r.pts, r.w, { step: 3, vScale: 12, yFn: yF, yOff: yo(r), miter: true });
+      if (!marked) { plainB.add(g); continue; }
+      // onde se mete na calzada doutra rúa, asfalto liso: se non, as liñas pintadas crúzanse
+      const { queda, quitado } = firmeRecorta(g, FIRME.calzada, q => q && q !== r && q.type === 'car' && q.cls !== 'service' && !(r.bridge || q.bridge));
+      if (queda) markedB.add(queda); if (quitado) plainB.add(quitado);
     } else if (r.type === 'ped') {
       const w = r.bridge && r.bridge.type === 'vella' ? r.bridge.hw * 2 - 1.25 : r.w;
       // na Ponte Vella vai polo eixo: o trazado do mapa desvíase 1 m no medio, a beira saía do taboleiro e o adoquín colgaba ata o leito, tapando os ollos
       const vella = r.bridge && r.bridge.type === 'vella';
       const g = ribbon(vella ? [r.pts[0], r.pts[r.pts.length - 1]] : r.pts, w, { step: 0.75, vScale: 6, yFn: vella ? (x, z) => bridgeDeck(r.bridge, x, z) : yF, yOff: 0.055 });
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
-      B.cobble.add(g);
+      const c = r.bridge ? g : firmeRecorta(g, FIRME.calzada, q => !q || q.type === 'car').queda; if (c) B.cobble.add(c);
     } else if (r.type === 'path') {
       const m = roadPoint(r, r.len / 2), green = AREAS.some(a => (a.t === 'park' || a.t === 'grass' || a.t === 'wood') && inPoly(m.x, m.z, a.p)) || !r.urban;
       const g = ribbon(r.pts, r.w, { step: 2, vScale: 4, yFn: yF, yOff: green ? 0.05 : 0.07 });
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
-      (green ? B.gravel : B.paving).add(g);
+      const c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) (green ? B.gravel : B.paving).add(c);   // os sendeiros paran na beirarrúa
     } else if (r.type === 'track') {
       const g = ribbon(r.pts, r.w, { step: 3, vScale: 5, yFn: yF, yOff: 0.04 }); B.gravel.add(g);
     }
-    // beirarrúas e bordos
-    if (r.type === 'car' && r.sw > 0 && !r.bridge) {
-      const t0 = juncAt(r, 0).length > 1 ? endTrim(r, 0) : 0, t1 = juncAt(r, 1).length > 1 ? endTrim(r, 1) : 0;
-      const line = trimLine(r.pts, t0, t1); if (!line) continue;
-      for (const side of [-1, 1]) {
-        const sl = offsetLine(line, side * (r.hw + r.sw / 2));
-        const g = ribbon(sl, r.sw, { step: 2, vScale: 3, yFn: (x, z) => terrainH(x, z), yOff: 0.16 });
-        const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 3, p.getZ(i) / 3);
-        B.sidewalk.add(g);
-        const cl = offsetLine(line, side * (r.hw + 0.02));
-        B.curb.add(wallStrip(cl, -0.05, 0.16, (x, z) => terrainH(x, z)));
-      }
-    }
   }
+  firmeBeirarruas(B);
   // cruces: parche de asfalto (tapa as liñas) e pasos de peóns
   const crosswalkTex = (() => { const c = cnv(256, 64), x = c.getContext('2d'); x.clearRect(0, 0, 256, 64); x.fillStyle = 'rgba(240,240,232,.92)'; for (let i = 0; i < 8; i++) x.fillRect(i * 32 + 6, 4, 18, 56); return toTex(c, false); })();
   const cwB = new Batch(std({ map: crosswalkTex, transparent: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
@@ -175,18 +167,18 @@ function buildRoadsOSM(B) {
     if (cars.length < 2) continue;
     const p = cars[0].end ? cars[0].r.pts[cars[0].r.pts.length - 1] : cars[0].r.pts[0];
     let mh = 0; for (const o of cars) mh = Math.max(mh, o.r.hw);
-    if (cars.length >= 3 || cars.some(o => o.r.w >= 7.5)) {
-      const disc = new THREE.CircleGeometry(mh + 0.4, 20); disc.rotateX(-Math.PI / 2);
+    const nodo = FIRME.nodos.get(k);
+    if (cars.length >= 3 || cars.some(o => o.r.w >= 7.5) || nodo && nodo.rua) {
+      const disc = new THREE.CircleGeometry(nodo ? nodo.hw : mh, 20); disc.rotateX(-Math.PI / 2);
       const dp = disc.attributes.position, du = disc.attributes.uv;
       for (let i = 0; i < dp.count; i++) { const x = dp.getX(i) + p[0], z = dp.getZ(i) + p[1]; dp.setXYZ(i, x, surfY(x, z) + 0.075, z); du.setXY(i, x / 12, z / 12); }
       disc.computeVertexNormals(); B.asphalt.add(disc);
     }
     if (cars.length >= 3) for (const o of cars) {
       const r = o.r; if (!r.urban || r.w < 6 || r.cls === 'service' || r.bridge) continue;
-      const tr = endTrim(r, o.end) + 1.8; if (r.len < tr + 6) continue;
-      const q = roadPoint(r, o.end ? r.len - tr : tr);
-      const cw = new THREE.PlaneGeometry(r.w - 1, 3); cw.rotateX(-Math.PI / 2); cw.rotateY(Math.atan2(q.ux, q.uz));
-      xform(cw, q.x, surfY(q.x, q.z) + (r.major ? 0.085 : 0.075), q.z); cwB.add(cw);
+      const q = firmePaso(r, o.end); if (!q) continue;
+      const cw = new THREE.PlaneGeometry(r.w - 0.6, 3, 4, 1); cw.rotateX(-Math.PI / 2); cw.rotateY(Math.atan2(q.ux, q.uz)); cw.translate(q.x, 0, q.z);
+      const cp = cw.attributes.position; for (let i = 0; i < cp.count; i++) cp.setY(i, surfY(cp.getX(i), cp.getZ(i)) + 0.085); cwB.add(cw);
     }
   }
   cwB.build(G.scene);
@@ -207,22 +199,26 @@ function pitchTex(L, W, color = '#3f8a3a') {
   return toTex(c, false);
 }
 function buildAreasOSM(B, scene) {
+  // o que non é herba dentro dun parque: rúas enteiras, aparcadoiros e prazas
+  const duras = AREAS.filter(o => (o.t === 'parking' && !o.adro || o.t === 'plaza') && o.p.length > 2).map(o => ({ o, T: firmeCortes(o.p) }));
+  // (as rúas que se chaman coma a praza son a propia praza: seguen de adoquín)
+  const rua = q => firmePreto(FIRME.rua, q), coche = q => firmePreto(FIRME.calzada, q, r => r && r.type === 'car' && r.cls !== 'service' && !/^Praza/.test(r.name)), lin = new Batch(std({ color: 0xf2f0ea, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
   for (const a of AREAS) {
     azar(a); const P = a.p; if (P.length < 3) continue;
     const bb = polyBox(P), cx = (bb.x0 + bb.x1) / 2, cz = (bb.z0 + bb.z1) / 2;
     if (a.skip) continue;
     switch (a.t) {
       case 'park': case 'grass': case 'cemetery': case 'play':
-        fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, skip: (x, z) => !!inStreet(x, z, 0.3) || LAGOA.cadro(x, z) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && (o.t === 'pitch' || o.t === 'parking' || o.t === 'plaza') && inPoly(x, z, o.p))) });
+        fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, menos: q => { const b = polyBox(q); return rua(q).concat(a.t === 'play' ? [] : duras.flatMap(d => d.o === a ? [] : d.T.filter(t => firmeToca(t, b)))); }, skip: (x, z) => LAGOA.cadro(x, z) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && o.t === 'pitch' && inPoly(x, z, o.p))) });
         if (a.t !== 'play' && a.t !== 'cemetery' && polyArea(P) > 400) reserve(P, a.n || null);
         if (a.t === 'play') { reserve(P); const r = minRect(P); buildPlayground(B, r.cx, r.cz, -r.ang); }
         break;
       case 'plaza': {
         if (a.n === 'Praza de Carude' || a.n === 'Praza do Campo de San Antonio') { reserve(P, a.n); break; }   // o chan constrúeno carude.js e campo.js
-        fillPoly(P, B.cobble, { step: 4, yOff: 0.06, uv: 4 }); reserve(P, a.n || null); break;
+        fillPoly(P, B.cobble, { step: 4, yOff: 0.06, uv: 4, menos: coche }); reserve(P, a.n || null); break;
       }
       case 'parking': {
-        if (!a.adro) fillPoly(P, B.asphRoad, { step: 4, yOff: 0.05, uv: 12, skip: (x, z) => !!inRoad(x, z, 0.2) }); reserve(P);
+        if (!a.adro) fillPoly(P, B.asphalt, { step: 4, yOff: 0.05, uv: 12, menos: q => firmePreto(FIRME.calzada, q) }); reserve(P);
         // prazas: filas ao longo do eixo longo
         const r = minRect(P), c = Math.cos(r.ang), s = Math.sin(r.ang);
         if (r.w > 12 && r.d > 10) {
@@ -231,7 +227,9 @@ function buildAreasOSM(B, scene) {
             const v = -r.d / 2 + 3 + j * 5.5, x = r.cx + u * c - v * s, z = r.cz + u * s + v * c;
             if (!inPoly(x, z, P) || inRoad(x, z, 0.5)) continue;
             if (R() < 0.6 && !a.adro) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0) });
-            if (a.adro) continue; const ln = new THREE.PlaneGeometry(0.1, 4.8); ln.rotateX(-Math.PI / 2); ln.rotateY(-r.ang); xform(ln, x + 1.3 * c, terrainH(x, z) + 0.07, z + 1.3 * s); B.white.add(ln);
+            if (a.adro) continue; // a raia de cada praza, só ata onde chega o asfalto
+            const lx = x + 1.3 * c, lz = z + 1.3 * s, raia = firmeOrde(firmeTramo([lx + s * 2.4, lz - c * 2.4], [lx - s * 2.4, lz + c * 2.4], -0.05, 0.05)), V = firmeCortes(P).map(t => { let q = raia; for (let i = 0; i < 3 && q; i++) q = firmeParte(q, t.P[i], t.P[(i + 1) % 3])[0]; return q; }).filter(Boolean).flatMap(q => firmeResta(q, rua(q)));
+            if (V.length) lin.add(firmeXeo(V, ([px, pz]) => [px, terrainH(px, pz) + 0.07, pz, 0, 0]));
           }
         }
         break;
@@ -251,9 +249,10 @@ function buildAreasOSM(B, scene) {
         }
         break;
       }
-      case 'wood': fillPoly(P, B.park, { step: 6, yOff: 0.03, uv: 10 }); for (let i = 0; i < polyArea(P) / 120; i++) { const x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1); if (inPoly(x, z, P) && !inStreet(x, z, 1)) G.extraTrees.push([x, z, RR(0.9, 1.3)]); } break;
+      case 'wood': fillPoly(P, B.park, { step: 6, yOff: 0.03, uv: 10, menos: rua }); for (let i = 0; i < polyArea(P) / 120; i++) { const x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1); if (inPoly(x, z, P) && !inStreet(x, z, 1)) G.extraTrees.push([x, z, RR(0.9, 1.3)]); } break;
     }
   }
+  lin.build(scene);
   azar();
 }
 function buildPlayground(B, cx, cz, rot) {
