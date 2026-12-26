@@ -61,7 +61,7 @@ function concAlta(D, pil, vans, peit = []) {
 const concBaixa = (D) => { D.faixa(3.62, 0.28); D.faixa(D.H - 0.62, 0.6); };
 function concRotulo(D, c, v, s, t) { const { x, P } = D; x.fillStyle = '#8a4c38'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 ${P.S(s)}px "Trebuchet MS", sans-serif`; x.fillText(t, P.X(c), P.Y(v)); }
 
-function buildConcello(B, scene) {
+function* buildConcello(B, scene) {
   const F = LM.concello; if (!F) return; const vila = _rng; _rng = mulberry32(1927);
   const { H, h, piso, base } = CONC, r0 = [20, 11], sube = (u, v) => relW(...F.pt(...r0)) - relW(...F.pt(u, v)), of = k => ({ polygonOffset: true, polygonOffsetFactor: k, polygonOffsetUnits: k });
   const M = { teito: new Batch(std({ map: TEX.tile, normalMap: TEX.tileN, color: 0x9a7466, roughness: 0.85 })), branco: new Batch(std({ color: 0xdedbd2, roughness: 0.85 })), lad: new Batch(std({ color: 0xa36650, roughness: 0.9 })),

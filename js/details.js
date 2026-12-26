@@ -18,10 +18,10 @@ function graniteBench(scene, x, z, ry) {
 }
 
 /* ---------- Rúa do Cardeal: magnolios, bancos de granito, colectores e pancarta ---------- */
-function buildCardealDetails(B, scene) {
+function* buildCardealDetails(B, scene) {
   const P = LM.cardeal; if (!P.len) return;
   const side = -1;
-  centroCardeal(B, scene); centroFarois(B, scene); centroEspana(B, scene); centroOutrasRuas(B, scene); buildCarude(B, scene); buildSantaClara(B, scene); buildRegoa(B, scene); buildDavina(B, scene); buildMuralla(B, scene); buildGaibor(B, scene); buildCampo(B, scene); buildBarcas(scene); buildBidueiros(scene);   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
+  centroCardeal(B, scene); yield 'centroCardeal'; centroFarois(B, scene); yield 'centroFarois'; centroEspana(B, scene); yield 'centroEspana'; centroOutrasRuas(B, scene); yield 'centroOutrasRuas'; buildCarude(B, scene); yield 'buildCarude'; buildSantaClara(B, scene); yield 'buildSantaClara'; yield* buildRegoa(B, scene); yield 'buildRegoa'; buildDavina(B, scene); yield 'buildDavina'; yield* buildMuralla(B, scene); yield 'buildMuralla'; buildGaibor(B, scene); yield 'buildGaibor'; buildCampo(B, scene); yield 'buildCampo'; buildBarcas(scene); yield 'buildBarcas'; buildBidueiros(scene); yield 'buildBidueiros';   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
   const binM = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.55, metalness: 0.4 });
   for (const s of [5, 6.2, 7.4]) { const p = P.at(s), x = p.x - p.uz * side * 3.1, z = p.z + p.ux * side * 3.1, b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 1.1, 12), binM); b.position.set(x, terrainH(x, z) + 0.55, z); b.castShadow = true; scene.add(b); addCircCol(x, z, 0.32, 1.1, 'colector'); }
   // pancarta de lado a lado da rúa
@@ -89,9 +89,9 @@ function buildMaleconDetails(B, scene) {
   G.parkLampPts = G.parkLampPts || [];
   for (let s = 14; s < L - 2; s += 16) { const d = Math.max(edge + 2.5, maleconBank(s) - 0.5) - 0.6, p = maleconAt(s, d); G.parkLampPts.push([p.x, p.z]); }
 }
-function buildDetails(B, scene) {
-  buildCardealDetails(B, scene);
-  buildMaleconDetails(B, scene);
+function* buildDetails(B, scene) {
+  yield* buildCardealDetails(B, scene);
+  buildMaleconDetails(B, scene); yield 'malecón';
   buildStationFountain(B, scene);
   { const C = LM.gas; inFrame(B, G.scene, C.ox, C.oz, C.rot, (LB, g) => buildGasStation(LB, g)); }
 }

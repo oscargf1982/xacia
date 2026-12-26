@@ -237,11 +237,12 @@ diffuseColor.rgb *= (.62 + .22 * texture2D(uTrama, floor(pQ * 1.6 + .5) * .137).
 }
 /* a tarxeta gráfica só prepara un material cando o ve por primeira vez, e no móbil iso pode parar o xogo un bo anaco ao chegar ás fontes
    ou ao mergullarse. Por iso, antes de quitar a pantalla de carga, debúxase unha vez cada auga detrás dela */
-function rioQuenta() {
+const rioQuentaObxectos = () => [...RIO.trozos.map(t => t.m), RIO.raios, RIO.peixes.im];      // o que está agochado e tamén hai que preparar
+function* rioQuenta() {
   rioRibeiras(); const p = camera.position.clone(), q = camera.quaternion.clone(), mira = (x, y, z, a, b, c) => { camera.position.set(x, y, z); camera.lookAt(a, b, c); camera.updateMatrixWorld(); updateSky(0.001, camera.position); draw(); };
   const ver = RIO.trozos.map(t => t.m.visible), an = [RIO.raios, RIO.peixes.im].map(m => [m, m.visible]), [lx, lz] = LAGOA.chorro;
-  mira(PRAZA.x, 4, PRAZA.z + 30, PRAZA.x, 1, PRAZA.z); mira(lx + 24, 3, lz - 10, lx, 2, lz);
-  const r = rioPunto(rioS(-135, 90)); for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - r.x, t.z - r.z) - t.r < 90; for (const [m] of an) m.visible = true; mira(r.x, -2.2, r.z, r.x + r.tx * 9, -2.8, r.z + r.tz * 9);
+  mira(PRAZA.x, 4, PRAZA.z + 30, PRAZA.x, 1, PRAZA.z); yield 'fonte'; mira(lx + 24, 3, lz - 10, lx, 2, lz); yield 'lagoa';
+  const r = rioPunto(rioS(-135, 90)); for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - r.x, t.z - r.z) - t.r < 90; for (const [m] of an) m.visible = true; mira(r.x, -2.2, r.z, r.x + r.tx * 9, -2.8, r.z + r.tz * 9); yield 'baixo a auga';
   RIO.trozos.forEach((t, i) => { t.m.visible = ver[i]; }); for (const [m, v] of an) m.visible = v; camera.position.copy(p); camera.quaternion.copy(q); camera.updateMatrixWorld();
 }
 function rioVida(scene, Q) {

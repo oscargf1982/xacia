@@ -108,9 +108,9 @@ function firmeBeirarrua(P, B) {
     for (const [m, M] of T) { const s = Math.max(m, ata); if (M - s > 0.05) B.curb.add(wallStrip([[a[0] + ux * s, a[1] + uz * s], [a[0] + ux * M, a[1] + uz * M]], -0.05, 0.16, terrainH)); ata = Math.max(ata, M); }
   }
 }
-function firmeBeirarruas(B) {
-  for (const r of ROADS) {
-    if (r.type !== 'car' || !r.sw || r.bridge) continue; const P = r.pts, R = r.hw + r.sw;
+function* firmeBeirarruas(B) {
+  let n0 = 0; for (const r of ROADS) {
+    if (r.type !== 'car' || !r.sw || r.bridge) continue; if (++n0 % 12 === 0) yield 'beirarrúas'; const P = r.pts, R = r.hw + r.sw;
     for (let i = 1; i < P.length; i++) {
       const a = P[i - 1], b = P[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)), en = f => [lerp(a[0], b[0], f), lerp(a[1], b[1], f)];
       for (let k = 0; k < n; k++) for (const s of [-1, 1]) firmeBeirarrua(firmeTramo(en(k / n), en((k + 1) / n), s * r.hw, s * R), B);
@@ -136,14 +136,15 @@ function firmePaso(r, end) {
 
 /* o chan da vila é unha malla de cadros duns 7 m: nas costas, entre vértice e vértice, asomaba herba polo asfalto.
    Baixa os vértices xusto o que sobresaen das rúas (P: posicións da malla; n vértices por lado) */
-function firmeBaixaChan(P, { x0, z0, c, n }) {
+function* firmeBaixaChan(P, { x0, z0, c, n }) {
   const A = P.array, baixa = (x, z, alto) => {
     const u = (x - x0) / c, v = (z - z0) / c, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= n - 1 || j >= n - 1) return;
     const f = u - i, g = v - j, a = j * n + i, b = a + n, d = a + 1, e = b + 1, y = k => A[k * 3 + 1];
     const T = f + g < 1 ? [[a, 1 - f - g], [b, g], [d, f]] : [[b, 1 - f], [e, f + g - 1], [d, 1 - g]], sobra = T.reduce((s, [k, w]) => s + y(k) * w, 0) - alto + 0.02;
     if (sobra > 0 && sobra < 1.5) for (const [k] of T) A[k * 3 + 1] -= sobra;
   };
-  for (const r of ROADS) if ((r.type === 'car' || r.type === 'ped') && !r.bridge) for (let s = 0; s <= r.len; s += 2) {
+  let n0 = 0; for (const r of ROADS) if ((r.type === 'car' || r.type === 'ped') && !r.bridge) for (let s = 0; s <= r.len; s += 2) {
+    if (++n0 % 1000 === 0) yield 'chan baixo as rúas';
     const p = roadPoint(r, s), en = w => [p.x - p.uz * r.hw * w, p.z + p.ux * r.hw * w], e = terrainH(...en(-1)), d = terrainH(...en(1));
     for (const w of [-1, -0.5, 0, 0.5, 1]) { const [x, z] = en(w); baixa(x, z, Math.min(terrainH(x, z), lerp(e, d, (w + 1) / 2))); }   // o asfalto vai recto de beira a beira
   }

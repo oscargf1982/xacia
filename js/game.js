@@ -44,42 +44,53 @@ function boot() {
   camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.15, 3200);
   camera.position.set(60, 90, 160);
   watchScreen();
-  setLoad(0.05, 'Pintando texturas de granito e lousa…');
-  setTimeout(() => {
-    makeTextures(Q);
-    setLoad(0.3, 'Trazando o río Cabe e as rúas…');
-    setTimeout(() => {
-      buildSkyAndLights();
-      buildWorld(scene, Q);
-      rioVida(scene, Q); initNatureza(scene);
-      prazaDesvio(); buildGraph();
-      initPlaces();
-      setLoad(0.75, 'Chamando aos veciños e ao tráfico…');
-      setTimeout(() => {
-        vehicleMats();
-        spawnActors(); initVida(scene); initSegredos(scene); initFarois(scene); initFogos(scene); lucesMapa();
-        buildMinimapBase();
-        setupInput();
-        G.vilaLista = true; anxoLoad(); rioQuenta();
-        agardaXacia(() => {
-          setLoad(1, 'Listo');
-          $('loading').hidden = true; $('menuMain').hidden = false;
-          initXaciaMenu();
-          lastT = performance.now(); requestAnimationFrame(loop);
-        });
-      }, 30);
-    }, 30);
-  }, 60);
+  // se algo rompe, que salte coma sempre e saia o aviso na pantalla
+  arrinca().catch(e => setTimeout(() => { throw e; }));
 }
-function setLoad(f, msg) { $('loadBar').style.transform = `scaleX(${f})`; $('loadMsg').textContent = trad(msg); }
+/* ergue a vila a treitos (js/arranque.js) mentres a Xacia voa na pantalla de carga (js/voo.js) */
+function* ergueVila() {
+  yield* makeTextures(Q); setLoad(0.1, 'Trazando o río Cabe e as rúas…'); yield 'texturas';
+  buildSkyAndLights(); yield 'ceo';
+  yield* buildWorld(scene, Q); yield 'relevo';
+  rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza';
+  prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
+  setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
+  vehicleMats(); yield* spawnActors(); yield 'xente'; initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
+  buildMinimapBase(); yield 'minimapa';
+  setupInput(); G.vilaLista = true; anxoLoad();
+}
+/* deixa feito o primeiro cadro do menú: ao abrirse a néboa xa non hai nada que preparar */
+function* primeiroCadro() {
+  updateMenuCam(0.016); updateSky(0.001, camera.position); yield 'ceo do menú';
+  for (const n of NPCS) if (!n.p.fig) { facerVecino(n); yield 'veciño'; }
+  simulate(0.016, true); yield 'vida do menú';
+}
+async function arrinca() {
+  const voa = window.VOO, passo = (a, b) => { const n = ARR.n; return () => pintaBarra(Math.min(b, a + (b - a) * (ARR.n - n) / ARR.pasos[Q])); };
+  setLoad(0.03, 'Pintando texturas de granito e lousa…'); await respira();
+  await anacos(ergueVila(), passo(0.03, 0.7));
+  await anacos(primeiroCadro());
+  const L = progObxectos(scene).concat(rioQuentaObxectos().flatMap(o => progObxectos(o, true))); setLoad(0.72, 'Espertando a auga e as luces…');
+  await anacos(progPide(L));
+  await new Promise(agardaXacia); await anacos(progPide(progObxectos(XAM.root, true)));
+  setLoad(0.76, 'Espertando a auga e as luces…'); await progAgarda(f => pintaBarra(0.76 + 0.16 * f));
+  await anacos(rioQuenta()); updateMenuCam(0); updateSky(0.001, camera.position); await anacos(texturasDaVista(), () => pintaBarra(0.96)); draw();
+  setLoad(1, 'Listo'); initXaciaMenu();
+  if (voa) await voa.listo();
+  const abre = async () => { lastT = performance.now(); requestAnimationFrame(loop); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); };
+  if (voa) await voa.abre(abre); else { await abre(); $('loading').hidden = true; }
+  $('menuMain').hidden = false;
+}
+function pintaBarra(f) { $('loadBar').style.transform = `scaleX(${f})`; if (window.VOO) VOO.avance(f); }
+function setLoad(f, msg) { pintaBarra(f); $('loadMsg').textContent = trad(msg); }
 /* sen a Xacia non hai xogo: a pantalla de carga queda ata que chega o seu modelo; se non chega, dise e ofrécese volver probar */
 function agardaXacia(fin) {
   const b = $('btnCarga'), outra = () => { b.hidden = true; xamLoad(); };
   b.textContent = trad('Tentar de novo'); b.onclick = outra; addEventListener('online', () => { if (XAM.fallo) outra(); });
   const mira = () => {
     xamMonta(); if (XAM.ok) { b.hidden = true; return fin(); }
-    if (!XAM.fallo) setLoad(0.75 + 0.24 * xamAvance(), XAM.amodo ? 'A conexión vai amodo. Seguimos chamando á Xacia…' : 'Chamando á Xacia…');
-    else if (b.hidden) { setLoad(0.75, 'A Xacia non puido chegar. Comproba a conexión e volve probar.'); b.hidden = false; b.focus(); }
+    if (!XAM.fallo) setLoad(0.72 + 0.04 * xamAvance(), XAM.amodo ? 'A conexión vai amodo. Seguimos chamando á Xacia…' : 'Chamando á Xacia…');
+    else if (b.hidden) { setLoad(0.72, 'A Xacia non puido chegar. Comproba a conexión e volve probar.'); b.hidden = false; b.focus(); }
     setTimeout(mira, 150);
   };
   mira();
@@ -283,7 +294,7 @@ function spawnTraffic(farFrom) {
   }
   return null;
 }
-function spawnActors() {
+function* spawnActors() {
   world.skids = new Skids(scene); world.smoke = new Smoke(scene);
   world.train = new Train(scene);
   // a Xacia: un peón invisible leva a posición e as colisións; o modelo 3D ponno xaciamodel.js
@@ -291,13 +302,13 @@ function spawnActors() {
   world.crowd = new Crowd(scene, QS.peds + 1 + RESERVE);
   const pp = world.crowd.add({ state: 'player' });
   pp.x = G.startPos.x; pp.z = G.startPos.z; pp.yaw = G.startPos.yaw; pp.y = groundH(pp.x, pp.z); G.player.ped = pp;
-  initBus();   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)
+  yield 'multitude'; initBus(); yield 'bus';   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)
   // aparcados
   const spots = G.parking.filter(sp => Math.hypot(sp.x - pp.x, sp.z - pp.z) < 300).sort(() => R() - 0.5).slice(0, QS.parked);
-  for (const s of spots) { const v = spawnVehicle(pick(['compacto', 'compacto', 'berlina', 'suv', 'furgoneta', 'suv', 'compacto']), s.x, s.z, s.yaw); v.sleep = true; }
+  for (const s of spots) { const v = spawnVehicle(pick(['compacto', 'compacto', 'berlina', 'suv', 'furgoneta', 'suv', 'compacto']), s.x, s.z, s.yaw); v.sleep = true; yield 'aparcados'; }
   for (const s of G.taxiStand) { const v = spawnVehicle('taxi', s.x, s.z, s.yaw); v.sleep = true; }
   // tráfico
-  for (let i = 0; i < QS.traffic; i++) spawnTraffic(pp);
+  for (let i = 0; i < QS.traffic; i++) { spawnTraffic(pp); yield 'tráfico'; }
   // peóns
   const C = world.crowd, max = QS.peds;
   const seats = G.seats.slice().sort(() => R() - 0.5).slice(0, Math.min(G.seats.length, Math.round(max * 0.28)));

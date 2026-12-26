@@ -16,6 +16,7 @@ const CASTELAN = {
   'A Xacia non puido chegar. Comproba a conexión e volve probar.': 'La Xacia no ha podido llegar. Comprueba la conexión y vuelve a probar.', 'Tentar de novo': 'Volver a probar',
   'Pintando texturas de granito e lousa…': 'Pintando texturas de granito y pizarra…',
   'Trazando o río Cabe e as rúas…': 'Trazando el río Cabe y las calles…',
+  'Espertando a auga e as luces…': 'Despertando el agua y las luces…',
   'Chamando aos veciños e ao tráfico…': 'Llamando a los vecinos y al tráfico…',
   'O Cabe cala. Unha xacia esperta na poza da Ponte Vella coa súa cuncha rachada en tres. Quen llo fixo? En Monforte hai quen o sabe, pero non llo vai dicir tan axiña.':
     'El Cabe calla. Una xacia despierta en la poza de la Ponte Vella con su concha rota en tres. ¿Quién se lo hizo? En Monforte hay quien lo sabe, pero no se lo va a decir tan pronto.',

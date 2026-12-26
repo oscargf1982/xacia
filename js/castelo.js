@@ -31,21 +31,21 @@ function texLaxas(N = 9, ton = [6, -2, -16], escuras = 0.09) {
   x.putImageData(a, 0, 0); y.putImageData(b, 0, 0); return { map: toTex(c), normalMap: normalFrom(h, 2) };
 }
 
-function castelo(B, scene, Q) {
+function* castelo(B, scene, Q) {
   const vila = _rng, T = HILL.top, C = LM.castle; _rng = mulberry32(1104);
   LM.mosteiro = frameAt(0, 0, ...C.pt(-90.6, -151), C.rot - 1.2222); const M = LM.mosteiro;
   const chan = off => ({ polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off });
   const adoquin = new Batch(std({ ...texLaxas(11, [10, 0, -18], 0.12), color: 0xb9ae9c, roughness: 0.95, ...chan(-2) }), { cast: false });
-  const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false });
+  const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false }); yield 'castelo';
   const seca = new Batch(std({ map: TEX.grass, color: new THREE.Color(2.1, 1.15, 0.75), roughness: 1, ...chan(-2) }), { cast: false });
   const cal = new Batch(std({ color: 0xcbb698, roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin });
-  casteloChan(B2, T, C, M);
-  rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T));
-  rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); });
-  casteloPazo(B2, scene, C);
-  casteloMuralla(B2, scene, T, C); inFrame(B2, scene, M.ox, M.oz, M.rot, (LB, g) => casteloXardin(LB, g, T));
+  casteloChan(B2, T, C, M); yield 'castelo';
+  rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T)); yield 'castelo';
+  rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); }); yield 'castelo';
+  casteloPazo(B2, scene, C); yield 'castelo';
+  casteloMuralla(B2, scene, T, C); inFrame(B2, scene, M.ox, M.oz, M.rot, (LB, g) => casteloXardin(LB, g, T)); yield 'castelo';
   for (const b of [ouro, laxa, seca, cal, adoquin]) b.build(scene);
-  { const [x, z] = C.pt(...CASTELO.torre); G.torre = { x, z, top: T + CASTELO.th }; }
+  { const [x, z] = C.pt(...CASTELO.torre); G.torre = { x, z, top: T + CASTELO.th }; } yield 'castelo';
   casteloMonte(B, T, C, M);
   _rng = vila; for (let i = CASTELO.azar(Q); i > 0; i--) R();
 }

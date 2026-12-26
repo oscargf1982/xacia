@@ -126,7 +126,7 @@ function murPanel(B, scene, x, z, yaw, titulo) {
   for (const s of [-0.42, 0.42]) pon(B.metal, new THREE.CylinderGeometry(0.035, 0.035, 2.3, 8), 0.95, s); pon(B.metal, boxGeo(0.86, 1.06, 0.03), 1.45); const m = new THREE.Mesh(pon(null, new THREE.PlaneGeometry(0.8, 1), 1.45, 0, 0.02), std({ map: toTex(c, false), roughness: 0.7 })); scene.add(m); addCircCol(x, z, 0.35, 3, 'panel', terrainH(x, z) - 1);
 }
 
-function buildMuralla(B, scene) {
+function* buildMuralla(B, scene) {
   const vila = _rng; _rng = mulberry32(1467); const of = k => ({ polygonOffset: true, polygonOffsetFactor: k, polygonOffsetUnits: k });
   const pedra = o => nightMat(std({ ...o, roughness: 0.96, emissiveMap: o.map, emissive: 0xffc070, emissiveIntensity: 0, envMapIntensity: 0.3 }), 0, 0.14);
   const ocre = [[136, 116, 86], [122, 104, 78], [150, 126, 90], [108, 96, 76], [142, 104, 66], [116, 108, 94], [128, 112, 92]], lousa = [[104, 96, 84], [90, 84, 76], [120, 104, 82], [98, 86, 70], [128, 108, 78]];
@@ -135,7 +135,7 @@ function buildMuralla(B, scene) {
     musgo: new Batch(std({ map: TEX.grass, color: 0x8f8a5c, roughness: 1 })), hedra: new Batch(std({ map: texHedra(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85, color: 0xc9d2b0 })),
     formigon: new Batch(std({ ...texLousas([150, 147, 139], 3, 150, 250), roughness: 0.9, ...of(-7) }), { cast: false }), coios: new Batch(std({ color: 0xd2cdc0, ...texCachote(17, 17, [[128, 122, 108], [108, 104, 94], [140, 126, 102], [92, 100, 70]], [74, 84, 44], 2), roughness: 0.95, ...of(-6) }), { cast: false }),
     lousado: new Batch(std({ ...texLousas([128, 121, 110], 7, 80, 170), roughness: 0.88, ...of(-5) }), { cast: false }), };
-  murAlcazaba(B, scene, M); murPortaNova(B, scene, M);
+  murAlcazaba(B, scene, M); yield 'muralla'; murPortaNova(B, scene, M); yield 'muralla';
   G.namedZones.push({ n: 'Porta da Alcazaba', p: [[62.6, 96.5], [73.5, 96.5], [77, 113], [70, 118], [61.5, 111.5]] }, { n: 'Porta Nova', p: [[322, 111], [336, 107], [340.5, 121], [333, 130.5], [321.5, 128]] });
   // lenzo da Alcazaba cara ao cárcere vello, pola beira de Santo Domingo: o tramo ameado
   murLenzo(M, [[60.45, 112], [60.3, 119], [60, 123], [59.65, 127.3]], { t: 0.62, h: () => 2.5, hedra: 0.62, cae: 0.5, talude: 0.12, sempre: 1 });
