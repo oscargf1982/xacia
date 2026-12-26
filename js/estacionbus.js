@@ -52,6 +52,7 @@ function buildEstacionBus(B, scene) {
 
 function estbusNave(L, scene) {
   const { w, fondo, y0, y1, cor: C } = ESTBUS, cx = (bat, sx, sy, sz, x, y, z, cor, t, rz = 0) => { const q = boxGeo(sx, sy, sz, t); xform(q, x, y, z, 0, 0, rz); L[bat].add(cor ? colorize(q, cor) : q); }, T2 = [2, 2];
+  addTeito([[0, 0], [w, 0], [w, -fondo], [0, -fondo]], y0, y1 - 0.1, fpt(10, -12));
   // faldrón de chapa arredor, teito plano e falso teito escuro
   for (const [a, b] of [[[0, 0], [w, 0]], [[w, 0], [w, -fondo]], [[0, -fondo], [0, 0]]]) { const K = obraCara(a, b); K.pon(L.chapaC, obraCaixa(K.L, y1 - y0, 0.1, K.L / 2, (y0 + y1) / 2, -0.05, T2), C.crema); K.pon(L.vcol, obraCaixa(K.L + 0.1, 0.1, 0.18, K.L / 2, y1 + 0.02, -0.05), '#aba68c'); K.pon(L.vcol, obraCaixa(K.L + 0.04, 0.07, 0.16, K.L / 2, y0, -0.05), '#8d8973'); }
   cx('vcol', w - 0.2, 0.12, fondo - 0.1, w / 2, y1 - 0.2, -fondo / 2, '#8f8f88'); cx('vcol', w - 0.2, 0.1, fondo - 0.1, w / 2, y0 + 0.28, -fondo / 2, '#4d4a43');
@@ -84,6 +85,7 @@ function estbusNave(L, scene) {
 /* cuberta das dársenas: faldrón crema, canto claro, piares finos e muro ao fondo */
 function estbusCuberta(L, scene) {
   const P = ESTBUS.darsenas, C = ESTBUS.cor, ya = 3.75, yb = 4.75, cx = (bat, sx, sy, sz, x, y, z, cor, t, ry = 0) => { const q = boxGeo(sx, sy, sz, t); xform(q, x, y, z, ry); L[bat].add(cor ? colorize(q, cor) : q); };
+  addTeito(P, ya, yb - 0.1, fpt(40, -30));
   L.vcol.add(colorize(obraPlanta(P, yb - 0.25, yb - 0.1), '#b9bcb8')); L.vcol.add(colorize(obraPlanta(P, ya + 0.3, ya + 0.36), '#5d5f5c'));
   P.forEach((a, i) => { if (i === 1 || i === 0) return; const b = P[(i + 1) % P.length], K = obraCara(a, b), l = K.L; K.pon(L.chapaC, obraCaixa(l, yb - ya, 0.1, l / 2, (ya + yb) / 2, -0.05, [2, 2]), C.crema); K.pon(L.vcol, obraCaixa(l + 0.05, 0.09, 0.16, l / 2, ya, -0.05), '#8d8973');
     // franxa translúcida que asoma por riba, algo inclinada

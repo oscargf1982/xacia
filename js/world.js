@@ -162,7 +162,7 @@ function buildStation(B, scene) {
   plat(333.5, 346.7, -95, 95); plat(352.6, 357.6, -75, 75);
   const e2 = boxGeo(0.35, 0.02, 150); xform(e2, 353.1, 0.71, 0); B.vcol.add(colorize(e2, '#e8c22a'));
   // marquesiñas de ferro fundido
-  const canopy = (xa, xb, za, zb) => { const g = boxGeo(xb - xa, 0.18, zb - za); xform(g, (xa + xb) / 2, 4.8, (za + zb) / 2, 0, 0, 0.05); B.metalDark.add(g); for (let z = za + 3; z < zb; z += 9) { const c = new THREE.CylinderGeometry(0.12, 0.16, 4.1, 8); xform(c, (xa + xb) / 2, 2.75, z); B.metalDark.add(c); addCircCol((xa + xb) / 2, z, 0.25, 5, 'columna'); for (const s of [-1, 1]) { const br = boxGeo(0.08, 0.08, 2.2); xform(br, (xa + xb) / 2, 4.3, z + s * 0.9, 0, s * 0.6); B.metalDark.add(br); } } };
+  const canopy = (xa, xb, za, zb) => { addTeito([[xa, za], [xb, za], [xb, zb], [xa, zb]], 4.71, 4.89, null, 0.05); const g = boxGeo(xb - xa, 0.18, zb - za); xform(g, (xa + xb) / 2, 4.8, (za + zb) / 2, 0, 0, 0.05); B.metalDark.add(g); for (let z = za + 3; z < zb; z += 9) { const c = new THREE.CylinderGeometry(0.12, 0.16, 4.1, 8); xform(c, (xa + xb) / 2, 2.75, z); B.metalDark.add(c); addCircCol((xa + xb) / 2, z, 0.25, 5, 'columna'); for (const s of [-1, 1]) { const br = boxGeo(0.08, 0.08, 2.2); xform(br, (xa + xb) / 2, 4.3, z + s * 0.9, 0, s * 0.6); B.metalDark.add(br); } } };
   canopy(336, 345.5, -50, 50); canopy(353.2, 357, -40, 40);
   // vías: balasto, travesas e carrís (ancho ibérico 1668 mm)
   const tracks = [348.5, 361.5, 368, 374.5, 381];

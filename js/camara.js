@@ -7,7 +7,7 @@
    Quen xoga manda: ao mover a cámara a man, o automático agarda.
    ========================================================== */
 const CAM_KEY = 'xaciacabe_cam';
-const CAM = { x: 0, y: 0, z: 0, d: 6, ay: 0, ap: 0, alt: null, altT: 0, sens: 1, auto: 1, preto: 9, baixo: false };
+const CAM = { x: 0, y: 0, z: 0, d: 6, ay: 0, ap: 0, teito: 0, alt: null, altT: 0, sens: 1, auto: 1, preto: 9, baixo: false };
 const CAM_DISTS = [4.2, 6.2, 9.5];               // preto · media · lonxe
 let camDist = 6.2;
 try { const c = JSON.parse(localStorage.getItem(CAM_KEY)); if (c) { camDist = clamp(+c.d || 6.2, 3, 14); CAM.sens = clamp(+c.s || 1, 0.4, 2); } } catch (e) { }
@@ -20,7 +20,7 @@ function cycleCam() {
 function camXira(dx, dy) { camYaw -= dx * CAM.sens; camPitch = clamp(camPitch + dy * CAM.sens, -0.35, 1.25); camIdle = 0; CAM.ay *= 0.9; CAM.ap *= 0.9; }
 
 /* metros libres desde a Xacia cara á cámara (casas, monumentos, muros, terreo das pontes) */
-const _cqi = [], _cbi = [];
+const _cqi = [], _cbi = [], _cti = [];
 // distancia en planta ata a fachada máis próxima dun edificio
 const _cf = { d: 0, nx: 0, nz: 0 };
 function camFachada(P, x, z) {
@@ -31,6 +31,23 @@ function camFachada(P, x, z) {
   }
   return _cf;
 }
+// marquesiñas que toca o segmento en planta; deixa en _cti as que hai que mirar
+function camTeitos(ax, az, bx, bz) {
+  const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), z0 = Math.min(az, bz), z1 = Math.max(az, bz); _cti.length = 0;
+  for (const t of TEITOS) if (t.b.x1 > x0 && t.b.x0 < x1 && t.b.z1 > z0 && t.b.z0 < z1) _cti.push(t);
+  return _cti;
+}
+const CAM_BAIXO = 0.25;   // aire entre a cámara e a cara de abaixo do teito
+/* baixo unha marquesiña a cámara achánzase para quedar tamén debaixo, sen achegarse: devolve canto hai que baixar o ángulo */
+function camBaixa(yaw, pitch, d) {
+  const sx = Math.sin(yaw), sz = Math.cos(yaw), h = Math.cos(pitch) * d, tg = Math.tan(pitch); let max = pitch;
+  for (const t of camTeitos(CAM.x, CAM.z, CAM.x + sx * d, CAM.z + sz * d)) {
+    const dy = teitoDy(t, CAM.x, CAM.z), y0 = t.y0 + dy - CAM_BAIXO - CAM.y, y1 = t.y1 + dy - CAM.y; if (y0 <= 0) continue;   // ela xa está á altura do teito ou por riba
+    let ult = -1, tapa = false; for (let s = 0; s <= d; s += 0.3) if (teitoEn(t, CAM.x + sx * s, CAM.z + sz * s)) { ult = s; if (s <= h && tg * s > y0 && tg * s < y1 + 0.2) tapa = true; }
+    if (tapa) max = Math.min(max, Math.max(Math.atan2(y0, ult + 0.3), Math.asin(Math.min(1, y0 / d))));
+  }
+  return max - pitch;
+}
 // aire: marxe que hai que deixar cos cantos das casas para que non tapen media Xacia
 function camLibre(ax, ay, az, bx, by, bz, aire) {
   const L = Math.hypot(bx - ax, by - ay, bz - az); if (L < 0.1) return L;
@@ -40,7 +57,7 @@ function camLibre(ax, ay, az, bx, by, bz, aire) {
   G.colGrid.query((ax + bx) / 2, (az + bz) / 2, L / 2 + 0.5, _cqi);
   let m = 0;   // só estorba o que é grande de verdade: farolas, troncos e varandas non moven a cámara
   for (const o of _cqi) { if (o.off || o.tag === 'edif' || o.tag === 'rail' || XA_MONUM.has(o.tag)) continue; if (o.k === 'c' ? o.r < 0.7 : o.k === 'o' ? Math.min(o.hx, o.hz) < 0.25 : Math.min(o.x1 - o.x0, o.z1 - o.z0) < 0.5) continue; _cqi[m++] = o; }
-  _cqi.length = m;
+  _cqi.length = m; camTeitos(ax, az, bx, bz);
   for (let i = 1; i <= n; i++) {
     const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
     for (const b of _cbi) {
@@ -52,6 +69,7 @@ function camLibre(ax, ay, az, bx, by, bz, aire) {
       if (y > o.base + o.h || y < o.base) continue;
       if (o.k === 'b' ? x > o.x0 - 0.15 && x < o.x1 + 0.15 && z > o.z0 - 0.15 && z < o.z1 + 0.15 : o.k === 'c' ? Math.hypot(x - o.x, z - o.z) < o.r + 0.15 : (() => { const [lx, lz] = obbLocal(o, x, z); return Math.abs(lx) < o.hx + 0.15 && Math.abs(lz) < o.hz + 0.15; })()) return Math.max(0, L * (i - 1) / n - 0.3);
     }
+    for (const e of _cti) { const yy = y - teitoDy(e, x, z); if (yy > e.y0 - 0.15 && yy < e.y1 + 0.15 && teitoEn(e, x, z)) return Math.max(0, L * (i - 1) / n - 0.3); }
     if (y > -1) { const b = bridgeAt(x, z); if (b) { const dk = bridgeDeck(b, x, z); if (y < dk + 0.1 && y > dk - 1.2) return Math.max(0, L * (i - 1) / n - 0.3); } }
   }
   return L;
@@ -96,25 +114,27 @@ function updateCamera(dt) {
   if (XA.colaT > 0) fov += 5;
   // punto que se mira: segue á Xacia cun chisco de atraso, máis brando en vertical ao andar por chanzos
   const gx = p.x + off.x, gy = p.y + off.y + alto, gz = p.z + off.z;
-  if (novo || Math.hypot(gx - CAM.x, gz - CAM.z) > 12) { CAM.x = gx; CAM.y = gy; CAM.z = gz; CAM.ay = CAM.ap = 0; CAM.alt = null; CAM.d = dist; }
+  if (novo || Math.hypot(gx - CAM.x, gz - CAM.z) > 12) { CAM.x = gx; CAM.y = gy; CAM.z = gz; CAM.ay = CAM.ap = CAM.teito = 0; CAM.alt = null; CAM.d = dist; }
   const kh = sua(16); CAM.x = lerp(CAM.x, gx, kh); CAM.z = lerp(CAM.z, gz, kh); CAM.y = lerp(CAM.y, gy, sua(st === 'ground' ? 9 : 14));
   { const dx = gx - CAM.x, dz = gz - CAM.z, l = Math.hypot(dx, dz); if (l > 1.3) { CAM.x = gx - dx / l * 1.3; CAM.z = gz - dz / l * 1.3; } CAM.y = clamp(CAM.y, gy - 1.6, gy + 1.6); }
+  for (const t of TEITOS) if (teitoEn(t, CAM.x, CAM.z)) { const y0 = t.y0 + teitoDy(t, CAM.x, CAM.z); if (p.y < y0 - 1) CAM.y = Math.min(CAM.y, y0 - 0.35); }
   if (camLibre(gx, gy, gz, CAM.x, CAM.y, CAM.z) < Math.hypot(gx - CAM.x, gy - CAM.y, gz - CAM.z) - 0.05) { CAM.x = gx; CAM.y = gy; CAM.z = gz; }
+  { const q = camBaixa(camYaw + CAM.ay, camPitch, dist); CAM.teito = lerp(CAM.teito, q, novo ? 1 : sua(q < CAM.teito ? 30 : 6)); } const base = camPitch + CAM.teito;
   // sitio estreito: buscar un ángulo con máis espazo e ir cara a el amodo
   CAM.altT -= dt;
   if (CAM.altT <= 0 || novo) {
     CAM.altT = 0.12;
-    const L0 = camHueco(camYaw, camPitch, dist), quere = Math.min(dist, 4.2);
+    const L0 = camHueco(camYaw, base, dist), quere = Math.min(dist, 4.2);
     if (L0 >= quere || mergulla) CAM.alt = null;
     else {
-      const nota = ([dy, dp]) => Math.min(quere, camHueco(camYaw + dy, camPitch + dp, dist)) - Math.abs(dy) * 0.55 - dp * dp * 1.6;
+      const nota = ([dy, dp]) => Math.min(quere, camHueco(camYaw + dy, base + dp, dist)) - Math.abs(dy) * 0.55 - dp * dp * 1.6;
       let best = null, bs = L0 + 0.4; if (CAM.alt) { bs = Math.max(bs, nota(CAM.alt) + 0.5); best = CAM.alt; }
       for (const a of CAM_ALT) { const s = nota(a); if (s > bs) { bs = s; best = a; } }
       CAM.alt = best;
     }
   }
   const k = novo ? 1 : sua(CAM.alt ? 4 : 2.2); CAM.ay = lerp(CAM.ay, CAM.alt ? CAM.alt[0] : 0, k); CAM.ap = lerp(CAM.ap, CAM.alt ? CAM.alt[1] : 0, k);
-  const yaw = camYaw + CAM.ay, pit = clamp(camPitch + CAM.ap, -0.4, 1.4), libre = camHueco(yaw, pit, dist);
+  const yaw = camYaw + CAM.ay, pit = clamp(base + CAM.ap, -0.4, 1.4), libre = camHueco(yaw, pit, dist);
   // achégase axiña se algo tapa; afástase amodo
   CAM.d = libre < CAM.d ? Math.max(0.35, Math.min(libre, lerp(CAM.d, libre, sua(20)))) : lerp(CAM.d, libre, sua(2.6));
   const q = camAparta(camPunto(yaw, pit, CAM.d)); let cx = q.x, cy = q.y, cz = q.z;

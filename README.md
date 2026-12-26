@@ -105,6 +105,11 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Cámara bajo las marquesinas
+
+- En el andén de la estación, la gasolinera y las dársenas de autobuses, la cámara baja con la Xacia y ya no queda por encima del tejado.
+- La Xacia ya no atraviesa esas marquesinas: puede posarse encima, y si salta desde abajo da con la cabeza. Se declaran con `addTeito`, en `js/core.js`.
+
 ### Diciembre de 2026 · Rúa de San Pedro
 
 - El IES Río Cabe, la estación de autobuses y los bloques hasta el cruce con Doutor Casares, rehechos según las fotos. Se retiran las entradas `iesRioCabe` y `estacionBus` de `js/fachadas.js`.
