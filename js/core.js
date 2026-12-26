@@ -496,21 +496,26 @@ function hipRoof(w, d, h, tile = 4, over = 0.45) {
   return g;
 }
 
+const memLotes = new Set();   // os que aínda se están enchendo
 /* Lotes de xeometría por material → unha malla por material */
 class Batch {
-  constructor(mat, opts = {}) { this.mat = mat; this.list = []; this.cast = opts.cast !== false; this.recv = opts.recv !== false; }
+  constructor(mat, opts = {}) { this.mat = mat; this.list = []; this.cast = opts.cast !== false; this.recv = opts.recv !== false; memLotes.add(this); }
   add(g) { if (typeof mataDeBola === 'function' && mataDeBola(this, g)) return g; if (typeof relevoTess === 'function') g = relevoTess(g); this.list.push(g); return g; }
+  /* zona de ~320 m na que cae unha peza */
+  zona(g) { const T = 320, a = g.attributes.position.array; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    return (x1 - x0 > T * 1.5 || z1 - z0 > T * 1.5) ? 'big' : Math.floor((x0 + x1) / 2 / T) + ',' + Math.floor((z0 + z1) / 2 / T); }
+  /* reparte as pezas por zonas, sen perder a orde */
+  reparte() { const Z = this.zonas || (this.zonas = new Map()); for (const g of this.list) { const k = this.zona(g); let l = Z.get(k); if (!l) Z.set(k, l = []); l.push(g); } this.list = []; return Z; }
+  /* xunta xa as pezas soltas: cada unha gasta moito máis ca os seus vértices (js/memoria.js) */
+  aperta() { const Z = this.reparte(); for (const [k, l] of Z) { let i = l.length; while (i && !l[i - 1].userData.feixe) i--; if (l.length - i > 1) { const f = mergeGeos(l.slice(i)); f.userData.feixe = true; l.length = i; l.push(f); } } }
   build(scene) {
-    if (!this.list.length) return null;
+    memLotes.delete(this); const buckets = this.reparte(); this.zonas = null; if (!buckets.size) return null;
     // en bloques de ~60k vértices para non pasar de índices razoables
     const meshes = []; let cur = [], cnt = 0;
-    const flush = () => { if (!cur.length) return; const m = new THREE.Mesh(mergeGeos(cur), this.mat); memXeometria(m.geometry); m.castShadow = this.cast; m.receiveShadow = this.recv; scene.add(m); meshes.push(m); cur = []; cnt = 0; };
-    // agrúpase por zonas de ~320 m para que a cámara (e as sombras) descarten o que non se ve
-    const T = 320, buckets = new Map();
-    for (const g of this.list) { const a = g.attributes.position.array; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
-      const k = (x1 - x0 > T * 1.5 || z1 - z0 > T * 1.5) ? 'big' : Math.floor((x0 + x1) / 2 / T) + ',' + Math.floor((z0 + z1) / 2 / T); let l = buckets.get(k); if (!l) buckets.set(k, l = []); l.push(g); }
-    for (const l of buckets.values()) { for (const g of l) { cur.push(g); cnt += g.attributes.position.count; if (cnt > 60000) flush(); } flush(); }
-    this.list = []; return meshes;
+    const flush = () => { if (!cur.length) return; const m = new THREE.Mesh(mergeGeos(cur), this.mat); memXeometria(m.geometry, this.mat); m.castShadow = this.cast; m.receiveShadow = this.recv; scene.add(m); meshes.push(m); cur = []; cnt = 0; };
+    // van por zonas de ~320 m para que a cámara (e as sombras) descarten o que non se ve
+    for (const [k, l] of buckets) { buckets.delete(k); for (const g of l) { cur.push(g); cnt += g.attributes.position.count; if (cnt > 60000) flush(); } flush(); }     // cada zona sóltase en canto está feita
+    return meshes;
   }
 }
 

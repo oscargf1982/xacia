@@ -182,7 +182,8 @@ const VOO = (() => {
     manda = vooMotor({ lenzo: c, ...medidas(), manda: recibe, marco: f => requestAnimationFrame(f), novo: (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), folla: ok => { const i = new Image(); i.onload = () => ok(i); i.src = URL_XACIA; } });
   }
   function aparte() {
-    const c = $v('vooLenzo'); if (!c.transferControlToOffscreen || !window.Worker || /[?&]voo=aqui\b/.test(location.search)) return false;
+    let caeu = false; try { caeu = +localStorage.xaciacabe_carga || +localStorage.xaciacabe_leve2; } catch (e) { }     // no iPhone, se a carga xa pechou a páxina algunha vez, o voo vai sen fío propio (js/memoria.js)
+    const c = $v('vooLenzo'); if (caeu || !c.transferControlToOffscreen || !window.Worker || /[?&]voo=aqui\b/.test(location.search)) return false;
     const src = `'use strict';${vooMotor};let m;onmessage=e=>{const d=e.data;if(!d.lenzo)return m&&m(d);m=vooMotor({...d,manda:q=>postMessage(q),marco:f=>self.requestAnimationFrame?requestAnimationFrame(f):setTimeout(()=>f(performance.now()),16),novo:(w,h)=>new OffscreenCanvas(w,h),folla:ok=>fetch(d.url).then(r=>r.blob()).then(createImageBitmap).then(ok).catch(()=>{})})}`;
     const u = URL.createObjectURL(new Blob([src], { type: 'text/javascript' })), w = new Worker(u), o = c.transferControlToOffscreen();
     w.onmessage = e => recibe(e.data); w.onerror = e => { e.preventDefault(); console.warn('voo', e.message); w.terminate(); if (!rematou) try { aqui(); } catch (_) { } };

@@ -275,7 +275,7 @@ function* buildOSMBuildings(B, F) {
   casasLamina(typeof Q === 'string' ? Q : 'med'); yield 'láminas';
   // as láminas de antes gastaban estas tiradas do azar ao debuxarse: sen elas cambiarían as casas, as árbores e a xente de toda a vila
   const TIRADAS = { bar: 98318, comida: 98330, saude: 98306, oficina: 98310, moda: 98316, taller: 98304, tenda: 98326 }, gastado = new Set(), gasta = n => { for (let i = 0; i < n; i++) R(); }; gasta(1316);
-  const BC = new Batch(CASAS.mat), BV = new Batch(CASAS.ferro);   // casas (casas.js): paredes e varandas
+  const BC = new Batch(CASAS.mat), BV = new Batch(CASAS.ferro), BF = MEM.on ? new CasaFluxo(CASAS.mat) : null;   // casas (casas.js): paredes e varandas
   G.useStats_portas = 0;
   // números de portal (enderezos.js): índice espacial e atlas de placas
   const ADR = [], AG = new Map(), akey = (x, z) => Math.floor(x / 20) + ',' + Math.floor(z / 20);
@@ -405,7 +405,7 @@ function* buildOSMBuildings(B, F) {
     else if (use === 4) shopMode = 'oficina';
     else if (use === 5) shopMode = 'tenda';
     else if (b.cat && use === 1 && lv >= 3) { const h = (Math.abs(Math.sin(cx * 12.9898 + cz * 78.233)) * 43758.5453) % 1; if (h < 0.8) shopMode = h < 0.12 ? 'bar' : h < 0.24 ? 'comida' : h < 0.34 ? 'moda' : h < 0.4 ? 'saude' : h < 0.46 ? 'taller' : 'tenda'; }
-    const D = propia ? casaDeseno(b, cx, cz, H, use || (nave ? 3 : 0), style === 5 && !b.roof) : null, X = propia ? new CasaXeo() : null;
+    const D = propia ? casaDeseno(b, cx, cz, H, use || (nave ? 3 : 0), style === 5 && !b.roof) : null, X = propia ? new CasaXeo(BF) : null;
     const shopOld0 = !!(b.y && b.y < 1950) || style === 3, shopOld = shopOld0 || D && (D.fam === 'soar' || D.fam === 'eclectica');
     // paredes, aresta a aresta (as que dan á rúa levan baixo comercial)
     let A2 = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A2 += P[j][0] * P[i][1] - P[i][0] * P[j][1];
@@ -463,7 +463,7 @@ function* buildOSMBuildings(B, F) {
     }
     if (geo.wall.idx.length) wallBatch.add(toGeo(geo.wall));
     if (nTendas) { const k = shopMode + shopOld0; if (!gastado.has(k)) { gastado.add(k); gasta(TIRADAS[shopMode]); } if (shopMode === 'bar') G.useStats.bar++; else G.useStats.shop++; (G.useStats.cat = G.useStats.cat || {})[shopMode] = (G.useStats.cat[shopMode] || 0) + 1; }
-    if (X && X.i.length) BC.add(relRigid(X.xeo(), rx, rz)); if (X && X.fi.length) BV.add(relRigid(X.xeoFerro(), rx, rz));
+    if (X && BF) BF.casa(rx, rz); else if (X && X.i.length) BC.add(relRigid(X.xeo(), rx, rz)); if (X && X.fi.length) BV.add(relRigid(X.xeoFerro(), rx, rz));
     if (geo.plate.idx.length) BP.add(toGeo(geo.plate));
     if (geo.muro.idx.length) { const m = new THREE.Mesh(toGeo(geo.muro), std({ color: new THREE.Color(spF.muro).convertSRGBToLinear(), roughness: 0.9 })); m.castShadow = m.receiveShadow = true; G.scene.add(m); }
     for (const [F, sg] of specG) { if (F.centro) { const g = toGeo(sg), v = sg.vol && (typeof relRigid === 'function' ? relRigid(sg.vol, rx, rz) : sg.vol), t = v ? mergeGeos([g, v]) : g; t.userData.noTess = true; centroMalla(F, sg, H, y0, t, rx, rz); continue; }
@@ -490,7 +490,7 @@ function* buildOSMBuildings(B, F) {
   azar();
   if (typeof centroFin === 'function') centroFin(G.scene);
   carudeTellados(B);
-  casasCompacta(BC.build(G.scene)); BV.build(G.scene); BP.build(G.scene);
+  casasCompacta(BC.build(G.scene)); if (BF) yield* BF.build(G.scene); BV.build(G.scene); BP.build(G.scene);
   // rótulos (unha soa textura atlas para todos)
   if (signs.length) {
     const per = 4, rows = Math.ceil(signs.length / per), cw = 1024, rh = 64, c = cnv(cw, rows * rh), x = c.getContext('2d');
