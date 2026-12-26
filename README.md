@@ -96,6 +96,10 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Mural de Lois Pereiro
+
+- Vuelve el mural de la pared lateral de Juan Ramón Jiménez, 9 (`pereiroMural` en `js/fachadas.js`, imagen `img/mural-lois.png`), que no se había traído al crear el juego.
+
 ### Diciembre de 2026 · Agua, fondo del río y fuentes
 
 - El Cabe refleja las casas, los árboles y, de noche, las farolas de cada orilla. La corriente baja con tramos lisos y rizados, y deja una línea fina de espuma en las orillas.
