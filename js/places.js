@@ -253,7 +253,8 @@ function buildGround(scene, Q) {
   const mp = mg.attributes.position, mc = new Float32Array(mp.count * 3);
   for (let i = 0; i < mp.count; i++) {
     const x = mp.getX(i), z = mp.getZ(i), a = Math.atan2(z, x), yN = mp.getY(i) + 0.5;
-    const hh = 120 + 170 * Math.abs(Math.sin(a * 3) * Math.cos(a * 5 + 1)) + 50 * Math.sin(a * 17);
+    let hh = 120 + 170 * Math.abs(Math.sin(a * 3) * Math.cos(a * 5 + 1)) + 50 * Math.sin(a * 17);
+    if (NORTE) hh += 190 * Math.exp(-(((a - 2.2) / 0.16) ** 2));   // pecha o oco que deixa o corredor do tren xusto onde se pon o sol
     mp.setY(i, yN * hh - 20);
     const s = 1 - yN * 0.25; mc[i * 3] = .36 * s; mc[i * 3 + 1] = .45 * s; mc[i * 3 + 2] = .42 * s;
   }

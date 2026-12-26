@@ -171,7 +171,7 @@ function buildGlows(scene) {
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
   const mat = new THREE.PointsMaterial({ map: toTex(c, false), size: 3.2, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffffff });
   const p = new THREE.Points(geo, mat); p.frustumCulled = false; scene.add(p);
-  G.anims.push(() => { mat.opacity = G.night * 0.85; p.visible = G.night > 0.05; });
+  G.anims.push(() => { mat.opacity = G.luces * 0.85; p.visible = G.luces > 0.05; });
 }
 
 /* ==========================================================

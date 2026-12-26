@@ -572,7 +572,13 @@ function buildRailsOSM(B, scene, skipFn) {
       }
       cur = [];
     };
-    for (const p of rl.p) { if (skipFn(p[0], p[1])) flush(); else cur.push(p); }
+    // máis aló dos montes xa non se ven: sen cortalas alí, subían polo ceo coma un fío escuro
+    const lonxe = q => foraD(q[0], q[1]) > 330, bordo = (a, b) => { for (let i = 0; i < 12; i++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (lonxe(m)) b = m; else a = m; } return a; };   // a dentro, b fóra
+    let ant = null;
+    for (const p of rl.p) {
+      const f = lonxe(p); if (ant && f !== lonxe(ant)) { const m = f ? bordo(ant, p) : bordo(p, ant); if (!skipFn(m[0], m[1])) cur.push(m); if (f) flush(); }
+      if (skipFn(p[0], p[1])) flush(); else if (!f) cur.push(p); ant = p;
+    }
     flush();
   }
   if (sleepers.length > 90000) sleepers.length = 90000;
