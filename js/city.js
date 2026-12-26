@@ -93,7 +93,7 @@ function hipRoofPoly(P, type, rise, y) {
 }
 function customCover(P) {
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
-  const q = G.colGrid.query((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 2, []).filter(o => o.k !== 'c' && o.h >= 3 && o.tag !== 'edif' && o.tag !== 'igrexa');
+  const q = G.colGrid.query((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 2, []).filter(o => o.k !== 'c' && o.h >= 3 && o.tag !== 'edif' && o.tag !== 'igrexa' && o.tag !== 'tellado');
   if (!q.length) return 0;
   const inO = (o, x, z) => { if (o.k === 'o') { const dx = x - o.x, dz = z - o.z, lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c; return Math.abs(lx) < o.hx && Math.abs(lz) < o.hz; } return x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1; };
   // ¿algún modelo quedaría tragado polo anaco?

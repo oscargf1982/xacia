@@ -21,7 +21,7 @@ const XA_PASO = 1 / 90;         // a física avanza en pasos curtos: responde ig
 
 /* ---------- grella de edificios para tellados e cornixas ---------- */
 // os monumentos (torre da homenaxe, igrexas, mosteiro...) non están no catastro: tómanse dos seus colisores
-const XA_MONUM = new Set(['torre', 'torreon', 'porta', 'mosteiro', 'igrexa', 'colexio', 'clarisas', 'estacion', 'museo', 'ferroviario', 'conservatorio', 'edificio', 'hostal', 'hotel', 'concello', 'ruína', 'pabellon']);
+const XA_MONUM = new Set(['torre', 'torreon', 'porta', 'mosteiro', 'igrexa', 'colexio', 'clarisas', 'estacion', 'museo', 'ferroviario', 'conservatorio', 'edificio', 'hostal', 'hotel', 'concello', 'ruína', 'pabellon', 'tellado']);
 function xaMonumentos() {
   const out = [];
   for (const o of COLLIDERS) {

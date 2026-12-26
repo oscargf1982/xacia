@@ -66,7 +66,7 @@ function xoanParede(B, g) {
   { const cai = (cume - H) / cx, cai2 = (cume - H) / (L - cx); xoanTeito(B.tile, -0.28, fondo + 0.25, [[L + 0.42, H - 0.42 * cai2 + 0.1], [cx, cume + 0.12], [-0.42, H - 0.42 * cai + 0.1]], null, Math.PI / 2);
     for (const [u, w, k] of [[-0.42, cx + 0.42, 1], [L + 0.42, L - cx + 0.42, -1]]) { vc(0.46, 0.12, fondo + 0.4, u - k * -0.21, H - 0.1, -fondo / 2 + 0.05, '#6b655c'); const a = Math.atan2(cume - H, w - 0.42), q = boxGeo(Math.hypot(w, w * Math.tan(a)), 0.13, 0.06); q.rotateZ(k * a); q.translate(u + k * w / 2, cume + 0.02 - w * Math.tan(a) / 2, 0.25); B.vcol.add(colorize(q, '#7d5140')); } }
   vc(0.34, 0.12, fondo + 0.42, cx, cume + 0.16, -fondo / 2 + 0.08, '#8e4a33');
-  addBoxCol(0, -fondo, L, 0, H + 2, 'edificio', -2);   // coa etiqueta «edificio» mídese o tellado que se ve (js/xacia.js)
+  addBoxCol(0, -fondo, L, 0, H + 2, 'tellado', -2);   // coa etiqueta «tellado» a casa do Catastro segue e mídese o tellado que se ve (js/xacia.js)
   // caixas e cables pola esquina da rúa
   vc(0.05, 6.6, 0.05, L - 0.12, 5.3, 0.1, '#26282a'); vc(0.42, 0.62, 0.2, L - 0.35, 6.2, 0.17, '#3b3e40'); vc(0.05, 2.4, 0.04, L - 0.62, 5.0, 0.1, '#26282a'); vc(0.52, 0.04, 0.04, L - 0.38, 3.85, 0.1, '#26282a');
 }
@@ -84,7 +84,7 @@ function xoanCasas(B, g) {
     xoanPano(g, [[0, -1.5], [D, -1.5], ...lim.slice().reverse()], D, alto, lado, x1, 0, Math.PI / 2); xoanPano(g, [[-D, -1.5], [0, -1.5], ...lim.map(([z, y]) => [-z, y])], D, alto, std({ color: new THREE.Color(cor), roughness: 0.92 }), x0, 0, -Math.PI / 2);
     for (const [a, k] of [[x1, 1], [x0, -1]]) xoanPano(g, [[-k * z0, y0], [0, y0], [0, yf]], D, alto, k > 0 ? lado : std({ color: new THREE.Color(cor), roughness: 0.92 }), a, 0, k * Math.PI / 2);
     const yt = perfil[perfil.length - 1][1]; xoanPano(g, [[-w, -1.5], [0, -1.5], [0, yt], [-w, yt]], w, yt, std({ color: 0xa39f96, roughness: 0.95 }), x0, -D, Math.PI);
-    xoanTeito(teito, x0 - 0.05, x1 + 0.05, perfil.map(([z, y], i) => [z + (i === 0 ? 0.25 : i === perfil.length - 1 ? -0.3 : 0), y + 0.06])); addBoxCol(x0, -D, x1, 0, Hf + 2, 'edificio', -2); };
+    xoanTeito(teito, x0 - 0.05, x1 + 0.05, perfil.map(([z, y], i) => [z + (i === 0 ? 0.25 : i === perfil.length - 1 ? -0.3 : 0), y + 0.06])); addBoxCol(x0, -D, x1, 0, Hf + 2, 'tellado', -2); };
   const lisa = (L, H, cor, k = 1) => xoanTex(L, H, 40, P => { P.gran(0, 0, L, H, cor, 0.4); xoanMancha(P, 40 * k, 1, H, 0.13); });
 
   // 1) casa branca de tres andares, co hastial escuro da seguinte asomando por riba
@@ -92,7 +92,7 @@ function xoanCasas(B, g) {
     xoanTex(7.9, 3.5, 70, P => { P.gran(0, 0, P.L, P.H, '#a08a7a', 0.6); P.rect(0, 0, P.L, 0.35, '#6e655c'); P.portalon(0.6, 0.05, 1.2, 2.5, '#4a3324', [[0.05, 0.45], [0.52, 0.94]]); P.rect(2.4, 0.05, 2.5, 2.7, '#8f9294'); for (let y = 0.1; y < 2.7; y += 0.11) P.rect(2.4, y, 2.5, 0.02, 'rgba(0,0,0,.22)'); P.fiestra(5.4, 0.5, 2.1, 2.2, { follas: 3, barras: [0.33, 0.66], marco: '#cfcac0', vidro: '#5d6a6c' }); }),
     lisa(13.5, 11.7, '#908b86'), '#b9afa4', B.slate);
   { const D = 11.9, esc = xoanTex(D, 15, 60, P => { P.gran(0, 0, D, 15, '#4b4a42', 0.4); for (let u = 0; u < D; u += 0.18) P.rect(u, 0, 0.05, 15, 'rgba(0,0,0,.16)'); xoanMancha(P, 40, 6, 15, 0.12, '130,126,110'); P.fiestra(4.9, 12.35, 1.2, 0.62, { follas: 2, marco: '#cfd0cb', vidro: '#44505a' }); });
-    xoanPano(g, [[0, 9], [D, 9], [D, 12], [5.4, 14.6], [0, 12]], D, 15, esc, 8.14, 0, Math.PI / 2); xoanPano(g, [[-D, 11.5], [0, 11.5], [0, 12], [-5.4, 14.6], [-D, 12]], D, 15, esc, -0.04, 0, -Math.PI / 2); xoanTeito(B.slate, -0.1, 8.25, [[0.35, 11.95], [-5.4, 14.7], [-12.2, 11.95]]); addBoxCol(0, -D, 8.1, 0, 14, 'edificio', -2); }
+    xoanPano(g, [[0, 9], [D, 9], [D, 12], [5.4, 14.6], [0, 12]], D, 15, esc, 8.14, 0, Math.PI / 2); xoanPano(g, [[-D, 11.5], [0, 11.5], [0, 12], [-5.4, 14.6], [-D, 12]], D, 15, esc, -0.04, 0, -Math.PI / 2); xoanTeito(B.slate, -0.1, 8.25, [[0.35, 11.95], [-5.4, 14.7], [-12.2, 11.95]]); addBoxCol(0, -D, 8.1, 0, 14, 'tellado', -2); }
 
   // 2) casa ocre dun andar sobre o baixo, con tella e fiestras brancas de cuarteiróns
   const OC = '#a16c28';
@@ -133,7 +133,7 @@ function xoanBloque(B, g) {
   // mansarda de lousa con bufardas laranxas
   xoanTeito(B.slate, 0, L, [[0.3, H + 0.15], [-0.9, H + 3], [-1.6, H + 3.1]]); for (const a of [0, L]) { const s = new THREE.Shape([[0.3, H], [-0.9, H + 3], [-1.6, H + 3.1], [-1.6, H]].map(([z, y]) => new THREE.Vector2(a ? -z : z, y))), q = new THREE.ShapeGeometry(s); q.rotateY(a ? Math.PI / 2 : -Math.PI / 2); q.translate(a, 0, 0); B.vcol.add(colorize(q, '#4a5054')); }
   for (let a = 2.2; a < L - 1; a += 4.4) { vc(1.7, 1.75, 1.0, a, H + 1.2, -0.25, LA); vc(1.9, 0.12, 1.25, a, H + 2.12, -0.2, '#4a5054'); vc(1.3, 1.05, 0.03, a, H + 1.25, 0.26, '#dcdad3'); vc(1.12, 0.88, 0.03, a, H + 1.25, 0.275, '#46555d'); vc(0.06, 0.9, 0.03, a, H + 1.25, 0.29, '#dcdad3'); }
-  addBoxCol(0, -1.5, L, 0.3, H + 2, 'edificio', -2);
+  addBoxCol(0, -1.5, L, 0.3, H + 2, 'tellado', -2);
 }
 
 /* ---------- solar: terra pisada con herba, postes, tapias e coches ---------- */
