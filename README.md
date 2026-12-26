@@ -56,6 +56,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Praza de Carude**: `js/carude.js`. Las fachadas van en las láminas de `js/centro.js`; `carudeBorde` calcula la explanada a partir de los ejes de las calles.
 - **Ponte Vella y Santa Clara**: `js/pontevella.js`: puente (`VELLA_OLLOS`, `VELLA_ALTO`), barcas, abedules, salida del puente y convento (`conventoDebuxa`).
 - **A Régoa**: `js/regoa.js`: iglesia, atrio, pilares y muro de roca. `REGOA.relevo` aplana el relieve real bajo el atrio.
+- **Mural de Lois Pereiro y su solar**: `js/mural.js` dibuja el mural a trazo limpio (sin imagen) y `js/xoanramon.js` hace la pared del 9 con su tejado a dos aguas, el solar (`XOAN.solar`), las casas de la acera de enfrente (`xoanCasas`) y el bloque de franjas naranjas de Jacinto Benavente (`xoanBloque`). Los edificios del Catastro que sustituyen llevan `modelo = 1`.
 - **Muralla y puertas**: `js/muralla.js`: `murLenzo` levanta cada tramo a partir de su eje (altura, ruina, almenas, hiedra), `murAlcazaba` y `murPortaNova` son las dos puertas y `MURALLA.chans` allana el paso bajo los arcos. El trazado entre los tramos fotografiados es aproximado.
 - **Casa de los Gaibor**: `js/gaibor.js`: fachada, balcón corrido y la casa baja de al lado.
 - **Praza do Campo de San Antonio**: `js/campo.js`: cruceiro, plátanos podados, quiosco, casas con soportales y mobiliario.
@@ -98,6 +99,13 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · El mural, su solar y las casas de Juan Ramón Jiménez
+
+- El mural de Lois Pereiro se redibujó entero a trazo limpio según el mural real; ya no usa la imagen pixelada, que se retiró.
+- La pared es ahora un hastial de cemento gastado con tejado a dos aguas. La altura del alero y las medidas de fondo son aproximadas.
+- El solar pasa de césped a tierra con hierba rala, postes con alambre, tapias, poste de la luz y coches aparcados.
+- Casas nuevas según la foto: la gris de la esquina con su lateral de chapa granate, la ocre, la blanca y el tejado de la siguiente, y el bloque de franjas naranjas al otro lado del solar.
 
 ### Diciembre de 2026 · Mural de Lois Pereiro
 
