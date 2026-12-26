@@ -57,7 +57,7 @@ function makeMaterials(Q) {
 }
 
 /* ---------- Cinta que segue o chan ---------- */
-function ribbon(pts, w, { step = 4, vScale = 12, yFn = null, yOff = 0.03, closed = false } = {}) {
+function ribbon(pts, w, { step = 4, vScale = 12, yFn = null, yOff = 0.03, closed = false, miter = false } = {}) {
   // reamostraxe da polilínea
   const S = [];
   for (let i = 0; i < pts.length - 1; i++) {
@@ -69,7 +69,8 @@ function ribbon(pts, w, { step = 4, vScale = 12, yFn = null, yOff = 0.03, closed
   for (let i = 0; i < S.length; i++) {
     const p = S[i], a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)];
     let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
-    const nx = -tz, nz = tx;
+    let nx = -tz, nz = tx;
+    if (miter && i > 0 && i < S.length - 1) { const l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, k = 1 / Math.max(0.6, ((p[0] - a[0]) * tx + (p[1] - a[1]) * tz) / l1); nx *= k; nz *= k; }   // nas curvas non perde ancho
     if (i > 0) acc += Math.hypot(p[0] - S[i - 1][0], p[1] - S[i - 1][1]);
     for (const s of [-1, 1]) {
       const x = p[0] + nx * w / 2 * s, z = p[1] + nz * w / 2 * s;
