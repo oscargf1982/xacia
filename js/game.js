@@ -52,6 +52,7 @@ function* ergueVila() {
   yield* makeTextures(Q); setLoad(0.1, 'Trazando o río Cabe e as rúas…'); yield 'texturas';
   buildSkyAndLights(); yield 'ceo';
   yield* buildWorld(scene, Q); yield 'relevo';
+  updateSky(0.001, camera.position); yield* progPide(progObxectos(scene));     // mentres se fai o resto, a tarxeta gráfica xa vai traballando
   rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza';
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
@@ -66,22 +67,21 @@ function* primeiroCadro() {
   simulate(0.016, true); yield 'vida do menú';
 }
 async function arrinca() {
-  const voa = window.VOO, passo = (a, b) => { const n = ARR.n; return () => pintaBarra(Math.min(b, a + (b - a) * (ARR.n - n) / ARR.pasos[Q])); };
+  const voa = typeof VOO !== 'undefined' && VOO, passo = (a, b) => { const n = ARR.n; return () => pintaBarra(Math.min(b, a + (b - a) * (ARR.n - n) / ARR.pasos[Q])); };
   setLoad(0.03, 'Pintando texturas de granito e lousa…'); await respira();
   await anacos(ergueVila(), passo(0.03, 0.7));
   await anacos(primeiroCadro());
-  const L = progObxectos(scene).concat(rioQuentaObxectos().flatMap(o => progObxectos(o, true))); setLoad(0.72, 'Espertando a auga e as luces…');
-  await anacos(progPide(L));
-  await new Promise(agardaXacia); await anacos(progPide(progObxectos(XAM.root, true)));
-  setLoad(0.76, 'Espertando a auga e as luces…'); await progAgarda(f => pintaBarra(0.76 + 0.16 * f));
-  await anacos(rioQuenta()); updateMenuCam(0); updateSky(0.001, camera.position); await anacos(texturasDaVista(), () => pintaBarra(0.96)); draw();
+  setLoad(0.72, 'Espertando a auga e as luces…'); await anacos(progPide(progObxectos(scene)));
+  await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); await anacos(texturasDaVista(), () => pintaBarra(0.8)); await debuxaPorPartes(f => pintaBarra(0.8 + 0.12 * f)); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
+  // o que aínda non se ve vaise preparando detrás, sen facer agardar: a Xacia e o de baixo a auga
+  await anacos(progPide([XAM.root, ...rioAgochado()].flatMap(o => progObxectos(o, true))));
   setLoad(1, 'Listo'); initXaciaMenu();
   if (voa) await voa.listo();
   const abre = async () => { lastT = performance.now(); requestAnimationFrame(loop); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); };
   if (voa) await voa.abre(abre); else { await abre(); $('loading').hidden = true; }
   $('menuMain').hidden = false;
 }
-function pintaBarra(f) { $('loadBar').style.transform = `scaleX(${f})`; if (window.VOO) VOO.avance(f); }
+function pintaBarra(f) { $('loadBar').style.transform = `scaleX(${f})`; if (typeof VOO !== 'undefined') VOO.avance(f); }
 function setLoad(f, msg) { pintaBarra(f); $('loadMsg').textContent = trad(msg); }
 /* sen a Xacia non hai xogo: a pantalla de carga queda ata que chega o seu modelo; se non chega, dise e ofrécese volver probar */
 function agardaXacia(fin) {
@@ -89,8 +89,8 @@ function agardaXacia(fin) {
   b.textContent = trad('Tentar de novo'); b.onclick = outra; addEventListener('online', () => { if (XAM.fallo) outra(); });
   const mira = () => {
     xamMonta(); if (XAM.ok) { b.hidden = true; return fin(); }
-    if (!XAM.fallo) setLoad(0.72 + 0.04 * xamAvance(), XAM.amodo ? 'A conexión vai amodo. Seguimos chamando á Xacia…' : 'Chamando á Xacia…');
-    else if (b.hidden) { setLoad(0.72, 'A Xacia non puido chegar. Comproba a conexión e volve probar.'); b.hidden = false; b.focus(); }
+    if (!XAM.fallo) setLoad(0.92 + 0.04 * xamAvance(), XAM.amodo ? 'A conexión vai amodo. Seguimos chamando á Xacia…' : 'Chamando á Xacia…');
+    else if (b.hidden) { setLoad(0.92, 'A Xacia non puido chegar. Comproba a conexión e volve probar.'); b.hidden = false; b.focus(); }
     setTimeout(mira, 150);
   };
   mira();
@@ -735,6 +735,7 @@ G.sfx = (() => {
    PAUSA / MENÚ
    ========================================================== */
 function startGame() {
+  rioQuentaXa();
   G.sfx.init();
   G.started = true; G.paused = false; document.body.classList.add('playing'); $('menu').classList.add('ingame'); $('menu').hidden = true; $('hud').hidden = false; if (isTouch) $('touch').hidden = false;
   G.hour = +$('optTime').value; if (TEMPO.modo !== 'cambia') tempoPon(TEMPO.modo, true);
@@ -772,7 +773,7 @@ function loop(now) {
   let dt = Math.min(0.05, (now - lastT) / 1000); G.real = Math.min(0.25, (now - lastT) / 1000); lastT = now;
   const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
-  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); draw(); return; }
+  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); rioQuenta(0.016); draw(); return; }
   if (dt > 0) {
     readInput();
     simulate(dt, false);
