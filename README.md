@@ -116,6 +116,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 - Casa cubierta de hiedra en la esquina con la Rolda y entrada del Club Fluvial, con las pulseras de tela atadas a la alambrada, según las fotos de Oscar.
 - La calzada pasa ahora entre las casas: antes las pisaba.
+- La puerta del Club Fluvial queda metida hacia el río, detrás de la acera, y girada hacia el aparcamiento (`CANEIRO.porta`).
 
 ### Diciembre de 2026 · Rúa de San Pedro
 
