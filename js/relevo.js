@@ -117,6 +117,11 @@ function relevoInit() {
       p.setY(i, p.getY(i) + c - k * 1.2 - 0.05); }
     p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
     G.groundMesh.material.userData.noRelief = true;
+    // a herba dos parques érguea a tarxeta gráfica, pero coa normal de chan chairo: ao solpor a aba en sombra brillaba coma un areal. Dáselle a pendente real
+    if (G.scene) G.scene.traverse(o => { if (!o.isMesh || o.material !== MAT.parkGrass) return;
+      const q = o.geometry.attributes.position, n = o.geometry.attributes.normal; if (!n) return;
+      for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), y = n.getY(i) || 1, a = n.getX(i) / y + (relH(x - 4, z) - relH(x + 4, z)) / 8, b = n.getZ(i) / y + (relH(x, z - 4) - relH(x, z + 4)) / 8, l = Math.hypot(a, 1, b); n.setXYZ(i, a / l, 1 / l, b / l); }
+      n.needsUpdate = true; });
   } else if (G.groundMesh) { // sen relevo: nas ladeiras do monte a malla grosa tapaba as rúas; báixase só ao pé delas
     const g = G.groundMesh.geometry, p = g.attributes.position, sp = G.groundGrid.c * 0.6;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), c = hillH(x, z); if (!inStreet(x, z, G.groundGrid.c)) continue; let k = 0; for (const [dx, dz] of [[sp, 0], [0, sp], [sp * .7, sp * .7], [sp * .7, -sp * .7]]) k = Math.max(k, (hillH(x + dx, z + dz) + hillH(x - dx, z - dz)) / 2 - c); if (k > 0.005) p.setY(i, p.getY(i) - k * 1.2 - 0.03); }

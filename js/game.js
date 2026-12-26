@@ -207,7 +207,7 @@ function updateSky(dt, focus) {
   // luz solar
   const low = 1 - sstep(0.05, 0.4, _sunDir.y);
   sun.color.setRGB(1, lerp(0.95, 0.62, low), lerp(0.88, 0.42, low));
-  sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * lerp(1, 0.55, neb) * sstep(-0.05, 0.08, _sunDir.y);
+  sun.intensity = (1 - night) * lerp(1.75, 0.7, rain) * lerp(1, 0.55, neb) * sstep(0, 0.13, _sunDir.y);   // apágase ao chegar aos montes: máis abaixo, a luz de raso deixaba prados claros en plena sombra
   sun.position.set(focus.x + _sunDir.x * 160, focus.y + _sunDir.y * 160, focus.z + _sunDir.z * 160); sun.target.position.set(focus.x, focus.y, focus.z);
   moon.intensity = night * 0.62; moon.position.set(focus.x - 140, 220, focus.z - 240);
   hemi.intensity = lerp(0.42, 0.34, night) * lerp(1, 0.9, rain) * (1 - 0.25 * solp);
