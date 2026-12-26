@@ -92,7 +92,7 @@ function cineSubtitulo(el, L) {
 /* a Xacia nas escenas: sitio, postura e nado. dive = baixo a auga */
 function cXacia(o) { const p = G.player.ped; Object.assign(XA, { st: o.dive ? 'dive' : 'ground', vx: o.vx || 0, vy: o.vy || 0, vz: o.vz || 0 }); if (o.x !== undefined) { p.x = o.x; p.z = o.z; p.y = o.y !== undefined ? o.y : xaFloor(o.x, o.z, o.auga ? XA_AUGA : 999); } if (o.yaw !== undefined) p.yaw = o.yaw; XAM.pose = o.pose || null; CINE.xacia = CINE.xacia || {}; CINE.xacia.xiro = o.xiro || null; return p; }
 /* un personaxe da historia, no sitio que faga falta */
-function cNpc(id, x, z, yaw, o = {}) { const n = npcDe(id); if (!n) return null; const p = n.p; if (!CINE.on.garda.some(q => q[0] === p)) { cGarda(p, 'x', 'y', 'z', 'yaw', 'manual', 'arms', 'armUp', 'nod', 'look', 'walk', 'run', 'sit', 'talking', 'phase', 'visible', 'kneel'); CINE.on.xoga.push(() => { p._sm = null; }); } Object.assign(p, { x, z, y: groundH(x, z), yaw, manual: true, visible: true, walk: 0, armUp: 0, ...o }); p._sm = null; return p; }
+function cNpc(id, x, z, yaw, o = {}) { const n = npcDe(id); if (!n) return null; const p = n.p; if (!CINE.on.garda.some(q => q[0] === p)) { cGarda(p, 'x', 'y', 'z', 'yaw', 'manual', 'arms', 'garra', 'armUp', 'nod', 'look', 'walk', 'run', 'sit', 'talking', 'phase', 'visible', 'kneel'); CINE.on.xoga.push(() => { p._sm = null; }); } Object.assign(p, { x, z, y: groundH(x, z), yaw, manual: true, visible: true, walk: 0, armUp: 0, garra: null, ...o }); p._sm = null; return p; }
 
 /* ---------- xente de máis: lavandeiras, canteiros, ferreiros... ---------- */
 /* ollos, cellas e boca: a xente da rúa vese de lonxe e non os leva; estes si que saen de preto */

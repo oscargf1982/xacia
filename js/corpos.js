@@ -2,7 +2,7 @@
 /* ==========================================================
    A lenda da Xacia do Cabe · Corpos da xente: o obradoiro
    Aquí «cósense» as persoas: cara modelada (nariz, meixelas, queixo, beizos, pálpebras), pelo con
-   volume, roupa por capas que segue a forma do corpo e mans con dedos. Todo por código, sen ficheiros.
+   volume e roupa por capas que segue a forma do corpo. As mans están en mans.js. Todo por código, sen ficheiros.
    Cada corpo é unha soa malla con ósos: os cóbados, xeonllos e ombros dóbranse sen cortes. Os ósos
    móvense coas matrices de Crowd.pose (actors.js); figuras.js encárgase de poñelos en escena.
    Medidas en metros, de pé e mirando a +z. Non se usa R(): o azar do mundo non cambia por culpa disto.
@@ -272,13 +272,7 @@ function facerCorpo(E, d = 1) {
     }
     if (a1 || E.manga === 'ningunha') B.tubo('pel', E.manga === 'ningunha' ? [...S0.map(q => q.map((k, i) => i > 2 ? k * 0.8 : k)), ...pel.slice(1)] : pel, pesoBrazo, 'pel', { seg: 14 });
     if (E.mans) { E.mans(B, s); continue; }
-    // man: palma, catro dedos medio dobrados e polgar
-    const f = OSO.antebrazo[s > 0 ? 1 : 0], W = [[f, 1]], cm = E.luvas || 'pel', mm = E.luvas ? 'tea' : 'pel', m = (E.muller ? 0.92 : 1.04) * (E.neno ? 0.95 : 1), M = (x, y, z, a, b) => [s * (0.211 - x * m), 0.985 - y * m, 0.004 + z * m, a * m, b * m], cu = E.puno ? 1 : 0;
-    B.tubo('pel', [M(0, -0.02, 0, 0.022, 0.0245), M(0, 0.008, 0.001, 0.0185, 0.0265)], W, 'pel', { seg: 12, sub: 2 });
-    B.tubo(mm, [M(0, 0.0, 0.001, 0.0185, 0.025), M(0.001, 0.02, 0.002, 0.018, 0.034), M(0.003, 0.05, 0.003, 0.0165, 0.0405), M(0.006, 0.078, 0.003, 0.0125, 0.037)], W, cm, { seg: 14, tapa: 2, e: 2.4 });
-    if (d > 0.7) for (let k = 0; k < 4; k++) { const z = 0.031 - k * 0.0195, l = [0.92, 1.05, 1, 0.8][k], r = [0.0096, 0.0098, 0.0094, 0.0084][k]; B.tubo('pel', [M(0.005, 0.07, z, r, r), M(0.01 + cu * 0.012, 0.07 + 0.026 * l, z * 1.02, r * 1.02, r), M(0.02 + cu * 0.03, 0.07 + (0.049 - cu * 0.022) * l, z, r * 0.95, r * 0.95), M(0.032 + cu * 0.022, 0.07 + (0.066 - cu * 0.056) * l, z * 0.96, r * 0.8, r * 0.8)], W, 'pel', { seg: 8, sub: 2, tapa: 2, tom: (th, v) => v > 0.95 ? [1, 0.92, 0.9] : 1 }); }
-    else B.tubo('pel', [M(0.005, 0.07, 0.002, 0.0115, 0.037), M(0.012, 0.1, 0.002, 0.0115, 0.036), M(0.027, 0.13, 0.001, 0.009, 0.029)], W, 'pel', { seg: 12, sub: 2, tapa: 2, e: 2.6, tom: th => 1 - 0.18 * Math.max(0, Math.cos(th * 8)) });
-    B.tubo('pel', [M(0.004, 0.018, 0.024, 0.0125, 0.012), M(0.012, 0.04, 0.043, 0.0118, 0.0115), M(0.019, 0.062, 0.05, 0.0105, 0.0105), M(0.025, 0.079, 0.05, 0.0085, 0.0085)], W, 'pel', { seg: 8, sub: 2, tapa: 3 });
+    facerMan(B, s, E);
   }
   /* --- pernas --- */
   const tB = E.teaB || 'tea', cB = E.corB || 'baixo', gP = E.perna || 1, curto = E.baixo === 'curto', saia = E.saia;

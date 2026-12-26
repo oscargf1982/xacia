@@ -30,11 +30,11 @@ function epiXunta() {
   const [cx, cz] = FAROIS.centro; EPI.casa = NPCS.map(n => [n, n.p.x, n.p.y, n.p.z, n.p.yaw, n.p.homeYaw, !!n.p.manual]);
   for (const n of NPCS) {
     const a = EPI_SITIO[n.id] + Math.PI, r = 3.6, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; n.festa = true;
-    Object.assign(n.p, { x, z, y: groundH(x, z), yaw: a + Math.PI, manual: true, sit: 0, walk: 0, run: 0, armUp: 0, look: 0, speed: 0, inclina: 0, arms: null, _sm: null });
+    Object.assign(n.p, { x, z, y: groundH(x, z), yaw: a + Math.PI, manual: true, sit: 0, walk: 0, run: 0, armUp: 0, look: 0, speed: 0, inclina: 0, arms: null, garra: null, _sm: null });
     if (n.bici) { const E = [cx + 8.4, cz + 1.5]; n.bici.position.set(E[0], groundH(...E), E[1]); n.bici.rotation.set(0, 0.6, 0.14); }
   }
 }
-function epiMarcha() { for (const [n, x, y, z, yaw, h, manual] of EPI.casa) { n.festa = false; Object.assign(n.p, { x, y, z, yaw, homeYaw: h, manual, arms: null, nod: 0, _sm: null }); } EPI.casa = null; EPI.man = []; }
+function epiMarcha() { for (const [n, x, y, z, yaw, h, manual] of EPI.casa) { n.festa = false; Object.assign(n.p, { x, y, z, yaw, homeYaw: h, manual, arms: null, garra: null, nod: 0, _sm: null }); } EPI.casa = null; EPI.man = []; }
 
 /* ---------- farois nas mans: agardan acesos ata que se soltan ---------- */
 function epiFarol(quen) { const F = FAROIS, i = farolNovo(0, 0, 0, G.t + F.prende, 1, quen ? 0.72 : 0.6); EPI.man.push({ quen, i, t0: G.t + F.prende, solto: false }); }
@@ -48,6 +48,7 @@ function epiMans(dt) {
   for (const n of NPCS) if (n.festa) {
     const p = n.p, m = EPI.man.find(q => q.quen === p); p.y = groundH(p.x, p.z);
     farBrazos(p, m && !m.solto ? 'ten' : m && G.t - m.t0 < 3 ? 'ergue' : 'baixo', m && !m.solto ? 'ten' : m && (G.t - m.t0 < 3 || p.idx % 3 === 0) ? 'ergue' : 'baixo', dt);
+    p.garra = m && !m.solto ? garraDous(p, p.x + Math.sin(p.yaw) * 0.5 * p.scale, p.y + 1.3 * p.scale + (m.alza || 0) * 0.85, p.z + Math.cos(p.yaw) * 0.5 * p.scale, 0.205, 'farol') : null;
     p.nod = lerp(p.nod || 0, m && m.solto ? -0.5 : p.talking ? Math.sin(G.t * 7) * 0.1 : 0, Math.min(1, dt * 3));
     if (!(m && m.solto)) { const w = Math.atan2(me.x - p.x, me.z - p.z); if (Math.hypot(me.x - p.x, me.z - p.z) < 14) p.yaw += angDiff(p.yaw, w) * Math.min(1, dt * 3); }
   }
@@ -73,7 +74,7 @@ function epiPaso(X, S, dt, target, hud) {
     if (G.night > 0.97) { EPI.presa = false; epiBoton(''); xhNextStep(); return; }
     epiBoton(EPI.presa ? '' : 'Que caia a noite');
   } else if (S.t === 'farol') {
-    if (!EPI.man.length) { epiFarol(null); for (const n of NPCS) if (n.festa) epiFarol(n.p); }
+    if (!EPI.man.length && EPI.on) { epiFarol(null); for (const n of NPCS) if (n.festa) epiFarol(n.p); }
     const preto = epiPreto(9); if (EPI.t < 0) { epiBoton(preto ? 'Soltar o farol' : ''); hud(); if (!preto) target(cx, y + 3, cz); XAM.pose = preto && XA.st === 'ground' ? 'ofrece' : null; } else xaHud(null);
   }
 }

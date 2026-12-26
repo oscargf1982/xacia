@@ -19,6 +19,7 @@ const TRAXES = {
   /* ---- Dona Teresiña: neta de lavandeiras. Sombreiro de palla, blusa, toquilla, saia longa e mandil ---- */
   sabela: {
     cores: { iris: '#5f7a4a', saia: '#6a2f3f', mandil: '#efe6d2', toca: '#d8c39a' }, repouso: [-0.3, 0.4, 0.8, -0.34, -0.42, 0.8],
+    garra: tr => { const y = 1.04, z = tr(0, y, 0)[2] + 0.045; return [{ p: [0.0, y + 0.008, z + 0.034], d: [1, -0.12, 0.05], n: [0, 0, -1], cobado: [-1, -0.7, -0.35], man: 'collida' }, { p: [0.005, y, z], d: [-1, -0.12, 0.05], n: [0, 0, -1], cobado: [1, -0.7, -0.35], man: 'collida' }]; },
     muller: 1, idade: 1, barriga: 0.45, peito: 1.15, encorvado: 0.5, cara: { ancho: 1.02, queixada: 0.55, queixo: 0.9, nariz: 1.0, narizA: 1.12, meixela: 1.5, riso: 1.0, idade: 1, beizo: 0.8, ollo: 1.0 },
     pelo: { lina: 'muller', grosor: 0.013, raia: 0.01, mono: [-0.035, -0.128, 0.042] }, corCella: 'pelo', pendentes: '#d9b45a', metida: 1, coloAlto: 0.02, saia: [0.17, 0.115, 11, 0.013], corS: 'saia', cenefa: [[0.27, 0.008, '#d9b566'], [0.235, 0.005, '#d9b566']], medias: '#3d2a2c', zapato: 'zoco', semCordons: 1, sola: '#8a5a30', tacon: 0.018,
     extra(B, H, U) {
@@ -36,6 +37,8 @@ const TRAXES = {
   /* ---- Breixo o Gaiteiro: camisa ancha, chaleco, faixa e a gaita ---- */
   breixo: {
     cores: { iris: '#3f6a8a', chaleco: '#3f5638', faixa: '#7a1f33', veludo: '#7a1f33' }, repouso: [-0.25, 0.42, 0.78, -0.3, -0.4, 0.96],
+    // unha man enriba da outra no punteiro, co fol baixo o brazo
+    garra: () => [{ p: [-0.011, 1.065, 0.313], d: [0.75, 0.05, 0.65], n: [0.65, 0, -0.75], r: 0.0125, cobado: [-1, -0.8, -0.2], man: 'frauta', fixa: 1 }, { p: [0.007, 1.155, 0.287], d: [-0.75, 0.05, 0.65], n: [-0.65, 0, -0.75], r: 0.0125, cobado: [1, -0.35, -0.2], man: 'frauta', fixa: 1 }],
     cara: { ancho: 0.96, queixada: 0.4, queixo: 1.15, nariz: 1.12, narizA: 0.95, meixela: 1.15, riso: 0.7, iris: '', cellaG: 1.15 }, corCella: 'pelo',
     pelo: { grosor: 0.016, rizo: 0.024 }, barba: { grosor: 0.007, longa: 0.008 }, bigote: { g: 0.75 }, folgada: 1.2, metida: 1, bota: 0.2, sola: '#5a3a22',
     extra(B, H, U) {
@@ -54,7 +57,7 @@ const TRAXES = {
   },
   /* ---- Uxío Centella: ciclista. Maillot, casco con buracos, luvas e a mochila do anaco ---- */
   iago: {
-    cores: { iris: '#3a2416' }, puno: 1, luvas: '#24262e', cara: { ancho: 0.96, queixada: 0.42, queixo: 1.0, nariz: 0.92, narizA: 1.1, riso: 0.9, ollo: 1.1, beizo: 1.15, meixela: 1.05 }, pelo: { grosor: 0.012, tupe: 0.014 }, manga: 'curta', bordo: 0.93, coloAlto: 0.035, corColo: 'raia', corPuno: 'raia', perna: 0.93, sola: '#f4f1ea', cordon: '#ffffff',
+    cores: { iris: '#3a2416' }, luvas: '#24262e', cara: { ancho: 0.96, queixada: 0.42, queixo: 1.0, nariz: 0.92, narizA: 1.1, riso: 0.9, ollo: 1.1, beizo: 1.15, meixela: 1.05 }, pelo: { grosor: 0.012, tupe: 0.014 }, manga: 'curta', bordo: 0.93, coloAlto: 0.035, corColo: 'raia', corPuno: 'raia', perna: 0.93, sola: '#f4f1ea', cordon: '#ffffff',
     extra(B, H, U) {
       for (const [y, h, c] of [[1.335, 0.026, 'raia'], [1.292, 0.008, '#e8622a']]) U.pano('tea', c, 0, PI2, y - h, y + h, 0.0125, { nu: 48, nv: 4 });
       U.pano('lis', '#d8dde0', -0.02, 0.02, 1.33, 1.575, 0.0145, { nu: 2, nv: 12 });
@@ -71,6 +74,7 @@ const TRAXES = {
   /* ---- Nuno o Retratista: pucha, lentes redondas, bigote, chaleco, gravata de lazo e chaqueta ---- */
   nuno: {
     cores: { iris: '#6a4a2a', camisa: '#f0e8d6', pucha: '#6a4a34', chaleco: '#7a3b2c' }, repouso: [-0.05, 0, 0.3, -0.22, -0.42, 1.5],
+    garra: tr => [null, { p: tr(0.42, 1.155, 0.082), d: [-0.55, 0.5, 0.8], n: [-0.62, -0.5, -0.6], r: 0.011, cobado: [0.6, -1, -0.4], man: 'correa' }],      // colle a correa da carteira
     barriga: 1.15, corA: 'camisa', corManga: 'roupa', corPuno: 'roupa', brazo: 1.1, folgada: 1.08, metida: 1, perna: 1.1, cara: { ancho: 1.09, queixada: 0.75, queixo: 0.7, papo: 0.8, nariz: 1.12, narizA: 1.35, meixela: 1.45, riso: 0.5, ollo: 0.96, cellaG: 1.35 },
     pelo: { grosor: 0.011, lina: 'curto' }, bigote: { g: 1.25, punta: 1 }, lentes: ['#2a2a2a', 0.0275], sola: '#3a2a20', brillo: 1, cinto: '#3a2a20',
     extra(B, H, U) {
@@ -86,7 +90,8 @@ const TRAXES = {
   },
   /* ---- Brais o Recolledor: camiñante. Gorro de la, barba, camisa de cadros e mochilón ---- */
   brais: {
-    cores: { iris: '#3f7a6a', gorro: '#4f7a3f', chaleco: '#5a4632' }, repouso: [0.15, 0.3, 2.3, 0.15, -0.3, 2.3], puno: 1,
+    cores: { iris: '#3f7a6a', gorro: '#4f7a3f', chaleco: '#5a4632' }, repouso: [0.15, 0.3, 2.3, 0.15, -0.3, 2.3],
+    garra: tr => [-1, 1].map(s => ({ p: tr(s * 0.84, 1.265, 0.072), d: [-s * 0.6, 0.12, 0.8], n: [-s * 0.8, 0, -0.6], r: 0.011, cobado: [s * 0.7, -1, -0.1], man: 'correa' })),      // as mans nas correas do mochilón
     brazo: 1.1, teaManga: 'cadros', tea: 'cadros', bordo: 0.9, perna: 1.04, cara: { ancho: 1.05, queixada: 0.8, queixo: 1.1, nariz: 1.25, narizA: 1.2, meixela: 1.15, riso: 0.8, cellaG: 1.45, ollo: 0.95 },
     pelo: { grosor: 0.016, lina: 'curto' }, barba: { grosor: 0.019, longa: 0.055 }, bigote: { g: 1.35 }, bota: 0.19, sola: '#2a2a2a', cinto: '#3a2a20',
     extra(B, H, U) {
@@ -101,6 +106,7 @@ const TRAXES = {
   /* ---- Pablo O Ferroviario: pucha de visera, pano ao pescozo, buzo de peto e reloxo ---- */
   pablo: {
     cores: { iris: '#4a6f96', camisa: '#93a9c4', pano: '#b8322e' }, repouso: [-0.3, 0.42, 1.0, -0.34, -0.44, 1.0],
+    garra: tr => { const y = 1.04, z = tr(0, y, 0)[2] + 0.045; return [{ p: [0.0, y + 0.008, z + 0.034], d: [1, -0.12, 0.05], n: [0, 0, -1], cobado: [-1, -0.7, -0.35], man: 'collida' }, { p: [0.005, y, z], d: [-1, -0.12, 0.05], n: [0, 0, -1], cobado: [1, -0.7, -0.35], man: 'collida' }]; },
     idade: 1, barriga: 0.55, encorvado: 0.35, corA: 'camisa', corManga: 'camisa', metida: 1, folgada: 1.12, perna: 1.12, cara: { ancho: 1.0, queixada: 0.6, queixo: 0.9, nariz: 1.18, narizA: 1.25, meixela: 1.5, riso: 0.9, idade: 0.9, cella: 0.6, cellaG: 1.7 },
     pelo: { grosor: 0.013, lina: 'entradas' }, barba: { grosor: 0.017, longa: 0.085 }, bigote: { g: 1.45, punta: 0.4 }, bota: 0.17, sola: '#2a2622',
     extra(B, H, U) {
@@ -120,6 +126,9 @@ const TRAXES = {
   /* ---- Dona Herminia: quiosqueira. Rizos con moño, lentes turquesa, chaqueta de punto e saia de lunares ---- */
   herminia: {
     cores: { iris: '#4a7a5a', blusa: '#f6e9ee', toca: '#ead9b4' }, repouso: [-0.16, 0.12, 1.35, -0.3, -0.42, 1.1],
+    // o xornal do día, enrolado e collido coas dúas mans
+    garra: () => [{ p: [-0.105, 1.062, 0.31], d: [0.25, 0.1, 1], n: [0, 1, -0.1], r: 0.031, cobado: [-1, -0.8, -0.3], man: 'tubo' }, { p: [0.105, 1.088, 0.31], d: [-0.3, -0.1, 1], n: [0, -1, -0.1], r: 0.031, cobado: [1, -0.6, -0.3], man: 'tubo' }],
+    leva: { man: 0, peza(m) { const g = r => new THREE.CylinderGeometry(r, r, 0.44, 22, 1, true); m(g(0.027), '#cdc6b2', 0, 1.075, 0.31, 0, 0, -1.45); m(g(0.02), '#b8b09c', 0, 1.075, 0.31, 0, 0, -1.45); m(g(0.012), '#cdc6b2', 0, 1.075, 0.31, 0, 0, -1.45); for (const [x, w] of [[-0.02, 0.05], [0.035, 0.012], [0.052, 0.012]]) m(new THREE.CylinderGeometry(0.0276, 0.0276, w * 0.6, 22, 1, true, -0.7, 2.2), '#5a5650', x, 1.075 + x * 0.12, 0.31, 0, 0, -1.45); } },
     muller: 1, idade: 0.4, barriga: 0.9, peito: 1.5, brazo: 1.12, corA: 'blusa', tea: 'tea', teaManga: 'punto', corManga: 'roupa', corPuno: 'roupa', metida: 1, cara: { ancho: 1.08, queixada: 0.6, queixo: 0.8, papo: 0.6, nariz: 0.88, narizA: 1.2, meixela: 1.55, riso: 1.1, idade: 0.35, beizo: 1.15, ollo: 1.08 },
     pelo: { lina: 'muller', grosor: 0.018, rizo: 0.02, mono: [0.142, -0.035, 0.056] }, lentes: ['#1fa6a0', 0.029, 1], pendentes: '#e8c34a', saia: [0.42, 0.1, 8, 0.012], medias: '#8a6a5c', semCordons: 1, tacon: 0.028, sola: '#2a2a30', brillo: 1,
     extra(B, H, U) {
@@ -129,8 +138,6 @@ const TRAXES = {
       for (let i = 0; i < 15; i++) { const t = i / 14, a = lerp(-0.8, 0.8, t), p = U.tr(a, 1.54 - 0.115 * Math.sin(t * Math.PI) ** 0.8, 0.024); B.bola('lis', ...p, 0.0125, 0.0125, 0.0125, pesoTronco(p[1]), ['#1fa6a0', '#e8c34a', '#d8553a'][i % 3], { seg: 9 }); }
       // lunares e volante
       for (let j = 0; j < 6; j++) for (let i = 0; i < 16; i++) { const a = (i + (j % 2) / 2) / 16 * PI2, y = 0.92 - j * 0.082, c = U.enSaia(a, y, 0.0045), r = 0.0125; B.rella('tea', 8, 1, (u, v) => { const t = u * PI2, da = Math.cos(t) * r * v / 0.2, q = U.enSaia(a + da, y + Math.sin(t) * r * v, 0.005); return [...q, pesoSaia(q[0], q[1]), '#f1d9a8']; }); }
-      // o xornal do día na man
-      B.tubo('tea', [[-0.2, 0.895, -0.1, 0.034, 0.019], [-0.2, 0.892, 0.16, 0.034, 0.019]], [[OSO.antebrazo[0], 1]], '#efe9da', { seg: 12, sub: 4, ref: [0, 1, 0], tapa: 3, tom: (th, v) => Math.sin(th * 9) > 0.6 && v > 0.12 && v < 0.88 ? 0.6 : 1 });
       // lapis no moño
       B.tubo('lis', [[-0.06, 0.175, -0.01, 0.0045, 0.0045], [0.1, 0.12, -0.05, 0.0045, 0.0045]].map(q => [...H.pon(q[0], q[1], q[2]), q[3], q[4]]), H.T1, '#e8a22a', { seg: 6, sub: 1, tapa: 3 }); B.bola('lis', ...H.pon(-0.064, 0.176, -0.009), 0.006, 0.006, 0.006, H.T1, '#d86a7a', { seg: 8 });
     },
@@ -138,7 +145,12 @@ const TRAXES = {
   /* ---- Ramiro: varredor de noite. Boina, bufanda, chaquetón con banda reflectora e luvas ---- */
   ramiro: {
     cores: { iris: '#2f1c12', bufanda: '#b07a2e', xersei: '#c9bfa6' }, repouso: [-0.1, 0.06, 0.3, -0.72, 0.12, 0.75],
-    idade: 0.7, puno: 1, luvas: '#b98a4a', corA: 'xersei', tea: 'punto', teaManga: 'tea', corManga: 'roupa', corPuno: 'roupa', folgada: 1.15, brazo: 1.08, coloAlto: 0.03, perna: 1.06, cara: { ancho: 0.93, queixada: 0.62, queixo: 1.25, nariz: 1.15, narizA: 1.4, meixela: 1.2, riso: 0.65, idade: 0.8, beizo: 1.35, cellaG: 1.25 },
+    // vasoira de xesta, collida polo pau
+    garra: () => [null, { p: [0.324, 1.14, 0.3], d: [-0.3, 0.2, 1], n: [-1, 0, -0.3], r: 0.0145, cobado: [0.7, -1, -0.4], man: 'pau', fixa: 1 }],
+    leva: { man: 1, peza(m) {
+      const X = 0.32, Z = 0.3, d = dado(9); m(new THREE.CylinderGeometry(0.0135, 0.0155, 1.36, 10), '#a87c42', X, 0.98, Z, 0, 0, -0.03); for (let k = 0; k < 46; k++) { const a = k * 2.4, r = Math.sqrt(k / 46), s = 0.09 * r; m(new THREE.CylinderGeometry(0.004, 0.0065, 0.36 + d() * 0.06, 5), ['#a8843c', '#8f6c2c', '#c09a4c'][k % 3], X + 0.02 + Math.cos(a) * s, 0.19, Z + Math.sin(a) * s * 0.75, Math.sin(a) * -r * 0.27, 0, Math.cos(a) * r * 0.36); } for (const y of [0.32, 0.36, 0.4]) m(new THREE.TorusGeometry(0.034, 0.0055, 7, 24), '#7a2f2a', X + 0.019, y, Z, Math.PI / 2);
+    } },
+    idade: 0.7, luvas: '#b98a4a', corA: 'xersei', tea: 'punto', teaManga: 'tea', corManga: 'roupa', corPuno: 'roupa', folgada: 1.15, brazo: 1.08, coloAlto: 0.03, perna: 1.06, cara: { ancho: 0.93, queixada: 0.62, queixo: 1.25, nariz: 1.15, narizA: 1.4, meixela: 1.2, riso: 0.65, idade: 0.8, beizo: 1.35, cellaG: 1.25 },
     pelo: { grosor: 0.01, rizo: 0.006, lina: 'curto' }, bigote: { g: 1.0 }, barbeado: 0.3, bota: 0.2, sola: '#101010',
     extra(B, H, U) {
       PRENDA.chaqueta(U, 'tea', 'roupa', { aberta: 0.34, baixo: 0.82, off: 0.026, petos: 1, petosA: 0.92, botons: 4, corBoton: '#d9b45a' }); PRENDA.bufanda(U, 'punto', 'bufanda', { cabos: 0.24 });

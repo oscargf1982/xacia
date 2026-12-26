@@ -181,7 +181,7 @@ function updateFarois(dt) {
       if (g.st === 'prende') farGrupo(g);
     } else if (g.st === 'prende') { d = e = 'ten'; if (g.t <= 0) { g.st = 'mira'; g.t = vRnd(5, 9); } }
     else if (g.st === 'mira') { if (g.t > 4.2) d = e = 'ergue'; else if (g.a > 3) e = 'sinala'; nod = -0.5; if (g.t <= 0) { g.st = 'espera'; g.t = vRnd(1, 5); } }
-    if (preto) for (const p of g.L) { if (p.walk > 0.05) { p.arms = null; p.nod = 0; } else { farBrazos(p, d, e, dt); p.nod = lerp(p.nod || 0, nod, Math.min(1, dt * 3)); } p.y = groundH(p.x, p.z); }
+    if (preto) for (const p of g.L) { if (p.walk > 0.05) { p.arms = p.garra = null; p.nod = 0; } else { farBrazos(p, d, e, dt); p.mans = d === 'ten' ? 'farol' : null; p.garra = d === 'ten' && g.L.length === 1 ? garraDous(p, p.x + Math.sin(p.syaw) * 0.5, g.y + 1.42, p.z + Math.cos(p.syaw) * 0.5, 0.29, 'farol') : null; p.nod = lerp(p.nod || 0, nod, Math.min(1, dt * 3)); } p.y = groundH(p.x, p.z); }
   }
   if (preto) { for (const p of F.xente.peds) F.xente.pose(p); F.xente.flush(); }
 }
