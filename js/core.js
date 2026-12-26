@@ -100,19 +100,12 @@ function offsetLine(P, off) {
   }
   return out;
 }
-/* recorta unha polilínea polos dous extremos */
-function trimLine(P, t0, t1) {
-  let L = 0; const cum = [0]; for (let i = 1; i < P.length; i++) { L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); cum.push(L); }
-  if (t0 + t1 >= L - 0.3) return null;
-  const at = s => { let k = 1; while (k < P.length - 1 && cum[k] < s) k++; const a = P[k - 1], b = P[k], f = (s - cum[k - 1]) / ((cum[k] - cum[k - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; };
-  const out = [at(t0)]; for (let i = 0; i < P.length; i++) if (cum[i] > t0 && cum[i] < L - t1) out.push(P[i]); out.push(at(L - t1)); return out;
-}
 /* extremos: grao de cada unión e ancho máximo das outras rúas */
 const JUNC = new Map(); // clave "x,z" -> [{ r, end }]
 const jkey = (x, z) => Math.round(x * 2) + ',' + Math.round(z * 2);
 for (const r of ROADS) for (const end of [0, 1]) { const p = end ? r.pts[r.pts.length - 1] : r.pts[0], k = jkey(p[0], p[1]); let a = JUNC.get(k); if (!a) JUNC.set(k, a = []); a.push({ r, end }); }
 function juncAt(r, end) { const p = end ? r.pts[r.pts.length - 1] : r.pts[0]; return JUNC.get(jkey(p[0], p[1])) || []; }
-/* recorte das beirarrúas/pasos nun extremo: medio ancho máximo das outras rúas con coches */
+/* recorte das casas nun extremo: medio ancho máximo das outras rúas con coches */
 function endTrim(r, end) { let m = 0; for (const o of juncAt(r, end)) if (o.r !== r && (o.r.type === 'car' || o.r.type === 'ped')) m = Math.max(m, o.r.hw + o.r.sw); return m; }
 
 /* zona urbana (onde hai edificios ao longo das rúas) — contorno debuxado sobre o plano */
@@ -297,7 +290,9 @@ function onSidewalk(x, z) {
     const r = sg.r; if (r.type === 'path' || r.type === 'track') continue;
     let t = (x - sg.ax) * sg.ux + (z - sg.az) * sg.uz; const tt = t < 0 ? 0 : t > sg.L ? sg.L : t;
     const d = Math.hypot(x - sg.ax - sg.ux * tt, z - sg.az - sg.uz * tt);
-    if (d < r.hw) return 0;                         // calzada doutra rúa
+    const n = t < 0 ? sg.n0 : t > sg.L ? sg.n1 : null;
+    if (d < (n ? Math.min(n.hw, r.hw) : r.hw)) return 0;   // calzada doutra rúa
+    if (n && d < n.rua) on = true;                  // esquina dun cruce
     if (r.sw > 0 && d < r.hw + r.sw && t > -0.5 && t < sg.L + 0.5 && !r.bridge) on = true;
   }
   return on ? 0.15 : 0;
