@@ -13,7 +13,8 @@ async function anacos(xer, nota) {
   for (;;) {
     const { done, value } = xer.next(), b = performance.now(); memRepasa(); ARR.n++; if (b - a > 40) ARR.longos.push([String(value), Math.round(b - a)]); a = b;
     if (done) return value;
-    if (b - t > 12) { if (nota) nota(); await respira(); t = a = performance.now(); }
+    if (b - t > 12) { if (nota) nota(); if (MEM.on && b - (MEM.alento || 0) > 700) { await new Promise(ok => setTimeout(ok, 150)); MEM.alento = performance.now(); } else await respira();     // no iPhone, un respiro de cando en vez para que o navegador recolla o lixo
+      t = a = performance.now(); }
   }
 }
 
@@ -27,6 +28,7 @@ function progObxectos(raiz, todos) {   // un obxecto por cada mestura de materia
 }
 function* progPide(lista) {
   const gl = renderer.getContext(); if (!gl.fenceSync) return;
+  if (MEM.on) { for (const [o, m] of lista) { const uno = Object.create(o, { material: { value: m } }); scene.traverse = f => f(uno); try { renderer.compile(scene, camera); } finally { delete scene.traverse; } yield 'programa'; } return; }   // no iPhone, un a un: todos á vez gastan moita memoria
   for (const [o, m] of lista) {
     const n = renderer.info.programs.length, erros = renderer.debug.checkShaderErrors, le = gl.getProgramParameter, uno = Object.create(o, { material: { value: m } });
     renderer.debug.checkShaderErrors = false; gl.getProgramParameter = function (p, q) { if (q === gl.ACTIVE_UNIFORMS) throw PROG; return le.call(gl, p, q); };
@@ -52,9 +54,11 @@ async function progAgarda(nota) {
   PROG.pend = [];
 }
 /* as texturas do que se vai ver desde a cámara, unha a unha: se non, súbense todas no primeiro debuxo */
-function* texturasDaVista() {
+function vistaTexturas() {
   camera.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), T = new Set(), L = [];
   const mira = o => { if (!o.visible) return; if (o.material && o.geometry && (!o.frustumCulled || f.intersectsObject(o))) L.push(...[].concat(o.material)); for (const c of o.children) mira(c); };
-  scene.updateMatrixWorld(); mira(scene); yield 'vista';
-  for (const m of L) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image && t.version > 0 && !t.isRenderTargetTexture && !T.has(t)) { T.add(t); renderer.initTexture(t); yield 'textura'; } }
+  scene.updateMatrixWorld(); mira(scene);
+  for (const m of L) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image && t.version > 0 && !t.isRenderTargetTexture) T.add(t); }
+  return [...T];
 }
+function* sobeTexturas(L) { for (const t of L) { renderer.initTexture(t); yield 'textura'; } }
