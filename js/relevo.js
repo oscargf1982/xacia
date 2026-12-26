@@ -105,7 +105,17 @@ function relevoCheck() {
   RELEVO.gpu = ok; if (!ok && RELEVO.test) { console.warn('relevo desactivado', JSON.stringify(RELEVO.test)); if (window.__diag && RELEVO.test.bad) window.__diag('Aviso: esta GPU non le ben o relevo (' + RELEVO.test.got.join(' ') + '); xógase co terreo sen relevo. Toca para pechar.'); }
   return ok;
 }
+/* unha caixa con seis caras e só dous ou tres materiais debuxábase en seis chamadas: xúntanse as caras que comparten material */
+function agruparCaras(scene) {
+  scene.traverse(o => {
+    if (!o.isMesh || o.isSkinnedMesh || !Array.isArray(o.material) || !o.geometry.index) return; const L = o.material, u = [...new Set(L)], g = o.geometry, ix = g.index; if (u.length >= g.groups.length) return;
+    const n = new THREE.BufferGeometry(), I = []; for (const k in g.attributes) n.setAttribute(k, g.attributes[k]); n.userData = { ...g.userData };
+    u.forEach((m, k) => { const ini = I.length; for (const q of g.groups) if (L[q.materialIndex] === m) for (let i = q.start; i < q.start + q.count; i++) I.push(ix.getX(i)); n.addGroup(ini, I.length - ini, k); });
+    n.setIndex(I); o.geometry = n; o.material = u;
+  });
+}
 function relevoInit() {
+  if (G.scene) agruparCaras(G.scene);
   if (typeof RELEVO_DATA === 'undefined' || RELEVO.on) return;
   RELEVO.on = relevoCheck();      // sen relevo séguese igual: a partición por zonas e o nivel de detalle fan falta nos dous casos
   // o chan bákease na xeometría (para ter normais boas nas costas)

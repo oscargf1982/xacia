@@ -296,7 +296,7 @@ function updateRio(dt) {
   const U = RIO.U, me = G.player.ped, F = RIO.peixes; U.uT.value = G.t % 3600; U.uNoite.value = G.night; U.uChuvia.value = TEMPO.chu;
   { const c = U.uRibLuz.value, d = 1 - G.night; c.copy(sun.color).multiplyScalar(sun.intensity * 0.36).add(_rc.copy(hemi.color).multiplyScalar(hemi.intensity * (0.35 + 0.35 * d))); }      // a luz que lles dá ás ribeiras reflectidas
   const molla = G.started && (XA.st === 'dive' ? me.y > -2.2 : XA.st === 'ground' && XA.agua); U.uXac.value.set(me.x, me.z, lerp(U.uXac.value.z, molla ? 0.35 + Math.min(1, (me.speed || 0) / 8) * 0.9 : 0, Math.min(1, dt * 4)), 0);
-  if (RIO.trozos) for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - camera.position.x, t.z - camera.position.z) - t.r < (CAM.baixo ? 70 : 90);
+  if (RIO.trozos) for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - camera.position.x, t.z - camera.position.z) - t.r < (CAM.baixo ? 70 : 170);
   if (!F) return;
   const preto = Math.abs(riverDist(me.x, me.z)) < 90; F.im.visible = preto; if (!preto || !(dt > 0)) return;
   const s0 = rioS(me.x, me.z), o = F.o, amb = Math.min(1, dt * 2.2);
