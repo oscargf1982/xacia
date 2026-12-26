@@ -96,7 +96,7 @@ function computeLandmarks() {
     G.monumentZones.push(frameRectPoly(LM.ferro, -18, -5.5, 18, 17));
     G.namedZones.push({ n: 'Colexio Ferroviario', p: frameRectPoly(LM.ferro, -18, -5.5, 18, 17) });
   }
-  // --- Gasolineira na Rúa do Doutor Casares, á beira dos números pares, antes do cruce coa Rúa da Coruña ---
+  // --- Gasolineira na Rúa do Doutor Casares: zona reservada (o modelo está en gasolineira.js, no marco LM.gasolineira) ---
   {
     // no Catastro: o anaco industrial dunha planta xusto despois da zapataría (Doutor Casares, beira dos pares), e a pista cara ao cruce
     const P0 = { p: [457, -497] };
@@ -107,7 +107,6 @@ function computeLandmarks() {
     if (F.inv(nr.px, nr.pz)[1] > 0) F = makeFrame(F.ox, F.oz, rot + Math.PI); // a rúa queda en local −z
     LM.gas = F;
     G.monumentZones.push(frameRectPoly(F, -13, -6.5, 13, 11));
-    G.namedZones.push({ n: 'Gasolineira ' + ROTULOS.gasolineira, p: frameRectPoly(F, -13, -6.5, 13, 11) });
   }
   // --- Glorieta Pablo Iglesias: fonte de aceiro corten e escultura aos ferroviarios ---
   {
