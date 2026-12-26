@@ -93,7 +93,7 @@ function busMinuto(l, M, i) {
 function busHoras(k) { const H = []; for (const d of BUS_LIÑAS) { const j = d.p.split(' ').indexOf(k); if (j >= 0) for (const [hs, m] of d.v) for (const h of hs) H.push(h * 60 + +m.split(' ')[j]); } return H.sort((a, b) => a - b); }
 const busHora = m => `${Math.floor(m / 60) % 24}:${String(Math.round(m) % 60).padStart(2, '0')}`;
 
-function initBus() { BUS.v = new BusUrbano(scene); world.vehicles.push(BUS.v); BUS.liñas = []; for (const d of BUS_LIÑAS) { const l = busTraza(d); if (l) BUS.liñas.push(l); }
+function* initBus() { BUS.v = new BusUrbano(scene); world.vehicles.push(BUS.v); BUS.liñas = []; for (const d of BUS_LIÑAS) { const l = busTraza(d); if (l) BUS.liñas.push(l); yield 'liña do bus'; }
   BUS.casas = null;
   G.parking = G.parking.filter(s => !BUS.liñas.some(l => l.L.some((p, i) => i % 2 === 0 && Math.abs(p[0] - s.x) < 2.3 && Math.abs(p[1] - s.z) < 2.3 && Math.hypot(p[0] - s.x, p[1] - s.z) < 2.3)));   // as prazas que lle estorban
   busPostes(scene); }

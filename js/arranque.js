@@ -50,22 +50,6 @@ async function progAgarda(nota) {
   for (const p of PROG.pend) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error('programa gráfico', gl.getProgramInfoLog(p));
   PROG.pend = [];
 }
-/* o primeiro debuxo tamén se parte: uns poucos materiais cada vez, nun lenzo pequeno que non se ve, e entre un e outro a tarxeta gráfica
-   queda libre para a pantalla de carga */
-async function debuxaPorPartes(nota) {
-  const G_ = new Map(), mira = o => { if (!o.visible) return; if (o.material && o.geometry) { const k = [].concat(o.material)[0].uuid; if (!G_.has(k)) G_.set(k, []); G_.get(k).push([o, o.layers.mask]); } for (const c of o.children) mira(c); }; mira(scene);
-  const L = [...G_.values()], rt = new THREE.WebGLRenderTarget(160, 90); rt.texture.encoding = renderer.outputEncoding; axustarVisor();
-  for (const g of L) for (const [o] of g) o.layers.mask = 0;
-  try {
-    for (let i = 0; i < L.length;) {
-      const t = performance.now(), dende = i; do { for (const [o, m] of L[i]) o.layers.mask = m; i++; } while (i < L.length && i - dende < 14);
-      renderer.setRenderTarget(rt); try { draw(); } finally { renderer.setRenderTarget(null); }
-      for (let j = dende; j < i; j++) for (const [o] of L[j]) o.layers.mask = 0;
-      if (performance.now() - t > 40) ARR.longos.push(['debuxo', Math.round(performance.now() - t)]);
-      await graficaRemata(); if (nota) nota(i / L.length);
-    }
-  } finally { for (const g of L) for (const [o, m] of g) o.layers.mask = m; rt.dispose(); }
-}
 /* as texturas do que se vai ver desde a cámara, unha a unha: se non, súbense todas no primeiro debuxo */
 function* texturasDaVista() {
   camera.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), T = new Set(), L = [];

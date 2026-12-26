@@ -72,7 +72,7 @@ async function arrinca() {
   await anacos(ergueVila(), passo(0.03, 0.7));
   await anacos(primeiroCadro());
   setLoad(0.72, 'Espertando a auga e as luces…'); await anacos(progPide(progObxectos(scene)));
-  await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); await anacos(texturasDaVista(), () => pintaBarra(0.8)); await debuxaPorPartes(f => pintaBarra(0.8 + 0.12 * f)); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
+  await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); await anacos(texturasDaVista(), () => pintaBarra(0.9)); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
   // o que aínda non se ve vaise preparando detrás, sen facer agardar: a Xacia e o de baixo a auga
   await anacos(progPide([XAM.root, ...rioAgochado()].flatMap(o => progObxectos(o, true))));
   setLoad(1, 'Listo'); initXaciaMenu();
@@ -302,7 +302,7 @@ function* spawnActors() {
   world.crowd = new Crowd(scene, QS.peds + 1 + RESERVE);
   const pp = world.crowd.add({ state: 'player' });
   pp.x = G.startPos.x; pp.z = G.startPos.z; pp.yaw = G.startPos.yaw; pp.y = groundH(pp.x, pp.z); G.player.ped = pp;
-  yield 'multitude'; initBus(); yield 'bus';   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)
+  yield 'multitude'; yield* initBus(); yield 'bus';   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)
   // aparcados
   const spots = G.parking.filter(sp => Math.hypot(sp.x - pp.x, sp.z - pp.z) < 300).sort(() => R() - 0.5).slice(0, QS.parked);
   for (const s of spots) { const v = spawnVehicle(pick(['compacto', 'compacto', 'berlina', 'suv', 'furgoneta', 'suv', 'compacto']), s.x, s.z, s.yaw); v.sleep = true; yield 'aparcados'; }

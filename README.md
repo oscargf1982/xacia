@@ -72,6 +72,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`, con el modelo `models/xacia.glb`: un solo cuerpo y esqueleto, con las piezas `Terra` (falda, mallas y botas) y `Auga` (cola de pez) que se alternan. El pelo, las trenzas y la falda se mueven solos (`XAM_SOLTO`: fuerza, freno y peso de cada hueso) y los ojos parpadean (`xamPisca`). El modelo se genera con los guiones de `modelo-xacia/` de la carpeta del proyecto; la anatomía de partida es la malla de MakeHuman (dominio público, CC0) y el resto es propio.
+- **Pantalla de carga**: `js/voo.js`. La Xacia vuela sobre el Cabe y se guía con el dedo, el ratón o las flechas. Se dibuja aparte del juego (en un «worker» si el navegador lo permite) para que no se pare mientras se levanta la villa. Las frases están en `VOO_FRASES`, con `lenda` o `real` y los dos idiomas. La figura es `img/xacia-voa.webp`, hecha con el modelo del juego: si cambia el modelo, hay que volver a generarla.
+- **Arranque a trozos**: `js/arranque.js` y `arrinca()` en `js/game.js`. Las funciones que construyen la villa son generadores (`function*`) y ceden el paso con `yield`. El orden no puede cambiar: el azar `R()` depende de él. Quien llame a una de esas funciones tiene que usar `yield*`.
 - **Carga de los modelos 3D**: `js/modelos.js`. Reintenta si la descarga falla o se para y guarda el modelo en el móvil (caché `xacia-cabe-modelos`, que se conserva entre versiones). Si cambias un archivo de `models/`, sube el `?v=` de su dirección. La partida no se abre hasta que la Xacia está cargada (`agardaXacia` en `js/game.js`).
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
 - **Tiempo atmosférico** (duración y frecuencia de cada uno): tabla `TEMPO_TIPOS` en `js/tempo.js`. **Árboles, matas y flores** (especies, reparto por zonas y colores): `js/arbores.js`. **Hierba y chimeneas**: `js/natureza.js`. **Animales y pingotas**: `js/vida.js`.
@@ -99,6 +101,12 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Vuelo mientras carga
+
+- La pantalla de carga es un vuelo de la Xacia sobre el Cabe: se guía, recoge gotas y cruza aros. Salen frases sobre la leyenda y el río, marcadas como leyenda o como dato real.
+- Al terminar aparece «Toca para entrar» y la niebla se abre sobre el menú.
+- La villa se construye a trozos y lo que no se ve al principio se prepara después.
+
 ### Diciembre de 2026 · Mural de Lois Pereiro
 
 - Vuelve el mural de la pared lateral de Juan Ramón Jiménez, 9 (`pereiroMural` en `js/fachadas.js`, imagen `img/mural-lois.png`), que no se había traído al crear el juego.
@@ -108,7 +116,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - El Cabe refleja las casas, los árboles y, de noche, las farolas de cada orilla. La corriente baja con tramos lisos y rizados, y deja una línea fina de espuma en las orillas.
 - Fondo nuevo: arena, cantos, algas, peñascos con musgo y ramas hundidas, con la luz del sol temblando encima. Las hierbas se tumban con la corriente y hay matas de flores blancas flotando.
 - Peces con aletas, ojos y pintas que ondean al nadar. Bajo el agua se ven rayos de luz de día.
-- El agua de las fuentes se prepara durante la pantalla de carga (`rioQuenta()` en `js/rio.js`). Antes se preparaba al mirarla por primera vez y el juego se paraba un momento al llegar.
+- El agua de las fuentes se prepara durante la pantalla de carga (`rioQuenta()` en `js/rio.js`). Antes se preparaba al mirarla por primera vez y el juego se paraba un momento al llegar. Desde el vuelo de la pantalla de carga se prepara ya con el menú abierto y, lo que falte, al pulsar Jugar (`rioQuentaXa()`).
 - Los reflejos no son un espejo exacto: `rioRibeiras()` guarda la altura y un color aproximado de lo que hay en cada orilla. En móvil el agua no recibe sombras, para compensar lo que cuestan.
 
 ### Diciembre de 2026 · Fachadas de las casas sin foto

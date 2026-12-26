@@ -193,7 +193,7 @@ const VOO = (() => {
   // co dedo, a Xacia vai un pouco por riba para que non a tape
   const guia = e => { if (rematou || e.target.closest && e.target.closest('button')) return; if (e.type === 'pointerdown') caixa.classList.add('guiada'); if (e.pointerType === 'mouse' || e.buttons || e.type === 'pointerdown') { const b = caixa.getBoundingClientRect(); manda({ dedo: [e.clientX - b.left, e.clientY - b.top - (e.pointerType === 'touch' ? 46 : 0)] }); } };
   for (const q of ['pointerdown', 'pointermove']) caixa.addEventListener(q, guia);
-  const T = {}, frecha = e => { const c = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }[e.code]; if (!c || rematou) return; e.preventDefault(); T[c] = e.type === 'keydown'; caixa.classList.add('guiada'); manda({ tecla: [(T.r ? 1 : 0) - (T.l ? 1 : 0), (T.d ? 1 : 0) - (T.u ? 1 : 0)] }); };
+  const T = {}, frecha = e => { if (e.code === 'Enter' && e.type === 'keydown' && !$v('btnEntra').hidden && !rematou) { e.preventDefault(); $v('btnEntra').click(); return; } const c = { ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' }[e.code]; if (!c || rematou) return; e.preventDefault(); T[c] = e.type === 'keydown'; caixa.classList.add('guiada'); manda({ tecla: [(T.r ? 1 : 0) - (T.l ? 1 : 0), (T.d ? 1 : 0) - (T.u ? 1 : 0)] }); };
   const tam = () => { const m = medidas(); manda({ tam: [m.W, m.H] }); };
   addEventListener('keydown', frecha); addEventListener('keyup', frecha); addEventListener('resize', tam);
 
