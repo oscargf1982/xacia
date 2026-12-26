@@ -5,9 +5,9 @@
    ========================================================== */
 const $ = id => document.getElementById(id);
 const QUALITY = {
-  high: { pr: 1.5, shadow: 2048, peds: 84, traffic: 24, parked: 40, rain: 3500, neboa: 0.0016, lonxe: 950 },
-  med: { pr: 1.0, shadow: 1024, peds: 53, traffic: 16, parked: 26, rain: 2000, neboa: 0.0016, lonxe: 950 },
-  low: { pr: 0.8, shadow: 0, peds: 29, traffic: 10, parked: 14, rain: 1000, neboa: 0.0024, lonxe: 680 },
+  high: { pr: 1.5, shadow: 2048, peds: 84, mais: 22, traffic: 24, parked: 40, rain: 3500, neboa: 0.0016, lonxe: 950 },
+  med: { pr: 1.0, shadow: 1024, peds: 53, mais: 16, traffic: 16, parked: 26, rain: 2000, neboa: 0.0016, lonxe: 950 },
+  low: { pr: 0.8, shadow: 0, peds: 29, mais: 9, traffic: 10, parked: 14, rain: 1000, neboa: 0.0024, lonxe: 680 },
 };
 let Q = 'high', QS = QUALITY.high;
 let renderer, scene, camera, sky, skyScene, pmrem, envRT, sun, moon, hemi;
@@ -269,11 +269,11 @@ const _pnq = [];
 function naVista(x, z, r) { return Math.hypot(x - camera.position.x, z - camera.position.z) < r && busNaVista(x, groundH(x, z), z); }
 /* peóns que quedan lonxe reaparecen preto do xogador (o mapa real é grande) */
 function recyclePeds() {
-  const me = G.player.ped, C = world.crowd; let k = 0;
+  const me = G.player.ped, C = world.crowd; let k = 0, sen = C.peds.filter(p => p.state === 'seat' && p.seat && p.seat.rua).length;
   for (const p of C.peds) {
     if (p.state !== 'walk' || p.npc || p.par || p === G.player.ped || k > 6) continue;
     if (Math.hypot(p.x - me.x, p.z - me.z) < 240) continue;
-    if (!p.leva2 && !p.corre && Math.random() < 0.35 && !naVista(p.x, p.z, 185)) { const s = asentoPerto(me); if (s) { sentar(p, s); k++; continue; } }
+    if (sen < QS.mais * 0.6 && !p.leva2 && !p.corre && Math.random() < 0.35 && !naVista(p.x, p.z, 185)) { const s = asentoPerto(me); if (s) { sentar(p, s); sen++; k++; continue; } }
     const n = pickNodeNear(me.x, me.z, 70, 200); if (!n) break;
     const e = n.edges.find(e => e.road.urban && e.road.type !== 'track'); if (!e) continue;
     if (naVista(n.x, n.z, 185) || naVista(p.x, p.z, 185)) continue;
@@ -301,7 +301,7 @@ function* spawnActors() {
   world.train = new Train(scene);
   // a Xacia: un peón invisible leva a posición e as colisións; o modelo 3D ponno xaciamodel.js
   const RESERVE = 8; // veciños que se converten nos personaxes da historia (js/personaxes.js)
-  world.crowd = new Crowd(scene, QS.peds + 1 + RESERVE);
+  world.crowd = new Crowd(scene, QS.peds + QS.mais + 1 + RESERVE);
   const pp = world.crowd.add({ state: 'player' });
   pp.x = G.startPos.x; pp.z = G.startPos.z; pp.yaw = G.startPos.yaw; pp.y = groundH(pp.x, pp.z); G.player.ped = pp;
   yield 'multitude'; yield* initBus(); yield 'bus';   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)

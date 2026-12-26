@@ -29,13 +29,24 @@ const xeNum = (p, k) => cenHash(p.idx * 3.7 + 11, k * 5.3 + 2, k);
 const ROUPA_CORES = ['#22405f', '#6e1f36', '#ece6da', '#355a40', '#c2622b', '#23242a', '#74808c', '#b59b72', '#8e2f2b', '#2b6f7b', '#d8c7a0', '#53426f', '#e3bf45', '#a9b8c4', '#c9828a', '#5e7a52', '#e8d7d0', '#3f5b8a', '#9a5a3a', '#7f9fb5'];
 const BAIXO_CORES = ['#1f2a44', '#2b2b2e', '#5a4a3a', '#3c4d63', '#77705f', '#17181b', '#6a3d2a', '#4a5f7d', '#9a8e78', '#4d5340', '#50506a'], ZAPATO_CORES = ['#151515', '#3a2a1e', '#e9e9e9', '#5a1e14', '#8a6038', '#2f4866', '#a33a2e'];
 
+/* paseantes de máis polas rúas (QS.mais), cos seus propios dados para non mudar os do resto da vila */
+function xenteMais() {
+  const C = world.crowd, me = G.player.ped, garda = _rng; _rng = mulberry32(1963);
+  const N = NODES.filter(n => Math.hypot(n.x - me.x, n.z - me.z) < 230 && n.edges.some(e => e.road.urban && e.road.type !== 'track'));
+  for (let i = 0; i < QS.mais && N.length; i++) {
+    const n = pick(N), e = pick(n.edges.filter(q => q.road.urban && q.road.type !== 'track')), t = R(), p = C.add({ state: 'walk', home: 'walk', walkSpeed: RR(1.1, 1.55) }); if (!p) break;
+    p.from = n; p.edge = e; p.side = R() < 0.5 ? -1 : 1; const off = pedOffset(e.road) * p.side, dx = e.to.x - n.x, dz = e.to.z - n.z, l = Math.hypot(dx, dz) || 1;
+    p.x = n.x + dx * t - dz / l * off; p.z = n.z + dz * t + dx / l * off; p.y = groundH(p.x, p.z);
+  }
+  _rng = garda;
+}
 /* chámase despois de poñer aos veciños da historia */
 function xenteComeza() {
-  const C = world.crowd, L = C.peds.filter(p => !p.npc && p !== G.player.ped), de = (a, p, k) => a[Math.floor(xeNum(p, k) * a.length)];
+  xenteMais(); const C = world.crowd, L = C.peds.filter(p => !p.npc && p !== G.player.ped), de = (a, p, k) => a[Math.floor(xeNum(p, k) * a.length)];
   // de dous en dous: parellas, amigas, e maiores cun neno da man
-  const W = L.filter(p => p.state === 'walk');
+  const W = L.filter(p => p.state === 'walk').sort((a, b) => xeNum(a, 16) - xeNum(b, 16));
   for (let i = 0; i + 1 < W.length; i++) {
-    const a = W[i], b = W[i + 1]; if (xeNum(a, 1) > 0.6) continue; i++;
+    const a = W[i], b = W[i + 1]; if (XENTE.pares * 4 >= W.length) continue; i++; b.from = a.from; b.edge = a.edge; b.side = a.side; b.x = a.x; b.z = a.z; b.y = a.y;
     b.par = a; a.leva2 = b; b.parLado = 1; a.lane = -0.3; XENTE.pares++;
     if (xeNum(a, 2) < 0.42 && !a.old) { b.scale = 0.62 + xeNum(b, 3) * 0.14; b.old = false; if (/^#[89c]/.test(b.col.hair)) b.col.hair = '#5a3a22'; b.neno = true; a.lane = -0.22; }
   }
@@ -49,7 +60,6 @@ function xenteComeza() {
     else x = h < 0.24 ? 'normal' : h < 0.38 ? 'presa' : h < 0.5 ? 'petos' : h < 0.62 ? 'mobil' : h < 0.76 ? 'compra' : h < 0.88 ? 'garboso' : 'tranquilo';
     p.xeito = XEITOS[x]; p.xeitoN = x; p.walkSpeed = (p.walkSpeed || 1.3) * p.xeito.v;
     if (x === 'correr') { p.corre = true; p.col.sleeve = true; p.walkSpeed = 3.15 + xeNum(p, 11) * 0.6; }
-    if (p.neno || p.leva2 && p.leva2.neno) p.man = p.neno ? ['arriba', ''] : ['', 'deLado'];
     p.paraugas = !p.neno && !p.par && !p.corre && xeNum(p, 12) < 0.82; p.pg = 0;
     const T = traxeDe(p)[0]; p.col.shin = T.baixo === 'curto' ? p.col.skin : null; C.paint(p);
   }
@@ -95,10 +105,16 @@ function xentePasa(dt) {
 }
 
 /* ---------- ir de dous en dous ---------- */
+const PAR_MAN = [['', 'arriba'], ['arriba', ''], ['deLado', ''], ['', 'deLado']], _parq = [];
+const parEstorba = (x, z) => { G.colGrid.query(x, z, 0.35, _parq); return _parq.some(o => (o.tag === 'mesa' || o.tag === 'banco' || o.tag === 'lousa' || o.tag === 'xardineira') && Math.hypot(o.x - x, o.z - z) < (o.tag === 'lousa' ? 0.5 : 0.95)); };
 /* o que acompaña vai ao carón do que guía, do lado das casas; se queda atrás, bule */
 function parVai(p, dt) {
   const L = p.par; if (!L || L.state !== 'walk' || !L.edge || !L.visible) return false;
-  const l = -L.side * (p.neno ? 0.5 : 0.6), tx = L.x + Math.cos(L.yaw) * l, tz = L.z - Math.sin(L.yaw) * l, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
+  const l = -L.side * (p.neno ? 0.5 : 0.6); let tx = L.x + Math.cos(L.yaw) * l, tz = L.z - Math.sin(L.yaw) * l;
+  // se ao lado hai unha mesa ou un banco, pasa por detrás de quen guía
+  if (parEstorba(tx + Math.sin(L.yaw) * 0.7, tz + Math.cos(L.yaw) * 0.7) || parEstorba(tx, tz) || parEstorba(p.x + Math.sin(L.yaw) * 0.6, p.z + Math.cos(L.yaw) * 0.6)) { tx = L.x - Math.sin(L.yaw) * 0.85; tz = L.z - Math.cos(L.yaw) * 0.85; }
+  if (p.neno) { const libre = L.side > 0 || !(L.pg > 0.02), d = L.side > 0; p.man = libre ? PAR_MAN[d ? 0 : 1] : null; L.man = libre ? PAR_MAN[d ? 2 : 3] : null; }
+  const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
   if (d > 30) { if (!naVista(p.x, p.z, 185) && !naVista(tx, tz, 185)) { p.x = tx; p.z = tz; p.yaw = L.yaw; p.y = groundH(tx, tz); return true; } }
   const fx = Math.sin(L.yaw), fz = Math.cos(L.yaw), diante = dx * fx + dz * fz, v = clamp(L.speed + diante * 1.4, 0, d > 2.5 ? 2.7 : 1.9);
   if (d > 1.2) { steerPed(p, tx, tz, Math.max(v, 0.8), dt); return true; }
@@ -119,7 +135,7 @@ function xenteSenta(L) {
 /* sitio libre a unha distancia razoable e fóra da vista, para quen reaparece */
 function asentoPerto(me) {
   if (!G.asentos || !G.asentos.length || TEMPO.chu > 0.2) return null;
-  for (let k = 0; k < 24; k++) { const s = G.asentos[Math.floor(Math.random() * G.asentos.length)], d = Math.hypot(s.x - me.x, s.z - me.z); if (d > 35 && d < 200 && asentoLibre(s) && !naVista(s.x, s.z, 185)) return s; }
+  for (let k = 0; k < 40; k++) { const s = G.asentos[Math.floor(Math.random() * G.asentos.length)]; if (k < 26 && !s.cuberto) continue; const d = Math.hypot(s.x - me.x, s.z - me.z); if (d > 35 && d < 200 && asentoLibre(s) && !naVista(s.x, s.z, 185)) return s; }
   return null;
 }
 /* cada segundo: os que quedan moi lonxe volven andar (e a reaparecer); cando chove, os que non teñen parasol marchan */
