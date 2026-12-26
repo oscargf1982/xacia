@@ -65,6 +65,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Zona norte del mapa** (Rúa Padre Feijóo, vías y casas hasta la rotonda): `js/norte.js`. Lleva sus datos aparte y los suma a los del mapa; `poly` es el límite. Usa su propio azar (`azar` en `js/core.js`), así que el resto de Monforte no cambia.
 - **IES Daviña Rey y Doutor Casares**: `js/davina.js`: tres fachadas en `FACHADAS`, entrada, casas de `CENTRO.casas` y pavimento de la calle.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
+- **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`.
@@ -94,6 +95,12 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Fachadas de las casas sin foto
+
+- Las casas genéricas tienen ventanas con recerco de piedra, contras, persianas, balcones de forja, galerías, miradores, portales, garajes, escaparates y toldos.
+- Cerca de las fachadas copiadas de fotos toman su estilo y sus colores, sin repetirlas.
+- Las paredes entre casas vecinas ya no llevan ventanas.
 
 ### Diciembre de 2026 · El Museo do Ferrocarril en su sitio
 
