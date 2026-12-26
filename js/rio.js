@@ -236,14 +236,26 @@ diffuseColor.rgb *= (.62 + .22 * texture2D(uTrama, floor(pQ * 1.6 + .5) * .137).
   return m;
 }
 /* a tarxeta gráfica só prepara un material cando o ve por primeira vez, e no móbil iso pode parar o xogo un bo anaco ao chegar ás fontes
-   ou ao mergullarse. Por iso, antes de quitar a pantalla de carga, debúxase unha vez cada auga detrás dela */
-function rioQuenta() {
-  rioRibeiras(); const p = camera.position.clone(), q = camera.quaternion.clone(), mira = (x, y, z, a, b, c) => { camera.position.set(x, y, z); camera.lookAt(a, b, c); camera.updateMatrixWorld(); updateSky(0.001, camera.position); draw(); };
-  const ver = RIO.trozos.map(t => t.m.visible), an = [RIO.raios, RIO.peixes.im].map(m => [m, m.visible]), [lx, lz] = LAGOA.chorro;
-  mira(PRAZA.x, 4, PRAZA.z + 30, PRAZA.x, 1, PRAZA.z); mira(lx + 24, 3, lz - 10, lx, 2, lz);
-  const r = rioPunto(rioS(-135, 90)); for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - r.x, t.z - r.z) - t.r < 90; for (const [m] of an) m.visible = true; mira(r.x, -2.2, r.z, r.x + r.tx * 9, -2.8, r.z + r.tz * 9);
-  RIO.trozos.forEach((t, i) => { t.m.visible = ver[i]; }); for (const [m, v] of an) m.visible = v; camera.position.copy(p); camera.quaternion.copy(q); camera.updateMatrixWorld();
+   ou ao mergullarse. Por iso debúxase unha vez cada auga onde non se ve: coa vila xa aberta, mentres se está no menú, e o que falte ao premer Xogar */
+const QUENTA = { falta: null, t: 1.2, rt: null };
+const rioAgochado = () => [...RIO.trozos.map(t => t.m), RIO.raios, RIO.peixes.im];
+function rioQuentaVistas() {
+  const mira = (x, y, z, a, b, c) => { camera.position.set(x, y, z); camera.lookAt(a, b, c); camera.updateMatrixWorld(); draw(); }, [lx, lz] = LAGOA.chorro;
+  return [() => mira(PRAZA.x, 4, PRAZA.z + 30, PRAZA.x, 1, PRAZA.z), () => mira(lx + 24, 3, lz - 10, lx, 2, lz), () => {
+    const ver = RIO.trozos.map(t => t.m.visible), an = [RIO.raios, RIO.peixes.im].map(m => [m, m.visible]), r = rioPunto(rioS(-135, 90));
+    for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - r.x, t.z - r.z) - t.r < 90; for (const [m] of an) m.visible = true; mira(r.x, -2.2, r.z, r.x + r.tx * 9, -2.8, r.z + r.tz * 9);
+    RIO.trozos.forEach((t, i) => { t.m.visible = ver[i]; }); for (const [m, v] of an) m.visible = v; }];
 }
+/* unha das vistas pendentes, nun lenzo pequeno que non se amosa */
+function rioQuentaUnha() {
+  if (!QUENTA.falta) { QUENTA.falta = rioQuentaVistas(); QUENTA.rt = new THREE.WebGLRenderTarget(160, 90); QUENTA.rt.texture.encoding = renderer.outputEncoding; }
+  const v = QUENTA.falta.shift(); if (!v) return false;
+  const p = camera.position.clone(), q = camera.quaternion.clone(); axustarVisor(); renderer.setRenderTarget(QUENTA.rt);
+  try { v(); } finally { renderer.setRenderTarget(null); camera.position.copy(p); camera.quaternion.copy(q); camera.updateMatrixWorld(); }
+  if (!QUENTA.falta.length) QUENTA.rt.dispose(); return true;
+}
+function rioQuenta(dt) { if ((QUENTA.t -= dt) < 0 && (!QUENTA.falta || QUENTA.falta.length)) { QUENTA.t = 0.6; rioQuentaUnha(); } }      // no menú, de cando en cando
+function rioQuentaXa() { while (rioQuentaUnha()); }
 function rioVida(scene, Q) {
   const az = mulberry32(977), rnd = mulberry32(5813), f = Q === 'high' ? 1 : Q === 'med' ? 0.6 : 0.35, pedras = [], herbas = [], polas = [], flores = [];
   // percórrese o río; en cada punto: poza (penedos), treito de herbas ou treito de coios

@@ -128,12 +128,12 @@ function obbOverlaps(cx, cz, hx, hz, rot, pad = 0.2, skip = null) {
 }
 
 /* ---------- Rúas ---------- */
-function buildRoadsOSM(B) {
+function* buildRoadsOSM(B) {
   firmeInicio();
   const yo = r => r.major ? 0.06 : r.cls === 'service' ? 0.04 : 0.05;
   const markedB = B.road, plainB = B.asphRoad;
-  for (const r of ROADS) {
-    const yF = surfY;
+  yield 'firme'; let n0 = 0; for (const r of ROADS) {
+    if (++n0 % 40 === 0) yield 'calzadas'; const yF = surfY;
     if (r.bridge && (r.bridge.type === 'wood' || r.bridge.type === 'parque')) continue;
     if (r.type === 'car') {
       const marked = r.w >= 7.5 && !r.ow && r.cls !== 'service';
@@ -158,7 +158,7 @@ function buildRoadsOSM(B) {
       const g = ribbon(r.pts, r.w, { step: 3, vScale: 5, yFn: yF, yOff: 0.04 }); B.gravel.add(g);
     }
   }
-  firmeBeirarruas(B);
+  yield* firmeBeirarruas(B);
   // cruces: parche de asfalto (tapa as liñas) e pasos de peóns
   const crosswalkTex = (() => { const c = cnv(256, 64), x = c.getContext('2d'); x.clearRect(0, 0, 256, 64); x.fillStyle = 'rgba(240,240,232,.92)'; for (let i = 0; i < 8; i++) x.fillRect(i * 32 + 6, 4, 18, 56); return toTex(c, false); })();
   const cwB = new Batch(std({ map: crosswalkTex, transparent: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
@@ -271,8 +271,8 @@ const SHOP_CAT = t => /^(cafe|bar|pub|restaurant|fast_food|ice_cream|winery)$/.t
   : /^(clothes|shoes|hairdresser|tattoo|florist|jewelry|gift|beauty|shoemaker|toys|sports|mobile_phone|photo)$/.test(t) ? 'moda' : /^(car|motorcycle|car_repair|car_parts|bicycle|hardware|doors|doityourself|furniture|key_cutter)$/.test(t) ? 'taller' : 'tenda';
 const POI_BAR = new Set(['cafe', 'bar', 'pub', 'restaurant', 'fast_food']);
 const SHOP_STREETS = new Set(['Rúa do Doutor Casares', 'Rúa do Cardeal Rodrigo de Castro', 'Rúa do Comercio', 'Rúa de Ourense', 'Rúa de Chantada', 'Rúa de Roberto Baamonde', 'Rúa de Concepción Arenal', 'Rúa de Abelardo Baanante', 'Rúa da Duquesa de Alba', 'Rúa de Leopoldo Calvo Sotelo', 'Rúa de Curros Enríquez', 'Rúa da Coruña', 'Rúa de San Pedro', 'Rúa de Pontevedra', 'Rúa de Ricardo Quiroga', 'Rúa Zapaterías', 'Rúa de Santo Domingo', 'Rúa Pescaderías', 'Rúa Bailén', 'Rúa Teceláns', 'Rúa do Burato', 'Praza de España', 'Rúa de Armando Cotarelo']);
-function buildOSMBuildings(B, F) {
-  casasLamina(typeof Q === 'string' ? Q : 'med');
+function* buildOSMBuildings(B, F) {
+  casasLamina(typeof Q === 'string' ? Q : 'med'); yield 'láminas';
   // as láminas de antes gastaban estas tiradas do azar ao debuxarse: sen elas cambiarían as casas, as árbores e a xente de toda a vila
   const TIRADAS = { bar: 98318, comida: 98330, saude: 98306, oficina: 98310, moda: 98316, taller: 98304, tenda: 98326 }, gastado = new Set(), gasta = n => { for (let i = 0; i < n; i++) R(); }; gasta(1316);
   const BC = new Batch(CASAS.mat), BV = new Batch(CASAS.ferro);   // casas (casas.js): paredes e varandas
@@ -300,19 +300,20 @@ function buildOSMBuildings(B, F) {
   // cada tenda de OSM vai a un só edificio: o que a contén ou o de parede máis próxima
   const poiOf = new Map(), segD = (x, z, a, c) => { const dx = c[0] - a[0], dz = c[1] - a[1], L2 = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / L2, 0, 1); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
   // cada comercio ao edificio que o contén ou ao máis próximo; se xa está ocupado, ao veciño libre máis próximo (ata 12 m)
+  const CAIXA = OSM.bldgs.map(b => polyBox(b.p || []));
   for (const q of shopPois) {
     const cand = [];
-    for (const b of OSM.bldgs) { if (!b.cat || b.p.length < 3) continue; const P = b.p; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } if (q.p[0] < x0 - 12 || q.p[0] > x1 + 12 || q.p[1] < z0 - 12 || q.p[1] > z1 + 12) continue;
+    for (let i = 0; i < OSM.bldgs.length; i++) { const b = OSM.bldgs[i]; if (!b.cat || b.p.length < 3) continue; const P = b.p, { x0, x1, z0, z1 } = CAIXA[i]; if (q.p[0] < x0 - 12 || q.p[0] > x1 + 12 || q.p[1] < z0 - 12 || q.p[1] > z1 + 12) continue;
       let d = inPoly(q.p[0], q.p[1], P) ? -1 : 1e9; if (d > 0) for (let i = 0; i < P.length; i++) d = Math.min(d, segD(q.p[0], q.p[1], P[i], P[(i + 1) % P.length])); if (d < 12) cand.push([d, b]); }
     cand.sort((u, v) => u[0] - v[0]);
     const free = cand.find(([d, b]) => !poiOf.has(b) && (b.lv || 1) >= 1 && b.use !== 3 && b.use !== 2);
     if (free) poiOf.set(free[1], q); else G.useStats_poisSen = (G.useStats_poisSen || 0) + 1;
   }
   // fachadas singulares (fachadas.js): edificio e panos que dan á rúa
-  const SPEC = new Map(), SPEC_SEGS = [];
+  yield 'comercios'; const SPEC = new Map(), SPEC_SEGS = [];
   // parede doutro edificio que coincide (paralela e a menos de 1,6 m) cunha fachada singular: non se debuxa, para que esta se vexa
   const underSpec = (b, a, c) => { const mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2, dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz) || 1;
-    for (const S of SPEC_SEGS) { if (S.b === b) continue; const sx = S.c[0] - S.a[0], sz = S.c[1] - S.a[1], SL = Math.hypot(sx, sz) || 1; if (Math.abs(dx * sz - dz * sx) / (L * SL) > 0.25) continue;
+    for (const S of SPEC_SEGS) { if (S.b === b) continue; if (S.r === undefined) { S.mx = (S.a[0] + S.c[0]) / 2; S.mz = (S.a[1] + S.c[1]) / 2; S.r = Math.hypot(S.c[0] - S.a[0], S.c[1] - S.a[1]) * 0.61 + 2; } if (Math.abs(mx - S.mx) > S.r || Math.abs(mz - S.mz) > S.r) continue; const sx = S.c[0] - S.a[0], sz = S.c[1] - S.a[1], SL = Math.hypot(sx, sz) || 1; if (Math.abs(dx * sz - dz * sx) / (L * SL) > 0.25) continue;
       const t = ((mx - S.a[0]) * sx + (mz - S.a[1]) * sz) / (SL * SL); if (t < -0.1 || t > 1.1) continue; if (Math.abs((mx - S.a[0]) * sz - (mz - S.a[1]) * sx) / SL < 1.6) return true; } return false; };
   const facingOf = (P, A2, i) => { let a = P[i], c = P[(i + 1) % P.length]; if (A2 > 0) { const t = a; a = c; c = t; } const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 2) return 0; for (const o of [3.5, 7]) { const px = (a[0] + c[0]) / 2 - dz / L * o, pz = (a[1] + c[1]) / 2 + dx / L * o; if (inStreet(px, pz, 1) || inRoad(px, pz, 1, true)) return L; } return 0; };
   const area2 = P => { let A2 = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A2 += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return A2; };
@@ -322,13 +323,14 @@ function buildOSMBuildings(B, F) {
         for (let i = 0; i < P.length; i++) { const d = segD(ax, az, P[i], P[(i + 1) % P.length]); if (d < bd && facingOf(P, A2, i)) { bd = d; best = { b, i, L: Math.hypot(P[(i + 1) % P.length][0] - P[i][0], P[(i + 1) % P.length][1] - P[i][1]) }; } } }
       if (!best) return null; T.push(best); } return T; };
   if (typeof FACHADAS !== 'undefined') for (const F of FACHADAS) {
+    yield 'fachada singular';
     if (F.tramos) { const T = tramosDe(F); if (!T) continue; const Lt = T.reduce((u, q) => u + q.L, 0); let acc = 0;
       for (const { b, i, L } of T) { const e = SPEC.get(b) || new Map(); e.set(i, { F, Lt, u0: acc / Lt, u1: (acc + L) / Lt }); acc += L; SPEC.set(b, e); SPEC_SEGS.push({ b, a: b.p[i], c: b.p[(i + 1) % b.p.length] }); }
       G.fachadasOK = (G.fachadasOK || 0) + 1; continue; }
     let best = null, bd = F.r || 9;
-    for (const b of OSM.bldgs) {
-      if (!b.p || b.p.length < 3) continue; const P = b.p;
-      const [ax, az] = F.at; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    for (let n = 0; n < OSM.bldgs.length; n++) {
+      const b = OSM.bldgs[n]; if (!b.p || b.p.length < 3) continue; const P = b.p;
+      const [ax, az] = F.at, { x0, x1, z0, z1 } = CAIXA[n];
       if (ax < x0 - bd || ax > x1 + bd || az < z0 - bd || az > z1 + bd) continue;
       const A2 = area2(P);
       if ((F.multi || F.inside || F.side) && inPoly(ax, az, P)) { best = { b, i: -1 }; bd = 0; break; }
@@ -365,8 +367,8 @@ function buildOSMBuildings(B, F) {
   // casa pegada nun punto (medianeiras): grella de 30 m; devolve ata que altura tapa
   const VEC = new Map(); for (const b of OSM.bldgs) { if (b.p.length < 3 || b.modelo || b.b === 'roof' || b.b === 'ruins') continue; const bb = polyBox(b.p); for (let i = Math.floor(bb.x0 / 30); i <= Math.floor(bb.x1 / 30); i++) for (let j = Math.floor(bb.z0 / 30); j <= Math.floor(bb.z1 / 30); j++) { const k = i * 1e4 + j; let l = VEC.get(k); if (!l) VEC.set(k, l = []); l.push([b, bb]); } }
   const teito = new Map(), pegada = (b0, x, z) => { for (const [b, q] of VEC.get(Math.floor(x / 30) * 1e4 + Math.floor(z / 30)) || []) if (b !== b0 && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && inPoly(x, z, b.p)) { let t = teito.get(b); if (t === undefined) { let y = 1e9; for (const [u, v] of b.p) y = Math.min(y, terrainH(u, v)); const c = polyCentroid(b.p); teito.set(b, t = Math.max(0, y) + alturaDe(b).H + (typeof relW === 'function' ? relW(c[0], c[1]) : 0)); } return t; } return null; };
-  for (const b of OSM.bldgs) {
-    azar(b); const P = b.p; if (P.length < 3) continue;
+  let n0 = 0; yield 'centro'; for (const b of OSM.bldgs) {
+    if (++n0 % 25 === 0) yield 'casas'; azar(b); const P = b.p; if (P.length < 3) continue;
     const [cx, cz] = polyCentroid(P);
     if (OSM_SKIP.has(b.n)) continue;
     if (Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r0 + 3) continue;

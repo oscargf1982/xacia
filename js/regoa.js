@@ -34,7 +34,7 @@ function regoaLenzo(w, h, o, extra) {
   }, o.foco || [1.5, w / 2, w - 1.5]), 0.8);
 }
 
-function buildRegoa(B, scene) {
+function* buildRegoa(B, scene) {
   if (!REGOA.igrexa) return; const vila = _rng; _rng = mulberry32(7123);
   LM.regoa = frameAt(0, 0, 23, 115.6, 0.1306); const M = LM.regoa, T = (x, z) => terrainH(x, z), { H, Ha, Hb, x1, x2, fondo } = REGOA, F0 = { pt: (x, z) => [x, z] };
   G.namedZones.push({ n: 'Igrexa de Santa María da Régoa', p: REGOA.igrexa.p }); G.namedZones.push({ n: 'Rúa da Costa da Pena', p: REGOA.adro });

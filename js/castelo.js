@@ -23,27 +23,29 @@ function rixido(B, scene, F, px, pz, fn) {
 function texLaxas(N = 9, ton = [6, -2, -16], escuras = 0.09) {
   const S = 512, c = cnv(S, S), x = c.getContext('2d'), h = cnv(S, S), y = h.getContext('2d'), a = x.createImageData(S, S), b = y.createImageData(S, S), P = [];
   for (let i = 0; i < N * N; i++) { const v = RI(118, 168), esc = R() < escuras; P.push([(i % N + RR(0.12, 0.88)) / N * S, ((i / N | 0) + RR(0.12, 0.88)) / N * S, esc ? [84, 88, 92] : ton.map(t => v + t)]); }
+  let V = null, celaA = -1;
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const ci = i / S * N | 0, cj = j / S * N | 0; let d1 = 1e9, d2 = 1e9, q = null;
-    for (let u = -1; u <= 1; u++) for (let w = -1; w <= 1; w++) { const p = P[((cj + w + N) % N) * N + (ci + u + N) % N]; let dx = Math.abs(p[0] - i), dy = Math.abs(p[1] - j); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); const d = Math.hypot(dx, dy); if (d < d1) { d2 = d1; d1 = d; q = p; } else if (d < d2) d2 = d; }
-    const k = clamp((d2 - d1) / 5, 0, 1), n = (Math.random() - 0.5) * 16, o = (j * S + i) * 4; for (let t = 0; t < 3; t++) { a.data[o + t] = lerp(78 - t * 6, q[2][t] + n, k); b.data[o + t] = 255 * k; } a.data[o + 3] = b.data[o + 3] = 255; }
+    if (celaA !== cj * N + ci) { celaA = cj * N + ci; V = []; for (let u = -1; u <= 1; u++) for (let w = -1; w <= 1; w++) V.push(P[((cj + w + N) % N) * N + (ci + u + N) % N]); }
+    for (let v = 0; v < 9; v++) { const p = V[v]; let dx = p[0] - i, dy = p[1] - j; if (dx < 0) dx = -dx; if (dy < 0) dy = -dy; if (dx > S - dx) dx = S - dx; if (dy > S - dy) dy = S - dy; const d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; q = p; } else if (d < d2) d2 = d; }
+    const k = clamp((Math.sqrt(d2) - Math.sqrt(d1)) / 5, 0, 1), n = (Math.random() - 0.5) * 16, o = (j * S + i) * 4; for (let t = 0; t < 3; t++) { a.data[o + t] = lerp(78 - t * 6, q[2][t] + n, k); b.data[o + t] = 255 * k; } a.data[o + 3] = b.data[o + 3] = 255; }
   x.putImageData(a, 0, 0); y.putImageData(b, 0, 0); return { map: toTex(c), normalMap: normalFrom(h, 2) };
 }
 
-function castelo(B, scene, Q) {
+function* castelo(B, scene, Q) {
   const vila = _rng, T = HILL.top, C = LM.castle; _rng = mulberry32(1104);
   LM.mosteiro = frameAt(0, 0, ...C.pt(-90.6, -151), C.rot - 1.2222); const M = LM.mosteiro;
   const chan = off => ({ polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off });
   const adoquin = new Batch(std({ ...texLaxas(11, [10, 0, -18], 0.12), color: 0xb9ae9c, roughness: 0.95, ...chan(-2) }), { cast: false });
-  const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false });
+  const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false }); yield 'castelo';
   const seca = new Batch(std({ map: TEX.grass, color: new THREE.Color(2.1, 1.15, 0.75), roughness: 1, ...chan(-2) }), { cast: false });
   const cal = new Batch(std({ color: 0xcbb698, roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin });
-  casteloChan(B2, T, C, M);
-  rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T));
-  rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); });
-  casteloPazo(B2, scene, C);
-  casteloMuralla(B2, scene, T, C); inFrame(B2, scene, M.ox, M.oz, M.rot, (LB, g) => casteloXardin(LB, g, T));
+  casteloChan(B2, T, C, M); yield 'castelo';
+  rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T)); yield 'castelo';
+  rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); }); yield 'castelo';
+  casteloPazo(B2, scene, C); yield 'castelo';
+  casteloMuralla(B2, scene, T, C); inFrame(B2, scene, M.ox, M.oz, M.rot, (LB, g) => casteloXardin(LB, g, T)); yield 'castelo';
   for (const b of [ouro, laxa, seca, cal, adoquin]) b.build(scene);
-  { const [x, z] = C.pt(...CASTELO.torre); G.torre = { x, z, top: T + CASTELO.th }; }
+  { const [x, z] = C.pt(...CASTELO.torre); G.torre = { x, z, top: T + CASTELO.th }; } yield 'castelo';
   casteloMonte(B, T, C, M);
   _rng = vila; for (let i = CASTELO.azar(Q); i > 0; i--) R();
 }

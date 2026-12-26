@@ -85,8 +85,10 @@ function ribbon(pts, w, { step = 4, vScale = 12, yFn = null, yOff = 0.03, closed
 const surfY = (x, z) => { const b = bridgeAt(x, z); if (b) return bridgeDeck(b, x, z); return Math.max(terrainH(x, z), 0); };
 
 /* ======================================================== */
-function buildWorld(scene, Q) {
-  makeMaterials(Q);
+/* a vila vaise erguendo a treitos: cada yield é un sitio onde a pantalla de carga pode respirar. A orde non se toca:
+   as tiradas do azar van encadeadas, e se cambiase mudarían as casas e as árbores de toda a vila */
+function* buildWorld(scene, Q) {
+  makeMaterials(Q); yield 'materiais';
   const B = {
     road: new Batch(MAT.road, { cast: false }), asphRoad: new Batch(MAT.asphRoad, { cast: false }), asphalt: new Batch(MAT.asphalt, { cast: false }), sidewalk: new Batch(MAT.sidewalk), curb: new Batch(MAT.curb, { cast: false }), paving: new Batch(MAT.paving, { cast: false }),
     cobble: new Batch(MAT.cobble, { cast: false }), stone: new Batch(MAT.stone), tile: new Batch(MAT.tile), slate: new Batch(MAT.slate),
@@ -97,48 +99,48 @@ function buildWorld(scene, Q) {
   };
   const F = MAT.facades.map(m => new Batch(m));
   const T0 = performance.now(), lap = n => { if (window.__test) console.log('build', n, Math.round(performance.now() - T0)); };
-  computeLandmarks(); lap('landmarks');
-  buildGround(scene, Q); lap('ground');
-  buildRiverOSM(scene);
-  buildLagoa(B, scene);
-  buildRoadsOSM(B); lap('roads');
-  buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails();
-  castelo(B, scene, Q); lap('castle');
+  computeLandmarks(); lap('landmarks'); yield 'marcos';
+  yield* buildGround(scene, Q); lap('ground'); yield 'chan';
+  buildRiverOSM(scene); yield 'rio';
+  buildLagoa(B, scene); yield 'lagoa';
+  yield* buildRoadsOSM(B); lap('roads'); yield 'rúas';
+  buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails(); yield 'pontes';
+  yield* castelo(B, scene, Q); lap('castle'); yield 'castelo';
   // monumentos deseñados nas súas coordenadas propias e colocados no plano real (OSM)
-  colexioMarco(B, scene, Q);
+  yield* colexioMarco(B, scene, Q); yield 'colexio';
   { const C = LM.ping; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildPinguela(LB, g));
     const pc = C.pt(G.pinguela.x, G.pinguela.z), gt = C.pt(G.pinguela.gate.x, G.pinguela.gate.z); G.pinguela = { x: pc[0], z: pc[1], gate: { x: gt[0], z: gt[1] } }; }
   { const C = LM.station; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => { buildStation(LB, g); buildRailYard(LB, g); buildStationPlaza(LB, g); });
-    G.stationCenter = (([x, z]) => ({ x, z }))(C.pt(315, 0)); }
+    G.stationCenter = (([x, z]) => ({ x, z }))(C.pt(315, 0)); } yield 'estación';
   { const C = LM.ferro; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildFerroviario(LB, g)); }
-  { const C = LM.cons; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildConservatorio(LB, g)); }
-  buildClubFluvial(B, scene);
-  buildArenal(B, scene);
-  buildPulperia(B, scene);
-  buildPlazaHotels(B, scene);
-  if (typeof buildConcello === 'function') buildConcello(B, scene);
-  if (typeof buildAbeledos === 'function') buildAbeledos(B, scene);
-  buildGoyanes(B, scene);
-  if (typeof buildCEIP === 'function') buildCEIP(B, scene);
+  { const C = LM.cons; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildConservatorio(LB, g)); } yield 'conservatorio';
+  buildClubFluvial(B, scene); yield 'fluvial';
+  buildArenal(B, scene); yield 'arenal';
+  buildPulperia(B, scene); yield 'pulpería';
+  buildPlazaHotels(B, scene); yield 'praza';
+  if (typeof buildConcello === 'function') { yield* buildConcello(B, scene); yield 'concello'; }
+  if (typeof buildAbeledos === 'function') buildAbeledos(B, scene); yield 'abeledos';
+  buildGoyanes(B, scene); yield 'goyanes';
+  if (typeof buildCEIP === 'function') buildCEIP(B, scene); yield 'ceip';
   // a pista de volei que houbo no parque gastaba estas tiradas do azar: sen elas cambiarían as casas e as árbores de toda a vila
   for (let i = 0; i < 54200; i++) R();
   buildRailsOSM(B, scene, (x, z) => { const [lx, lz] = LM.station.inv(x, z); return lx > 330 && lx < 432 && Math.abs(lz) < 176; });
-  buildMuseo(B, scene, Q);   // js/museo.js
-  lap('monuments');
-  buildParkOSM(B, scene);
-  buildCardealOSM(B, F, scene);
-  buildDetails(B, scene); lap('details');
-  buildAreasOSM(B, scene); escolapiosParque(B, scene, Q); lap('areas');
-  buildOSMBuildings(B, F); lap('osm bldgs');
-  buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage);
-  buildStreetProps(B, scene, Q);
-  buildTrees(scene, Q); lap('trees ' + G.nTrees);
+  yield 'vías'; yield* buildMuseo(B, scene, Q);   // js/museo.js
+  lap('monuments'); yield 'museo';
+  buildParkOSM(B, scene); yield 'parque';
+  yield* buildCardealOSM(B, F, scene); yield 'cardeal';
+  yield* buildDetails(B, scene); lap('details'); yield 'detalles';
+  buildAreasOSM(B, scene); yield 'áreas'; escolapiosParque(B, scene, Q); lap('areas'); yield 'aparcadoiro';
+  yield* buildOSMBuildings(B, F); lap('osm bldgs'); yield 'casas';
+  buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage); yield 'frontes';
+  buildStreetProps(B, scene, Q); yield 'mobiliario';
+  buildTrees(scene, Q); lap('trees ' + G.nTrees); yield 'árbores';
   buildChemineas(scene);
-  buildGlows(scene);
-  for (const k in B) B[k].build(scene);
-  F.forEach(b => b.build(scene));
+  buildGlows(scene); yield 'chemineas';
+  for (const k in B) { B[k].build(scene); yield 'lote ' + k; }
+  for (const b of F) { b.build(scene); yield 'lote de fachadas'; }
   lap('batches');
-  if (typeof relevoInit === 'function') relevoInit();
+  yield 'antes do relevo'; if (typeof relevoInit === 'function') relevoInit();
 }
 
 /* ---------- Monte e Castelo de San Vicente ---------- */

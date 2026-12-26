@@ -19,7 +19,7 @@ function matOuro() {
   return MAT.ouro;
 }
 /* constrúe con azar propio e deixa a secuencia da vila como estaba */
-function colexioMarco(B, scene, Q) {
+function* colexioMarco(B, scene, Q) {
   const vila = _rng, C = LM.comp; _rng = mulberry32(1593);
   const chan = (base, cor, off) => { const m = base.clone(); m.color.setHex(cor); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = off; return new Batch(m, { cast: false }); };
   const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), cachote = new Batch(std({ ...texLaxas(12, [-4, -24, -50], 0), roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, cobble, paving, cachote });

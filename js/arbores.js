@@ -225,7 +225,7 @@ function arbEspecie(sitio, x, z) { let h = cenHash(x, z, 77); for (const [k, p] 
 
 /* ---------- beiras do Cabe, prados e sombras: matas, fentos, xuncos e flores silvestres ---------- */
 const FLOR_PRADO = [['prado', 0.95, 0.95, 0.9], ['prado', 0.95, 0.7, 0.06], ['prado', 0.85, 0.05, 0.03], ['prado2', 0.36, 0.16, 0.75], ['prado2', 0.85, 0.2, 0.5], ['prado', 0.6, 0.35, 0.85]];
-function plantarVerde() {
+function* plantarVerde() {
   const rnd = mulberry32(5519), rr = (a, b) => a + (b - a) * rnd(), c = new THREE.Color(), k = Q === 'low' ? 0.4 : Q === 'med' ? 0.75 : 1, verde = (t, s, l) => c.setHSL(t + rr(-0.03, 0.03), s, l + rr(-0.05, 0.05)).convertSRGBToLinear();
   const nada = [[XA_START.x, XA_START.z, 9], [G.jetty.x, G.jetty.z, 14]];   // onde hai que ver o chan ou a auga
   const limpo = (x, z) => nada.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r), pon = (t, x, z, s, y = 0, sy) => arbore(t, x, terrainH(x, z) + y, z, s, rnd() * 6.28, c, sy);
@@ -241,8 +241,8 @@ function plantarVerde() {
     }
   }
   // parques, xardíns e campo: manchas de flores dunha mesma cor, coma nos prados
-  for (const A of HERBA.areas) if (A.verde) { const n = Math.min(70, polyArea(A.p) / 170) * k; for (let i = 0; i < n; i++) { const x = rr(A.b.x0, A.b.x1), z = rr(A.b.z0, A.b.z1); if (inPoly(x, z, A.p)) flores(x, z, FLOR_PRADO[Math.floor(rnd() * 5.99)], Math.round(rr(7, 18) * k), rr(1.4, 3.4)); } }
-  for (let i = 0; i < 420 * k; i++) flores(rr(MAP.minX + 20, MAP.maxX - 20), rr(MAP.minZ + 20, MAP.maxZ - 20), FLOR_PRADO[Math.floor(rnd() * 5.99)], Math.round(rr(8, 18) * k), rr(1.5, 4));
+  for (const A of HERBA.areas) if (A.verde) { const n = Math.min(70, polyArea(A.p) / 170) * k; for (let i = 0; i < n; i++) { const x = rr(A.b.x0, A.b.x1), z = rr(A.b.z0, A.b.z1); if (inPoly(x, z, A.p)) flores(x, z, FLOR_PRADO[Math.floor(rnd() * 5.99)], Math.round(rr(7, 18) * k), rr(1.4, 3.4)); } yield 'flores'; }
+  yield 'beiras'; for (let i = 0; i < 420 * k; i++) flores(rr(MAP.minX + 20, MAP.maxX - 20), rr(MAP.minZ + 20, MAP.maxZ - 20), FLOR_PRADO[Math.floor(rnd() * 5.99)], Math.round(rr(8, 18) * k), rr(1.5, 4));
   // ao pé das árbores do monte e do campo, fentos e matas
   for (const t of ['carballo', 'castineiro', 'pineiro', 'ameneiro']) for (const [x0, y0, z0] of (ARB.L[t] || []).slice()) if (rnd() < 0.5 * k) for (let i = 0, n = 1 + (rnd() * 2.4 | 0); i < n; i++) { const a = rnd() * 6.28, d = rr(0.8, 2.4), x = x0 + Math.cos(a) * d, z = z0 + Math.sin(a) * d; if (isUrban(x, z) && i || foraD(x, z) > 0 || limpo(x, z) || !ehHerba(x, z)) continue; if (rnd() < 0.7) { verde(0.24, 0.48, 0.33); pon('fento', x, z, rr(0.6, 1.05), -0.03); } else { verde(0.24, 0.42, 0.28); const e = rr(0.4, 0.75); pon('mata', x, z, e, e * 0.5, e * 0.9); } }
 }

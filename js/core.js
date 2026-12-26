@@ -611,17 +611,20 @@ function blotches(ctx, w, h, n, rMin, rMax, color, aMin = 0.03, aMax = 0.1) {
 function normalFrom(hc, strength = 2) {
   const w = hc.width, h = hc.height, src = hc.getContext('2d').getImageData(0, 0, w, h).data;
   const out = cnv(w, h), octx = out.getContext('2d'), img = octx.createImageData(w, h), d = img.data;
-  const H = (x, y) => src[(((y + h) % h) * w + ((x + w) % w)) * 4] / 255;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const dx = (H(x + 1, y) - H(x - 1, y)) * strength, dy = (H(x, y + 1) - H(x, y - 1)) * strength;
-    const l = Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
-    d[i] = (-dx / l * 0.5 + 0.5) * 255; d[i + 1] = (dy / l * 0.5 + 0.5) * 255; d[i + 2] = (1 / l * 0.5 + 0.5) * 255; d[i + 3] = 255;
+  const k = strength / 255;
+  for (let y = 0; y < h; y++) {
+    const fila = y * w, riba = (y ? y - 1 : h - 1) * w, baixo = (y < h - 1 ? y + 1 : 0) * w;
+    for (let x = 0; x < w; x++) {
+      const dx = (src[(fila + (x < w - 1 ? x + 1 : 0)) * 4] - src[(fila + (x ? x - 1 : w - 1)) * 4]) * k, dy = (src[(baixo + x) * 4] - src[(riba + x) * 4]) * k;
+      const l = 127.5 / Math.sqrt(dx * dx + dy * dy + 1), i = (fila + x) * 4;
+      d[i] = 127.5 - dx * l; d[i + 1] = 127.5 + dy * l; d[i + 2] = 127.5 + l; d[i + 3] = 255;
+    }
   }
   octx.putImageData(img, 0, 0);
   return toTex(out, true, false);
 }
 
-function makeTextures(quality) {
+function* makeTextures(quality) {
   const S = quality === 'low' ? 256 : 512;
   // --- asfalto con liñas ---
   {
@@ -638,6 +641,7 @@ function makeTextures(quality) {
     noiseFill(x2, S, S, 0, 10);
     TEX.road = toTex(c2);
   }
+  yield 'texturas';
   // --- beirarrúa: lousas de granito ---
   {
     const c = cnv(S, S), x = c.getContext('2d');
@@ -649,6 +653,7 @@ function makeTextures(quality) {
     for (let i = 0; i <= n; i++) { hx.fillRect(i * s - 2, 0, 4, S); hx.fillRect(0, i * s - 2, S, 4); }
     TEX.sidewalk = toTex(c); TEX.sidewalkN = normalFrom(hc, 3);
   }
+  yield 'texturas';
   // --- empedrado do Cardeal (granito) ---
   {
     const c = cnv(S, S), x = c.getContext('2d'), hc = cnv(S, S), hx = hc.getContext('2d');
@@ -667,6 +672,7 @@ function makeTextures(quality) {
     noiseFill(x, S, S, 0, 26);
     TEX.cobble = toTex(c); TEX.cobbleN = normalFrom(hc, 4);
   }
+  yield 'texturas';
   // --- herba ---
   {
     const c = cnv(S, S), x = c.getContext('2d');
@@ -676,6 +682,7 @@ function makeTextures(quality) {
     TEX.grass = toTex(c);
     const hc = cnv(S, S), hx = hc.getContext('2d'); hx.drawImage(c, 0, 0); TEX.grassN = normalFrom(hc, 1.2);
   }
+  yield 'texturas';
   // --- grava dos camiños do parque ---
   {
     const c = cnv(S, S), x = c.getContext('2d');
@@ -683,6 +690,7 @@ function makeTextures(quality) {
     blotches(x, S, S, 20, 10, 50, '#8f7d5a', 0.08, 0.18);
     TEX.gravel = toTex(c);
   }
+  yield 'texturas';
   // --- pedra de cantería (castelo, ponte) ---
   {
     const c = cnv(S, S), x = c.getContext('2d'), hc = cnv(S, S), hx = hc.getContext('2d');
@@ -701,6 +709,7 @@ function makeTextures(quality) {
     blotches(x, S, S, 18, 10, 50, '#d8d0bc', 0.05, 0.12);
     TEX.stone = toTex(c); TEX.stoneN = normalFrom(hc, 3);
   }
+  yield 'texturas';
   // --- tella (vermella) e lousa ---
   {
     const c = cnv(S / 2, S / 2), x = c.getContext('2d'), s = S / 2, rows = 12, rh = s / rows;
@@ -720,6 +729,7 @@ function makeTextures(quality) {
     noiseFill(x2, s, s, 0, 14);
     TEX.slate = toTex(c2);
   }
+  yield 'texturas';
   // --- auga: mapa de normais animado ---
   {
     const s = 256, hc = cnv(s, s), hx = hc.getContext('2d');
@@ -727,6 +737,7 @@ function makeTextures(quality) {
     for (let i = 0; i < 260; i++) { const xx = R() * s, yy = R() * s, r = RR(6, 26); const g = hx.createRadialGradient(xx, yy, 0, xx, yy, r); const c = R() < .5 ? '255,255,255' : '0,0,0'; g.addColorStop(0, `rgba(${c},.18)`); g.addColorStop(1, `rgba(${c},0)`); hx.fillStyle = g; for (const [ox, oy] of [[0, 0], [s, 0], [-s, 0], [0, s], [0, -s]]) hx.fillRect(xx - r + ox, yy - r + oy, r * 2, r * 2); }
     TEX.waterN = normalFrom(hc, 6);
   }
+  yield 'texturas';
   // --- fachadas ---
   TEX.facades = [
     makeFacade('blanco'), makeFacade('crema'), makeFacade('ocre'), makeFacade('pedra'), makeFacade('galeria'), makeFacade('moderno'), makeFacade('azul'),

@@ -18,15 +18,15 @@ const XOAN = {
   for (const [x, z, h] of [[459.7, -93, 14], [465.6, -100.6, 14], [501.3, -91.2, 12]]) { const b = en(x, z); if (b) { b.mh = h; b.roof = 0; } }
 }
 
-function buildXoanRamon(B, scene) {
-  const vila = _rng; _rng = mulberry32(2011);
+/* a treitos: entre un e outro a pantalla de carga pode respirar; cada treito leva o seu azar */
+function* buildXoanRamon(B, scene) {
+  const con = (s, fn) => { const vila = _rng; _rng = mulberry32(s); fn(); _rng = vila; };
   const P9 = XOAN.parede, F9 = frameAt(0, 0, ...P9.o, P9.rot), C = LM.xoanramon = frameAt(0, 0, ...XOAN.casas.o, XOAN.casas.rot), BL = frameAt(0, 0, ...XOAN.bloque.o, XOAN.bloque.rot);
   const M = { chapa: loteChapa(), vidro: loteVidro() };
-  rixido(B, scene, F9, 6.2, -4.7, (L, g) => xoanParede(L, g));
-  rixido(B, scene, C, 20, -7, (L, g) => xoanCasas(L, g));
-  rixido(B, scene, BL, 18, -1, (L, g) => xoanBloque(L, g));
-  xoanSolar(B, scene, M);
-  for (const k in M) M[k].build(scene); _rng = vila;
+  con(2011, () => rixido(B, scene, F9, 6.2, -4.7, (L, g) => xoanParede(L, g))); yield 'mural';
+  con(2012, () => rixido(B, scene, C, 20, -7, (L, g) => xoanCasas(L, g))); yield 'casas do solar';
+  con(2013, () => rixido(B, scene, BL, 18, -1, (L, g) => xoanBloque(L, g))); yield 'bloque laranxa';
+  con(2014, () => xoanSolar(B, scene, M)); for (const k in M) M[k].build(scene);
 }
 
 /* ---------- axudas: panos pintados, caixas e tellados por perfil ---------- */
