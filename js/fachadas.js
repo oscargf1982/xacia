@@ -13,7 +13,7 @@ const FACHADAS = [];
   // ---- utilidades de debuxo en metros (orixe abaixo á esquerda, y cara arriba) ----
   // P = { x: ctx, L, H, rect(x,y,w,h,c), line(...), win(...), door(...), rail(...), txt(...), blocks(...) }
   // Casa vermella do 211: ocos de esquinas redondas con cerco crema, portas de castiñeiro con reixa, balcón corrido de forxa e peitoril con rombos
-  const VM = '#80282a', NT = '#d8bf98', FJ = '#1b1c1e', ocos211 = [[1.68, 1.02, 3.0], [4.3, 2.55, 3.1], [7.2, 1.62, 3.1]], altos211 = [1.72, 4.42, 7.2], f211 = { b: 3.72, c: 7.05, p: 7.35, t: 8.35 };
+  const VM = '#6c2b27', NT = '#d8bf98', FJ = '#1b1c1e', ocos211 = [[1.68, 1.02, 3.0], [4.3, 2.55, 3.1], [7.2, 1.62, 3.1]], altos211 = [1.72, 4.42, 7.2], f211 = { b: 3.72, c: 7.05, p: 7.35, t: 8.35 };
   const curvo = (P, a, b, w, h, r, col) => { const x = P.x; x.fillStyle = col; x.beginPath(); x.moveTo(a, b); x.lineTo(a, b + h - r); x.quadraticCurveTo(a, b + h, a + r, b + h); x.lineTo(a + w - r, b + h); x.quadraticCurveTo(a + w, b + h, a + w, b + h - r); x.lineTo(a + w, b); x.closePath(); x.fill(); };
   add('casares211', ad(DC, '211'), P => {
     const { L, H } = P, k = L / 8.95, x = P.x, { b, c, p, t } = f211;
@@ -49,7 +49,7 @@ const FACHADAS = [];
     V.saca(0, c, L, 0.14, 0.14); V.peza(0, -0.05, c + 0.14, L + 0.1, p - c - 0.14, 0.3); V.peza(0, 0, t - 0.1, L, 0.1, 0.12, -0.1);
     for (let i = 0; i < 4; i++) { const u = clamp(i * L / 3 - 0.2, 0, L - 0.4); V.saca(u, p, 0.4, H - p, 0.12); V.peza(0, u - 0.05, H - 0.06, 0.5, 0.12, 0.2, -0.3); }
     const q = 7.2 * k - 0.81 + 1.62 * 0.56; V.saca(q + 0.05, 1.42, 0.5, 0.36, 0.16); V.saca(q + 0.36, 2.55, 0.24, 0.32, 0.12); } });
-  add('casares211muro', [433.55, -496.5], P => { P.gran(0, 0, P.L, P.H, '#7a2420', 0.6); P.rect(0, 0, P.L, 0.35, 'rgba(40,30,24,.4)'); P.rect(0, P.H - 0.12, P.L, 0.12, '#8f8a80'); }, { r: 3, H: 3.3, muro: '#8d877b', terraza: true });
+  add('casares211muro', [433.55, -496.5], P => { P.gran(0, 0, P.L, P.H, '#6c2b27', 0.6); P.rect(0, 0, P.L, 0.35, 'rgba(40,30,24,.4)'); P.rect(0, P.H - 0.12, P.L, 0.12, '#8f8a80'); }, { r: 3, H: 3.3, muro: '#8d877b', terraza: true });
   add('nave211', (() => { const a = ad(DC, '211'), b = ad(DC, '213'); if (!a || !b) return null; const dx = a[0] - b[0], dz = a[1] - b[1], l = Math.hypot(dx, dz); return [a[0] + dx / l * 9, a[1] + dz / l * 9]; })(), P => { // nave gris: bloque de formigón, chapa ondulada e dúas fiestras altas
     const { L, H } = P, g = 3.25;
     P.gran(0, g, L, H - g, '#a9adae', 0.3); for (let x = 0; x < L; x += 0.2) { P.rect(x, g, 0.05, H - g, 'rgba(20,26,30,.22)'); P.rect(x + 0.1, g, 0.05, H - g, 'rgba(255,255,255,.16)'); } P.rect(0, H - 0.2, L, 0.2, '#c9cccc');

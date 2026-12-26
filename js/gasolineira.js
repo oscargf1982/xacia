@@ -70,8 +70,8 @@ function buildGasolineira(B, scene) {
       b(1.95, 7, 0.42, 0, 3.6, 0, C.noite); b(2.02, 0.1, 0.5, 0, 7.12, 0, C.auga); b(2.1, 0.3, 0.6, 0, 0.3, 0, '#2a2d31'); const m = gasolTotem(); for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(1.85, 6.46), m); q.position.set(0, 3.8, s * 0.216); q.rotation.y = s > 0 ? 0 : Math.PI; g.add(q); }
       // panel pequeno de avisos e papeleira
       b(0.06, 2.7, 0.06, 1.55, 1.4, 0, '#777b7d'); b(0.7, 1.05, 0.05, 1.55, 2.3, 0, C.auga); b(0.56, 0.3, 0.07, 1.55, 2.52, 0, C.lua); b(0.5, 0.1, 0.07, 1.55, 2.15, 0, C.branco); addBoxCol(-1, -0.25, 1, 0.25, 7.2, 'totem', -1); }); addSWRect(x - 1, z - 0.8, x + 1, z + 0.8, 0.17); }
-  // un coche repostando, coma na foto, e outro diante da tenda
-  { const pon = (b, g, x, z, col) => { const [a, c] = F.pt(x, z); g.rotateY(F.rot); g.translate(a, terrainH(a, c), c); relRigid(g, a, c); b.add(col ? colorize(g, col) : g); }; cocheFixo(B, M, F, pon, 11.2, 5.95, -Math.PI / 2, 11, 0.08); }
+  // un coche repostando, coma na foto
+  { const pon = (b, g, x, z, col) => { const [a, c] = F.pt(x, z); g.rotateY(F.rot); g.translate(a, terrainH(a, c), c); relRigid(g, a, c); b.add(col ? colorize(g, col) : g); }; cocheFixo(B, M, F, pon, 11.2, 5.95, -Math.PI / 2, 1, 0.08); }
   for (const b of [chan, M.chapa, M.vidro]) b.build(scene); _rng = vila;
 }
 
@@ -113,7 +113,7 @@ function gasolTenda(B, scene) {
   Q(3.05, 0.45, 0.85, 2.2, '#20262c', '#111'); Q(3.12, 1.55, 0.71, 1.0, C.auga, '#0c4a44'); Q(3.2, 1.7, 0.55, 0.3, C.lua); Q(3.12, 0.55, 0.71, 0.9, '#c9a878'); Q(3.25, 0.7, 0.45, 0.4, '#7a4a2a');
   Q(4.15, 0.05, 1.95, 2.75, '#a9adad'); for (const a of [4.24, 5.15]) { vidro(a, 0.12, 0.86, 2.4); for (let q = 0; q < 5; q++) { Q(a + 0.08, 0.4 + q * 0.38, 0.7, 0.04, '#d9d4c4', '#4a4436'); for (let j = 0; j < 6; j++) Q(a + 0.1 + j * 0.11, 0.44 + q * 0.38, 0.08, 0.14 + (j * 7 % 5) * 0.025, ['#a8483a', '#c9a23a', '#4a7a8a', '#6a8a4a', '#d9d4c4'][(j + q * 2) % 5], '#5a4a36'); } } Q(5.09, 0.12, 0.07, 2.4, '#d5d8d6', '#111'); Q(4.15, 2.58, 1.95, 0.22, '#d5d8d6', '#222'); T('ENTRADA', 5.12, 2.69, 0.15, '#33444a', 1.4);
   vidro(6.4, 0.75, 3.15, 2.15); Q(6.34, 0.7, 3.27, 0.07, '#dfe1de', '#000'); Q(6.34, 2.86, 3.27, 0.07, '#dfe1de', '#000'); Q(7.95, 0.75, 0.06, 2.15, '#dfe1de', '#000'); for (let q = 0; q < 3; q++) { Q(6.5, 0.95 + q * 0.42, 2.95, 0.045, '#e2ddcc', '#5a523e'); for (let j = 0; j < 17; j++) Q(6.55 + j * 0.17, 1 + q * 0.42, 0.12, 0.13 + (j * 5 % 7) * 0.02, ['#b5543a', '#d0aa3c', '#3f7a84', '#7a9a4c', '#e6e0d0', '#8a5a7a'][(j * 3 + q) % 6], '#6a563c'); } T('PAN QUENTE · CAFÉ', 7.95, 2.5, 0.26, '#f3e7b4', 2.7);
-  Q(0, 3.12, w, 0.52, C.noite, '#04070b'); Q(0, 3.12, w, 0.05, C.auga, '#0b4a45'); T(ROTULOS.tendaGas, 6.7, 3.4, 0.42, C.branco, 4.6); T('24 h · tenda', 1.4, 3.4, 0.22, '#9fd8d2', 2.2);
+  Q(0, 3.12, w, 0.52, C.noite, '#04070b'); Q(0, 3.12, w, 0.05, C.auga, '#0b4a45'); T(ROTULOS.tendaGas, 6.7, 3.4, 0.42, C.branco, 4.6); T('TENDA', 1.4, 3.4, 0.22, '#9fd8d2', 2.2);
   { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), nightMat(std({ map: toTex(c, false), emissiveMap: toTex(e, false), emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.55 }), 0.05, 1)); m.position.set(w / 2, H / 2, 0.012); m.receiveShadow = true; scene.add(m); }
   vc(w + 0.05, 0.5, 0.18, w / 2, 3.39, -0.085, C.noite); vc(0.7, H, 0.34, 9.95, H / 2, 0.02, '#c4c1b7'); vc(0.32, H, 0.34, 2.95, H / 2, -0.03, '#c4c1b7'); vc(w, 0.24, 1.25, w / 2, 0.02, 0.62, '#96928a'); vc(w, 0.24, 0.12, w / 2, 0.025, 1.24, '#b8962e'); addSWRect(0, 0, w, 1.28, 0.14);
   vc(0.06, 0.5, 5.2, w + 0.02, 3.39, -2.6, C.noite); vc(0.06, 2.3, 1.05, w + 0.02, 1.2, -4.2, '#6d757a'); vc(0.08, 0.6, 1.3, w + 0.02, 2.1, -1.8, '#4a5054'); for (let j = 0; j < 5; j++) vc(0.1, 0.05, 1.2, w + 0.03, 1.88 + j * 0.11, -1.8, '#9aa0a2'); vc(0.12, H, 0.12, w + 0.06, H / 2, -0.4, '#7a7f80');
