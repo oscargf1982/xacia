@@ -5,7 +5,7 @@
    Preto da cámara debúxase completa (unha soa chamada por especie);
    lonxe, unha versión lixeira por zonas. Os dous niveis repártense
    polo mesmo círculo (uArb: centro, raio e banda): na banda do bordo vaise
-   disolvendo un no outro grao a grao, para que non se vexa o cambio.
+   entrando un e saíndo o outro grao a grao, para que non se vexa o cambio.
    Nada disto gasta R(): o resto da vila queda igual.
    ========================================================== */
 const ARB = { L: {}, hi: {}, U: { uCeoV: { value: new THREE.Vector3(2.5, 2.5, 2.8) }, uArb: { value: new THREE.Vector4(0, 0, 0, 0) } }, x: 1e9, z: 1e9, r: -1, n: 0, mata: 190 };
@@ -121,8 +121,8 @@ function arbMaterial(map, lonxe, ata = 0) {
   const pre = `#include <common>\nattribute float aT; varying float vT, vK; uniform float uT, uVento; uniform vec3 uCeoV; uniform vec4 uArb;`;
   const move = sombra => `#include <begin_vertex>\nvT = aT; vK = 0.;
 #ifdef USE_INSTANCING
-float aD = distance(instanceMatrix[3].xz, uArb.xy); vK = clamp((aD - uArb.z + uArb.w) / max(uArb.w, .01), 0., 1.);
-${lonxe ? `vK = 1. - vK; ${ata ? `vK = max(vK, smoothstep(${(ata * 0.8).toFixed(1)}, ${ata.toFixed(1)}, aD));` : ''}` : ''}
+float aD = distance(instanceMatrix[3].xz, uArb.xy); vK = clamp((aD - uArb.z + uArb.w) / max(uArb.w, .01), 0., 1.) * 2. - 1.;
+${lonxe ? `vK = -vK; ${ata ? `vK = max(vK, smoothstep(${(ata * 0.8).toFixed(1)}, ${ata.toFixed(1)}, aD));` : ''}` : ''}
 if (vK >= 1.) transformed *= 0.; else
 { vec3 wp = (instanceMatrix * vec4(position, 1.)).xyz; float wa = max(0., position.y - 2.) * .018 * (.4 + uVento * 1.3);
   transformed.x += (sin(uT * 1.25 + wp.x * .13 + wp.z * .09) + .45 * sin(uT * 3.1 + wp.z * .9 + position.y)) * wa; transformed.z += (cos(uT * 1.05 + wp.z * .12) + .45 * sin(uT * 2.7 + wp.x * .9)) * wa * .8;
@@ -130,8 +130,8 @@ if (vK >= 1.) transformed *= 0.; else
 #endif`;
   // de lonxe a transparencia media das follas baixa: súbese co nivel da textura para que a copa non rale
   const alfa = `vec4 aTx = texture2D(map, vUv); { vec2 dx = dFdx(vUv) * 1024., dy = dFdy(vUv) * 1024.; float lod = max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy)))); aTx.a = vT > 2.5 || (vT > .5 && vT < 1.5) ? 1. : aTx.a * (1. + lod * .3); }`;
-  // o cambio de nivel: cada píxel ten a súa quenda, e as dúas versións repártenas ao revés
-  const funde = `if (vK > 0.) { float q = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (${lonxe ? '1. - q' : 'q'} < vK) discard; }`;
+  // o cambio de nivel, por píxeles soltos: na metade de preto da banda vai entrando a versión lixeira e só despois vai saíndo a completa, así a árbore nunca se transparenta
+  const funde = `if (vK > 0.) { float q = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (q < vK) discard; }`;
   // a luz calcúlase por vértice: coas normais redondeadas da copa queda igual de ben e nos móbiles aforra moito, que as follas píntanse unhas enriba doutras
   const m = parcheMaterial(new THREE.MeshLambertMaterial({ map, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide }), 'verde' + (lonxe ? 'L' + ata : 'P'), sh => {
     Object.assign(sh.uniforms, ARB.U);
