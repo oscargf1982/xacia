@@ -7,7 +7,7 @@
    ========================================================== */
 const ELENCO = {
   sabela: {
-    nome: 'Dona Sabela', dito: 'O río fala baixiño, pero fala.',
+    nome: 'Dona Teresiña', dito: 'O río fala baixiño, pero fala.',
     corpo: { scale: 0.94, fat: 1.12 }, look: { female: 1, old: 1, smile: 1 },
     cores: { skin: '#e6b592', hair: '#8d8580', shirt: '#3f7f6a', pants: '#6a2f3f', shoe: '#3a2a20', sleeve: false },
     retrato: { skin: '#e6b592', skinD: '#c48f6e', hair: '#8d8580', shirt: '#3f7f6a', collar: '#f1ece0', hat: '#d9b566', hatBand: '#6a2f3f', smile: true, bg: '#1f4a4a', bg2: '#4f8a8b' },
@@ -19,7 +19,7 @@ const ELENCO = {
     retrato: { skin: '#c98e65', skinD: '#a06d49', hair: '#8a3a1c', hairStyle: 'curly', shirt: '#ece4d2', lapel: '#4a5a3c', smile: true, bg: '#4a2f1a', bg2: '#a8743a' },
   },
   iago: {
-    nome: 'Iago Centella', dito: 'Non podo parar! É longo de explicar!',
+    nome: 'Uxío Centella', dito: 'Non podo parar! É longo de explicar!',
     corpo: { scale: 0.95, fat: 0.9 }, look: { smile: 1 },
     cores: { skin: '#b97a52', hair: '#1a1512', shirt: '#1f9fb0', pants: '#24262e', shoe: '#e05a2a', sleeve: true },
     retrato: { skin: '#b97a52', skinD: '#935d3c', hair: '#1a1512', shirt: '#1f9fb0', stripe: '#f2f2f2', helmet: '#e8622a', smile: true, bg: '#1d3a4a', bg2: '#3f8aa6' },
@@ -163,7 +163,7 @@ function buildQuiosco() {
   G.quiosco = { x, z, yaw };
 }
 
-/* ---------- Iago dando voltas en bicicleta arredor da fonte ---------- */
+/* ---------- Uxío dando voltas en bicicleta arredor da fonte ---------- */
 const RONDA = { r: 14.4 };     // polo paseo da fonte, entre o vaso e os bancos
 function makeBike() {
   const g = new THREE.Group(), cadro = std({ color: 0xe8e4da, roughness: 0.35, metalness: 0.3 }), dark = std({ color: 0x151515, roughness: 0.6 }), chrome = std({ color: 0xcfd4d8, metalness: 1, roughness: 0.25 }), up = new THREE.Vector3(0, 1, 0);
@@ -205,7 +205,7 @@ function updatePersonaxes(dt) {
   for (const n of NPCS) {
     const p = n.p; if (n.id === 'iago' && !n.festa) updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
     const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z);
-    n.tag.material.opacity = n.festa ? sstep(7, 5.5, d) : sstep(40, 32, d); n.tag.visible = d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
+    n.tag.material.opacity = n.festa ? sstep(7, 5.5, d) : sstep(40, 32, d); n.tag.visible = !G.dialog && d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto
     n.ditoT -= dt; const S = X && X.def.steps[X.s];
     if (conta && n.ditoT < 0 && !(n.festa && X && S && S.t === 'farol') && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(n.festa ? EPI_DITO[n.id][0] : ELENCO[n.id].dito)}»`, 4); }

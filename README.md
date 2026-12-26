@@ -171,18 +171,18 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 - De noche la luna ilumina a la Xacia y se refleja en sus escamas, que destellan al moverse. En el aire recibe toda la luz; en el suelo, algo menos, y con nubes o niebla se atenúa sin dejar de verse. De día no cambia nada. Va en el material de la Xacia (`xamLuar` en `js/xaciamodel.js`), sin luces nuevas en la escena ni cambios en los modelos.
 
-### Diciembre de 2026 · La persecución de Iago
+### Diciembre de 2026 · La persecución de Uxío
 
-- Capítulo 3: Iago ya no da vueltas a la fuente cuando se le persigue. Sale del parque y recorre el centro por la avenida de Galicia, Cardeal, la rúa do Comercio, la plaza del Doutor Goyanes, A Ponte Vella y Santa Clara.
+- Capítulo 3: Uxío ya no da vueltas a la fuente cuando se le persigue. Sale del parque y recorre el centro por la avenida de Galicia, Cardeal, la rúa do Comercio, la plaza del Doutor Goyanes, A Ponte Vella y Santa Clara.
 - La carrera tiene tres tramos. En los dos primeros, al alcanzarlo cansado se escapa con un esprint; en el tercero se rinde. El objetivo cuenta los tramos.
-- No se puede perder: si la Xacia queda muy atrás, Iago se para y toca el timbre hasta que se acerca.
+- No se puede perder: si la Xacia queda muy atrás, Uxío se para y toca el timbre hasta que se acerca.
 - Recorrido y ajustes en `js/fuga.js`.
 
 ### Diciembre de 2026 · La fuente grande, en su sitio
 
 - La fuente grande está ahora junto a la rúa, en el círculo que se ve en la vista aérea, y no en medio del parque. Mide 25 m de diámetro, tiene un paseo de 5 m alrededor y cuatro accesos, con sus jardines, bancos, papeleras, farolas y árboles colocados según el plano de la reforma. De noche, las luces cambian de color.
 - El chorro y la parte ancha de la laguna se han movido unos 12 m hacia el puente, donde están en la vista aérea.
-- Iago y Anxo dan ahora sus vueltas por el paseo de la fuente, y la persecución sale por el acceso norte. La gente que cruza el parque rodea la fuente.
+- Uxío y Anxo dan ahora sus vueltas por el paseo de la fuente, y la persecución sale por el acceso norte. La gente que cruza el parque rodea la fuente.
 - El sitio y las medidas están en `PRAZA` (`js/lagoa.js`). `LM.parkV` guarda el punto antiguo: solo sirve para que el azar del mundo dé la misma villa y para el claro de Breixo.
 
 ### Diciembre de 2026 · La laguna y la fuente grande del parque
@@ -194,7 +194,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ### Diciembre de 2026 · Parque dos Condes
 
-- Fuera la pista de vóley playa, con sus focos, bancos y pancartas. En su lugar hay césped, y el camino del parque que quedaba tapado se ve entero. Breixo toca en el mismo sitio y Iago da la vuelta completa a la fuente.
+- Fuera la pista de vóley playa, con sus focos, bancos y pancartas. En su lugar hay césped, y el camino del parque que quedaba tapado se ve entero. Breixo toca en el mismo sitio y Uxío da la vuelta completa a la fuente.
 
 ### Diciembre de 2026 · Los monumentos, tesoros de Monforte
 
@@ -225,7 +225,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 ### Diciembre de 2026 · La historia, reescrita
 
 - Hay un misterio, quién rompió la concha, y una respuesta que cambia a la Xacia. El Secaño nace de esa grieta y bebe lo que nadie recuerda.
-- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Breixo deja las mazas y toca la gaita; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Sabela, Herminia, Iago y Ramiro guardan los fragmentos; Pablo O Ferroviario sabe por qué manos pasó el del Hierro.
+- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Breixo deja las mazas y toca la gaita; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Teresa, Herminia, Uxío y Ramiro guardan los fragmentos; Pablo O Ferroviario sabe por qué manos pasó el del Hierro.
 - Los descubrimientos dan pistas del misterio. Las escamas son de la propia Xacia y las losas llevan el texto del pacto.
 - El Cuaderno separa, en cada capítulo terminado, historia documentada, leyenda popular, naturaleza e invención.
 - No cambian las mecánicas ni el orden de los pasos: las partidas guardadas siguen donde estaban.

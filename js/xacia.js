@@ -527,7 +527,10 @@ function xaHud(txt) {
   const nome = trad(XA.mission.def.name); if ($('mName').textContent !== nome) $('mName').textContent = nome;
   if ($('mText').textContent !== txt) $('mText').textContent = txt; escObxectivo();
 }
-function xaSay(lines, then) { openDialog(lines.map(([w, t, e]) => ({ who: w, text: t, emo: e })), then); }
+function xaSay(lines, then) {
+  if (XA.st === 'air' || XA.st === 'onda') { Object.assign(XA, { st: 'air', onda: null, glide: false, vx: 0, vz: 0, vy: Math.min(XA.vy, 0) }); }      // en pleno voo: déixase caer dereita, sen seguir subindo mentres fala
+  openDialog(lines.map(([w, t, e]) => ({ who: w, text: t, emo: e })), then);
+}
 
 /* ---------- primeiros pasos: cada consello agarda a que se faga; tocalo quítao todo ---------- */
 const AXUDAS = [

@@ -80,7 +80,7 @@ function xaMissions() {
           X('Mergúllase peor ca min. Pero ten estilo.', 'riso'),
           sabela('Come cangrexos vidos de América, que os do país xa non quedan. O río non perde as cousas dun golpe: pérdeas mentres miramos para outro lado.', 'pena'),
           X('Diso se mantén o Secaño. E o meu anaco?', 'serio'),
-          sabela('Lévao o meu neto Iago, no Parque dos Condes. E non cho vai dar así sen máis, que llo mandei eu. Pregúntalle antes ao gaiteiro, que el sabe o porqué.')] },
+          sabela('Lévao o meu neto Uxío, no Parque dos Condes. E non cho vai dar así sen máis, que llo mandei eu. Pregúntalle antes ao gaiteiro, que el sabe o porqué.')] },
       ],
       outro: [X('Unha avoa que me pon a limpar e un neto que me vai fuxir. E aínda por riba caeume ben. Estou perdendo facultades.', 'riso')] },
 
@@ -91,7 +91,7 @@ function xaMissions() {
           chega: { zona: () => LM.parkPoly, lines: [X('Así que este é o Parque dos Condes. Din que isto foi horta de frades antes ca parque.', 'riso')] }, lines: [
           breixo('Agarda, que acabo a volta... Xa. Esta muiñeira tocábase na acea do meu bisavó, mentres moía. De aí lle vén o nome: do muíño.', 'riso'),
           X('Moi bonita. Busco un rapaz en bicicleta, neto de lavandeira.'),
-          breixo('Iago leva o teu anaco na mochila. O Secaño bebe todo o que queda quedo, así que el non para: pedalea dende onte. A auga que non corre, morre.', 'serio'),
+          breixo('Uxío leva o teu anaco na mochila. O Secaño bebe todo o que queda quedo, así que el non para: pedalea dende onte. A auga que non corre, morre.', 'serio'),
           breixo('E só llo dará a quen o alcance. É a proba que deixaron as lavandeiras: o Secaño arrástrase, pero correr non sabe.'),
           breixo('Escoita, ti que es vella: a letra desta muiñeira nomeaba as cinco aceas do Cabe. Caneiro, a Pena, Carude, San Lázaro... e a quinta voóuseme. Esta mañá aínda a sabía.', 'pena'),
           X('Non son vella. Estou conservada en auga. Pero que se che vaia un nome así, de golpe... Iso non é cousa túa.', 'serio')] },
@@ -190,7 +190,7 @@ function xaMissions() {
 
     { name: 'A noite dos farois', hour: 19,
       intro: [N('Ao día seguinte, a nova correu de porta en porta: o Secaño marchou, e o río baixa san.'),
-        X('Dona Sabela mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
+        X('Dona Teresiña mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
       steps: [
         { t: 'talk', npc: 'sabela', label: 'Sobe a San Vicente', lines: [sabela('Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.', 'riso'), X('Todos estes viñeron polo río?', 'sorpresa'),
           sabela('Polo río e por ti. Son farois de luz e de lembranza: nin papel, nin arame, nin nada que quede no río. En canto caia a noite, soltámolos xuntos.'),
@@ -274,6 +274,12 @@ function xaEnd() {
   toast('Podes seguir cabalgando ondas por Monforte canto queiras. Os farois volverán cada noite.', 7);
 }
 const xhNear = (p, t, d, dy) => Math.hypot(p.x - t.x, p.z - t.z) < d && Math.abs(p.y - (t.y || 0)) < dy;
+/* quen chega voando (ou alcanza a Uxío) pode quedar enriba del: antes de falar, un paso atrás */
+function xhAparta(p) {
+  const n = NPCS.find(({ p: t }) => Math.hypot(p.x - t.x, p.z - t.z) < 1.3 && Math.abs(p.y - t.y) < 2); if (!n) return;
+  const t = n.p, d = Math.hypot(p.x - t.x, p.z - t.z), a = d > 0.05 ? Math.atan2(p.x - t.x, p.z - t.z) : t.yaw;
+  for (const g of [0, 0.7, -0.7, 1.5, -1.5]) { const x = t.x + Math.sin(a + g) * 1.4, z = t.z + Math.cos(a + g) * 1.4; if (vLibre(x, z, t.y)) { p.x = x; p.z = z; p.y = xaFloor(x, z, p.y + 0.5); return; } }
+}
 function updateXaciaMission(dt) {
   const X = XA.mission;
   if (!X || !X.started || X.done || G.dialog || ESC.on) { if (XH.marker) XH.marker.visible = false; sinalGuia(); return; }
@@ -292,7 +298,7 @@ function updateXaciaMission(dt) {
 
   if (S.dest && S.t !== 'rings') { const D = S.dest(); if (D) { sinalPon(D[0], D[2] - 2, D[1], D[3]); sinalGuia(D[0], SINAL.cy || D[2] + 30, D[1]); } }
   if (S.chega && !X.chegou && XA.st === 'ground' && inPoly(p.x, p.z, S.chega.zona())) {   // só no chan: se vén polo aire, agarda a que pouse
-    X.chegou = true; X.started = false; XA.vx = XA.vz = 0; mk.visible = false; xaHud(null);
+    X.chegou = true; X.started = false; XA.vx = XA.vz = 0; xhAparta(p); mk.visible = false; xaHud(null);
     xaSay(S.chega.lines, () => { X.started = true; }); return;
   }
   if (S.t === 'noite' || S.t === 'farol') epiPaso(X, S, dt, target, hud);
@@ -310,12 +316,17 @@ function updateXaciaMission(dt) {
     }
   } else if (S.t === 'sinal') {
     const [x, z, y] = S.dest(); G.curTarget = { x, y, z }; hud();
-    if (Math.hypot(p.x - x, p.y + 1 - y, p.z - z) < 4.6 || (Math.hypot(p.x - x, p.z - z) < 8 && p.y > y - 6)) xhNextStep();
+    if (Math.hypot(p.x - x, p.y + 1 - y, p.z - z) < 4.6 || (Math.hypot(p.x - x, p.z - z) < 8 && p.y > y - 6)) {
+      if (XA.st !== 'ground') { p.x = x - 1.5; p.z = z + 1; p.y = xaFloor(p.x, p.z, 999); Object.assign(XA, { st: 'ground', vx: 0, vy: 0, vz: 0, onda: null, wall: null, glide: false, salto: false }); }      // quen chega agarrada ao muro remata arriba, coma na escena, e non colgada
+      xhNextStep();
+    }
   } else if (S.t === 'talk') {
     const t = xhNPC(S.npc); if (!t) { xhNextStep(); return; }
     target(t.x, (t.y || 0) + 3, t.z); hud();
     if (xhNear(p, t, S.npc === 'iago' ? 6 : 3.4, 3) && XA.st === 'ground') {
-      XA.vx = XA.vz = 0; p.yaw = Math.atan2(t.x - p.x, t.z - p.z);
+      XA.vx = XA.vz = 0;
+      xhAparta(p);
+      p.yaw = Math.atan2(t.x - p.x, t.z - p.z);
       X.started = false; xaHud(null); mk.visible = false;
       xaSay(S.lines, () => { X.started = true; xhNextStep(); });
     }

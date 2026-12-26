@@ -19,16 +19,16 @@ const ESC_CAP = [
       ['h', 'Os lemavos eran o pobo destas terras, e o Castro Dactonio adoita situarse no monte de San Vicente. Na revolta irmandiña caeu a torre, e os rebeldes tiveron que reconstruíla.', 'Los lemavos eran el pueblo de estas tierras, y el Castro Dactonio suele situarse en el monte de San Vicente. En la revuelta irmandiña cayó la torre, y los rebeldes tuvieron que reconstruirla.'],
       ['l', 'As xacias viven nos contos da Ribeira Sacra, sobre todo á beira do Miño.', 'Las xacias viven en los cuentos de la Ribeira Sacra, sobre todo a la orilla del Miño.'],
       ['i', 'O pacto, a cuncha, as pingotas e o Secaño.', 'El pacto, la concha, las pingotas y el Secaño.']] },
-  { d: 4, r: ['Dona Sabela, neta de lavandeiras, púxolle unha condición: antes de pedirlle algo ao río, facer algo por el.', 'Doña Sabela, nieta de lavanderas, le puso una condición: antes de pedirle algo al río, hacer algo por él.'],
+  { d: 4, r: ['Dona Teresiña, neta de lavandeiras, púxolle unha condición: antes de pedirlle algo ao río, facer algo por el.', 'Doña Teresa, nieta de lavanderas, le puso una condición: antes de pedirle algo al río, hacer algo por él.'],
     v: [
       ['h', 'Quedan fotos antigas das lavandeiras traballando baixo a Ponte Vella.', 'Quedan fotos antiguas de las lavanderas trabajando bajo la Ponte Vella.'],
       ['n', 'No Cabe, dentro da vila, viven lontras. O cangrexo de río autóctono desapareceu da zona; o que hai agora é americano, unha especie invasora.', 'En el Cabe, dentro de la villa, viven nutrias. El cangrejo de río autóctono desapareció de la zona; el que hay ahora es americano, una especie invasora.'],
       ['i', 'A regra das lavandeiras e o lixo que baixa nesta historia.', 'La regla de las lavanderas y la basura que baja en esta historia.']] },
-  { d: 5, anaco: ['Anaco da Auga', 1], r: ['Alcanzou a Iago, que pedaleaba sen parar para que o anaco da Auga non secase. Non llo roubaran: gardábanllo.', 'Alcanzó a Iago, que pedaleaba sin parar para que el fragmento del Agua no se secara. No se lo habían robado: se lo guardaban.'],
+  { d: 5, anaco: ['Anaco da Auga', 1], r: ['Alcanzou a Uxío, que pedaleaba sen parar para que o anaco da Auga non secase. Non llo roubaran: gardábanllo.', 'Alcanzó a Uxío, que pedaleaba sin parar para que el fragmento del Agua no se secara. No se lo habían robado: se lo guardaban.'],
     v: [
       ['h', 'O Parque dos Condes, de 1995, ocupa unha antiga horta de frades. A muiñeira é un baile tradicional galego, ligado polo nome aos muíños.', 'El Parque dos Condes, de 1995, ocupa una antigua huerta de frailes. La muiñeira es un baile tradicional gallego, ligado por el nombre a los molinos.'],
       ['n', 'A auga que corre leva osíxeno. Sen el, moitos peixes e insectos do río non poden vivir.', 'El agua que corre lleva oxígeno. Sin él, muchos peces e insectos del río no pueden vivir.'],
-      ['i', 'Breixo, Iago e a proba da carreira.', 'Breixo, Iago y la prueba de la carrera.']] },
+      ['i', 'Breixo, Uxío e a proba da carreira.', 'Breixo, Uxío y la prueba de la carrera.']] },
   { npc: 'nuno', r: ['Nunha placa de Nuno aparecía ela, durmida baixo a ponte. Media vila sabíao e calou. Noutra, un ferreiro tiña o anaco do Ferro.', 'En una placa de Nuno aparecía ella, dormida bajo el puente. Media villa lo sabía y calló. En otra, un herrero tenía el fragmento del Hierro.'],
     v: [
       ['h', 'Un treito do Cabe vai entre muros de formigón. Nos últimos anos plantouse de novo vexetación de ribeira.', 'Un tramo del Cabe va entre muros de hormigón. En los últimos años se ha vuelto a plantar vegetación de ribera.'],
@@ -130,8 +130,9 @@ function escPeza(n) {
   ESC.peza.userData.p.forEach((m, k) => { const a = ESC.peza.userData.m[k < n ? 0 : 1]; m.material = a; for (const r of m.children) r.material = a; m.position.y = -0.22; m.userData.nova = k === n - 1; });   // o que falta vese só insinuado
   return ESC.peza;
 }
-function escCara(p, yaw, d, alto) { // punto libre diante de alguén
-  const y = p.y + alto; for (const g of [0.35, -0.35, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.6, 3.1]) { const a = yaw + g, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, my = Math.max(y + 0.1, groundH(x, z) + 0.4); if (camLibre(p.x, y, p.z, x, my, z, 0.3) > d - 0.4) return a; } return null;
+function escCara(p, yaw, d, alto) { // punto libre diante de alguén; mellor se ninguén se pon polo medio
+  const y = p.y + alto, tapa = a => NPCS.some(({ p: q }) => { if (q === p || Math.abs(q.y - p.y) > 2) return false; const u = (q.x - p.x) * Math.sin(a) + (q.z - p.z) * Math.cos(a), l = Math.abs((q.x - p.x) * Math.cos(a) - (q.z - p.z) * Math.sin(a)); return u > 0 && u < d + 0.4 && l < 0.35 + 0.3 * u / d; });
+  let sobra = null; for (const g of [0.35, -0.35, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9, 2.6, 3.1]) { const a = yaw + g, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d, my = Math.max(y + 0.1, groundH(x, z) + 0.4); if (camLibre(p.x, y, p.z, x, my, z, 0.3) > d - 0.4) { if (!tapa(a)) return a; if (sobra === null) sobra = a; } } return sobra;
 }
 function escAnaco(i, fin) {
   const [nome, n] = ESC_CAP[i].anaco, p = G.player.ped; if (!ESC.escenas) { bigMsg(trad(nome), trad('{0} de 3 anacos', n)); G.sfx.win(); ESC.espera = { t: 1.6, f: fin }; return; }
@@ -140,7 +141,7 @@ function escAnaco(i, fin) {
     const b = a + 0.25 - k * 0.5, x = p.x + Math.sin(b) * 3.8, z = p.z + Math.cos(b) * 3.8, e = Math.min(1, k * 2.4), yaw = Math.atan2(x - p.x, z - p.z); g.visible = true; g.position.set(p.x + Math.sin(yaw) * 0.5, p.y + 1.75 + e * 0.5, p.z + Math.cos(yaw) * 0.5); g.rotation.y = yaw + (1 - e) * 5;
     for (const m of g.userData.p) if (m.userData.nova) m.position.y = -0.22 + (1 - Math.min(1, k * 3)) * 0.7;
     if (Math.random() < 0.5) world.smoke.emit(g.position.x, g.position.y, g.position.z, (Math.random() - 0.5) * 1.6, Math.random(), (Math.random() - 0.5) * 1.6, 0.1, 0.9, 0xffe29a, 0.8);
-    return { x, y: p.y + 1.5, z, mx: p.x, my: p.y + 1.75, mz: p.z, fov: 52 };
+    return { x, y: p.y + 1.5, z, mx: p.x, my: p.y + 1.75 + relH(p.x, p.z) - relH(x, z), mz: p.z, fov: 52 };
   } }], fin, tar); tar();
 }
 function escSecano(B) { // o Secaño érguese do río
@@ -156,20 +157,21 @@ function escPon(q, tremor) {
 }
 function escCamara(dt) {
   const E = ESC.on; if (E) { const P = E.L[E.i]; G.shake *= Math.pow(0.05, dt); escPon(P.cam(CAM.quieta ? 1 : Math.min(1, E.t / P.t)), true); return true; }
-  const D = G.dialog; if (!D || !ESC.escenas || XA.st !== 'ground') { ESC.tom = null; return false; }
+  const D = G.dialog; if (!D || !ESC.escenas || (XA.st !== 'ground' && XA.st !== 'wall')) { ESC.tom = null; return false; }
   const p = G.player.ped, L = D.lines[Math.max(0, D.i)], eu = L.who === 'A Xacia', n = quenFala(L.who), par = n || NPCS.find(q => D.lines.some(l => l.who === q.name) && Math.hypot(q.p.x - p.x, q.p.z - p.z) < 9);
   const chave = eu || n ? L.who : 'fóra'; let T = ESC.tom;
   if (!T || T.D !== D || T.chave !== chave) {
     // a altura dos ollos: na auga a Xacia só saca medio corpo
     const auga = xaAuga(p.x, p.z, p.y), ax = auga ? 0.75 : 1.5, quen = n ? n.p : p, h = n ? 1.5 * n.p.scale : ax; let a = null, d = 2.6;
     if (chave === 'fóra') { d = 7; a = escCara(p, camYaw, d, ax + 1.6); if (a === null) a = escCara(p, camYaw, d = 4, ax + 0.8); }
-    else { const cara = par ? Math.atan2((n ? p : par.p).x - quen.x, (n ? p : par.p).z - quen.z) : p.yaw; if (!par && !n) d = 3; a = escCara(quen, cara, d, h); if (a === null) a = escCara(quen, cara, d = 1.7, h); }
+    else { let cara = par ? Math.atan2((n ? p : par.p).x - quen.x, (n ? p : par.p).z - quen.z) : p.yaw + (XA.st === 'wall' ? Math.PI : 0); if (n && n.id === 'iago') cara = n.p.yaw + clamp(angDiff(n.p.yaw, cara), -0.7, 0.7);      // na bici non se vira: vese por diante
+      if (!par && !n) d = 3; a = escCara(quen, cara, d, h); if (a === null) a = escCara(quen, cara, d = 1.7, h); }
     if (a === null) { ESC.tom = { D, chave, nada: true }; return false; }
     T = ESC.tom = { D, chave, quen, a, d, h: chave === 'fóra' ? ax + 1.6 : h, t: 0 };
   }
   if (T.nada) return false; T.t += dt; const g = CAM.quieta ? 0 : Math.min(T.t, 14) * 0.012, d = T.d * (1 - (CAM.quieta ? 0 : Math.min(T.t, 10) * 0.008)), x = T.quen.x + Math.sin(T.a + g) * d, z = T.quen.z + Math.cos(T.a + g) * d, y = Math.max(T.quen.y + T.h + 0.1, groundH(x, z) + 0.35);
-  // o que fala queda por riba da caixa do texto
-  escPon({ x, y, z, mx: T.quen.x, my: T.quen.y + T.h - d * 0.13, mz: T.quen.z, fov: chave === 'fóra' ? 55 : 44 }); return true;
+  // o que fala queda por riba da caixa do texto; o relevo da cámara xa o suma o debuxo, así que aquí só vai a diferenza
+  escPon({ x, y, z, mx: T.quen.x, my: T.quen.y + T.h + relH(T.quen.x, T.quen.z) - relH(x, z) - (chave === 'fóra' ? 1.6 : 0) - d * 0.13, mz: T.quen.z, fov: chave === 'fóra' ? 55 : 44 }); return true;
 }
 
 /* ---------- cada fotograma: escenas, caras, xestos e voces ---------- */

@@ -203,7 +203,8 @@ function updateXaciaModel(dt) {
 
   // que está a facer: clip de base e pose por riba
   const xesto = escXesto(); let clip = 'Idle', vel = 1, pose = null, forza = 1;
-  if (water) { clip = sp > 0.6 || Math.abs(XA.vy) > 1.5 ? 'Swim' : 'SwimIdle'; vel = clip === 'Swim' ? clamp((sp + Math.abs(XA.vy) * 0.5) / 4.5, 0.8, 2.2) : 1; if (XAM.atk) { clip = 'AttackAuga'; vel = 1; } }
+  if (water) { clip = sp > 0.6 || Math.abs(XA.vy) > 1.5 ? 'Swim' : 'SwimIdle'; vel = clip === 'Swim' ? clamp((sp + Math.abs(XA.vy) * 0.5) / 4.5, 0.8, 2.2) : 1; if (XAM.atk) { clip = 'AttackAuga'; vel = 1; }
+    const g = XAM.pose || xesto; if (clip === 'SwimIdle' && st === 'ground' && g) pose = XAM_POSES[g](Math.sin(XAM.onda * (XAM.pose ? 9 : 4)) * (XAM.pose ? 0.28 : 0.16)).slice(0, 4); }     // na auga os brazos tamén falan; a cola segue co seu nado
   else if (XAM.atk) clip = 'Attack';
   else if (XAM.malT > 0) pose = XAM_POSES.mal(Math.sin(T * 30) * 0.2);
   else if (st === 'wall') { XAM.ph += dt * (Math.abs(XA.vy) * 1.6 + sp * 2); pose = XAM_POSES.trepa(Math.sin(XAM.ph)); }
@@ -214,7 +215,7 @@ function updateXaciaModel(dt) {
   else if (XAM.pose) pose = XAM_POSES[XAM.pose](Math.sin(XAM.onda * 9) * 0.28);
   else if (XAM.festaT > 0) pose = XAM_POSES.festa(Math.sin(XAM.onda * 12) * 0.2);
   else if (xesto) pose = XAM_POSES[xesto](Math.sin(XAM.onda * 4) * 0.16);
-  const chave = pose ? (st === 'ground' ? 'p' + (XAM.pose || (XAM.malT > 0 ? 'mal' : cola ? 'cola' : XAM.festaT > 0 ? 'festa' : xesto)) : XAM.malT > 0 ? 'mal' : st + (glide ? 'g' : cola ? 'c' : '')) : clip;
+  const chave = pose ? (st === 'ground' ? (water ? 'a' : 'p') + (XAM.pose || (XAM.malT > 0 ? 'mal' : cola ? 'cola' : XAM.festaT > 0 ? 'festa' : xesto)) : XAM.malT > 0 ? 'mal' : st + (glide ? 'g' : cola ? 'c' : '')) : clip;
 
   // inclinación do corpo: planear, balancearse, mergullarse; ao correr, tómbase nas curvas e bótase adiante ao arrincar
   const k1 = Math.max(dt, 1e-3), xiro = dt ? clamp(angDiff(XAM.yawA, p.yaw) / k1, -6, 6) : 0, ac = dt ? clamp((sp - XAM.spA) / k1, -40, 40) : 0; XAM.yawA = p.yaw; XAM.spA = sp;

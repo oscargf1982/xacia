@@ -1,7 +1,7 @@
 'use strict';
 /* ==========================================================
-   A lenda da Xacia do Cabe · A fuga de Iago (capítulo 3, paso «chase»)
-   Iago sae do parque e dá a volta ao centro: avenida de Galicia, Cardeal,
+   A lenda da Xacia do Cabe · A fuga de Uxío (capítulo 3, paso «chase»)
+   Uxío sae do parque e dá a volta ao centro: avenida de Galicia, Cardeal,
    rúa do Comercio, Praza do Doutor Goyanes, A Ponte Vella e Santa Clara.
    A carreira ten tres treitos. En cada un vai fresco un bo anaco e logo cansa;
    ao alcanzalo canso, nos dous primeiros escápase cun esprint e no terceiro para.
@@ -61,7 +61,7 @@ function fugaPt(F, s, lado) {
   return [lerp(L[a][0], L[b][0], k) - dz / l * o, lerp(L[a][1], L[b][1], k) + dx / l * o];
 }
 const fugaPaso = X => X && !X.done && X.def.steps[X.s];
-/* ¿manda a fuga sobre Iago? Tamén mentres dá o anaco e, despois, ata que ninguén o mira */
+/* ¿manda a fuga sobre Uxío? Tamén mentres dá o anaco e, despois, ata que ninguén o mira */
 function fugaActiva(n) {
   const S = fugaPaso(XA.mission), corre = S && S.t === 'chase' && S.npc === 'iago';
   if (CINE.on) return false;
