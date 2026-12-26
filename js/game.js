@@ -244,8 +244,7 @@ function updateSky(dt, focus) {
   // materiais nocturnos
   for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + G.luces * n.k;
   updateLuces(dt);
-  // estrada mollada
-  const wet = TEMPO.mollado; MAT.road.roughness = lerp(0.9, 0.28, wet); MAT.road.color.setScalar(lerp(1, 0.62, wet)); MAT.cobble.roughness = lerp(0.75, 0.25, wet); MAT.sidewalk.roughness = lerp(0.85, 0.35, wet);
+  updateCharcos(dt);      // chan mollado (js/charcos.js)
   // mapa de contorno (reflexos) cada certo tempo
   envTimer -= dt;
   if (envTimer <= 0 && (Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08) || (!appMode() && Math.abs(rain + neb - TEMPO.cambio) > 0.35))) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
@@ -272,8 +271,9 @@ function naVista(x, z, r) { return Math.hypot(x - camera.position.x, z - camera.
 function recyclePeds() {
   const me = G.player.ped, C = world.crowd; let k = 0;
   for (const p of C.peds) {
-    if (p.state !== 'walk' || p.npc || p === G.player.ped || k > 6) continue;
+    if (p.state !== 'walk' || p.npc || p.par || p === G.player.ped || k > 6) continue;
     if (Math.hypot(p.x - me.x, p.z - me.z) < 240) continue;
+    if (!p.leva2 && !p.corre && Math.random() < 0.35 && !naVista(p.x, p.z, 185)) { const s = asentoPerto(me); if (s) { sentar(p, s); k++; continue; } }
     const n = pickNodeNear(me.x, me.z, 70, 200); if (!n) break;
     const e = n.edges.find(e => e.road.urban && e.road.type !== 'track'); if (!e) continue;
     if (naVista(n.x, n.z, 185) || naVista(p.x, p.z, 185)) continue;
@@ -326,7 +326,7 @@ function* spawnActors() {
     const dx = e.to.x - n.x, dz = e.to.z - n.z, L = Math.hypot(dx, dz) || 1;
     p.x = n.x + dx * t + (-dz / L) * off * p.side; p.z = n.z + dz * t + (dx / L) * off * p.side; p.y = groundH(p.x, p.z);
   }
-  spawnPersonaxes();
+  spawnPersonaxes(); xenteComeza();
 }
 /* ==========================================================
    ENTRADA: teclado, rato, táctil, mando
@@ -835,7 +835,7 @@ function simulate(dt, menu) {
   // á Xacia debúxaa sempre o seu modelo 3D: o peón do xogador só leva a posición e nunca se ve
   const vis = pl.ped.visible; pl.ped.visible = false;
   for (const p of peds) world.crowd.pose(p);
-  updateFiguras(); pl.ped.visible = vis; updateXaciaModel(dt);
+  updateFiguras(); xentePasa(dt); pl.ped.visible = vis; updateXaciaModel(dt);
   world.crowd.flush();
   world.smoke.update(dt);
   // tren
@@ -853,7 +853,7 @@ function simulate(dt, menu) {
       }
       const nT = world.vehicles.filter(v => v.ai && v.ai.mode === 'traffic').length;
       if (nT < QS.traffic) spawnTraffic(me2);
-      recyclePeds();
+      xenteRepasa(me2); recyclePeds();
       // coches aparcados: os que quedan moi lonxe pasan a prazas libres preto do xogador
       let moved = 0;
       for (const v of world.vehicles) {

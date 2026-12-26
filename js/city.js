@@ -457,6 +457,7 @@ function* buildOSMBuildings(B, F) {
       const tenda = !!street && H > 4.5, fronte = portas.length > 0 || tenda || facingOf(P, A2, i) > 0;
       if (tenda && L > bestL) { bestL = L; signEdge = { a, c, ox, oz, L }; }
       if (tenda) nTendas++;
+      if (fronte) G.frontes.push({ a, c, ox, oz, L, y0, cx: rx, cz: rz, modo: tenda ? shopMode : null, poi: tenda ? poi : null });      // para js/rueiro.js
       for (const [u, num] of casaParede(X, D, L, H, { fronte, portas, tenda: tenda ? shopMode : null, poi, vello: shopOld, yb, acTenda: Math.floor(cenHash(cx, cz, 299) * 4) })) { G.useStats_portas++;
         if (LBI.has(num)) { const [u0, u1, v0, v1] = plateUV(num), p = k => { const t = clamp(u + k, 0, L) / L; return [a[0] + dx * t + ox * 0.03, a[1] + dz * t + oz * 0.03]; }; quad(geo.plate, p(-0.2), p(0.2), y0 + 2.92, y0 + 3.12, u0, u1, v0, v1); G.useStats_numeros++; } }
       acc += L;

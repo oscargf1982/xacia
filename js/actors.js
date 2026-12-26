@@ -423,7 +423,7 @@ class Crowd {
     const c = new THREE.Color(), set = (k, i, col) => { c.set(col); this.meshes[k].setColorAt(i, c); };
     const i = p.idx;
     set('torso', i, p.col.shirt); set('hips', i, p.col.pants); set('head', i, p.col.skin); set('hair', i, p.col.hair);
-    for (const s of [0, 1]) { set('uarm', i * 2 + s, p.col.shirt); set('farm', i * 2 + s, p.col.sleeve ? p.col.skin : p.col.shirt); set('thigh', i * 2 + s, p.col.pants); set('shin', i * 2 + s, p.col.pants); set('shoe', i * 2 + s, p.col.shoe); if (!this.simple) set('man', i * 2 + s, p.col.skin); }
+    for (const s of [0, 1]) { set('uarm', i * 2 + s, p.col.shirt); set('farm', i * 2 + s, p.col.sleeve ? p.col.skin : p.col.shirt); set('thigh', i * 2 + s, p.col.pants); set('shin', i * 2 + s, p.col.shin || p.col.pants); set('shoe', i * 2 + s, p.col.shoe); if (!this.simple) set('man', i * 2 + s, p.col.skin); }
     for (const k of this.partes) this.meshes[k].instanceColor.needsUpdate = true;
   }
   /* pose e matrices de cada parte */
@@ -436,37 +436,40 @@ class Crowd {
       S.w += (p.walk - S.w) * k; S.run += (p.run - S.run) * k; S.sit += (p.sit - S.sit) * k; S.lie += (p.lie - S.lie) * k * 1.4; S.arm += ((p.armUp || 0) - S.arm) * k; S.kn += ((p.kneel || 0) - S.kn) * k;
       const dy = angDiff(S.yaw, p.yaw); S.yaw = Math.abs(dy) > 2.6 ? p.yaw : S.yaw + dy * ky; }
     const ph = p.phase, w = S.w, run = S.run, sit = S.sit, lie = S.lie, armUp = S.arm;
-    const amp = lerp(0.5, 0.95, run) * w, sw = Math.sin(ph), bob = Math.abs(Math.cos(ph)) * 0.035 * w * (1 + run);
+    const X = p.xeito || null, kx = X ? (1 - sit) * (1 - lie) * (1 - run) : 0;      // o xeito de andar de cada quen (xente.js)
+    const amp = lerp(0.5 * (X ? X.paso : 1), 0.95, run) * w, sw = Math.sin(ph), bob = Math.abs(Math.cos(ph)) * 0.035 * w * (1 + run) * (X ? X.bota : 1);
     const sc = p.scale;
     // base: posición, xiro, caída
     M.makeRotationY(S.yaw); M.setPosition(p.x, p.y, p.z);
     if (lie > 0) { A.makeTranslation(0, 0.18 * lie, 0); M.multiply(A); A.makeRotationX(-Math.PI / 2 * lie * (p.fallDir || 1)); M.multiply(A); }
     A.makeScale(sc * (p.fat || 1), sc, sc * (p.fat || 1) * 0.92 + sc * 0.08); M.multiply(A);
-    const kneel = S.kn, hipY = 0.93 - sit * 0.45 - kneel * 0.43 + bob, lean = run * 0.18 * w + sit * -0.05 + (p.inclina || 0);
+    const kneel = S.kn, hipY = 0.93 - sit * 0.45 - kneel * 0.43 + bob, lean = run * 0.18 * w + sit * -0.05 + (p.inclina || 0) + (X ? X.inclina * kx : 0);
     // pelve
     T.copy(M); A.makeTranslation(0, hipY + 0.05, 0); T.multiply(A); mm.hips.setMatrixAt(i, T);
     // torso
-    const torsoBase = this.C.copy(M); A.makeTranslation(0, hipY + 0.1, 0); torsoBase.multiply(A); A.makeRotationX(lean); torsoBase.multiply(A); A.makeRotationY(Math.sin(ph) * 0.12 * w); torsoBase.multiply(A); A.makeRotationZ(Math.cos(ph) * 0.035 * w); torsoBase.multiply(A);
+    const torsoBase = this.C.copy(M); A.makeTranslation(0, hipY + 0.1, 0); torsoBase.multiply(A); A.makeRotationX(lean); torsoBase.multiply(A); A.makeRotationY(Math.sin(ph) * 0.12 * w); torsoBase.multiply(A); A.makeRotationZ(Math.cos(ph) * 0.035 * w * (X ? X.bambea : 1)); torsoBase.multiply(A);
     { const br = Math.sin(G.t * 1.9 + i * 0.7) * 0.006 * (1 - w) * (1 - lie); A.makeTranslation(0, br, 0); torsoBase.multiply(A); }
     T.copy(torsoBase); A.makeTranslation(0, 0.27, 0); T.multiply(A); mm.torso.setMatrixAt(i, T);
     // cabeza
-    T.copy(torsoBase); A.makeTranslation(0, 0.7, 0.01); T.multiply(A); A.makeRotationY(p.look || 0); T.multiply(A); A.makeRotationX(-lean * 0.6 + (p.nod || 0)); T.multiply(A);
+    T.copy(torsoBase); A.makeTranslation(0, 0.7, 0.01); T.multiply(A); A.makeRotationY(p.look || 0); T.multiply(A); A.makeRotationX(-lean * 0.6 + (p.nod || 0) + (X && X.cabeza && !(p.pg > 0.02) ? X.cabeza * kx : 0)); T.multiply(A);
     mm.head.setMatrixAt(i, T); mm.hair.setMatrixAt(i, T);
     // brazos
     for (const s of [0, 1]) {
-      const sg = s ? 1 : -1, swing = (s ? sw : -sw) * amp * 0.9;
+      const sg = s ? 1 : -1, swing = (s ? sw : -sw) * amp * 0.9 * (X ? lerp(X.abano, 1, run) : 1), man = kx > 0.01 ? xeMan(p, s) : null, km = man ? kx * (man === XEITO_MAN.paraugas ? Math.min(1, p.pg * 2) : 1) : 0;
       T.copy(torsoBase); A.makeTranslation(sg * 0.235, 0.5, 0); T.multiply(A);
       let ax = swing, az = sg * (0.07 + run * 0.1 * w);
       const rep = p.repouso, kr = rep ? (1 - w) * (1 - sit) * (1 - lie) * (p.wave && s === 0 ? 0 : 1) : 0;      // xeito propio de estar parado (traxes.js)
       if (kr) { ax = lerp(ax, rep[s * 3], kr); az = lerp(az, rep[s * 3 + 1], kr); }
+      if (km) { ax = lerp(ax, man[0] + swing * man[3], km); az = lerp(az, sg * man[1], km); }
       if (armUp > 0.01 && s === 1) ax = rep ? lerp(ax, -1.35, armUp) : -lerp(0, 2.1, armUp);
       if (p.wave && s === 0) { ax = -2.8; az = -0.3 + Math.sin(G.t * 9) * 0.25; }
       if (lie > 0.5) { ax = -2.6; }
       if (p.arms) { ax = p.arms[s * 3]; az = p.arms[s * 3 + 1]; }
       A.makeRotationX(ax); T.multiply(A); A.makeRotationZ(az); T.multiply(A);
       mm.uarm.setMatrixAt(i * 2 + s, T);
-      A.makeTranslation(0, -0.3, 0); T.multiply(A); A.makeRotationX(-(p.arms ? p.arms[s * 3 + 2] : lerp(0.15, rep ? rep[s * 3 + 2] : 0.15, kr) + run * 1.1 * w + (armUp > 0.01 && s === 1 ? (kr ? 0.35 : 1.3) * armUp : 0) + Math.max(0, -swing) * 0.35 + sit * 0.6)); T.multiply(A);
+      A.makeTranslation(0, -0.3, 0); T.multiply(A); { const cob = lerp(0.15, rep ? rep[s * 3 + 2] : 0.15, kr) + run * 1.1 * w + (armUp > 0.01 && s === 1 ? (kr ? 0.35 : 1.3) * armUp : 0) + Math.max(0, -swing) * 0.35 + sit * 0.6; A.makeRotationX(-(p.arms ? p.arms[s * 3 + 2] : km ? lerp(cob, man[2], km) : cob)); } T.multiply(A);
       mm.farm.setMatrixAt(i * 2 + s, T); if (mm.man) mm.man.setMatrixAt(i * 2 + s, T);
+      if (X && (X.leva || p.paraugas)) { const P = p.manP || (p.manP = [new THREE.Vector3(), new THREE.Vector3()]); P[s].set(0, -0.35, 0.01).applyMatrix4(T); }
     }
     // pernas
     for (const s of [0, 1]) {
@@ -516,6 +519,7 @@ function pedThink(p, dt, world) {
   }
   switch (p.state) {
     case 'walk': {
+      if (p.par && parVai(p, dt)) break;
       if (!p.edge) { const n = nearestNode(p.x, p.z); p.from = n; p.edge = pick(n.edges); p.side = R() < 0.5 ? -1 : 1; }
       const A = p.from, Bn = p.edge.to, dx = Bn.x - A.x, dz = Bn.z - A.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
       const off = pedOffset(p.edge.road) + (p.lane || 0);
@@ -582,7 +586,7 @@ function steerPed(p, tx, tz, speed, dt) {
   p.speed = lerp(p.speed, speed, Math.min(1, dt * 4));
   p.x += Math.sin(p.yaw) * p.speed * dt; p.z += Math.cos(p.yaw) * p.speed * dt;
   p.walk = lerp(p.walk, 1, dt * 5); p.run = lerp(p.run, speed > 3 ? 1 : 0, dt * 4);
-  p.phase += dt * p.speed * (speed > 3 ? 2.7 : 4.3);
+  p.phase += dt * p.speed * (speed > 3 ? 2.7 : 4.3 / (p.xeito ? p.xeito.paso * p.scale : 1));   // paso curto, pés máis lixeiros: non esvaran
 }
 function startFlee(p, fx, fz, t) {
   if (p.state === 'down' || p.state === 'hidden') return;

@@ -135,12 +135,13 @@ function* buildWorld(scene, Q) {
   buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage); yield 'frontes';
   buildStreetProps(B, scene, Q); yield 'mobiliario';
   buildTrees(scene, Q); lap('trees ' + G.nTrees); yield 'árbores';
+  yield* buildRueiro(B, scene); yield 'rueiro';
   buildChemineas(scene);
   buildGlows(scene); yield 'chemineas';
   for (const k in B) { B[k].build(scene); yield 'lote ' + k; }
   for (const b of F) { b.build(scene); yield 'lote de fachadas'; }
   lap('batches');
-  yield 'antes do relevo'; if (typeof relevoInit === 'function') relevoInit();
+  charcosMarca(scene); yield 'antes do relevo'; if (typeof relevoInit === 'function') relevoInit();
 }
 
 /* ---------- Monte e Castelo de San Vicente ---------- */
