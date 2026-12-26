@@ -35,7 +35,7 @@ const casaCor = (() => { const m = new Map(); return h => { let c = m.get(h); if
 function casasLamina(Q) {
   if (CASAS.mat) return; CASAS.leve = Q === 'low';
   const max = typeof renderer !== 'undefined' && renderer ? renderer.capabilities.maxTextureSize : 4096;
-  const N = Math.min(max, Q === 'low' ? 2048 : Q === 'med' ? 3072 : 4096), n = CASAS.N, q = Math.floor(N / n), M = Math.round(q * 0.03), W = CASAS.A;
+  const N = Math.min(max, Q === 'low' || MEM.ios ? 2048 : Q === 'med' ? 3072 : 4096), n = CASAS.N, q = Math.floor(N / n), M = Math.round(q * 0.03), W = CASAS.A;
   // x: cor; d: datos (R luz de noite, G zona que colle a cor de acento, B parede que colle a cor da casa), a metade de resolución
   const c = cnv(N, N), dc = cnv(N / 2, N / 2), x = c.getContext('2d'), d = dc.getContext('2d'); d.fillStyle = '#000'; d.fillRect(0, 0, N, N);
   let s = 20261226; const az = () => (s = (s * 16807) % 2147483647) / 2147483647, sc = l => l[Math.floor(az() * l.length)];
@@ -143,7 +143,7 @@ function casasLamina(Q) {
   peza('toldo.1', 3, null, () => { R_(-0.3, -0.3, 3.6, 3.6, '#e8e3d4', 'n'); for (let u = 0; u < 3; u += 0.5) R_(u, -0.3, 0.25, 3.6, '#dedede', 'a'); });
   CASAS.celas = cel;
 
-  const map = toTex(c), dat = toTex(dc, true, false); map.anisotropy = dat.anisotropy = Q === 'low' ? 4 : 8;
+  const map = toTex(c); map.nitida = true; const dat = toTex(dc, true, false); dat.nitida = true; map.anisotropy = dat.anisotropy = Q === 'low' ? 4 : 8;
   const mat = CASAS.mat = nightMat(std({ map, emissiveMap: dat, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.84, vertexColors: true }), 0, 1.1);
   const ac = { value: CASAS.acentos.map(h => casaCor(h)) };
   mat.onBeforeCompile = function (sh, r) {

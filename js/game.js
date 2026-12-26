@@ -28,6 +28,8 @@ function detectQuality() {
 function appMode() { return typeof APP !== 'undefined' && (APP.standalone || APP.mobil); }   // móbil ou app instalada
 function boot() {
   Q = $('optQuality').value = (() => { try { return localStorage.getItem(QUALITY_KEY) || detectQuality(); } catch (e) { return detectQuality(); } })();
+  memArranque(); if (MEM.nivel) Q = $('optQuality').value = 'low';
+  if (MEM.ios) MAPS = 0.8;
   QS = QUALITY[Q];
   renderer = new THREE.WebGLRenderer({ antialias: Q !== 'low', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, QS.pr, appMode() ? 1.25 : 9));
@@ -79,7 +81,7 @@ async function arrinca() {
   if (voa) await voa.listo();
   const abre = async () => { lastT = performance.now(); requestAnimationFrame(loop); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); };
   if (voa) await voa.abre(abre); else { await abre(); $('loading').hidden = true; }
-  $('menuMain').hidden = false;
+  $('menuMain').hidden = false; memCargou();
 }
 function pintaBarra(f) { $('loadBar').style.transform = `scaleX(${f})`; if (typeof VOO !== 'undefined') VOO.avance(f); }
 function setLoad(f, msg) { pintaBarra(f); $('loadMsg').textContent = trad(msg); }
@@ -388,7 +390,7 @@ function setupInput() {
   hold('tbCam', () => cycleCam()); hold('tbMap', () => { if (!G.dialog) toggleMap(); }); hold('tbPause', () => togglePause());
   // botóns do menú
   $('dialog').addEventListener('click', () => dialogAdvance()); $('btnResume').onclick = () => togglePause(false);
-  $('optQuality').onchange = e => { try { localStorage.setItem(QUALITY_KEY, e.target.value); } catch (er) { } $('qNote').hidden = false; };
+  $('optQuality').onchange = e => { try { localStorage.setItem(QUALITY_KEY, e.target.value); memPon(MEM.LEVE, 0); } catch (er) { } $('qNote').hidden = false; };
   $('optTime').onchange = e => { G.hour = +e.target.value; envTimer = 0; lastEnvHour = -99; };
   $('optRain').value = TEMPO.modo; $('optRain').onchange = e => tempoModo(e.target.value);
   $('btnMapClose').onclick = () => toggleMap(false);

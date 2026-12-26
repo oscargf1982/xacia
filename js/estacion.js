@@ -56,7 +56,7 @@ function buildEstacion(B, scene) {
 }
 /* reloxo que marca a hora do xogo, no lado dos andéns */
 function buildReloxoEstacion(scene) {
-  const cc = cnv(256, 256), clockTex = toTex(cc, false);
+  const cc = cnv(256, 256), clockTex = toTex(cc, false); clockTex.viva = true;
   const drawClock = (hh, mm) => { const x = cc.getContext('2d'); x.clearRect(0, 0, 256, 256); x.fillStyle = '#f6f1e2'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill(); x.lineWidth = 10; x.strokeStyle = '#2b2b2b'; x.stroke(); x.fillStyle = '#222'; for (let i = 0; i < 12; i++) { x.save(); x.translate(128, 128); x.rotate(i / 12 * Math.PI * 2); x.fillRect(-3, -110, 6, 18); x.restore(); } const hand = (a, l, w) => { x.save(); x.translate(128, 128); x.rotate(a); x.fillRect(-w / 2, -l, w, l + 10); x.restore(); }; hand((hh % 12 + mm / 60) / 12 * Math.PI * 2, 60, 9); hand(mm / 60 * Math.PI * 2, 95, 6); clockTex.needsUpdate = true; };
   G.drawClock = drawClock; drawClock(10, 10);
   const c = new THREE.Mesh(new THREE.CircleGeometry(0.95, 32), nightMat(std({ map: clockTex, emissiveMap: clockTex, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.5 }), 0, 0.6)); c.position.set(EST_FONDO + 0.12, 6.6, -0.75); c.rotation.y = Math.PI / 2; scene.add(c);

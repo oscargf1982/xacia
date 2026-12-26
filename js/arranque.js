@@ -11,7 +11,7 @@ const respira = (() => { const c = new MessageChannel(), cola = []; c.port1.onme
 async function anacos(xer, nota) {
   let t = performance.now(), a = t;
   for (;;) {
-    const { done, value } = xer.next(), b = performance.now(); ARR.n++; if (b - a > 40) ARR.longos.push([String(value), Math.round(b - a)]); a = b;
+    const { done, value } = xer.next(), b = performance.now(); memRepasa(); ARR.n++; if (b - a > 40) ARR.longos.push([String(value), Math.round(b - a)]); a = b;
     if (done) return value;
     if (b - t > 12) { if (nota) nota(); await respira(); t = a = performance.now(); }
   }

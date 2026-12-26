@@ -287,7 +287,7 @@ function* buildOSMBuildings(B, F) {
   labels.forEach((l, i) => { const ox = (i % PCOLS) * 64, oy = Math.floor(i / PCOLS) * 32;
     px.fillStyle = '#f2f2ee'; px.fillRect(ox + 1, oy + 1, 62, 30); px.fillStyle = '#1f4f8f'; px.fillRect(ox + 4, oy + 4, 56, 24);
     px.fillStyle = '#fff'; px.font = `bold ${l.length > 3 ? 15 : 20}px Arial`; px.textAlign = 'center'; px.textBaseline = 'middle'; px.fillText(l, ox + 32, oy + 17); });
-  const plateTex = toTex(pc, false); const BP = new Batch(nightMat(std({ map: plateTex, emissiveMap: plateTex, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.4 }), 0, 0.25));
+  const plateTex = toTex(pc, false); plateTex.nitida = true; const BP = new Batch(nightMat(std({ map: plateTex, emissiveMap: plateTex, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.4 }), 0, 0.25));
   const plateUV = l => { const i = LBI.get(l), ox = (i % PCOLS) * 64, oy = Math.floor(i / PCOLS) * 32; return [ox / 1024, (ox + 64) / 1024, 1 - (oy + 32) / PH, 1 - oy / PH]; };
   const addrNear = (x0, z0, x1, z1) => { const out = []; for (let gx = Math.floor(x0 / 20); gx <= Math.floor(x1 / 20); gx++) for (let gz = Math.floor(z0 / 20); gz <= Math.floor(z1 / 20); gz++) for (const o of AG.get(gx + ',' + gz) || []) if (!o.used && o.x > x0 && o.x < x1 && o.z > z0 && o.z < z1) out.push(o); return out; };
   G.useStats_numeros = 0;
@@ -498,7 +498,7 @@ function* buildOSMBuildings(B, F) {
     signs.forEach((s, i) => { const X = (i % per) * 256, Y = Math.floor(i / per) * rh, [bg, fg] = cols[s.t] || (s.bar ? ['#5a1a1a', '#ffd98a'] : [pick(['#24425e', '#7a1f3d', '#2f5a3a', '#3a3a3a', '#8a5a1c']), '#f4f0e6']);
       x.fillStyle = bg; x.fillRect(X, Y, 256, rh); x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(X, Y, 256, 3); x.fillStyle = fg; x.textAlign = 'center'; x.textBaseline = 'middle';
       let fs = 34; x.font = `800 ${fs}px "Barlow Condensed", sans-serif`; while (x.measureText(s.text).width > 240 && fs > 14) { fs -= 2; x.font = `800 ${fs}px "Barlow Condensed", sans-serif`; } x.fillText(s.text, X + 128, Y + rh / 2 + 2); });
-    const tex = toTex(c, false), mat = nightMat(std({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.6 }), 0.05, 0.7);
+    const tex = toTex(c, false); tex.nitida = true; const mat = nightMat(std({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.6 }), 0.05, 0.7);
     const pos = [], uv = [], idx = [];
     signs.forEach((s, i) => { const u0 = (i % per) / per, u1 = u0 + 1 / per, v1 = 1 - Math.floor(i / per) / rows, v0 = v1 - 1 / rows, hw = s.w / 2, rx = Math.cos(s.yaw), rz = -Math.sin(s.yaw), v = pos.length / 3;
       pos.push(s.x - rx * hw, s.y - 0.24, s.z - rz * hw, s.x + rx * hw, s.y - 0.24, s.z + rz * hw, s.x + rx * hw, s.y + 0.24, s.z + rz * hw, s.x - rx * hw, s.y + 0.24, s.z - rz * hw);

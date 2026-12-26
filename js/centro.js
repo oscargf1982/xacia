@@ -134,7 +134,7 @@ function centroPinceis() {
   for (let r = 0; r < 9; r++) { const y0 = Math.round(r * 512 / 9), h = Math.round((r + 1) * 512 / 9) - y0; let u = -az() * 90; const u0 = u; while (u < 512) { let w = 70 + az() * 75; if (u + w > 470 + u0 + 60) w = 512 + u0 - u; const v = 190 + az() * 60, k = az(); for (const o of [0, 512]) { p.fillStyle = `rgb(${v + 4},${v - k * 6},${v - k * 18})`; p.fillRect(u + o, y0, w, h); p.fillStyle = 'rgba(40,30,18,.5)'; p.fillRect(u + o, y0 + h - 2, w, 2); p.fillRect(u + o, y0, 2, h); p.fillStyle = 'rgba(255,250,238,.35)'; p.fillRect(u + o + 2, y0, w - 2, 2); } u += w; if (u >= 512 + u0 - 1) break; } }
   gra(p, 512, 512, 9000, 0.14); for (let i = 0; i < 40; i++) { p.fillStyle = `rgba(50,40,24,${az() * 0.07})`; p.fillRect(az() * 512, az() * 512, 20 + az() * 60, 60 + az() * 160); }
   const cal = cnv(256, 256), c = cal.getContext('2d'); c.fillStyle = '#e6e4de'; c.fillRect(0, 0, 256, 256); gra(c, 256, 256, 3500, 0.07); for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(70,60,40,${az() * 0.06})`; c.fillRect(az() * 256, az() * 256, 6 + az() * 20, 40 + az() * 140); }
-  return CENTRO.tex = { pedra, cal };
+  pedra.fonte = cal.fonte = true; return CENTRO.tex = { pedra, cal };
 }
 function centroDebuxa(F, L, H, x, e) {
   const A = F.A, D = F.D || centroReparto(F, L, H), T = centroPinceis(), [mx, mz] = F.q.m, az = (() => { let k = 40; return () => cenHash(mx, mz, k++); })();
@@ -221,7 +221,7 @@ function centroFin(scene) {
     for (const [k, z] of [[p.x, 1], [p.y, 0.5]]) { k.save(); k.beginPath(); k.rect((X0 - M) * z, (Y0 - M) * z, q.w * z, q.h * z); k.clip(); k.setTransform(W / q.L * z, 0, 0, -Hp / (q.H + 0.6) * z, X0 * z, (Y0 + Hp) * z); }
     centroDebuxa(q.F, q.L, q.H, p.x, p.y); p.x.restore(); p.y.restore();
     const u = q.ge.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (X0 + clamp(u.getX(i), 0, 1) * W) / N, 1 - (Y0 + (1 - clamp(u.getY(i), 0, 1)) * Hp) / N); p.xeo.push(q.ge); }
-  for (const p of pax) { const m = toTex(p.c, false), e = toTex(p.e, false); m.anisotropy = 8; const b = new Batch(nightMat(std({ map: m, emissiveMap: e, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.85 }), 0, 1.05)); p.xeo.forEach(g => b.add(g)); b.build(scene); }
+  for (const p of pax) { const m = toTex(p.c, false), e = toTex(p.e, false); m.nitida = true; m.anisotropy = 8; const b = new Batch(nightMat(std({ map: m, emissiveMap: e, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.85 }), 0, 1.05)); p.xeo.forEach(g => b.add(g)); b.build(scene); }
   centroFerro(X, scene); CENTRO.laminas = pax.length; CENTRO.todas = [];
 }
 /* balcóns de forxa: paneis cunha textura de barrotes e volutas */

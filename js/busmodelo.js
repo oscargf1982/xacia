@@ -89,7 +89,7 @@ function busTextura() {
     }
     x.fillStyle = '#f5f5f2'; const my = k ? 0.76 : 0.5, mx = k ? -0.42 : 0; x.fillRect(X(mx) - 52, FY(my), 104, 24); x.fillStyle = '#1c4fa0'; x.fillRect(X(mx) - 52, FY(my), 13, 24); x.fillStyle = '#111'; x.textAlign = 'center'; x.font = '700 20px Arial, sans-serif'; x.fillText('XACIA', X(mx) + 6, FY(my) + 19);
   }
-  return { cor: toTex(c, false), luz: toTex(e, false), uv: { lado: (l, z, y) => [((l ? 4 - z : z + 4) * K + 40) / W, 1 - Y(y, l * SH) / H], fronte: (u, y) => [(40 + (1.15 + u) * FK) / W, 1 - FY(y) / H], tras: (u, y) => [(640 + (1.15 + u) * FK) / W, 1 - FY(y) / H], roxo: [1700 / W, 1 - (f + 300) / H] } };
+  const cor = toTex(c, false), luz = toTex(e, false); cor.nitida = luz.nitida = true; return { cor, luz, uv: { lado: (l, z, y) => [((l ? 4 - z : z + 4) * K + 40) / W, 1 - Y(y, l * SH) / H], fronte: (u, y) => [(40 + (1.15 + u) * FK) / W, 1 - FY(y) / H], tras: (u, y) => [(640 + (1.15 + u) * FK) / W, 1 - FY(y) / H], roxo: [1700 / W, 1 - (f + 300) / H] } };
 }
 /* carrozaría: seccións unidas unhas ás outras, coa folla proxectada segundo a cara */
 function busCasco(uv) {
