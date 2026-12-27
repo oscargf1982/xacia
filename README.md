@@ -47,6 +47,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Modo ligero en Android**: tras quedarse sin memoria, el juego abre más ligero (`xaciacabe_leve3`); con cinco minutos jugados sin problemas vuelve solo a la calidad normal, salvo que vuelva a caer.
 - **Piezas quietas**: `js/quieto.js`. Lo que está en su sitio y no se mueve no se recalcula en cada fotograma. Si una pieza construida en la carga ya en su sitio va a moverse jugando, ponle `userData.vivo = true`.
 - **Panel de medición**: `js/panel.js`. Se enciende en Opciones o abriendo el juego con `?debug=1` en la dirección. La memoria y los tiempos de carga solo se ven si ya estaba encendido al abrir. Muestra fotogramas por segundo, tiempo del procesador, dibujos y triángulos, memoria de texturas y formas (estimada a partir de lo que se sube a la tarjeta), resolución, gente y vehículos, parones con su sitio, tiempos de carga y errores. Empieza en una línea y se despliega al tocarlo. Apagado no cambia nada. «Construír» detalla qué partes de la villa tardan más en levantarse y cuántas veces se lee un lienzo.
+- **Parones por programas de la gráfica**: `progAgochados` (`js/arranque.js`) prepara, con el menú abierto, los de todo lo que está escondido o lejos. Lo que se cree después de empezar a jugar con un material nuevo debe crearse antes, como `guiaInit`. Prueba: `progxogo2.js` (tiene que dar 0 nuevos).
+- **No leer lienzos en la carga**: en un móvil cada `getImageData` de un lienzo normal cuesta unos 40 ms. Usa `noiseFill`, que en Android no lee, o crea el lienzo con `willReadFrequently`.
 - **Relieves de las paredes en Android**: `normalFrom` deja el cálculo al hilo que guarda cada dibujo (`js/memoria.js`), y `normalPinta` se usa igual dentro y fuera del hilo: no puede depender de nada de fuera.
 - **Gasto por zona**: `node probas/gasto.js` (necesita Playwright) recorre la villa en modo móvil y compara lo que hay que dibujar en cada zona con `probas/gasto.json`. Pasarlo antes de publicar edificios o calles: avisa si una zona crece más de un 8 % o pasa del tope. Si el aumento es a propósito, `--garda` actualiza la referencia.
 - **Aviso si no hay gráficos 3D**: `memSenGrafica`, en `js/memoria.js`.
@@ -116,7 +118,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Señal de la concha**: `js/sinal.js`. En un paso de `js/xaciahistoria.js`, `forzas` hace que las pingotas acompañen a la Xacia, `senMapa` quita el mapa pequeño y `dest` pone la señal sobre un sitio.
 - **Manchas del capítulo 2**: `js/lixo.js` (`LIXO_SITIOS` dice dónde está cada montón y `LIXO_XOGO` qué lleva).
 - **Anxo O dos Contos**: `js/anxo.js`: arreglos del modelo (`models/anxo.glb`), poses, paseo por el parque (`ANX_PASEO`), conversación (`ANX_CONVERSA`) y frases sueltas (`ANX_DITOS`). Su retrato es `img/anxo-contos.jpg`.
-- **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`.
+- **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`. Las escenas del pasado llevan `sepia` y `epoca` en su plano: `js/sepia.js` es la fotografía antigua (lente, grano, rayas, oro que conserva su color) y `js/epoca.js` los trajes, los oficios, las casas viejas y lo que se esconde de la villa de hoy.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
 - **Encargos de los vecinos**: tabla `ENCARGOS`, al principio de `js/encargos.js`, con los diálogos y los pasos de cada uno en los dos idiomas. Se guardan en `save.encargos` y `save.encargo`.
 - **Retos**: tabla `RETOS`, al principio de `js/retos.js`: recorrido, banderín y segundos de cada medalla. Los mejores tiempos se guardan en `save.retos`. Si se mueve un aro, hay que volver a medir los tiempos.
@@ -134,6 +136,13 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · El pasado, en fotografía antigua
+- Las cinemáticas en sepia ya no llevan muñecos sencillos: lavanderas, canteros, herrero y aprendiz, molineros, bailadores y vecinas de otro tiempo tienen el mismo detalle que los vecinos, con ropa de época y manos que agarran la herramienta.
+- Cada una tiene más cosas que ver: lavaderos, cestos y sábanas al clareo; aceñas con su rueda y una muiñada en la orilla; andamios, grúa y bloques a medio labrar ante los Escolapios; la fragua con su fuelle; y el hombre de la capa con su farol en A Ponte Vella. Estos decorados y personas son inventados.
+- En esas escenas se esconde la villa de hoy (bloques, rótulos, farolas y coches) y aparecen casas antiguas, también inventadas.
+- El sepia es ahora una fotografía antigua de verdad: sin colores, con grano, rayas finas y bordes gastados. Solo el oro de la concha y el fuego conservan su color, como en las fotos pintadas a mano. No hay destellos, y con «menos movimiento» el grano se queda quieto.
+- El desenfoque de las cinemáticas en ordenador ya no emborrona los brazos y la ropa de quien está enfocado.
 
 ### Diciembre de 2026 · Encargos de los vecinos y retos
 

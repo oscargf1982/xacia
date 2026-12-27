@@ -182,6 +182,7 @@ function* buildRoadsOSM(B) {
       const cp = cw.attributes.position; for (let i = 0; i < cp.count; i++) cp.setY(i, surfY(cp.getX(i), cp.getZ(i)) + 0.085); cwB.add(cw);
     }
   }
+  for (const e of G.esquinas) for (const T of firmeTri(e.asfalto)) B.asphalt.add(firmeXeo([T], ([x, z]) => [x, surfY(x, z) + 0.075, z, x / 12, z / 12]));
   cwB.build(G.scene);
 }
 

@@ -85,6 +85,7 @@ async function arrinca() {
   const abre = async () => { lastT = performance.now(); requestAnimationFrame(loop); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); };
   if (voa) await voa.abre(abre); else { await abre(); $('loading').hidden = true; }
   $('menuMain').hidden = false; memCargou();
+  if (!MEM.ios) await anacos(progAgochados());
 }
 function pintaBarra(f) { $('loadBar').style.transform = `scaleX(${f})`; if (typeof VOO !== 'undefined') VOO.avance(f); }
 function setLoad(f, msg) { memFase(msg); pintaBarra(f); $('loadMsg').textContent = trad(msg); }
