@@ -1,11 +1,12 @@
 'use strict';
 /* ==========================================================
    A lenda da Xacia do Cabe · panel de medición
-   Só sae se o enderezo leva ?debug=1; sen iso, este ficheiro non toca nada. Serve para mandar unha captura cando o xogo vai mal.
+   Só sae se se acende en Opcións ou se o enderezo leva ?debug=1; sen iso, este ficheiro non toca nada. Serve para mandar unha captura cando o xogo vai mal.
    Cárgase antes de game.js, para contar tamén o que se sobe á tarxeta gráfica durante a carga.
    ========================================================== */
 const PANEL = {
-  on: /[?&]debug=1\b/.test(location.search),
+  on: /[?&]debug=1\b/.test(location.search) || !!+memLe('xaciacabe_panel'),
+  completo: false,                    // aceso dende o principio: ten a conta da memoria e dos tempos de carga
   tex: 0, xeo: 0,                     // bytes subidos á tarxeta: texturas (coas súas versións reducidas) e xeometría
   T: [], cpu: 0, cadros: 0,           // tempos entre fotogramas do último tramo
   parons: 0, peores: [], xogado: 0,   // parons de máis de 100 ms xogando, e os tres peores co sitio
@@ -39,6 +40,7 @@ function panelFases() {
 function panelBucle() {
   const vello = loop; let antes = 0, valía = false;
   loop = function loop(now) {
+    if (!PANEL.on) { renderer.info.autoReset = true; valía = false; return vello(now); }
     const I = renderer.info; if (I.autoReset) I.autoReset = false;     // con varias pasadas por fotograma (escenas, reflexos), cóntanse todas
     I.reset(); const t = performance.now(); vello(now); PANEL.cpu += performance.now() - t; PANEL.cadros++;
     PANEL.debuxos = I.render.calls; PANEL.tri = I.render.triangles;
@@ -54,15 +56,15 @@ function panelTexto() {
   const n = (v, d = 0) => v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }), mb = b => n(b / 1048576) + ' MB', L = [];
   const T = PANEL.T.splice(0).sort((a, b) => a - b), media = T.reduce((a, b) => a + b, 0) / T.length, cpu = PANEL.cpu / Math.max(1, PANEL.cadros); PANEL.cpu = PANEL.cadros = 0;
   if (T.length) PANEL.liña = `${n(1000 / media)} FPS · ${n(media, 1)} ms · ${trad('peor')} ${n(T[T.length - 1])} ms`;
-  L.push((!PANEL.carga ? trad('Cargando…') : PANEL.liña || trad('Sen medir ata que se xogue')) + (PANEL.erros ? ` · ${trad('erros')}: ${PANEL.erros}` : ''));
+  L.push((!MEM.lista ? trad('Cargando…') : PANEL.liña || trad('Sen medir ata que se xogue')) + (PANEL.erros ? ` · ${trad('erros')}: ${PANEL.erros}` : ''));
   if (!PANEL.aberto) return L[0] + ' ▾';
   if (typeof renderer !== 'undefined' && renderer) {
     const c = renderer.domElement, I = renderer.info;
-    if (PANEL.carga) L.push(`${trad('Procesador')}: ${n(cpu, 1)} ms · ${trad('debuxos')}: ${n(PANEL.debuxos || 0)} · ${trad('triángulos')}: ${n(PANEL.tri || 0)}`);
-    L.push(`${trad('Texturas')}: ${mb(PANEL.tex)} (${I.memory.textures}) · ${trad('formas')}: ${mb(PANEL.xeo)} (${I.memory.geometries})`);
+    if (MEM.lista) L.push(`${trad('Procesador')}: ${n(cpu, 1)} ms · ${trad('debuxos')}: ${n(PANEL.debuxos || 0)} · ${trad('triángulos')}: ${n(PANEL.tri || 0)}`);
+    L.push(PANEL.completo ? `${trad('Texturas')}: ${mb(PANEL.tex)} (${I.memory.textures}) · ${trad('formas')}: ${mb(PANEL.xeo)} (${I.memory.geometries})` : trad('Pecha e abre o xogo para ver tamén a memoria e a carga'));
     if (MEM.android) L.push(`${trad('Fachadas abertas')}: ${mb(MEM.abertos)} / ${mb(MEM.tope)}`);
     L.push(`${trad('Calidade')}: ${trad({ low: 'Baixa', med: 'Media', high: 'Alta' }[Q])}${MEM.nivel ? ' −' + MEM.nivel : ''} · ${c.width}×${c.height} (${n(renderer.getPixelRatio(), 2)} / ${n(devicePixelRatio, 2)})`);
-    if (PANEL.carga && world.crowd) L.push(`${trad('Xente')}: ${world.crowd.peds.filter(p => p.visible && p !== G.player.ped).length} · ${trad('vehículos')}: ${world.vehicles.filter(v => v.root.visible).length}`);
+    if (MEM.lista && world.crowd) L.push(`${trad('Xente')}: ${world.crowd.peds.filter(p => p.visible && p !== G.player.ped).length} · ${trad('vehículos')}: ${world.vehicles.filter(v => v.root.visible).length}`);
     if (G.started) L.push(`${trad('Parons')}: ${PANEL.parons} ${trad('en')} ${n(PANEL.xogado / 60000, 1)} min${PANEL.peores.map(([d, s]) => ` · ${n(d)} ms ${s}`).join('')}`);
     PANEL.placa = PANEL.placa || (() => { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return (e && gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) || '?'; })();
     L.push(`${trad('Gráfica')}: ${PANEL.placa}`);
@@ -72,19 +74,24 @@ function panelTexto() {
   L.push(`v${(document.querySelector('script[src*="game.js"]').src.match(/v=(\d+)/) || [])[1] || '?'} · ${trad('toca para encoller')}`);
   return L.join('\n');
 }
-if (PANEL.on) {
-  panelMemoria(); panelFases();
+/* o recadro. Pódese acender e apagar xogando: a memoria e a carga só se saben se xa estaba aceso ao abrir o xogo */
+function panelPon(si) {
+  PANEL.on = si; if (!si) { clearInterval(PANEL.reloxo); if (PANEL.caixa) PANEL.caixa.remove(); PANEL.caixa = null; return; }
+  if (PANEL.caixa) return; if (!PANEL.bucle) { PANEL.bucle = true; panelErros(); panelBucle(); }
+  const d = PANEL.caixa = document.createElement('button'); d.type = 'button'; d.id = 'panel'; const dedo = matchMedia('(pointer: coarse)').matches;     // no móbil, entre o mapa e os botóns de arriba
+  d.style.cssText = 'position:fixed;' + (dedo ? 'left:calc(max(16px,env(safe-area-inset-left,0px)) + 124px);' : 'left:50%;transform:translateX(-50%);') + 'top:max(4px,env(safe-area-inset-top,0px));z-index:99990;max-width:min(390px,46vw);margin:0;padding:5px 8px;border:0;border-radius:6px;background:#071418e6;color:#e8efe9;font:11px/1.35 monospace;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:auto;cursor:pointer';
+  const pinta = () => { d.textContent = panelTexto(); };
+  d.onclick = () => { PANEL.aberto = !PANEL.aberto; d.blur(); pinta(); };
+  document.body.appendChild(d); pinta(); PANEL.reloxo = setInterval(pinta, 1000);
+}
+function panelErros() {
   addEventListener('error', e => panelErro(e.message || (e.target && e.target.src) || e.type), true);
   addEventListener('unhandledrejection', e => panelErro((e.reason && e.reason.message) || e.reason));
   document.addEventListener('webglcontextlost', () => panelErro(trad('Perdeuse a tarxeta gráfica')), true);
-  { const vello = console.error; console.error = function (...a) { panelErro(a.join(' ')); return vello.apply(console, a); }; }
-  addEventListener('DOMContentLoaded', () => {
-    panelBucle();
-    const d = document.createElement('button'); d.type = 'button'; d.id = 'panel';
-    const dedo = matchMedia('(pointer: coarse)').matches;     // no móbil, entre o mapa e os botóns de arriba
-    d.style.cssText = 'position:fixed;' + (dedo ? 'left:calc(max(16px,env(safe-area-inset-left,0px)) + 124px);' : 'left:50%;transform:translateX(-50%);') + 'top:max(4px,env(safe-area-inset-top,0px));z-index:99990;max-width:min(390px,46vw);margin:0;padding:5px 8px;border:0;border-radius:6px;background:#071418e6;color:#e8efe9;font:11px/1.35 monospace;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;pointer-events:auto;cursor:pointer';
-    const pinta = () => { d.textContent = panelTexto(); };
-    d.onclick = () => { PANEL.aberto = !PANEL.aberto; d.blur(); pinta(); };
-    document.body.appendChild(d); pinta(); setInterval(pinta, 1000);
-  });
+  const vello = console.error; console.error = function (...a) { panelErro(a.join(' ')); return vello.apply(console, a); };
 }
+if (PANEL.on) { PANEL.completo = true; panelMemoria(); panelFases(); }
+addEventListener('DOMContentLoaded', () => {
+  const o = $('optPanel'); o.value = PANEL.on ? '1' : '0'; if (PANEL.on) panelPon(true);
+  o.onchange = () => { localPon('xaciacabe_panel', o.value); panelPon(o.value === '1'); };
+});

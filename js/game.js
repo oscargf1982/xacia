@@ -79,6 +79,7 @@ async function arrinca() {
   // o que aínda non se ve vaise preparando detrás, sen facer agardar: a Xacia e o de baixo a auga
   await anacos(progPide([XAM.root, ...rioAgochado(), ...Object.values(XENTE.pezas), VIDA.vaga && VIDA.vaga.m, G.rainMesh].filter(Boolean).flatMap(o => progObxectos(o, true))));
   await anacos(chegaLista());
+  quietoEscena(scene);
   setLoad(1, 'Listo'); initXaciaMenu();
   if (voa) await voa.listo();
   const abre = async () => { lastT = performance.now(); requestAnimationFrame(loop); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); };
