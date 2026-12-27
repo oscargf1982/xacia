@@ -55,7 +55,7 @@ function* ergueVila() {
   buildSkyAndLights(); yield 'ceo';
   yield* buildWorld(scene, Q); yield 'relevo';
   updateSky(0.001, camera.position); yield* progPide(progObxectos(scene));     // mentres se fai o resto, a tarxeta gráfica xa vai traballando
-  rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza';
+  rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza'; yield* larConstrue(scene); yield 'fiestras';
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
   vehicleMats(); yield* spawnActors(); yield 'xente'; initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
@@ -245,6 +245,7 @@ function updateSky(dt, focus) {
   for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + G.luces * n.k;
   updateLuces(dt);
   updateCharcos(dt);      // chan mollado (js/charcos.js)
+  updateLar();            // luces das fiestras, persianas e fume (js/lar.js)
   // mapa de contorno (reflexos) cada certo tempo
   envTimer -= dt;
   if (envTimer <= 0 && (Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08) || (!appMode() && Math.abs(rain + neb - TEMPO.cambio) > 0.35))) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
