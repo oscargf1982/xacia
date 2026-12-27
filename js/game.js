@@ -58,7 +58,7 @@ function* ergueVila() {
   rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza';
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
-  vehicleMats(); yield* spawnActors(); yield 'xente'; initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
+  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* patronsXente(world.crowd); initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
   buildMinimapBase(); yield 'minimapa';
   setupInput(); G.vilaLista = true; anxoLoad();
 }
@@ -76,7 +76,8 @@ async function arrinca() {
   setLoad(0.72, 'Espertando a auga e as luces…'); await anacos(progPide(progObxectos(scene)));
   await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); memFase('texturas'); await memGardado(); if (MEM.on) await memPrepara(); const vista = vistaTexturas(); await anacos(sobeTexturas(vista), () => pintaBarra(0.9)); memFase('primeiro debuxo'); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
   // o que aínda non se ve vaise preparando detrás, sen facer agardar: a Xacia e o de baixo a auga
-  await anacos(progPide([XAM.root, ...rioAgochado()].flatMap(o => progObxectos(o, true))));
+  await anacos(progPide([XAM.root, ...rioAgochado(), ...Object.values(XENTE.pezas), VIDA.vaga && VIDA.vaga.m, G.rainMesh].filter(Boolean).flatMap(o => progObxectos(o, true))));
+  await anacos(chegaLista());
   setLoad(1, 'Listo'); initXaciaMenu();
   if (voa) await voa.listo();
   const abre = async () => { lastT = performance.now(); requestAnimationFrame(loop); await new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))); };
@@ -746,7 +747,7 @@ G.sfx = (() => {
    PAUSA / MENÚ
    ========================================================== */
 function startGame() {
-  rioQuentaXa();
+  SINTONIA.acaba(); rioQuentaXa();
   G.sfx.init();
   G.started = true; G.paused = false; document.body.classList.add('playing'); $('menu').classList.add('ingame'); $('menu').hidden = true; $('hud').hidden = false; if (isTouch) $('touch').hidden = false;
   G.hour = +$('optTime').value; if (TEMPO.modo !== 'cambia') tempoPon(TEMPO.modo, true);
@@ -769,9 +770,9 @@ function initOpcions() {
   const v = $('optVol'), s = $('optSens');
   const pon = (el, val) => { let b = el.options[0]; for (const o of el.options) if (Math.abs(o.value - val) < Math.abs(b.value - val)) b = o; el.value = b.value; };
   pon(v, VOLUME); pon(s, CAM.sens);
-  v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } };
+  v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } SINTONIA.volume(); };
   s.onchange = () => { CAM.sens = +s.value; camGarda(); };
-  const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); };
+  const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); SINTONIA.volume(); };
   const e = $('optEstilo'); e.value = MUS.estilo; e.onchange = () => { MUS.estilo = e.value; localPon('xaciacabe_estilo', e.value); MUS.P = null; MUS.pausa = 0.6; };
   // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) try { G.sfx.ac.suspend().catch(() => { }); } catch (e) { } });
@@ -784,7 +785,7 @@ function loop(now) {
   let dt = Math.min(0.05, (now - lastT) / 1000); G.real = Math.min(0.25, (now - lastT) / 1000); lastT = now;
   memPasa(dt); const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
-  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.on) rioQuenta(0.016); draw(); return; }
+  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.on) rioQuenta(0.016); chegaTexturas(real, true); draw(); return; }
   if (dt > 0) {
     readInput();
     simulate(dt, false);
@@ -793,7 +794,7 @@ function loop(now) {
     updatePersonaxes(dt); updateXaciaMission(dt); updateEpilogo(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
   }
   else if (FOTO.on) updateFoto(real);
-  G.sfx.update(dt);
+  G.sfx.update(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);
   draw();
   // resolución dinámica: baixa a densidade de píxeles se o equipo non chega a ~35 fps
   if (dt > 0 && !window.__test && !appMode()) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const avg = fpsAcc / fpsN; const pr = renderer.getPixelRatio(); if (avg > 0.029 && pr > 0.6) { porResolucion(Math.max(0.6, pr - 0.15)); } else if (avg < 0.017 && pr < Math.min(devicePixelRatio, QS.pr) - 0.01) { porResolucion(Math.min(Math.min(devicePixelRatio, QS.pr), pr + 0.1)); } fpsAcc = 0; fpsN = 0; } }
@@ -836,14 +837,15 @@ function simulate(dt, menu) {
     }
   }
   // peóns
-  for (const p of peds) { if (p === pl.ped) continue; pedThink(p, dt, world); }
+  const todos = menu || CINE.on; XENTE.cadro++;
+  for (let i = 0; i < peds.length; i++) { const p = peds[i]; if (p === pl.ped) continue; p.pasa = todos ? dt : xenteQuenda(p, i, dt); if (p.pasa) pedThink(p, p.pasa, world); }
   if (!menu) {
     updateConcello(dt); updateAbeledos(dt);
     if (G.cine) updateViaxe(dt); else if (CINE.on) XA.t += dt; else xaciaFoot(dt);
   }
   // á Xacia debúxaa sempre o seu modelo 3D: o peón do xogador só leva a posición e nunca se ve
   const vis = pl.ped.visible; pl.ped.visible = false;
-  for (const p of peds) world.crowd.pose(p);
+  for (const p of peds) if (p.pasa !== 0) world.crowd.pose(p);   // os que hoxe non lles toca quedan como estaban
   updateFiguras(); xentePasa(dt); pl.ped.visible = vis; updateXaciaModel(dt);
   world.crowd.flush();
   world.smoke.update(dt);
