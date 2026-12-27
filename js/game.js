@@ -658,7 +658,7 @@ function updateHUD(dt) {
 G.sfx = (() => {
   let ac = null, master, noiseBuf, amb = {};
   const nothing = () => { };
-  const api = { init, update, crash: nothing, thud: nothing, splash: nothing, horn: nothing, scream: nothing, trainHorn: nothing, ding: nothing, win: nothing, whoosh: nothing };
+  const api = { init, update, esperta, crash: nothing, thud: nothing, splash: nothing, horn: nothing, scream: nothing, trainHorn: nothing, ding: nothing, win: nothing, whoosh: nothing };
   function init() {
     if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
@@ -672,6 +672,15 @@ G.sfx = (() => {
     api.ac = ac;
     Object.assign(api, { crash, thud, splash, horn, scream, trainHorn, ding, win, whoosh, step, jump, land, tail, voz });
   }
+  /* acende o son se está parado. O iPhone pode negarse (unha chamada, outra app co son, a volta á páxina): inténtase de novo de cando en vez e,
+     sobre todo, ao tocar a pantalla, que é cando máis caso fai. Un fallo aquí nunca chega ao xogador: séguese xogando sen son */
+  let espera = 0, fallos = 0;
+  function esperta(toque) {
+    if (!ac || ac.state === 'running' || ac.state === 'closed' || document.hidden) return; const now = performance.now(); if (!toque && now < espera) return;
+    espera = now + Math.min(8000, 1000 * 2 ** fallos); const falla = () => { fallos++; };
+    try { if (toque && fallos) ac.suspend().catch(() => { }); ac.resume().then(() => { fallos = 0; }, falla); } catch (e) { falla(); }     // tras un fallo hai que apagalo antes de volver acendelo
+  }
+  for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, () => esperta(true), { capture: true, passive: true });
   const atten = o => { if (!o) return 1; const d = Math.hypot(camera.position.x - (o.x || 0), camera.position.z - (o.z || 0)); return clamp(1 - d / 120, 0, 1) ** 1.6; };
   function burst(dur, f, vol, type = 'lowpass') { if (vol < 0.002) return; const s = ac.createBufferSource(); s.buffer = noiseBuf; const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; const g = ac.createGain(); const t = ac.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + dur); }
   function tone(f, dur, type, vol, f2, delay = 0) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay; o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(api.out); o.start(t); o.stop(t + dur + 0.05); }
@@ -713,7 +722,7 @@ G.sfx = (() => {
   let zonaT = 0; const Z = { verde: 0, urbe: 1 };
   function update(dt) {
     if (!ac) return;
-    if (ac.state === 'suspended' && !document.hidden) ac.resume();
+    esperta();
     const me = G.player.ped, now = ac.currentTime;
     master.gain.setTargetAtTime(G.paused ? 0.0 : 0.8 * VOLUME, now, 0.1);
     amb.river.gain.setTargetAtTime(clamp(1 - (riverDist(me.x, me.z) - 10) / 40, 0, 1) * 0.06, now, 0.3);
@@ -765,7 +774,7 @@ function initOpcions() {
   const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); };
   const e = $('optEstilo'); e.value = MUS.estilo; e.onchange = () => { MUS.estilo = e.value; localPon('xaciacabe_estilo', e.value); MUS.P = null; MUS.pausa = 0.6; };
   // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) G.sfx.ac.suspend(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) try { G.sfx.ac.suspend().catch(() => { }); } catch (e) { } });
 }
 let lastT = 0, fpsAcc = 0, fpsN = 0;
 const _cc = [];
