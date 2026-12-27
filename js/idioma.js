@@ -7,6 +7,12 @@
    Se cambias unha frase en galego, cambia tamén aquí a súa clave.
    ========================================================== */
 const CASTELAN = {
+  /* ---- sen gráficos 3D (js/memoria.js) ---- */
+  'Este aparello non puido abrir os gráficos 3D': 'Este aparato no ha podido abrir los gráficos 3D',
+  'O xogo non pode empezar sen eles. Pecha outras apps ou pestanas e proba de novo.': 'El juego no puede empezar sin ellos. Cierra otras apps o pestañas y prueba de nuevo.',
+  'Se segue igual, actualiza o navegador ou abre o xogo noutro. Nun ordenador, mira que a aceleración por hardware estea activada na configuración do navegador.': 'Si sigue igual, actualiza el navegador o abre el juego en otro. En un ordenador, comprueba que la aceleración por hardware esté activada en la configuración del navegador.',
+  /* ---- panel de medición (js/panel.js) ---- */
+  'Descarga': 'Descarga', 'peor': 'peor', 'Cargando…': 'Cargando…', 'Sen medir ata que se xogue': 'Sin medir hasta que se juegue', 'erros': 'errores', 'Procesador': 'Procesador', 'debuxos': 'dibujos', 'triángulos': 'triángulos', 'Texturas': 'Texturas', 'formas': 'formas', 'Fachadas abertas': 'Fachadas abiertas', 'Xente': 'Gente', 'vehículos': 'vehículos', 'Parons': 'Parones', 'en': 'en', 'Gráfica': 'Gráfica', 'Carga': 'Carga', 'Último erro': 'Último error', 'toca para encoller': 'toca para encoger', 'Perdeuse a tarxeta gráfica': 'Se perdió la tarjeta gráfica', 'texturas': 'texturas', 'primeiro debuxo': 'primer dibujo', 'menú': 'menú',
   /* ---- título, menú e axuda ---- */
   'A lenda da Xacia do Cabe': 'La leyenda de la Xacia del Cabe',
   'Monforte de Lemos · Terra de Lemos': 'Monforte de Lemos · Tierra de Lemos',
