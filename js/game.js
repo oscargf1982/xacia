@@ -717,6 +717,8 @@ G.sfx = (() => {
     else if (k === 'ronron') for (let i = 0; i < 16; i++) tone(i % 8 < 4 ? 52 : 46, 0.055, 'sawtooth', 0.05 * a, null, i * 0.07);
     else if (k === 'pinga') { const f = 700 + Math.random() * 500; tone(f, 0.09, 'sine', 0.06 * a, f * 1.9); tone(f * 1.5, 0.08, 'sine', 0.035 * a, f * 2.6, 0.09); }
     else if (k === 'garza') { tone(300, 0.34, 'sawtooth', 0.05 * a, 190); tone(455, 0.3, 'square', 0.014 * a, 270); burst(0.3, 900, 0.07 * a, 'bandpass'); }      // un berro rouco
+    else if (k === 'oca') for (let i = 0; i < 2; i++) { tone(470 + i * 60, 0.17, 'sawtooth', 0.05 * a, 330, i * 0.21); tone(1240, 0.13, 'square', 0.01 * a, 860, i * 0.21); }
+    else if (k === 'lontra') for (let i = 0; i < 2; i++) tone(2100, 0.12, 'sine', 0.04 * a, 3000, i * 0.18);
     else if (k === 'chif') for (let i = 0; i < 3; i++) tone(5200, 0.09, 'sine', 0.035 * a, 6100, i * 0.15);                   // asubío agudo do martiño
     else if (k === 'aleteo') for (let i = 0; i < 9; i++) { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + i * 0.055 + Math.random() * 0.02; s.buffer = noiseBuf; fl.type = 'bandpass'; fl.frequency.value = 700 + Math.random() * 500; g.gain.setValueAtTime(0.13 * a * (1 - i / 10), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + 0.06); }
   }
