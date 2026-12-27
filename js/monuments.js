@@ -175,60 +175,6 @@ function buildGlows(scene) {
 }
 
 /* ==========================================================
-   CAMPO DA PINGUELA · campo de fútbol municipal, con bancada,
-   torres de iluminación e o escenario do sorteo da moto
-   ========================================================== */
-function buildPinguela(B, scene) {
-  const cx = -195, cz = 278, PW = 92, PD = 58;
-  // céspede con franxas e liñas
-  const c = cnv(1024, 660), x = c.getContext('2d'), sx = 1024 / PW, sz = 660 / PD;
-  for (let i = 0; i < 14; i++) { x.fillStyle = i % 2 ? '#3f7a2c' : '#4a8a33'; x.fillRect(i * 1024 / 14, 0, 1024 / 14 + 1, 660); }
-  noiseFill(x, 1024, 660, 0, 14);
-  x.strokeStyle = 'rgba(245,245,240,.92)'; x.lineWidth = 5; const m = 1.5;
-  x.strokeRect(m * sx, m * sz, (PW - 2 * m) * sx, (PD - 2 * m) * sz);
-  x.beginPath(); x.moveTo(512, m * sz); x.lineTo(512, 660 - m * sz); x.stroke();
-  x.beginPath(); x.arc(512, 330, 5 * sx, 0, 7); x.stroke();
-  for (const s of [0, 1]) { const x0 = s ? (PW - m - 9) * sx : m * sx; x.strokeRect(x0, 330 - 10 * sz, 9 * sx, 20 * sz); const x1 = s ? (PW - m - 3.5) * sx : m * sx; x.strokeRect(x1, 330 - 5 * sz, 3.5 * sx, 10 * sz); }
-  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(PW + 6, PD + 6), std({ map: toTex(c, false), roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2 }));
-  pitch.rotation.x = -Math.PI / 2; pitch.position.set(cx, 0.05, cz); pitch.receiveShadow = true; scene.add(pitch);
-  // porterías
-  for (const s of [-1, 1]) {
-    const gx = cx + s * (PW / 2 - 1.5);
-    for (const dz of [-3.66, 3.66]) { const p = new THREE.CylinderGeometry(0.06, 0.06, 2.44, 8); xform(p, gx, 1.22, cz + dz); B.white.add(p); }
-    const bar = new THREE.CylinderGeometry(0.06, 0.06, 7.32, 8); xform(bar, gx, 2.44, cz, 0, Math.PI / 2, 0); B.white.add(bar);
-    const net = boxGeo(1.6, 2.4, 7.3); xform(net, gx + s * 0.85, 1.2, cz);
-    const nm = new THREE.Mesh(net, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, roughness: 1, depthWrite: false })); scene.add(nm);
-    addBoxCol(gx - 0.15, cz - 3.8, gx + 0.15 + s * 1.6, cz + 3.8, 2.5, 'porteria');
-  }
-  const X0 = cx - PW / 2 - 3, X1 = cx + PW / 2 + 3, Z0 = cz - PD / 2 - 3, Z1 = cz + PD / 2 + 3;
-  // bancada sur (graderío de formigón con cuberta) mirando ao norte
-  const bx0 = cx - 40, bx1 = cx + 40, bz = Z1 + 0.8;
-  for (let k = 0; k < 6; k++) { const g = boxGeo(bx1 - bx0, 0.45, 1.0, [3, 3]); xform(g, cx, 0.22 + k * 0.45, bz + k * 0.9); B.concrete.add(g); const st = boxGeo(bx1 - bx0, 0.08, 0.5); xform(st, cx, 0.5 + k * 0.45, bz + k * 0.9 - 0.2); B.vcol.add(colorize(st, k % 2 ? '#b8332f' : '#e9e4d6')); }
-  const back = boxGeo(bx1 - bx0, 3.5, 0.4, [3, 3]); xform(back, cx, 1.75, bz + 5.6); B.concrete.add(back);
-  const roof = boxGeo(bx1 - bx0 + 1, 0.2, 7, [3, 3]); xform(roof, cx, 6.2, bz + 2.6); B.metalDark.add(roof);
-  for (let px = bx0; px <= bx1; px += 13) { const col = new THREE.CylinderGeometry(0.12, 0.12, 6, 8); xform(col, px, 3.1, bz + 5.3); B.metalDark.add(col); }
-  addBoxCol(bx0, bz - 0.6, bx1, bz + 6, 4, 'bancada');
-  // valado perimetral (malla) e muro baixo, coa entrada ao norte
-  const fence = new THREE.MeshStandardMaterial({ color: 0x5d6a5a, transparent: true, opacity: 0.5, roughness: 1, depthWrite: false, side: THREE.DoubleSide });
-  const F = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), f = new THREE.Mesh(new THREE.PlaneGeometry(L, 2.2), fence); f.position.set((x0 + x1) / 2, 1.1, (z0 + z1) / 2); f.rotation.y = -Math.atan2(z1 - z0, x1 - x0); scene.add(f); const w = boxGeo(L, 0.5, 0.25, [3, 3]); xform(w, (x0 + x1) / 2, 0.25, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0)); B.concrete.add(w); };
-  F(X0, Z0, cx - 6, Z0); F(cx + 6, Z0, X1, Z0); F(X0, Z0, X0, Z1); F(X1, Z0, X1, Z1);
-  addBoxCol(X0 - 0.2, Z0 - 0.2, cx - 6, Z0 + 0.2, 2.2); addBoxCol(cx + 6, Z0 - 0.2, X1 + 0.2, Z0 + 0.2, 2.2); addBoxCol(X0 - 0.2, Z0, X0 + 0.2, Z1, 2.2); addBoxCol(X1 - 0.2, Z0, X1 + 0.2, Z1, 2.2);
-  // torres de iluminación
-  for (const [tx, tz] of [[X0 + 1, Z0 + 1], [X1 - 1, Z0 + 1], [X0 + 1, Z1 - 1], [X1 - 1, Z1 - 1]]) {
-    const p = new THREE.CylinderGeometry(0.22, 0.35, 18, 10); xform(p, tx, 9, tz); B.metalDark.add(p);
-    const h = boxGeo(3, 1.6, 0.4); xform(h, tx, 18.4, tz, Math.atan2(cx - tx, cz - tz)); B.metalDark.add(h);
-    const lamps = boxGeo(2.8, 1.4, 0.1); xform(lamps, tx + Math.sin(Math.atan2(cx - tx, cz - tz)) * 0.25, 18.4, tz + Math.cos(Math.atan2(cx - tx, cz - tz)) * 0.25, Math.atan2(cx - tx, cz - tz)); B.vcol.add(colorize(lamps, '#fffbe8'));
-    G.lamps.push({ x: tx, y: 18, z: tz });
-    addCircCol(tx, tz, 0.4, 18);
-  }
-  // portalón e letreiro
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.3), std({ map: textTex('CAMPO DA PINGUELA', { w: 1024, h: 140, bg: '#1d3a2a', fg: '#f4f0e2', size: 86, border: '#c9b98a' }), roughness: .6 }));
-  sign.position.set(cx, 4.1, Z0 - 0.3); sign.rotation.y = Math.PI; scene.add(sign);
-  for (const s of [-1, 1]) { const p = boxGeo(0.6, 4.6, 0.6, [3, 3]); xform(p, cx + s * 5, 2.3, Z0 - 0.3); B.concrete.add(p); addCircCol(cx + s * 5, Z0 - 0.3, 0.45, 5); }
-  G.pinguela = { x: cx, z: cz, gate: { x: cx, z: Z0 - 3 } };
-}
-
-/* ==========================================================
    COLEXIO PRIVADO FERROVIARIO (Rúa da Coruña)
    muros encalados branco-azulados, esquinais de granito dentados,
    recercados de granito e carpintaría de madeira, frontón escalonado

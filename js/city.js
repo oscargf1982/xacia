@@ -243,9 +243,9 @@ function buildAreasOSM(B, scene) {
         const sport = a.sp || 'soccer';
         const col = sport === 'tennis' ? '#2f6aa3' : sport === 'basketball' ? '#a8553a' : sport === 'soccer' ? '#3f8a3a' : '#4f7f5f';
         const m = new THREE.Mesh(new THREE.PlaneGeometry(L, W), new THREE.MeshStandardMaterial({ map: pitchTex(L, W, col), roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-        m.rotation.set(-Math.PI / 2, 0, -ang); m.position.set(r.cx, terrainH(r.cx, r.cz) + 0.06, r.cz); m.receiveShadow = true; scene.add(m);
+        m.rotation.set(-Math.PI / 2, 0, -ang); m.position.set(r.cx, terrainH(r.cx, r.cz) + 0.06, r.cz); m.receiveShadow = true; if (!a.oculto) scene.add(m);      // oculto: xa ten modelo propio (js/pinguela.js)
         reserve(P, a.n || null);
-        if (sport === 'soccer' && L > 30) for (const sg of [-1, 1]) {
+        if (sport === 'soccer' && L > 30 && !a.oculto) for (const sg of [-1, 1]) {
           const gx = r.cx + Math.cos(ang) * sg * (L / 2 - 1.5), gz = r.cz + Math.sin(ang) * sg * (L / 2 - 1.5), gw = Math.min(7.32, W * 0.2);
           for (const k of [-1, 1]) { const px = gx - Math.sin(ang) * k * gw / 2, pz = gz + Math.cos(ang) * k * gw / 2, p = new THREE.CylinderGeometry(0.06, 0.06, 2.44, 8); xform(p, px, 1.22, pz); B.white.add(p); addCircCol(px, pz, 0.12, 2.5, 'poste'); }
           const bar = new THREE.CylinderGeometry(0.06, 0.06, gw, 8); bar.rotateX(Math.PI / 2); xform(bar, gx, 2.44, gz, -ang); B.white.add(bar);
