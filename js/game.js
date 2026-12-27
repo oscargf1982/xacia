@@ -58,7 +58,7 @@ function* ergueVila() {
   rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza'; yield* larConstrue(scene); yield 'fiestras';
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
-  vehicleMats(); yield* spawnActors(); yield 'xente'; initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
+  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
   buildMinimapBase(); yield 'minimapa';
   setupInput(); G.vilaLista = true; anxoLoad();
 }
@@ -268,20 +268,6 @@ function pickNodeNear(x, z, r0, r1) {
 const _pnq = [];
 /* ¿veríase aparecer algo aquí? Os coches e a xente só entran en escena fóra da vista, ou tan lonxe (`r` metros) que non se nota */
 function naVista(x, z, r) { return Math.hypot(x - camera.position.x, z - camera.position.z) < r && busNaVista(x, groundH(x, z), z); }
-/* peóns que quedan lonxe reaparecen preto do xogador (o mapa real é grande) */
-function recyclePeds() {
-  const me = G.player.ped, C = world.crowd; let k = 0, sen = C.peds.filter(p => p.state === 'seat' && p.seat && p.seat.rua).length;
-  for (const p of C.peds) {
-    if (p.state !== 'walk' || p.npc || p.par || p === G.player.ped || k > 6) continue;
-    if (Math.hypot(p.x - me.x, p.z - me.z) < 240) continue;
-    if (sen < QS.mais * 0.6 && !p.leva2 && !p.corre && Math.random() < 0.35 && !naVista(p.x, p.z, 185)) { const s = asentoPerto(me); if (s) { sentar(p, s); sen++; k++; continue; } }
-    const n = pickNodeNear(me.x, me.z, 70, 200); if (!n) break;
-    const e = n.edges.find(e => e.road.urban && e.road.type !== 'track'); if (!e) continue;
-    if (naVista(n.x, n.z, 185) || naVista(p.x, p.z, 185)) continue;
-    const dx = e.to.x - n.x, dz = e.to.z - n.z, L = Math.hypot(dx, dz) || 1, off = pedOffset(e.road), sd = R() < 0.5 ? -1 : 1;
-    p.from = n; p.edge = e; p.side = sd; p.x = n.x - dz / L * off * sd; p.z = n.z + dx / L * off * sd; p.y = groundH(p.x, p.z); p.visible = true; k++;
-  }
-}
 function spawnTraffic(farFrom) {
   for (let tries = 0; tries < 30; tries++) {
     const me = G.player.ped || { x: 0, z: 0 };
@@ -837,14 +823,15 @@ function simulate(dt, menu) {
     }
   }
   // peóns
-  for (const p of peds) { if (p === pl.ped) continue; pedThink(p, dt, world); }
+  POBO.cadro = (POBO.cadro || 0) + 1;
+  for (let i = 0; i < peds.length; i++) { const p = peds[i]; if (p === pl.ped) continue; p.pasa = menu || CINE.on ? dt : poboQuenda(p, i, dt); if (p.pasa) pedThink(p, p.pasa, world); }
   if (!menu) {
-    updateConcello(dt); updateAbeledos(dt);
+    updatePobo(dt); updateEstampas(dt); updateConcello(dt); updateAbeledos(dt);
     if (G.cine) updateViaxe(dt); else if (CINE.on) XA.t += dt; else xaciaFoot(dt);
   }
   // á Xacia debúxaa sempre o seu modelo 3D: o peón do xogador só leva a posición e nunca se ve
   const vis = pl.ped.visible; pl.ped.visible = false;
-  for (const p of peds) world.crowd.pose(p);
+  for (const p of peds) if (p.pasa !== 0) world.crowd.pose(p);
   updateFiguras(); xentePasa(dt); pl.ped.visible = vis; updateXaciaModel(dt);
   world.crowd.flush();
   world.smoke.update(dt);
@@ -863,7 +850,7 @@ function simulate(dt, menu) {
       }
       const nT = world.vehicles.filter(v => v.ai && v.ai.mode === 'traffic').length;
       if (nT < QS.traffic) spawnTraffic(me2);
-      xenteRepasa(me2); recyclePeds();
+      poboReparte(me2); estampasRepasa(me2);      // js/pobo.js e js/estampas.js
       // coches aparcados: os que quedan moi lonxe pasan a prazas libres preto do xogador
       let moved = 0;
       for (const v of world.vehicles) {
