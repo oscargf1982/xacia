@@ -141,9 +141,9 @@ function updateCamera(dt) {
   CAM.d = libre < CAM.d ? Math.max(0.35, Math.min(libre, lerp(CAM.d, libre, sua(20)))) : lerp(CAM.d, libre, sua(2.6));
   const q = camAparta(camPunto(yaw, pit, CAM.d)); let cx = q.x, cy = q.y, cz = q.z;
   // terreo e auga: a cámara vai enteira por riba ou por baixo da superficie, nunca a medias
-  if (xaAuga(cx, cz, -2) || riverDist(cx, cz) < RIVER_HW) { const f = rioFondo(cx, cz) + 0.4; cy = mergulla ? Math.max(f, Math.min(cy, XA_AUGA - 0.35)) : Math.max(f, cy, XA_AUGA + 0.35); }
+  if (xaAuga(cx, cz, -2) || riverDist(cx, cz) < RIVER_HW) { const f = rioFondo(cx, cz) + 0.4; cy = mergulla ? Math.max(f, Math.min(cy, nivelRio(cx, cz) - 0.35)) : Math.max(f, cy, augaY(cx, cz) + 0.35); }
   else cy = Math.max(cy, groundH(cx, cz) + 0.35);
-  CAM.preto = Math.hypot(cx - CAM.x, cy - CAM.y, cz - CAM.z); CAM.baixo = cy < XA_AUGA && riverDist(cx, cz) < RIVER_HW;
+  CAM.preto = Math.hypot(cx - CAM.x, cy - CAM.y, cz - CAM.z); CAM.baixo = cy < nivelRio(cx, cz) && riverDist(cx, cz) < RIVER_HW;
   camera.position.set(cx, cy, cz);
   if (G.shake > 0.01) { const s = CAM.quieta ? 0 : G.shake; camera.position.x += Math.sin(G.t * 61) * s * 0.12; camera.position.y += Math.sin(G.t * 73) * s * 0.14; G.shake *= Math.pow(0.004, dt); }
   if (CAM.preto < 0.5) camLook.set(cx - Math.sin(yaw), cy - Math.sin(pit), cz - Math.cos(yaw)); else camLook.set(CAM.x, CAM.y, CAM.z);
@@ -174,7 +174,7 @@ function updateFoto(dt) {
   const m = Math.hypot(FOTO.x, FOTO.y - 1.1, FOTO.z), lm = m > 0.1 ? camLibre(p.x, p.y + 1.1, p.z, CAM.x, CAM.y, CAM.z) : m;
   if (lm < m - 0.05) { const k = lm / m; CAM.x = p.x + FOTO.x * k; CAM.z = p.z + FOTO.z * k; CAM.y = p.y + 1.1 + (FOTO.y - 1.1) * k; }
   const d = Math.max(0.4, Math.min(FOTO.d, camHueco(FOTO.yaw, FOTO.pit, FOTO.d))), q = camPunto(FOTO.yaw, FOTO.pit, d); let y = q.y;
-  if (riverDist(q.x, q.z) < RIVER_HW) { const f = rioFondo(q.x, q.z) + 0.4; y = XA.st === 'dive' ? Math.max(f, Math.min(y, XA_AUGA - 0.35)) : Math.max(f, y, XA_AUGA + 0.35); } else y = Math.max(y, groundH(q.x, q.z) + 0.25);
+  if (riverDist(q.x, q.z) < RIVER_HW) { const f = rioFondo(q.x, q.z) + 0.4; y = XA.st === 'dive' ? Math.max(f, Math.min(y, nivelRio(q.x, q.z) - 0.35)) : Math.max(f, y, augaY(q.x, q.z) + 0.35); } else y = Math.max(y, groundH(q.x, q.z) + 0.25);
   CAM.preto = d; camera.position.set(q.x, y, q.z); camLook.set(CAM.x, CAM.y, CAM.z); camera.lookAt(camLook); camera.fov = FOTO.fov; camera.updateProjectionMatrix();
   XAM.pose = FOTO_POSES[FOTO.pose]; updateXaciaModel(dt);
 }

@@ -33,7 +33,7 @@ for (const r of OSM.roads) if (r.n === 'Praza do Campo de San Antonio') r.sen = 
 (function () {
   if (typeof CATASTRO === 'undefined') return;
   for (const b of OSM.bldgs) if (/^Casa da Cultura/.test(b.n || '')) b.n = 'Casa da Cultura';   // sen nomes de persoas
-  for (const r of OSM.roads) if (r.n === 'Praza do Doutor Goyanes' && r.k === 'car') { r.w = 4.8; r.sw = 0; }   // carril estreito de adoquín, sen beirarrúa
+  for (const r of OSM.roads) if (r.n === 'Praza do Doutor Goyanes' && r.k === 'car') { r.w = r.p.every(q => q[0] < -108) ? 7.4 : 4.8; r.sw = 0; }   // carril estreito de adoquín, sen beirarrúa; á saída da ponte, máis ancho
   const named = OSM.bldgs.filter(b => b.n);
   { const p = named.find(b => b.n === 'Pazo dos Condes de Lemos'); if (p) Object.assign(p, { a: 'manor', lv: 2, modelo: 1 }); }   // constrúeo js/castelo.js
   // edificios singulares que o xogo modela á man: os anacos do Catastro que non pise o modelo constrúense coa súa estética

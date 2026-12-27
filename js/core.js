@@ -247,6 +247,7 @@ function nichoAt(x, z) { const b = LM.vella; if (!b || Math.abs(x - b.x) > 30 ||
 function groundH(x, z) {
   const b = bridgeAt(x, z) || nichoAt(x, z);
   if (b) return bridgeDeck(b, x, z);
+  const p = presaY(x, z); if (p !== null) return Math.max(p, terrainH(x, z));
   return terrainH(x, z) + (onSidewalk(x, z) || 0);
 }
 function inRiver(x, z) { return riverDist(x, z) < RIVER_HW - 2 && !bridgeAt(x, z); }

@@ -3,17 +3,22 @@
    A lenda da Xacia do Cabe · Club Fluvial de Monforte
    (beira do Cabe, fronte á Rúa do Caneiro): piscina olímpica,
    piscina mediana, chapoteiro, vestiarios, bar, tenis, volei
-   praia, baloncesto e pádel. Posicións tiradas da vista aérea
-   e encaixadas nas pistas de OpenStreetMap.
+   praia, fútbol e pádel. Posicións medidas na vista aérea que
+   mandou Oscar, encaixada coas pistas de OpenStreetMap.
    ========================================================== */
 G.noTrees = G.noTrees || [];
 
+/* centro e xiro de cada peza, medidos na vista aérea */
+const FLUV = {
+  tiradas: 27120,                                 // as que gastaba o conxunto cando estaba noutro sitio (ver js/world.js)
+  piscina: makeFrame(283.4, -507, 1.37),          // piscina olímpica: x cara ao nordeste, z cara ao río
+  mediana: makeFrame(289.2, -570.9, -0.623), pequena: makeFrame(297, -590.2, -0.623), bar: makeFrame(273.4, -551, -0.6435),
+  area: makeFrame(240.9, -449.9, 0.568), futbol: [238.9, -408.1],
+};
 function fluvialLandmarks() {
-  // piscina olímpica: centro e eixo longo (SO → NE) segundo a vista aérea
-  const ox = 289, oz = -487, rot = Math.atan2(0.948, 0.319);
-  const F = LM.fluvial = makeFrame(ox, oz, rot);
-  // pistas de OSM: tenis (2), volei praia, baloncesto e pádel
-  const want = [['tenis', 215, -418], ['tenis', 206, -432], ['volei', 257, -431], ['basket', 237, -406], ['padel', 220, -398]];
+  LM.fluvial = FLUV.piscina;
+  // pistas de OSM: tenis (2), fútbol, pádel e unha explanada de asfalto; a area do vóley non está no mapa
+  const want = [['tenis', 215, -418], ['tenis', 206, -432], ['patio', 257, -431], ['futbol', 237, -406], ['padel', 220, -398]];
   LM.fluvialCourts = [];
   for (const [kind, x, z] of want) {
     let best = null, bd = 9;
@@ -24,10 +29,12 @@ function fluvialLandmarks() {
     LM.fluvialCourts.push({ kind, F: makeFrame(r.cx, r.cz, -angL), L: Math.max(r.w, r.d), W: Math.min(r.w, r.d), poly: best.p });
     reserve(best.p); G.noTrees.push(best.p);
   }
-  const zone = frameRectPoly(F, -42, -30, 86, 20);
-  reserve(zone); G.noTrees.push(zone);
-  G.namedZones.push({ n: 'Club Fluvial de Monforte', p: zone });
-  for (const c of LM.fluvialCourts) G.namedZones.push({ n: 'Club Fluvial · ' + { tenis: 'pista de tenis', volei: 'volei praia', basket: 'pista de baloncesto', padel: 'pista de pádel' }[c.kind], p: c.poly });
+  LM.fluvialCourts.push({ kind: 'volei', F: FLUV.area, L: 26, W: 25, poly: frameRectPoly(FLUV.area, -13, -12.5, 13, 12.5) });
+  // o recinto que se reservaba antes segue igual: se cambiase, cambiarían as árbores de toda a vila. As que caen no sitio novo quítanse ao final
+  const vello = frameRectPoly(makeFrame(289, -487, Math.atan2(0.948, 0.319)), -42, -30, 86, 20); reserve(vello); G.noTrees.push(vello);
+  const P = FLUV; (G.ocosTarde = G.ocosTarde || []).push(frameRectPoly(P.piscina, -31, -24, 31, 16), frameRectPoly(P.piscina, -23, 16, 27, 29), frameRectPoly(P.mediana, -14, -14, 14, 11), frameRectPoly(P.pequena, -8, -7, 8, 7), frameRectPoly(P.bar, -9, -10, 9, 15), frameRectPoly(P.area, -15, -14.5, 15, 14.5));
+  G.namedZones.push({ n: 'Club Fluvial de Monforte', p: [P.piscina.pt(-31, -26), P.piscina.pt(-31, 29), P.piscina.pt(27, 29), P.pequena.pt(9, 8), P.pequena.pt(9, -9), P.pequena.pt(-14, -9), P.bar.pt(-14, 12)] });
+  for (const c of LM.fluvialCourts) G.namedZones.unshift({ n: 'Club Fluvial · ' + { tenis: 'pista de tenis', volei: 'volei praia', futbol: 'pista de fútbol', padel: 'pista de pádel', patio: 'pista vella' }[c.kind], p: c.poly });
 }
 
 /* ---------- texturas ---------- */
@@ -43,26 +50,24 @@ function courtTex(kind, L, W) {
   const line = (x0, y0, x1, y1) => { x.beginPath(); x.moveTo(cx + x0 * S, cy + y0 * S); x.lineTo(cx + x1 * S, cy + y1 * S); x.stroke(); };
   const rect = (hl, hw) => x.strokeRect(cx - hl * S, cy - hw * S, hl * 2 * S, hw * 2 * S);
   x.lineWidth = 3; x.strokeStyle = '#f4f4f0';
+  const asfalto = cor => { x.fillStyle = cor; x.fillRect(0, 0, c.width, c.height); for (let i = 0; i < 5000; i++) { const v = R() < 0.5 ? 0 : 255; x.fillStyle = `rgba(${v},${v},${v},${RR(0.02, 0.09)})`; const t = RR(1, 5); x.fillRect(R() * c.width, R() * c.height, t, t); } for (let i = 0; i < 9; i++) { const a = R() * c.width, b = R() * c.height, r = RR(30, 110), g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, 'rgba(40,38,32,.16)'); g.addColorStop(1, 'rgba(40,38,32,0)'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); } };
   if (kind === 'tenis') {
-    x.fillStyle = '#3f7a4a'; x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = '#b5523a'; x.fillRect(cx - 13.5 * S, cy - 6.6 * S, 27 * S, 13.2 * S);
+    asfalto('#625d55');
+    x.fillStyle = '#874535'; x.fillRect(cx - 13.5 * S, cy - 6.6 * S, 27 * S, 13.2 * S);
     rect(11.885, 5.485); rect(11.885, 4.115); line(-6.4, 0, 6.4, 0); line(-6.4, -4.115, -6.4, 4.115); line(6.4, -4.115, 6.4, 4.115); line(-11.885, 0, -11.6, 0); line(11.6, 0, 11.885, 0);
-  } else if (kind === 'basket') {
-    x.fillStyle = '#5f6b66'; x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = '#3c8a55'; x.fillRect(cx - 14 * S, cy - 7.5 * S, 28 * S, 15 * S);
-    rect(14, 7.5); line(0, -7.5, 0, 7.5); x.beginPath(); x.arc(cx, cy, 1.8 * S, 0, 7); x.stroke();
-    for (const s of [-1, 1]) {
-      x.fillStyle = '#2f6e45'; x.fillRect(cx + s * 14 * S - (s > 0 ? 5.8 * S : 0), cy - 2.45 * S, 5.8 * S, 4.9 * S); x.strokeRect(cx + s * 14 * S - (s > 0 ? 5.8 * S : 0), cy - 2.45 * S, 5.8 * S, 4.9 * S);
-      x.beginPath(); x.arc(cx + s * 12.425 * S, cy, 6.75 * S, s > 0 ? Math.PI / 2 + 0.03 : -Math.PI / 2 - 0.03, s > 0 ? Math.PI * 1.5 - 0.03 : Math.PI / 2 + 0.03 - 0.06, s > 0); x.stroke();
-      // porterías de fútbol sala pintadas
-      x.beginPath(); x.arc(cx + s * 14 * S, cy, 6 * S, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? Math.PI * 1.5 : Math.PI / 2, s > 0); x.strokeStyle = 'rgba(242,194,27,.8)'; x.stroke(); x.strokeStyle = '#f4f4f0';
-    }
+  } else if (kind === 'futbol') {      // verde, cos cantos redondos, sobre a explanada de asfalto
+    asfalto('#69645b'); const [ox, oz] = FLUV.futbolLocal, X = cx + ox * S, Y = cy + oz * S, hl = 13.7 * S, hw = 7.6 * S, e = 3 * S;
+    x.beginPath(); x.moveTo(X - hl + e, Y - hw); for (const [a, b, d, f] of [[hl, -hw, hl, hw], [hl, hw, -hl, hw], [-hl, hw, -hl, -hw], [-hl, -hw, hl, -hw]]) x.arcTo(X + a, Y + b, X + d, Y + f, e); x.closePath(); x.fillStyle = '#3c6a47'; x.fill(); x.save(); x.clip();
+    x.strokeRect(X - 12.6 * S, Y - 6.7 * S, 25.2 * S, 13.4 * S); x.beginPath(); x.moveTo(X, Y - 6.7 * S); x.lineTo(X, Y + 6.7 * S); x.moveTo(X + 2 * S, Y); x.arc(X, Y, 2 * S, 0, 7); x.stroke();
+    for (const s of [-1, 1]) { x.beginPath(); x.arc(X + s * 12.6 * S, Y, 5 * S, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? Math.PI * 1.5 : Math.PI / 2); x.stroke(); x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(X + s * 6.6 * S, Y, 4, 0, 7); x.fill(); } x.restore();
+  } else if (kind === 'patio') {      // asfalto vello, coas liñas case borradas
+    asfalto('#6d685f'); x.strokeStyle = 'rgba(244,244,240,.22)'; rect(13, 7); line(0, -7, 0, 7);
   } else if (kind === 'padel') {
     x.fillStyle = '#2f6aa3'; x.fillRect(0, 0, c.width, c.height);
     rect(10, 5); line(0, -5, 0, 5); line(-6.95, -5, -6.95, 5); line(6.95, -5, 6.95, 5); line(-6.95, 0, 6.95, 0);
   } else { // volei: area
-    x.fillStyle = '#e2cb98'; x.fillRect(0, 0, c.width, c.height);
-    for (let i = 0; i < 6000; i++) { const v = RR(-28, 22); x.fillStyle = `rgba(${150 + v},${120 + v},${70 + v},${RR(0.15, 0.4)})`; x.fillRect(R() * c.width, R() * c.height, 2, 2); }
+    x.fillStyle = '#c4ab7c'; x.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 6000; i++) { const v = RR(-28, 22); x.fillStyle = `rgba(${140 + v},${112 + v},${66 + v},${RR(0.15, 0.4)})`; x.fillRect(R() * c.width, R() * c.height, 2, 2); }
     x.strokeStyle = '#1d4fd8'; x.lineWidth = 4; rect(8, 4);
   }
   return toTex(c, false);
@@ -126,15 +131,30 @@ function netTex() {
   const t = toTex(c, false); return t;
 }
 
+function redeTex() {
+  const c = cnv(128, 128), x = c.getContext('2d'); x.strokeStyle = '#f2f2ee'; x.lineWidth = 3; for (let i = 0; i <= 128; i += 16) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 128); x.moveTo(0, i); x.lineTo(128, i); x.stroke(); } return toTex(c);
+}
+/* ---------- a terraza de lousas da beira do río ---------- */
+const FLUV_TERRAZA = [8.6, 13, 23.5, 27.2];      // no marco da piscina
+function fluvialTerraza(LB, y0) {
+  const [x0, z0, x1, z1] = FLUV_TERRAZA, lo = boxGeo(x1 - x0, 1.4, z1 - z0, [3, 3]); xform(lo, (x0 + x1) / 2, y0 + 0.1 - 0.7, (z0 + z1) / 2); LB.stone.add(lo); addSWRect(x0, z0, x1, z1, 0.1);
+  const barra = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 1.6), ry = Math.atan2(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2;
+    for (const y of [0.18, 1.0]) { const r = boxGeo(0.05, 0.05, L); xform(r, mx, y0 + 0.1 + y, mz, ry); LB.metalDark.add(r); }
+    for (let i = 0; i <= n; i++) { const p = boxGeo(0.06, 1.02, 0.06); xform(p, lerp(ax, bx, i / n), y0 + 0.61, lerp(az, bz, i / n), ry); LB.metalDark.add(p); }
+    for (let i = 0, k = Math.round(L / 0.2); i < k; i++) { const p = boxGeo(0.022, 0.82, 0.022); xform(p, lerp(ax, bx, (i + 0.5) / k), y0 + 0.69, lerp(az, bz, (i + 0.5) / k), ry); LB.metalDark.add(p); }
+    addBoxCol(Math.min(ax, bx) - 0.05, Math.min(az, bz) - 0.05, Math.max(ax, bx) + 0.05, Math.max(az, bz) + 0.05, 1.1, 'varanda'); };
+  barra(x0, z1 - 0.12, x1, z1 - 0.12); barra(x1 - 0.12, z1 - 0.12, x1 - 0.12, z0 + 5);
+}
 /* ---------- conxunto ---------- */
 function buildClubFluvial(B, scene) {
-  const F = LM.fluvial; if (!F) return;
+  const F = LM.fluvial; if (!F) return; const vila = _rng; _rng = mulberry32(5204);
   const y0 = terrainH(F.ox, F.oz);
+  { const C = LM.fluvialCourts.find(c => c.kind === 'futbol'); if (C) FLUV.futbolLocal = C.F.inv(...FLUV.futbol); }
   // --- piscina olímpica (50 × 21, 8 rúas), vestiarios de tellado violeta ---
-  firmeMete(FIRME.beira, frameRectPoly(F, -28.5, -12.75, 28.5, 12.75), null);   // a praia da piscina é coma unha beirarrúa: a herba non pasa por baixo
+  firmeMete(FIRME.beira, frameRectPoly(F, -28.5, -12.75, 28.5, 12.75), null); firmeMete(FIRME.beira, frameRectPoly(F, ...FLUV_TERRAZA), null);   // a praia da piscina é coma unha beirarrúa: a herba non pasa por baixo
   inFrame(B, scene, F.ox, F.oz, F.rot, (LB, g) => {
     buildPool(LB, g, y0, 50, 21, 8, 57, 25.5);
-    (G.mapExtra = G.mapExtra || []).push([frameRectPoly(F, -25, -10.5, 25, 10.5), '#3cc3dc'], [frameRectPoly(F, -16, 13.1, 12, 17.7), '#6b4fc8']);
+    (G.mapExtra = G.mapExtra || []).push([frameRectPoly(F, -25, -10.5, 25, 10.5), '#3cc3dc'], [frameRectPoly(F, -20.4, 21.8, 8.1, 26.6), '#6b4fc8'], [frameRectPoly(F, ...FLUV_TERRAZA), '#b9b0a0']);
     // corcheiras
     for (let k = 1; k < 8; k++) { const z = -10.5 + k * 21 / 8; for (let i = 0; i < 25; i++) { const c = new THREE.CylinderGeometry(0.07, 0.07, 2, 6); c.rotateZ(Math.PI / 2); xform(c, -24 + i * 2, y0 + 0.15, z); LB.vcol.add(colorize(c, i < 2 || i > 22 ? '#d4202b' : i % 2 ? '#f4f4f0' : '#1d4fd8')); } }
     // poyetes de saída numerados
@@ -142,57 +162,56 @@ function buildClubFluvial(B, scene) {
     // cadeira do socorrista
     for (const [lx, lz] of [[-0.4, -12.6], [0.4, -12.6]]) { const l = new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6); xform(l, lx, y0 + 1.15, lz); LB.metal.add(l); }
     { const st = boxGeo(1, 0.08, 0.7); xform(st, 0, y0 + 2.25, -12.6); LB.white.add(st); const pa = new THREE.Mesh(new THREE.ConeGeometry(0.9, 0.35, 8, 1, true), std({ color: 0xd4202b, side: THREE.DoubleSide })); pa.position.set(0, y0 + 3.4, -12.6); g.add(pa); const po = boxGeo(0.05, 1.2, 0.05); xform(po, 0, y0 + 2.8, -12.6); LB.metal.add(po); }
-    // vestiarios (á beira do río)
-    const vb = boxGeo(28, 3.2, 4.6, [8, 2]); xform(vb, -2, y0 + 1.6, 15.4); LB.white.add(vb); addBoxCol(-16, 13.1, 12, 17.7, 4, 'vestiarios');
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(29.2, 0.35, 5.6), std({ color: 0x6b4fc8, roughness: 0.55, metalness: 0.2 })); roof.position.set(-2, y0 + 3.35, 15.4); roof.castShadow = true; g.add(roof);
-    for (let i = 0; i < 6; i++) { const d = boxGeo(1.1, 2.1, 0.06); xform(d, -14 + i * 5, y0 + 1.05, 13.07); LB.glass.add(d); }
-    const vs = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.9), std({ map: textTex('CLUB FLUVIAL · VESTIARIOS', { w: 1024, h: 100, bg: '#6b4fc8', fg: '#ffffff', size: 60 }), roughness: 0.6 })); vs.position.set(-2, y0 + 2.6, 13.06); vs.rotation.y = Math.PI; g.add(vs);
+    // vestiarios, longos e estreitos, xusto na beira do río
+    const VX = -6.15, VZ = 24.2, vb = boxGeo(27.6, 3.2, 4.8, [8, 2]); xform(vb, VX, y0 + 1.6, VZ); LB.white.add(vb); addBoxCol(VX - 13.8, VZ - 2.4, VX + 13.8, VZ + 2.4, 3.5, 'vestiarios');
+    { const zo = boxGeo(27.8, 0.9, 5, [2, 1]); xform(zo, VX, y0 + 0.4, VZ); LB.stone.add(zo); }
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(28.8, 0.3, 6), std({ color: 0x6b4fc8, roughness: 0.55, metalness: 0.2 })); roof.position.set(VX, y0 + 3.3, VZ); roof.castShadow = true; g.add(roof);
+    for (let i = 0; i < 6; i++) { const d = boxGeo(1.1, 2.1, 0.06); xform(d, VX - 12 + i * 4.8, y0 + 1.05, VZ - 2.53); LB.glass.add(d); }
+    const vs = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.8), std({ map: textTex('CLUB FLUVIAL · VESTIARIOS', { w: 1024, h: 92, bg: '#6b4fc8', fg: '#ffffff', size: 58 }), roughness: 0.6 })); vs.position.set(VX, y0 + 2.66, VZ - 2.42); vs.rotation.y = Math.PI; g.add(vs);
+    // a terraza de lousas que mira á presa, coa súa varanda negra
+    fluvialTerraza(LB, y0);
     // tumbonas e parasoles no céspede do oeste
     const cols = [0xf2c21b, 0xd4202b, 0x1d4fd8, 0x2fa36b];
     for (let i = 0; i < 9; i++) { const lx = -22 + i * 5.4; sunbed(LB, lx, y0 + 0.02, -15.6, Math.PI); sunbed(LB, lx + 1.1, y0 + 0.02, -15.6, Math.PI); if (i % 2 === 0) parasol(g, lx + 0.55, y0, -17.5, cols[(i / 2) % 4]); }
     for (let i = 0; i < 6; i++) sunbed(LB, -20 + i * 7, y0 + 0.02, -21.5, Math.PI);
-    // edificio de entrada / oficinas
-    const eb = boxGeo(9, 3.6, 9, [3, 2]); xform(eb, -36.4, y0 + 1.8, 0.7); LB.concrete.add(eb); addBoxCol(-40.9, -3.8, -31.9, 5.2, 4.5, 'club');
-    const er = boxGeo(9.6, 0.3, 9.6); xform(er, -36.4, y0 + 3.75, 0.7); LB.flat.add(er);
-    const es = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.1), std({ map: textTex('CLUB FLUVIAL MONFORTE', { w: 1024, h: 128, bg: '#1d4fd8', fg: '#ffffff', size: 70, border: '#f2c21b' }), roughness: 0.6, side: THREE.DoubleSide })); es.position.set(-41, y0 + 2.9, 0.7); es.rotation.y = -Math.PI / 2; g.add(es);
     G.lamps.push((([x, z]) => ({ x, y: y0 + 5, z }))(F.pt(0, -14)));
   });
-  // --- piscina mediana (xirada como na foto) e chapoteiro ---
+  // --- piscina mediana e, máis alá dunha sebe baixa, a dos cativos, que é ovalada ---
   {
-    const [cx, cz] = F.pt(59.6, -9.3), [ax, az] = F.pt(72.6, -10.7), [bx, bz] = F.pt(57.2, 4.9);
-    const dx = bx - ax, dz = bz - az, rot = Math.atan2(-dz, dx);
-    firmeMete(FIRME.beira, frameRectPoly(makeFrame(cx, cz, rot), -11, -8.3, 11, 8.3), null);
-    inFrame(B, scene, cx, cz, rot, (LB, g) => {
-      buildPool(LB, g, y0, 18, 10, 0, 22, 16.6);
-      G.mapExtra.push([frameRectPoly(makeFrame(cx, cz, rot), -9, -5, 9, 5), '#3cc3dc']);
-      for (let i = 0; i < 4; i++) { sunbed(LB, -8 + i * 2.2, y0 + 0.02, -9.6, 0); }
-      parasol(g, -4.5, y0, -11.5, 0x1d4fd8);
+    const M = FLUV.mediana, K = FLUV.pequena, oval = (a, b) => Array.from({ length: 28 }, (_, i) => K.pt(Math.cos(i / 28 * 6.2832) * a, Math.sin(i / 28 * 6.2832) * b));
+    firmeMete(FIRME.beira, frameRectPoly(M, -12, -7.4, 12, 7.4), null);
+    inFrame(B, scene, M.ox, M.oz, M.rot, (LB, g) => {
+      buildPool(LB, g, y0, 19.5, 10, 0, 24, 14.8);
+      G.mapExtra.push([frameRectPoly(M, -9.75, -5, 9.75, 5), '#3cc3dc']);
+      for (const i of [0, 1, 2]) { sunbed(LB, 14 + (i % 2) * 0.4, y0 + 0.02, -4 + i * 3.4, Math.PI / 2); }
+      parasol(g, 15.6, y0, 1.2, 0x1d4fd8);
+      for (const [a, b] of [[-13, -4], [0, 13]]) { const s = boxGeo(b - a, 0.95, 0.7); xform(s, (a + b) / 2, y0 + 0.45, -10.6); LB.vcol.add(colorize(s, '#3b5a26')); addBoxCol(a, -10.95, b, -10.25, 0.95, 'sebe'); }
     });
-    const [rx, rz] = F.pt(78.2, -7.6); firmeMete(FIRME.beira, firmeDisco(rx, rz, 4.9), null);
-    inFrame(B, scene, rx, rz, 0, (LB, g) => {
-      const d = new THREE.CylinderGeometry(4.8, 4.8, 0.5, 28); xform(d, 0, y0 - 0.15, 0); LB.sidewalk.add(d); addSWRect(-4.6, -4.6, 4.6, 4.6, 0.1);
-      const ring = new THREE.TorusGeometry(3.2, 0.14, 6, 32); ring.rotateX(Math.PI / 2); xform(ring, 0, y0 + 0.14, 0); LB.white.add(ring);
-      const w = new THREE.Mesh(new THREE.CircleGeometry(3.15, 28), std({ map: poolTex(8, 8, 0), roughness: 0.05, emissive: 0x0b4a5a, emissiveIntensity: 0.3 })); w.rotation.x = -Math.PI / 2; w.position.y = y0 + 0.13; g.add(w);
-      addCircCol(0, 0, 3.1, 1, 'chapoteiro');
+    firmeMete(FIRME.beira, oval(6.55, 5.55), null);
+    inFrame(B, scene, K.ox, K.oz, K.rot, (LB, g) => {
+      const d = new THREE.CylinderGeometry(6.4, 6.4, 0.5, 32); xform(d, 0, y0 - 0.15, 0, 0, 0, 0, 1, 1, 5.4 / 6.4); LB.sidewalk.add(d); addSWRect(-4.6, -3.9, 4.6, 3.9, 0.1);
+      const ring = new THREE.TorusGeometry(4.2, 0.14, 6, 36); ring.rotateX(Math.PI / 2); xform(ring, 0, y0 + 0.14, 0, 0, 0, 0, 1, 1, 0.8); LB.white.add(ring);
+      const w = new THREE.Mesh(new THREE.CircleGeometry(4.15, 32), std({ map: poolTex(8, 8, 0), roughness: 0.05, emissive: 0x0b4a5a, emissiveIntensity: 0.3 })); w.rotation.x = -Math.PI / 2; w.scale.y = 0.8; w.position.y = y0 + 0.13; g.add(w);
+      for (const s of [-1, 1]) addCircCol(s * 1.2, 0, 2.8, 1, 'chapoteiro'); G.mapExtra.push([oval(4.2, 3.3), '#3cc3dc']);
       const duck = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), std({ color: 0xf2c21b })); duck.position.set(0.8, y0 + 0.18, -0.6); g.add(duck);
     });
   }
-  // --- bar con terraza ---
+  // --- bar con terraza, entre as dúas piscinas ---
   {
-    const [bx, bz] = F.pt(38.7, -18.9);
-    inFrame(B, scene, bx, bz, F.rot, (LB, g) => {
-      const b = boxGeo(10, 3.3, 7.5, [4, 2]); xform(b, 0, y0 + 1.65, 0); LB.concrete.add(b); const gl = boxGeo(7, 2.2, 0.08); xform(gl, 0, y0 + 1.2, 3.78); LB.glass.add(gl); addBoxCol(-5, -3.75, 5, 3.75, 4, 'bar');
-      const r = boxGeo(11, 0.3, 8.5); xform(r, 0, y0 + 3.45, 0); LB.metalDark.add(r);
-      const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 1), nightMat(std({ map: textTex(ROTULOS.barFluvial, { w: 768, h: 128, bg: '#1b1b1d', fg: '#ff8a2a', size: 92, border: '#ff8a2a' }), emissive: 0xffffff, emissiveMap: textTex(ROTULOS.barFluvial, { w: 768, h: 128, bg: '#000000', fg: '#ff8a2a', size: 92 }), roughness: 0.5 }), 0.3, 1.4));
-      sg.position.set(0, y0 + 2.7, 3.8); g.add(sg);
-      // terraza cara á piscina
+    const A = FLUV.bar; firmeMete(FIRME.beira, frameRectPoly(A, -6.5, -9.5, 6.5, 13), null);
+    inFrame(B, scene, A.ox, A.oz, A.rot, (LB, g) => {
+      const lo = boxGeo(13, 0.5, 22.5, [4, 8]); xform(lo, 0, y0 - 0.17, 1.75); LB.sidewalk.add(lo); addSWRect(-6.5, -9.5, 6.5, 13, 0.08); G.mapExtra.push([frameRectPoly(A, -5.2, -7, 5.2, 7), '#4a4d52']);
+      const b = boxGeo(10.4, 3.3, 14, [4, 2]); xform(b, 0, y0 + 1.65, 0); LB.concrete.add(b); const gl = boxGeo(7.4, 2.2, 0.08); xform(gl, 0, y0 + 1.25, 7.03); LB.glass.add(gl); for (const s of [-1, 1]) { const q = boxGeo(0.08, 1.5, 9); xform(q, s * 5.23, y0 + 1.7, 0.5); LB.glass.add(q); } addBoxCol(-5.2, -7, 5.2, 7, 3.6, 'bar');
+      const r = boxGeo(11.4, 0.3, 15); xform(r, 0, y0 + 3.45, 0); LB.metalDark.add(r);
+      const sg = new THREE.Mesh(new THREE.PlaneGeometry(6, 0.8), nightMat(std({ map: textTex(ROTULOS.barFluvial, { w: 768, h: 102, bg: '#1b1b1d', fg: '#ff8a2a', size: 80, border: '#ff8a2a' }), emissive: 0xffffff, emissiveMap: textTex(ROTULOS.barFluvial, { w: 768, h: 102, bg: '#000000', fg: '#ff8a2a', size: 80 }), roughness: 0.5 }), 0.3, 1.4));
+      sg.position.set(0, y0 + 2.86, 7.09); g.add(sg);
       for (let i = 0; i < 3; i++) {
-        const tx = -3.5 + i * 3.5, tz = 6;
-        const t = new THREE.CylinderGeometry(0.4, 0.4, 0.05, 12); xform(t, tx, y0 + 0.75, tz); LB.metal.add(t); const l = new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6); xform(l, tx, y0 + 0.37, tz); LB.metal.add(l);
-        for (const s of [-1, 1]) { const ch = boxGeo(0.42, 0.06, 0.42); xform(ch, tx + s * 0.7, y0 + 0.45, tz); LB.wood.add(ch); }
+        const tx = -3.9 + i * 3.9, tz = 10.4;
+        const t = new THREE.CylinderGeometry(0.4, 0.4, 0.05, 12); xform(t, tx, y0 + 0.83, tz); LB.metal.add(t); const l = new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6); xform(l, tx, y0 + 0.45, tz); LB.metal.add(l);
+        for (const s of [-1, 1]) { const ch = boxGeo(0.42, 0.06, 0.42); xform(ch, tx + s * 0.7, y0 + 0.53, tz); LB.wood.add(ch); const pe = boxGeo(0.07, 0.42, 0.07); xform(pe, tx + s * 0.7, y0 + 0.3, tz); LB.wood.add(pe); }
         parasol(g, tx, y0, tz, 0xff8a2a);
       }
-      G.lamps.push((([x, z]) => ({ x, y: y0 + 3, z }))(F.pt(38.7, -14)));
+      G.lamps.push((([x, z]) => ({ x, y: y0 + 3, z }))(A.pt(0, 11)));
     });
   }
   // --- pistas deportivas (sobre as pistas de OSM) ---
@@ -205,8 +224,8 @@ function buildClubFluvial(B, scene) {
       const postM = std({ color: 0xd8dde2, metalness: 0.6, roughness: 0.35 });
       const net = (hw, h, col) => {
         for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, h + 0.1, 8), postM); p.position.set(0, yc + (h + 0.1) / 2, s * hw); g.add(p); addCircCol(0, s * hw, 0.15, 3, 'poste'); }
-        const n = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2, h * 0.55), new THREE.MeshStandardMaterial({ map: netTex(), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, color: col || 0xffffff }));
-        n.position.set(0, yc + h * 0.72, 0); n.rotation.y = Math.PI / 2; g.add(n); addBoxCol(-0.06, -hw, 0.06, hw, h, 'rede');
+        const n = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2, h < 1.5 ? h * 0.9 : h * 0.55), new THREE.MeshStandardMaterial({ map: netTex(), transparent: true, alphaTest: 0.25, side: THREE.DoubleSide, color: col || 0xffffff }));
+        n.position.set(0, yc + (h < 1.5 ? h * 0.5 : h * 0.72), 0); n.rotation.y = Math.PI / 2; g.add(n); addBoxCol(-0.06, -hw, 0.06, hw, h, 'rede');
       };
       if (C.kind === 'tenis') { net(6.4, 1.07); fenceRect(LB, g, -L / 2 + 0.3, -W / 2 + 0.3, L / 2 - 0.3, W / 2 - 0.3, 3.5, yc, 3); }
       if (C.kind === 'volei') net(4.6, 2.43);
@@ -220,16 +239,18 @@ function buildClubFluvial(B, scene) {
           for (const k of [-5, -1.5, 1.5, 5]) { const p = boxGeo(0.08, 4, 0.08); xform(p, s * 10, yc + 2, k); LB.metalDark.add(p); }
         }
       }
-      if (C.kind === 'basket') {
+      if (C.kind === 'futbol') {      // porterías de fútbol sala: 3 × 2 m, coa rede inclinada por detrás
+        const [ox, oz] = FLUV.futbolLocal, rede = new THREE.MeshStandardMaterial({ map: redeTex(), transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, roughness: 0.9 });
         for (const s of [-1, 1]) {
-          const x = s * 14.6, p = new THREE.CylinderGeometry(0.09, 0.09, 3.3, 8); xform(p, x, yc + 1.65, 0); LB.metalDark.add(p); addCircCol(x, 0, 0.2, 3.5, 'canastra');
-          const arm = boxGeo(1.2, 0.08, 0.08); xform(arm, x - s * 0.55, yc + 3.25, 0); LB.metalDark.add(arm);
-          const bd = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.05, 1.8), std({ color: 0xf4f4f0, roughness: 0.4 })); bd.position.set(x - s * 1.2, yc + 3.45, 0); g.add(bd);
-          const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.02, 6, 16), std({ color: 0xff6a1a, metalness: 0.4 })); hoop.rotation.x = Math.PI / 2; hoop.position.set(x - s * 1.45, yc + 3.05, 0); g.add(hoop);
+          const X = ox + s * 12.6, pau = (sx, sy, sz, x, y, z) => { const p = boxGeo(sx, sy, sz); xform(p, x, yc + y, z); LB.white.add(p); }; for (const k of [-1, 1]) { pau(0.09, 2.1, 0.09, X, 1.05, oz + k * 1.55); addCircCol(X, oz + k * 1.55, 0.12, 2.1, 'porteria'); } pau(0.09, 0.09, 3.19, X, 2.1, oz); pau(0.05, 0.05, 3.1, X + s * 1.05, 0.03, oz);
+          const V = [[X, 2.08, -1.55], [X, 2.08, 1.55], [X + s * 1.05, 0.03, 1.55], [X + s * 1.05, 0.03, -1.55], [X, 0.03, -1.55], [X, 0.03, 1.55]], T = [[0, 1, 2, 3], [0, 3, 4], [1, 5, 2]], P = [], U = [], I = [];
+          for (const t of T) { const o = P.length / 3; for (const k of t) { const v = V[k]; P.push(v[0], yc + v[1], oz + v[2]); U.push(t.length > 3 ? v[2] : (v[0] - X) * s, v[1]); } for (let k = 2; k < t.length; k++) I.push(o, o + k - 1, o + k); }
+          const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I); q.computeVertexNormals(); g.add(new THREE.Mesh(q, rede)); addBoxCol(Math.min(X + s * 0.7, X + s * 1.05), oz - 1.5, Math.max(X + s * 0.7, X + s * 1.05), oz + 1.5, 1.2, 'porteria');
         }
       }
     });
   }
   // valado arredor das dúas pistas de tenis xa vai en cada pista; luces
-  for (const C of LM.fluvialCourts) if (C.kind !== 'padel') { const [x, z] = C.F.pt(0, -C.W / 2 - 1); G.lamps.push({ x, y: terrainH(x, z) + 7, z }); }
+  for (const C of LM.fluvialCourts) if (C.kind !== 'padel' && C.kind !== 'patio') { const [x, z] = C.F.pt(0, -C.W / 2 - 1); G.lamps.push({ x, y: terrainH(x, z) + 7, z }); }
+  _rng = vila; for (let i = 0; i < FLUV.tiradas; i++) R();
 }

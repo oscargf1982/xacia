@@ -104,13 +104,13 @@ function vPatos(dt, me, v) {
   const P = VIDA.pato, preto = riverDist(me.x, me.z) < 85; P.b.m.visible = P.b2.m.visible = preto; if (!preto) return;
   const s0 = rioS(me.x, me.z), fin = RIO.cum[RIO.cum.length - 1];
   VIDA.familias.forEach((F, k) => {
-    if (F.base === null || Math.abs(F.base - s0) > 100) { F.base = clamp(s0 + (k + 0.5 - VIDA.familias.length / 2) * 34 + 9, 5, fin - 5); F.s = F.base; F.novo = true; }
+    if (F.base === null || Math.abs(F.base - s0) > 100) { F.base = clamp(s0 + (k + 0.5 - VIDA.familias.length / 2) * 34 + 9, 5, fin - 5); { const d = F.base - PRESA.s; if (Math.abs(d) < 19) F.base = PRESA.s + (d < 0 ? -19 : 19); } F.s = F.base; F.novo = true; }
     F.s += F.dir * dt * 0.45; if (Math.abs(F.s - F.base) > 11) F.dir = Math.sign(F.base - F.s); F.q = rioPunto(F.s); const w = Math.max(1, F.q.w - 4.5); F.x = F.q.x - F.q.tz * F.lat * w; F.z = F.q.z + F.q.tx * F.lat * w; F.medo = Math.max(0, (F.medo || 0) - dt);
   });
-  const auga = (x, z) => riverDist(x, z) < RIVER_HW - 2.2 && !bridgeAt(x, z);
+  const auga = (x, z) => riverDist(x, z) < RIVER_HW - 2.2 && !bridgeAt(x, z) && presaY(x, z, 1) === null;
   P.L.forEach((p, i) => {
     const F = VIDA.familias[p.g], q = F.q; p.f += dt; const tx = F.x + (q.tx * p.ox) * F.dir - q.tz * p.oz, tz = F.z + (q.tz * p.ox) * F.dir + q.tx * p.oz;
-    if (p.novo || F.novo) { p.x = tx; p.z = tz; p.y = XA_AUGA; p.vx = p.vz = 0; p.st = 'boia'; p.novo = false; p.yaw = Math.atan2(q.tx * F.dir, q.tz * F.dir); }
+    if (p.novo || F.novo) { p.x = tx; p.z = tz; p.y = augaY(p.x, p.z); p.vx = p.vz = 0; p.st = 'boia'; p.novo = false; p.yaw = Math.atan2(q.tx * F.dir, q.tz * F.dir); }
     const dx = p.x - me.x, dz = p.z - me.z, l = Math.hypot(dx, dz) || 1, dy = Math.abs(me.y - p.y);
     if (p.st === 'boia') {
       if (l < 3 && dy < 1.5 && v < 4 && XA.agua) segCriatura('pato');
@@ -124,10 +124,10 @@ function vPatos(dt, me, v) {
       const sp = Math.hypot(p.vx, p.vz); if (sp > 0.12) p.yaw += angDiff(p.yaw, Math.atan2(p.vx, p.vz)) * Math.min(1, dt * 4);
       // de cando en vez mete a cabeza na auga
       const m = !p.cria && sp < 0.7 && Math.sin(p.f * 0.35 + i) > 0.93 ? 1 : 0; p.m = lerp(p.m || 0, m, Math.min(1, dt * 3));
-      p.B.pon(i, p.x, XA_AUGA + Math.sin(p.f * 2) * 0.015 - 0.03 * p.s - p.m * 0.06, p.z, p.yaw + Math.sin(p.f * 5) * 0.04 * Math.min(1, sp), p.s, 0, 0, p.m * 1.15);
+      p.B.pon(i, p.x, augaY(p.x, p.z) + Math.sin(p.f * 2) * 0.015 - 0.03 * p.s - p.m * 0.06, p.z, p.yaw + Math.sin(p.f * 5) * 0.04 * Math.min(1, sp), p.s, 0, 0, p.m * 1.15);
       if (!p.cria && l < 26 && Math.random() < dt * 0.025) vVoz('cua', p, 0.5);
     } else {
-      p.u += dt / p.dur; const u = Math.min(1, p.u); p.x = lerp(p.x0, p.tx, u); p.z = lerp(p.z0, p.tz, u); p.y = XA_AUGA + Math.sin(Math.PI * u) * 2.2; p.yaw = Math.atan2(p.tx - p.x0, p.tz - p.z0);
+      p.u += dt / p.dur; const u = Math.min(1, p.u); p.x = lerp(p.x0, p.tx, u); p.z = lerp(p.z0, p.tz, u); p.y = augaY(p.x, p.z) + Math.sin(Math.PI * u) * 2.2; p.yaw = Math.atan2(p.tx - p.x0, p.tz - p.z0);
       p.B.pon(i, p.x, p.y, p.z, p.yaw, p.s, Math.sin(p.f * 26) * 0.9, u < 0.96 ? 1 : 0, -Math.cos(Math.PI * u) * 0.35); if (u >= 1) { p.st = 'boia'; p.vx = p.vz = 0; xaSplash({ x: p.x, z: p.z }, 3); }
     }
   });
@@ -224,15 +224,15 @@ function vPingotas(dt, me, v) {
       if (sempre && rd > RIVER_HW + 15) { const a = vRnd(0, 6.28), x = me.x + Math.sin(a) * 2.4, z = me.z + Math.cos(a) * 2.4, y = groundH(x, z); p.t = 0.6; if (!vLibre(x, z, y)) { P.b.pon(i, 0, -90, 0, 0, 0.001); return; } Object.assign(p, { x, z, y, st: 'segue', t: vRnd(30, 60), vy: 4, s: 0.05 }); }   // amigas: brotan do chan ao teu lado
       else {
       const ex = me.x - r.px, ez = me.z - r.pz, l = Math.hypot(ex, ez) || 1, t = vRnd(-6, 6), b = r.hw - 0.6, x = r.px + ex / l * b - ez / l * t, z = r.pz + ez / l * b + ex / l * t; p.t = vRnd(0.3, 1.2); if (riverDist(x, z) > RIVER_HW + 1 || bridgeAt(x, z)) { P.b.pon(i, 0, -90, 0, 0, 0.001); return; }
-      Object.assign(p, { x, z, y: XA_AUGA - 0.2, st: 'segue', t: vRnd(14, 26), vy: 5, s: 0.2 }); xaSplash({ x, z }, 3); if (!(VIDA.gT > G.t)) { VIDA.gT = G.t + 0.8; vVoz('pinga', p, 0.8); }
+      Object.assign(p, { x, z, y: augaY(x, z) - 0.2, st: 'segue', t: vRnd(14, 26), vy: 5, s: 0.2 }); xaSplash({ x, z }, 3); if (!(VIDA.gT > G.t)) { VIDA.gT = G.t + 0.8; vVoz('pinga', p, 0.8); }
       }
     }
     vivas = true; p.s = Math.min(1, p.s + dt * 2.5);
     let tx, tz; if (p.st === 'segue') { const R0 = 1.7 + (i % 3) * 0.55, a = p.a + G.t * 0.35; tx = me.x + Math.sin(a) * R0; tz = me.z + Math.cos(a) * R0; if ((p.t < 0 && !sempre) || (rd > RIVER_HW + 26 && !sempre) || !preto || Math.hypot(p.x - me.x, p.z - me.z) > 16) { p.st = 'volve'; if (sempre && rd > RIVER_HW + 15) { p.st = 'agocha'; p.t = vRnd(0.2, 1); } } }
-    else { const q = riverNear(p.x, p.z); tx = q.px; tz = q.pz; if (riverDist(p.x, p.z) < RIVER_HW - 1.5 && p.y <= XA_AUGA + 0.05) { p.st = 'agocha'; p.t = vRnd(5, 12); xaSplash({ x: p.x, z: p.z }, 2); return; } p.lim = (p.lim || 0) + dt; if (p.lim > 12) { p.lim = 0; p.st = 'agocha'; p.t = 6; return; } }
-    const chan = riverDist(p.x, p.z) < RIVER_HW - 1 ? XA_AUGA : groundH(p.x, p.z), dx = tx - p.x, dz = tz - p.z, l = Math.hypot(dx, dz), noChan = p.y <= chan + 0.01;
+    else { const q = riverNear(p.x, p.z); tx = q.px; tz = q.pz; if (riverDist(p.x, p.z) < RIVER_HW - 1.5 && p.y <= augaY(p.x, p.z) + 0.05) { p.st = 'agocha'; p.t = vRnd(5, 12); xaSplash({ x: p.x, z: p.z }, 2); return; } p.lim = (p.lim || 0) + dt; if (p.lim > 12) { p.lim = 0; p.st = 'agocha'; p.t = 6; return; } }
+    const chan = riverDist(p.x, p.z) < RIVER_HW - 1 ? augaY(p.x, p.z) : groundH(p.x, p.z), dx = tx - p.x, dz = tz - p.z, l = Math.hypot(dx, dz), noChan = p.y <= chan + 0.01;
     if (noChan) { p.y = chan; p.apl = lerp(p.apl || 0, 0, Math.min(1, dt * 12)); p.pau = (p.pau || 0) - dt; const festa = XA.colaT > 0.3 && l < 6; if (p.pau < 0 || festa) { const w = Math.min(1, l / 2.4); if (festa) segCriatura('pinga'); p.vy = festa ? 6.5 : 2.4 + w * 1.9; const tv = p.vy / 9; p.hx = dx / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.hz = dz / (l || 1) * Math.min(l / tv, 7.5) * 0.55; p.pau = l > 2.5 ? 0.04 : vRnd(0.15, 0.7); } else { p.vy = 0; p.hx = p.hz = 0; } }
-    p.vy -= 18 * dt; const nx = p.x + (p.hx || 0) * dt, nz = p.z + (p.hz || 0) * dt; if (vLibre(nx, nz, p.y)) { p.x = nx; p.z = nz; } p.y += p.vy * dt; const c2 = riverDist(p.x, p.z) < RIVER_HW - 1 ? XA_AUGA : groundH(p.x, p.z); if (p.y < c2) { if (p.vy < -2) p.apl = 1; p.y = c2; p.vy = 0; }
+    p.vy -= 18 * dt; const nx = p.x + (p.hx || 0) * dt, nz = p.z + (p.hz || 0) * dt; if (vLibre(nx, nz, p.y)) { p.x = nx; p.z = nz; } p.y += p.vy * dt; const c2 = riverDist(p.x, p.z) < RIVER_HW - 1 ? augaY(p.x, p.z) : groundH(p.x, p.z); if (p.y < c2) { if (p.vy < -2) p.apl = 1; p.y = c2; p.vy = 0; }
     p.yaw += angDiff(p.yaw, l > 2.5 ? Math.atan2(dx, dz) : Math.atan2(me.x - p.x, me.z - p.z)) * Math.min(1, dt * 7);
     const e = clamp(1 + p.vy * 0.05 - (p.apl || 0) * 0.3, 0.65, 1.3) * (1 + Math.sin(p.f * 4) * 0.025), o = P.b.o; const lado = p.s * (G.dialog || ESC.on ? clamp((Math.hypot(camera.position.x - p.x, camera.position.y - p.y, camera.position.z - p.z) - 2.4) / 0.8, 0.001, 1) : 1); o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.yaw, 0); o.scale.set(lado / Math.sqrt(e), lado * e, lado / Math.sqrt(e));   // nas conversas non tapan a cámara
     o.updateMatrix(); P.b.m.setMatrixAt(i, o.matrix);

@@ -12,7 +12,7 @@ const CENTRO = {
   publicos: ['Casa da Cultura', 'Hospital do Santo Espírito'],
   ruas: ['Rúa do Cardeal Rodrigo de Castro', 'Rúa do Doutor Teixeiro', 'Rúa do Comercio'],
   prazas: { 'Praza de España': [[-24, 262], [-19, 258.5], [4, 259], [30, 261.5], [40, 259], [40, 268], [31, 272], [15, 279], [-11, 285], [-14, 281], [-17, 274]],
-    'Praza do Doutor Goyanes': [[-97, 175], [-76, 175], [-71, 177], [-71, 184], [-67.5, 188.5], [-72, 195], [-78.5, 193.5], [-83, 187], [-95, 197], [-98, 188]] },
+    'Praza do Doutor Goyanes': [[-102.6, 173.6], [-76, 173.8], [-71, 177], [-71, 184], [-67.5, 188.5], [-72, 195], [-78.5, 193.5], [-82.5, 189], [-95.6, 199.4], [-100.3, 189.8], [-102.6, 186], [-103.4, 181.4]] },
   chans: { 'Praza de España': [[-28, 256], [-5, 249], [3, 254], [38, 258], [38, 268], [33, 274], [24, 280], [8, 284], [-10, 291], [-20, 288], [-28, 276], [-30, 262]],
     'Praza do Doutor Goyanes': [[-104.5, 172], [-76, 171.5], [-69, 173], [-65, 186], [-70, 197], [-79, 199], [-97, 203], [-102, 196], [-105.5, 183]] },
   // [punto dentro da casa, aspecto]
@@ -25,9 +25,11 @@ const CENTRO = {
     [[-114, 338], { est: 'soar', cor: 0, pisos: ['abanos', 'balcons'], toldo: '#7c1c26' }], [[-117, 347], { est: 'cal', cor: '#dcd8cf', pisos: ['balcons', 'galarcos'] }],
     [[-120, 360], { est: 'soar', cor: 2, pisos: ['galeria', 'balcons'] }], [[-128, 379], { est: 'soar', cor: 1, pisos: ['balcons', 'galeria'] }],
     // Praza do Doutor Goyanes e entrada da Rúa do Comercio
-    ...[[-82.5, 192], [-88, 195], [-93, 198]].map(p => [p, { est: 'peregrino', H: 10.6, todo: 1 }]), [[-60, 176], { est: 'cal', cor: '#bfb183', pisos: ['corrido', 'galeria'], baixo: 'tenda', arcos: false, toldo: null, rotulo: 'HERBAS A MENCIÑEIRA', todo: 1 }],
+    [[-60, 176], { est: 'cal', cor: '#bfb183', pisos: ['corrido', 'galeria'], baixo: 'tenda', arcos: false, toldo: null, rotulo: 'HERBAS A MENCIÑEIRA', todo: 1 }],
     [[-62, 191], { est: 'cal', cor: '#7f9fc0', pisos: ['anchas'], marco: '#dfe5e8', baixo: 'tenda', arcos: false, toldo: null, rotulo: 'FARMACIA', banda: '#e9ecec', letra: '#1d6b3a', zocolo: true, todo: 1 }],
-    [[-80, 203], { est: 'soar', cor: 2, pisos: ['balcons', 'galeria', 'fiestras'], baixo: 'portas', arcos: false }],
+    // Rúa do Comercio, banda dereita ao entrar: balcón con miradoiro e galería; balcón corrido e galería; branca con galería; alta con dúas galerías
+    [[-80, 203], { est: 'soar', cor: 2, pisos: ['miradoiro', 'galarcos'], baixo: 'tenda', arcos: false, toldo: null, H: 10.8 }], [[-78, 208], { est: 'soar', cor: 1, pisos: ['corrido', 'galeria'], baixo: 'tenda', arcos: false, toldo: null, H: 10.4 }],
+    [[-76, 214], { est: 'cal', cor: '#dedfdd', pisos: ['corrido', 'galeria', 'galeria'], baixo: 'tenda', arcos: false, toldo: null }],
     // Praza de España
     ...[[-22, 254], [-20, 250.5], [-25, 247]].map(p => [p, { est: 'cal', cor: '#cdb688', pisos: ['fiestras', 'galeria'], arcos: true, baixo: 'tenda', toldo: '#7c1c30', rotulo: 'TABERNA DA PRAZA' }]),
     [[-12, 249], { est: 'moderno', rotulo: 'LIBRARÍA O FACHO', baixo: 'tenda', arcos: false, toldo: null }], [[-2, 240], { est: 'cultura', rotulo: 'CASA DA CULTURA' }],
@@ -325,15 +327,12 @@ function centroTira(P, off, w, batch) { const L = []; for (let s = 0; s <= P.len
 function centroOutrasRuas(B, scene) {
   const lo = new Batch(centroMat(), { cast: false }), ad = new Batch(std({ ...texLousas([84, 82, 80], 22, 20, 34), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
   for (const [n, max, tiras] of [['Rúa do Doutor Teixeiro', 6, [-1.05, 1.05]], ['Rúa do Comercio', 7.5, [0]]]) { const P = pathOf(chainRoads(ROADS.filter(r => r.name === n && r.type === 'ped'))); if (!P.len) continue; centroLousar(P, lo, max); for (const o of tiras) centroTira(P, o, 0.75, ad); }
-  // Praza do Doutor Goyanes: lousas, carril estreito de adoquín, xardineiras negras, banco inclinado e cruz da farmacia
+  // Praza do Doutor Goyanes: lousas, carril estreito de adoquín, xardineiras negras e cruz da farmacia
   chanCosta({ pt: (x, z) => [x, z] }, CENTRO.chans['Praza do Doutor Goyanes'], lo, 0.045, 4, 4);
-  centroTira(pathOf([[-106.5, 178.6], [-90, 179.1], [-77.5, 179.4], [-75, 178.4], [-74.3, 174.5], [-73.9, 171]]), 0, 4.4, ad);
+  centroTira(pathOf([[-106.5, 178.6], [-90, 179.1], [-77.5, 179.4], [-75, 178.4], [-74.3, 174.5], [-73.9, 171]]), 0, 4.4, ad); centroTira(pathOf([[-76.6, 196.2], [-67.9, 192.6]]), 0, 0.8, ad);
   for (const [x, z, k] of [[-77.5, 188.6, 1.1], [-73.6, 189.4, 0.8], [-79.6, 184.4, 0.7], [-71.6, 185.6, 1]]) { const y = terrainH(x, z), g = new THREE.CylinderGeometry(0.75 * k, 0.35 * k, 0.5, 14); xform(g, x, y + 0.3, z); B.metalDark.add(g); for (let j = 0; j < 5; j++) { const f = new THREE.IcosahedronGeometry((0.42 + cenHash(x, j) * 0.2) * k, 1); f.scale(1, 1.2, 1); xform(f, x + (cenHash(x, j, 1) - 0.5) * 0.8 * k, y + 0.75 + cenHash(x, j, 2) * 0.7 * k, z + (cenHash(x, j, 3) - 0.5) * 0.8 * k); B.vcol.add(colorize(f, ['#4f7a34', '#6b8f3e', '#6a4030', '#3f6a2c', '#5a8238'][j])); } addCircCol(x, z, 0.7 * k, 1.2, 'macetón', -1); }
-  for (let x = -101; x < -77; x += 2.4) { const g = new THREE.CylinderGeometry(0.08, 0.1, 0.85, 8); xform(g, x, terrainH(x, 176.5) + 0.42, 176.5); B.metalDark.add(g); addCircCol(x, 176.5, 0.13, 1, 'bolardo'); }
-  // bufarda da Oficina do Peregrino
-  { const t = galleryTex(2, 2), w = std({ color: 0xe6e3d8, roughness: 0.8 }), f = std({ map: t, roughness: 0.4 }), yaw = Math.atan2(-0.635, -0.772), x = -89.4, z = 194.6, y = terrainH(-90.3, 193.6) + 10.6, m = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.9, 2.4), [w, w, w, w, f, w]); m.position.set(x, y + 0.95, z); m.rotation.y = yaw; m.castShadow = true; scene.add(m);
-    const s = new THREE.Shape([[-1.6, 0], [1.6, 0], [0, 1.1]].map(q => new THREE.Vector2(...q))), c = new THREE.ExtrudeGeometry(s, { depth: 2.7, bevelEnabled: false }); c.translate(0, 0, -1.35); xform(c, x, y + 1.9, z, yaw); B.vcol.add(colorize(c, '#d9d4c6')); }
-  { const s = new THREE.Shape([[-2.6, 0], [2.6, 0], [2.6, 0.12], [-2.6, 0.75]].map(q => new THREE.Vector2(...q))), g = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: false }); g.translate(0, 0, -0.3); xform(g, -86.5, terrainH(-86.5, 186.6), 186.6, 0.08); B.concrete.add(g); addOBB(-86.5, 186.6, 2.6, 0.35, 0.08, 0.7, 'banco', -0.5); }
-  { const c = cnv(128, 128), x = c.getContext('2d'); x.fillStyle = '#1fd06a'; x.fillRect(44, 8, 40, 112); x.fillRect(8, 44, 112, 40); const t = toTex(c, false), m = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), nightMat(std({ map: t, transparent: true, emissive: 0x1fd06a, emissiveMap: t, emissiveIntensity: 0.6, side: THREE.DoubleSide }), 0.6, 1.4)); m.position.set(-69.9, terrainH(-69.9, 189) + 4.5, 189); m.rotation.y = 0.35; scene.add(m); }
+  for (let x = -82; x < -77; x += 2.4) { const g = new THREE.CylinderGeometry(0.08, 0.1, 0.85, 8); xform(g, x, terrainH(x, 176.5) + 0.42, 176.5); B.metalDark.add(g); addCircCol(x, 176.5, 0.13, 1, 'bolardo'); }
+  { const c = cnv(192, 192), x = c.getContext('2d'), cruz = m => { x.beginPath(); [[64, 8], [128, 8], [128, 64], [184, 64], [184, 128], [128, 128], [128, 184], [64, 184], [64, 128], [8, 128], [8, 64], [64, 64]].forEach(([u, v], i) => x[i ? 'lineTo' : 'moveTo'](96 + (u - 96) * m, 96 + (v - 96) * m)); x.closePath(); }; x.fillStyle = '#0e5a34'; cruz(1); x.fill(); x.strokeStyle = '#4dff8e'; x.lineWidth = 5; x.setLineDash([5, 3]); cruz(0.84); x.stroke(); x.fillStyle = '#4dff8e'; x.font = '800 52px Barlow, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('18ºC', 96, 99);
+    const t = toTex(c, false), m = nightMat(std({ map: t, alphaTest: 0.4, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.5 }), 0.5, 1.2); for (const k of [0, Math.PI]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), m); q.position.set(-69.3, terrainH(-69.3, 190.4) + 4.4, 190.4); q.rotation.y = 0.35 + k; scene.add(q); } }
   lo.build(scene); ad.build(scene);
 }

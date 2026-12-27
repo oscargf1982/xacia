@@ -162,7 +162,7 @@ function computeLandmarks() {
     }
     // a fonte está no seu sitio real, xunto á rúa; o punto de antes segue contando para o azar do mundo e para o claro
     LM.parkV = { x: best[0], z: best[1] }; LM.parkC = { x: PRAZA.x, z: PRAZA.z };
-    // claro de herba sen árbores ao nornoroeste da fonte: alí toca Breixo
+    // claro de herba sen árbores ao nornoroeste da fonte: alí toca Sofía
     { const b = -20 * Math.PI / 180, C = LM.claro = makeFrame(best[0] + Math.sin(b) * 30, best[1] - Math.cos(b) * 30, 30 * Math.PI / 180);
       C.poly = frameRectPoly(C, -11.5, -6.5, 11.5, 6.5); (G.noTrees = G.noTrees || []).push(frameRectPoly(C, -14, -9, 14, 9)); }
     G.namedZones.push({ n: 'Parque dos Condes', p: a.p });
@@ -478,6 +478,7 @@ function buildTrees(scene, Q) {
   trees.forEach((t, i) => { const [x, z, s, h] = t; if (i === trees.nV) azar({ norte: 1 });
     const y = h !== undefined ? h : Math.max(0, terrainH(x, z)), xiro = R() * 6.28, alto = s * RR(0.9, 1.15), k = LAGOA.magnolios.has(t) ? 'magnolio' : t.tipo || arbEspecie(t.sitio, x, z);
     c.setHSL(RR(0.2, 0.3), RR(0.35, 0.55), RR(0.22, 0.34)).convertSRGBToLinear(); if (ARB_TON[k]) ARB_TON[k](c, cenHash(x, z, 5), cenHash(x, z, 6));
+    if ((G.ocosTarde || []).some(q => inPoly(x, z, q))) return;      // gasta as súas tiradas pero non se planta: así o resto da vila non cambia
     arbore(k, x, y, z, s, xiro, c, alto);
     if (h === undefined) addCircCol(x, z, 0.35 * s, 6, 'arbore');
   }); azar();

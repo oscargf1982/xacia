@@ -102,7 +102,7 @@ function* buildWorld(scene, Q) {
   const T0 = performance.now(), lap = n => { if (window.__test) console.log('build', n, Math.round(performance.now() - T0)); };
   computeLandmarks(); lap('landmarks'); yield 'marcos';
   yield* buildGround(scene, Q); lap('ground'); yield 'chan';
-  buildRiverOSM(scene); yield 'rio';
+  buildRiverOSM(scene); buildPresa(scene); yield 'rio';
   buildLagoa(B, scene); yield 'lagoa';
   yield* buildRoadsOSM(B); lap('roads'); yield 'rúas';
   buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails(); yield 'pontes';
@@ -122,6 +122,7 @@ function* buildWorld(scene, Q) {
   if (typeof buildConcello === 'function') { yield* buildConcello(B, scene); yield 'concello'; }
   if (typeof buildAbeledos === 'function') buildAbeledos(B, scene); yield 'abeledos';
   buildGoyanes(B, scene); yield 'goyanes';
+  for (let i = 0; i < 21484; i++) R();   // o mesmo cos dous edificios que a praza do Doutor Goyanes tiña de máis
   if (typeof buildCEIP === 'function') buildCEIP(B, scene); yield 'ceip';
   // a pista de volei que houbo no parque gastaba estas tiradas do azar: sen elas cambiarían as casas e as árbores de toda a vila
   for (let i = 0; i < 54200; i++) R();

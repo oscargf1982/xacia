@@ -64,7 +64,7 @@ function rueiroVedado() {
   if (G.quiosco) V.push([G.quiosco.x, G.quiosco.z, 48]); for (const p of [G.stationCenter, G.parkCenter]) if (p) V.push([p.x, p.z, 40]);
   for (const k in BUS_PARADAS) { const p = BUS_PARADAS[k]; if (p[0]) V.push([+p[1], +p[2], 13]); } for (const [x, z] of [...FUGA_SAE, ...FUGA_RUAS]) V.push([x, z, 7]);
   const g = new Grid(32); for (const [x, z, r] of V) if (isFinite(x) && isFinite(z)) g.insert({ x, z, r }, x - r, z - r, x + r, z + r);
-  return (x, z, m = 0) => (g.get(x, z) || []).some(o => Math.hypot(o.x - x, o.z - z) < o.r + m) || enCarude(x, z) || enClara(x, z) || enCasares(x, z) || enCampo(x, z);
+  return (x, z, m = 0) => (g.get(x, z) || []).some(o => Math.hypot(o.x - x, o.z - z) < o.r + m) || (x > -112 && x < -72 && z > 180 && z < 201) || enCarude(x, z) || enClara(x, z) || enCasares(x, z) || enCampo(x, z);
 }
 const _ruq = [];
 /* nin colisores (farolas, árbores, muros), nin calzada, nin outra casa, nin o río */

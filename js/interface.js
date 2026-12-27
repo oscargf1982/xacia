@@ -19,7 +19,7 @@ function habilSalto(p) {
   if (XA.st === 'air') return XA.glide ? 'Planear' : 'Onda';
   return 'Saltar';
 }
-function habilCola(p) { return XA.st === 'ground' && XA.agua && rioFondo(p.x, p.z) <= XA_AUGA - 1.3 ? 'Mergullar' : XA.st === 'dive' ? 'Impulso' : 'Cola'; }
+function habilCola(p) { return XA.st === 'ground' && XA.agua && rioFondo(p.x, p.z) <= nivelRio(p.x, p.z) - 1.3 ? 'Mergullar' : XA.st === 'dive' ? 'Impulso' : 'Cola'; }
 function updateHabil() {
   const p = G.player.ped, s = trad(habilSalto(p)) + (XA.cadea > 1 && (XA.st === 'air' || XA.st === 'onda') ? ' ×' + XA.cadea : ''), c = trad(habilCola(p));
   if (s !== IFZ.salto) { IFZ.salto = s; $('hbSalto').lastChild.textContent = s; }

@@ -110,14 +110,14 @@ function avLinha(s) { const C = AVES.C, f = clamp(s / AV_PASO, 0, C.length - 1.0
 function avAlto(s, min, sobre) { let a = 0, n = 0; for (let d = -8; d <= 8; d += 4) { a += Math.max(min, AVES.H[clamp(Math.round((s + d) / AV_PASO), 0, AVES.H.length - 1)] + sobre); n++; } return a / n; }
 /* onde pousan. Garza: auga de menos dun palmo preto da beira. Martiño: a punta dunha póla seca que sae da beira sobre a auga */
 function avSitios() {
-  const rnd = mulberry32(8123), G_ = [], M = [], fin = RIO.cum[RIO.cum.length - 1], libre = (x, z, r) => !bridgeAt(x, z) && !BRIDGES.some(b => Math.hypot(x - b.x, z - b.z) < b.half * 0.6 + r) && !G.colGrid.query(x, z, r, []).some(o => !o.off && o.base < 1.5 && (o.k === 'b' ? x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r : Math.hypot(x - o.x, z - o.z) < (o.k === 'c' ? o.r : Math.hypot(o.hx, o.hz)) + r)) && Math.hypot(x - G.jetty.x, z - G.jetty.z) > 18 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => cuberto(x + a, z + b) || xaDentro(x + a, z + b, 0.2));      // nin baixo pasarelas nin embarcadoiros
+  const rnd = mulberry32(8123), G_ = [], M = [], fin = RIO.cum[RIO.cum.length - 1], libre = (x, z, r) => !bridgeAt(x, z) && presaY(x, z, 7) === null && !BRIDGES.some(b => Math.hypot(x - b.x, z - b.z) < b.half * 0.6 + r) && !G.colGrid.query(x, z, r, []).some(o => !o.off && o.base < 1.5 && (o.k === 'b' ? x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r : Math.hypot(x - o.x, z - o.z) < (o.k === 'c' ? o.r : Math.hypot(o.hx, o.hz)) + r)) && Math.hypot(x - G.jetty.x, z - G.jetty.z) > 18 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => cuberto(x + a, z + b) || xaDentro(x + a, z + b, 0.2));      // nin baixo pasarelas nin embarcadoiros
   for (let s = 8; s < fin - 8; s += 11) {
     if (AVES.H[Math.round(s / AV_PASO)] > -9) { rnd(); rnd(); continue; }      // tan preto dunha ponte non collerían altura a tempo
     const l = rnd() < 0.5 ? 1 : -1, q = rioPunto(s + rnd() * 6), p = d => [q.x - q.tz * l * (q.w - d), q.z + q.tx * l * (q.w - d)]; if (q.x < MAP.minX + 25 || q.x > MAP.maxX - 25 || q.z < MAP.minZ + 25 || q.z > MAP.maxZ - 25 || (q.z > 52 && q.z < 170 && Math.abs(q.x + 140) < 60)) continue;      // o treito da escena dos farois queda limpo
    
     const xuntos = L => L.length && s - L[L.length - 1].s < 26;
-    if (!xuntos(G_)) for (let d = 1.3; d < 4; d += 0.15) { const [x, z] = p(d), y = rioFondo(x, z); if (y > XA_AUGA - 0.12) continue; if (y > XA_AUGA - 0.42 && libre(x, z, 1.6)) G_.push({ s, x, z, y, l, d, yaw: Math.atan2(q.tz * l, -q.tx * l) }); break; }
-    if (!xuntos(M) && (!G_.length || G_[G_.length - 1].s !== s)) { let w = 1.3; while (w < 5 && rioFondo(...p(w)) > XA_AUGA - 0.1) w += 0.15; const [bx, bz] = p(w - 0.5), by = rioFondo(bx, bz); if (w < 5 && by > XA_AUGA - 0.9 && by < 0.4 && libre(bx, bz, 1.2)) { const L = 1.7 + rnd() * 0.8, [x, z] = p(w - 0.5 + L), y = Math.max(XA_AUGA + 0.75 + rnd() * 0.45, by + 0.35); if (libre(x, z, 1)) M.push({ s, x, z, y, l, L, bx, bz, by, yaw: Math.atan2(q.tz * l, -q.tx * l), t: rnd() }); } }
+    if (!xuntos(G_)) for (let d = 1.3; d < 4; d += 0.15) { const [x, z] = p(d), y = rioFondo(x, z); if (y > nivelRio(x, z) - 0.12) continue; if (y > nivelRio(x, z) - 0.42 && libre(x, z, 1.6)) G_.push({ s, x, z, y, l, d, yaw: Math.atan2(q.tz * l, -q.tx * l) }); break; }
+    if (!xuntos(M) && (!G_.length || G_[G_.length - 1].s !== s)) { let w = 1.3; while (w < 5 && rioFondo(...p(w)) > nivelRio(...p(w)) - 0.1) w += 0.15; const [bx, bz] = p(w - 0.5), by = rioFondo(bx, bz); if (w < 5 && by > nivelRio(bx, bz) - 0.9 && by < 0.4 && libre(bx, bz, 1.2)) { const L = 1.7 + rnd() * 0.8, [x, z] = p(w - 0.5 + L), y = Math.max(nivelRio(x, z) + 0.75 + rnd() * 0.45, by + 0.35); if (libre(x, z, 1)) M.push({ s, x, z, y, l, L, bx, bz, by, yaw: Math.atan2(q.tz * l, -q.tx * l), t: rnd() }); } }
   }
   AVES.sg = G_; AVES.sm = M;
 }
@@ -156,23 +156,23 @@ function avGarza(a, dt, l, v, dy, sMe) {
   else if (a.st === 'pica') { const p = a.pico; a.pico = Math.min(1, a.pico + dt * 7); if (p < 0.9 && a.pico >= 0.9 && l < 60) xaSplash({ x: a.x + Math.sin(a.yaw) * 0.8, z: a.z + Math.cos(a.yaw) * 0.8 }, 2); if (a.t < 0) { a.st = 'pousa'; a.t = 5 + Math.random() * 10; } }   // ...e o golpe é un lóstrego
   else if (a.st === 'anda') {      // pasos longos e lentos pola auga baixa, sen se afastar do seu sitio
     const r = rioPunto(S.s), rumbo = Math.atan2(r.tx * a.dir, r.tz * a.dir), g = angDiff(a.yaw, rumbo); a.yaw += clamp(g, -1, 1) * Math.min(1, dt * 1.5); a.paso = (a.paso || 0.01) + dt * 3.4;
-    const nx = a.x + Math.sin(a.yaw) * dt * 0.28, nz = a.z + Math.cos(a.yaw) * dt * 0.28, y = rioFondo(nx, nz); if (Math.abs(g) < 0.8) { if (y > XA_AUGA - 0.46 && y < XA_AUGA - 0.05 && Math.hypot(nx - S.x, nz - S.z) < 3 && riverDist(nx, nz) < RIVER_HW) { a.x = nx; a.z = nz; a.y = y; } else a.t = -1; } if (a.t < 0) { a.st = 'pousa'; a.paso = 0; a.t = 3 + Math.random() * 8; }
+    const nx = a.x + Math.sin(a.yaw) * dt * 0.28, nz = a.z + Math.cos(a.yaw) * dt * 0.28, y = rioFondo(nx, nz); if (Math.abs(g) < 0.8) { if (y > nivelRio(nx, nz) - 0.46 && y < nivelRio(nx, nz) - 0.05 && Math.hypot(nx - S.x, nz - S.z) < 3 && riverDist(nx, nz) < RIVER_HW) { a.x = nx; a.z = nz; a.y = y; } else a.t = -1; } if (a.t < 0) { a.st = 'pousa'; a.paso = 0; a.t = 3 + Math.random() * 8; }
   }
 }
 function avMartino(a, dt, l, v, dy, sMe) {
   const E = AVES.m, S = E.S[a.k]; if (a.st === 'voa') { avVoa(E, a, dt); a.ang = Math.sin(a.f * 48) * 0.95; return; }
   if (a.st === 'pica') {      // déixase caer de cabeza, entra na auga e volve á póla
     a.u += dt; const u = a.u; let k, y; a.voo = 1;
-    if (u < 0.5) { k = u / 0.5; y = lerp(S.y + 0.25 * Math.sin(k * 3.1), XA_AUGA - 0.1, k * k); a.rx = lerp(a.rx || 0, 1.15, Math.min(1, dt * 9)); a.ang = -0.7; a.yaw += angDiff(a.yaw, a.ry) * Math.min(1, dt * 9); if (k > 0.94 && !a.sp) { a.sp = 1; if (l < 60) { xaSplash({ x: a.tx, z: a.tz }, 5); vVoz('pinga', a, 0.7); } } }
-    else if (u < 0.95) { k = 1; y = XA_AUGA - 0.35; }
-    else { if (a.sp === 1) { a.sp = 2; if (l < 60) xaSplash({ x: a.tx, z: a.tz }, 4); } k = 1 - Math.min(1, (u - 0.95) / 0.95); y = lerp(XA_AUGA - 0.3, S.y, sstep(0, 0.85, 1 - k)); a.rx = lerp(a.rx, -0.45, Math.min(1, dt * 9)); a.ang = Math.sin(a.f * 48) * 0.95; a.yaw += angDiff(a.yaw, a.ry + Math.PI) * Math.min(1, dt * 10); if (k <= 0) { a.st = 'pousa'; a.t = 6 + Math.random() * 9; } }
+    if (u < 0.5) { k = u / 0.5; y = lerp(S.y + 0.25 * Math.sin(k * 3.1), nivelRio(a.tx, a.tz) - 0.1, k * k); a.rx = lerp(a.rx || 0, 1.15, Math.min(1, dt * 9)); a.ang = -0.7; a.yaw += angDiff(a.yaw, a.ry) * Math.min(1, dt * 9); if (k > 0.94 && !a.sp) { a.sp = 1; if (l < 60) { xaSplash({ x: a.tx, z: a.tz }, 5); vVoz('pinga', a, 0.7); } } }
+    else if (u < 0.95) { k = 1; y = nivelRio(a.tx, a.tz) - 0.35; }
+    else { if (a.sp === 1) { a.sp = 2; if (l < 60) xaSplash({ x: a.tx, z: a.tz }, 4); } k = 1 - Math.min(1, (u - 0.95) / 0.95); y = lerp(nivelRio(a.tx, a.tz) - 0.3, S.y, sstep(0, 0.85, 1 - k)); a.rx = lerp(a.rx, -0.45, Math.min(1, dt * 9)); a.ang = Math.sin(a.f * 48) * 0.95; a.yaw += angDiff(a.yaw, a.ry + Math.PI) * Math.min(1, dt * 10); if (k <= 0) { a.st = 'pousa'; a.t = 6 + Math.random() * 9; } }
     a.x = lerp(S.x, a.tx, k); a.z = lerp(S.z, a.tz, k); a.y = y; return;
   }
   a.voo = Math.max(0, a.voo - dt * 5); a.ang = 0.6 * a.voo; a.rz = lerp(a.rz || 0, 0, Math.min(1, dt * 8)); a.rx = lerp(a.rx || 0, Math.sin(a.f * 0.9) > 0.86 ? 0.22 : 0, Math.min(1, dt * 10)); if (Math.sin(a.f * 0.37 + a.k) > 0.6) a.yaw += angDiff(a.yaw, S.yaw + Math.sin(a.f * 0.21) * 1.1) * Math.min(1, dt * 7);
   if (l < E.medo + v * 0.4 && dy < 6 && (v > 1 || l < 2.5) && avMarcha(E, a, sMe)) { vVoz('chif', a, 1); return; }
   a.t -= dt; if (a.t < 0) {
     if (G.night > 0.6) a.t = 5;      // de noite dorme na póla
-    else if (Math.random() < 0.72 || !avMarcha(E, a, sMe)) { const g = S.yaw + (Math.random() - 0.5) * 1.6, r = 1.1 + Math.random() * 1.1; a.tx = S.x + Math.sin(g) * r; a.tz = S.z + Math.cos(g) * r; if (rioFondo(a.tx, a.tz) < XA_AUGA - 0.4 && riverDist(a.tx, a.tz) < RIVER_HW - 1) Object.assign(a, { st: 'pica', u: 0, sp: 0, ry: g }); else a.t = 0.5; } else vVoz('chif', a, 0.8);
+    else if (Math.random() < 0.72 || !avMarcha(E, a, sMe)) { const g = S.yaw + (Math.random() - 0.5) * 1.6, r = 1.1 + Math.random() * 1.1; a.tx = S.x + Math.sin(g) * r; a.tz = S.z + Math.cos(g) * r; if (rioFondo(a.tx, a.tz) < nivelRio(a.tx, a.tz) - 0.4 && riverDist(a.tx, a.tz) < RIVER_HW - 1) Object.assign(a, { st: 'pica', u: 0, sp: 0, ry: g }); else a.t = 0.5; } else vVoz('chif', a, 0.8);
   }
 }
 function updateAves(dt) {
