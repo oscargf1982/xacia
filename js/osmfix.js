@@ -72,3 +72,15 @@ for (const r of OSM.roads) if (r.n === 'Praza do Campo de San Antonio') r.sen = 
 for (const r of OSM.roads) if (!r.n && r.k === 'car' && r.p.every(([x, z]) => Math.hypot(x + 196.3, z - 531) < 9)) r.glorieta = 1;
 /* accesos da pasarela do Malecón: enlousados e máis anchos, coma o paseo (js/pasarela.js) */
 for (const r of OSM.roads) if (r.k === 'path' && r.p.length === 2 && [[-89.7, -3.5], [-123.3, -22]].some(q => r.p[0][0] === q[0] && r.p[0][1] === q[1]) && Math.hypot(r.p[1][0] - r.p[0][0], r.p[1][1] - r.p[0][1]) < 5) { r.lousa = 1; r.w = 4; }
+/* Hogar San José: a horta está pechada por un muro. Os sendeiros que o plano pintaba por dentro, e o que repetía a beirarrúa do Malecón, non existen; a herba e os camiños da horta constrúeos js/hogar.js */
+{ const Z = [[26, -155.5], [131, -164], [141, -222], [105, -278.5], [64, -270.5], [30, -253], [15.5, -236], [15.5, -224]], den = (x, z) => { let c = false; for (let i = 0, j = Z.length - 1; i < Z.length; j = i++) { const a = Z[i], b = Z[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  OSM.roads = OSM.roads.filter(r => !(r.k === 'path' && r.p.every(q => den(...q)))); for (const a of OSM.areas) if (a.t === 'park' && a.p.every(q => den(...q) || q[1] < -164 && q[0] > 19 && q[0] < 60)) a.horto = 1; }
+/* Paseo do Malecón: entre o muíño e a pasarela a rúa non leva beirarrúas de rúa, senón herba e paseo de lousa do lado do río e aparcadoiro en espiga do lado da vila (js/malecon.js). `pe`: a canto do eixo camiña a xente */
+{ const ten = (r, x, z) => r.p.some(p => p[0] === x && p[1] === z), r = OSM.roads.find(q => q.n === 'Paseo do Malecón' && ten(q, -31.2, -75.7)), i = r ? r.p.findIndex(p => p[0] === -9.7) : -1;
+  if (i > 0) { const p = r.p, m = [-70, -14.2]; OSM.roads.push(Object.assign({}, r, { p: [p[i], p[i + 1], m], sw: 0, sen: 1, pe: 8.6, senAp: 1 }), Object.assign({}, r, { p: [m, p[i + 2]], senAp: 1 }));
+    r.len0 = p.slice(1).reduce((l, q, k) => l + Math.hypot(q[0] - p[k][0], q[1] - p[k][1]), 0); r.p = p.slice(0, i + 1); }
+  const rio = OSM.roads.find(q => q.k === 'path' && ten(q, -49.4, -61.3)), b = OSM.roads.find(q => q.k === 'path' && ten(q, -24.6, -74)), c = OSM.roads.find(q => q.k === 'path' && ten(q, -8.3, -106.4));
+  if (rio) Object.assign(rio, { p: [[2.4, -142.8], [-15.6, -121.8], [-37.7, -79.3], [-76.5, -18], [-86.3, -1.6]], w: 3, lousa: 1 });
+  if (b) Object.assign(b, { p: [[-82.7, 18.8], [-62.4, -9.2], [-23.1, -71.1], [-15, -87.3]], w: 1.8, lousa: 1 }); if (c) Object.assign(c, { p: [[-15, -87.3], [-6.9, -103.8], [-2.4, -114], [3.9, -126.4]], w: 1.8, lousa: 1 });
+  OSM.roads = OSM.roads.filter(q => !(q.k === 'path' && ten(q, 71.5, -153)));      // repetía a beirarrúa e pasaba por riba do bloque amarelo
+  for (const q of OSM.areas) if (q.t === 'parking' && q.p[0][0] === -13 && q.p[0][1] === -106.9) q.horto = 1; }
