@@ -95,3 +95,29 @@ function vehTopa(v, x0, z0, yaw0) {
 }
 /* quen está parado por ela, ou detrás de quen o está, non pode impacientarse e atravesar */
 const vehPorEla = v => G.t - (v.xaPara ?? -9) < 0.4;
+
+/* ---------- prazas de aparcamento: ningún coche enriba dunha beirarrúa nin metido nunha casa ----------
+   Repásanse unha vez, coa vila xa feita. A que pisa córrese ata metro e medio; se nin así cabe, quítase. Fóra tamén as das
+   franxas do mapa que se debuxan como beirarrúa (`tira`) e as que saen do seu aparcamento (`area`). Non gasta R(). */
+function prazasRepasa() {
+  estPrazas();
+  const pisa = (x, z, yaw) => {
+    const s = Math.sin(yaw), c = Math.cos(yaw);
+    for (const a of [-2.1, -1.05, 0, 1.05, 2.1]) for (const b of [-0.85, 0, 0.85]) {
+      const px = x + s * a + c * b, pz = z + c * a - s * b;
+      if (groundH(px, pz) - terrainH(px, pz) > 0.12) return true;
+      for (const q of xaNear(px, pz, 0.3)) if (inPoly(px, pz, q.poly)) return true;
+    }
+    return false;
+  };
+  G.parking = G.parking.filter(p => {
+    if (p.tira) return false;
+    if (!pisa(p.x, p.z, p.yaw)) return true;
+    const s = Math.sin(p.yaw), c = Math.cos(p.yaw);
+    for (let d = 0.3; d <= 1.5; d += 0.3) for (const [a, b] of [[d, 0], [-d, 0], [0, d], [0, -d]]) {
+      const x = p.x + s * a + c * b, z = p.z + c * a - s * b;
+      if ((!p.area || inPoly(x, z, p.area)) && !pisa(x, z, p.yaw) && !G.parking.some(o => o !== p && Math.hypot(o.x - x, o.z - z) < 2.3)) { p.x = x; p.z = z; return true; }
+    }
+    return false;
+  });
+}

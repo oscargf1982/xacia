@@ -229,7 +229,7 @@ function buildAreasOSM(B, scene) {
           for (let j = 0; j < rows; j++) for (let u = -r.w / 2 + 2; u < r.w / 2 - 2; u += 2.6) {
             const v = -r.d / 2 + 3 + j * 5.5, x = r.cx + u * c - v * s, z = r.cz + u * s + v * c;
             if (!inPoly(x, z, P) || inRoad(x, z, 0.5)) continue;
-            if (R() < 0.6 && !a.adro) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0) });
+            if (R() < 0.6 && !a.adro) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0), area: P, tira });
             if (a.adro || tira) continue; // a raia de cada praza, só ata onde chega o asfalto
             const lx = x + 1.3 * c, lz = z + 1.3 * s, raia = firmeOrde(firmeTramo([lx + s * 2.4, lz - c * 2.4], [lx - s * 2.4, lz + c * 2.4], -0.05, 0.05)), V = firmeCortes(P).map(t => { let q = raia; for (let i = 0; i < 3 && q; i++) q = firmeParte(q, t.P[i], t.P[(i + 1) % 3])[0]; return q; }).filter(Boolean).flatMap(q => firmeResta(q, rua(q)));
             if (V.length) lin.add(firmeXeo(V, ([px, pz]) => [px, terrainH(px, pz) + 0.07, pz, 0, 0]));
@@ -373,6 +373,7 @@ function* buildOSMBuildings(B, F) {
   let n0 = 0; yield 'centro'; for (const b of OSM.bldgs) {
     if (++n0 % 25 === 0) yield 'casas'; azar(b); const P = b.p; if (P.length < 3) continue;
     const [cx, cz] = polyCentroid(P);
+    if (b.cat && enAbeledos(cx, cz)) _rng = ABEL.dado;   // estas casas non estaban: tiran doutro dado para non cambiar as demais
     if (OSM_SKIP.has(b.n)) continue;
     if (Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r0 + 3) continue;
     if (b.cat) {
@@ -439,6 +440,7 @@ function* buildOSMBuildings(B, F) {
       if (doors.size) doorI = -1;
       else if (doorI >= 0) doors.set(doorI, [{ t: 0.5, n: parcelNum }]);
     } else if (doorI >= 0) doors.set(doorI, [{ t: 0.5, n: null }]);
+    if (D && b.cat && enAbeledos(cx, cz)) { shopMode = null; abelCasa(D, cx, cz); }
     for (let i = 0; i < P.length; i++) {
       let a = P[i], c = P[(i + 1) % P.length]; if (A2 > 0) { const t = a; a = c; c = t; } // percorrido horario: a cara frontal (esquerda) mira cara a fóra
       const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
@@ -485,7 +487,7 @@ function* buildOSMBuildings(B, F) {
     (nave || b.b === 'industrial' || b.b === 'retail' || use === 4 || style === 5 || spF && (spF.terraza || b === CARUDE.casa.pedra || b === CARUDE.casa.galerias) ? B.flat : B.tile).add(rg);
     }
     const r = minRect(P);
-    if (b.cat && polyArea(P) < r.w * r.d * 0.82 || spF && spF.centro && polyArea(P) < r.w * r.d * 0.95) { // planta en L/U: colisión parede a parede para non invadir a rúa
+    if (b.cat && polyArea(P) < r.w * r.d * 0.82 || b.cat && enAbeledos(cx, cz) || spF && spF.centro && polyArea(P) < r.w * r.d * 0.95) { // planta en L/U: colisión parede a parede para non invadir a rúa
       for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.3) continue; addOBB((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, L / 2, 0.25, -Math.atan2(c[1] - a[1], c[0] - a[0]), H + 4, 'edif', y0 - 2); }
     } else addOBB(r.cx, r.cz, r.w / 2, r.d / 2, -r.ang, H + 2, b.b === 'church' ? 'igrexa' : 'edif', y0 - 2);
     G.buildingsList.push({ cx, cz, poly: P, H, y0, name: b.n, use, shop: shopMode, roof: b.roof, rise: b.rise, fam: D && D.fam });
