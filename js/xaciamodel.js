@@ -194,7 +194,7 @@ function updateXaciaModel(dt) {
   dt = Math.min(0.05, dt || 0);
   const p = G.player.ped, st = XA.st, T = XA.t, O = XA.off || { x: 0, y: 0, z: 0 }, sp = Math.hypot(XA.vx, XA.vz), sua = k => 1 - Math.exp(-dt * k);
   XAM.festaT = Math.max(0, XAM.festaT - dt); XAM.malT = Math.max(0, XAM.malT - dt); XAM.onda += dt;
-  const salta = st === 'onda' || (st === 'air' && XA.salto && !XA.glide), merg = st === 'dive' || salta, gy = xaFloor(p.x, p.z, p.y), water = merg || (st === 'ground' && xaAuga(p.x, p.z, p.y));
+  const salta = st === 'onda' || (st === 'air' && XA.salto && !XA.glide), merg = st === 'dive' || salta, gy = Math.max(xaFloor(p.x, p.z, p.y), vehChan(p.x, p.z, p.y)), water = merg || (st === 'ground' && xaAuga(p.x, p.z, p.y));
   const F = XAM.F;
   if (XAM.auga !== water) { XAM.auga = water; F.terra.visible = !water; F.auga.visible = water; F.chave = null; for (const q of F.solto) q.vai = false; }
   if (XAM.wantAtk) { XAM.wantAtk = false; XAM.atk = 1.05; if (F.now) F.act[F.now].stop(); F.now = null; }   // hai que parar o de antes: se non, segue mesturado co golpe e co que veña detrás

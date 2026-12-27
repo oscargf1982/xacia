@@ -111,6 +111,14 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · De paseo encima del bus
+
+- Los coches y el bus ya no atraviesan a la Xacia: si topan con ella se paran en seco, nadie sale herido, y los que vienen detrás esperan. Ella tampoco los atraviesa.
+- La Xacia puede posarse en el bus (y en los coches) y viajar encima. Basta con saltar contra el costado o caer sobre el techo. En el bus no se cae andando; para bajar hay que saltar.
+- Con ella encima, el bus no desaparece ni termina: al llegar a la última parada enlaza con el recorrido contrario. Si hay un diálogo o una escena, espera.
+- Se quita el aviso de arriba con la hora del próximo bus. El horario sigue en el cartel de cada parada.
+- El código está en `js/vehiculos.js`; los enlaces entre recorridos, en `BUS_SEGUE` (`js/bus.js`).
+
 ### Diciembre de 2026 · Manos que agarran
 
 - Las manos de vecinos y paseantes tienen muñeca, cuatro dedos que se cierran y pulgar (js/mans.js). El brazo va a buscar lo que coge en lugar de quedarse en el aire.

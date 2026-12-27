@@ -642,12 +642,14 @@ function aiDrive(v, dt, world) {
   // obstáculos diante
   const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), range = 5 + Math.max(0, sp) * 1.6;
   let block = 99;
-  const check = (ox, oz, w) => { const rx = ox - v.x, rz = oz - v.z, al = rx * fx + rz * fz; if (al < 0.5 || al > range) return; const lat = Math.abs(rx * fz - rz * fx); if (lat < w) block = Math.min(block, al); };
-  if (ai.ignore > 0) ai.ignore -= dt; else {
-    for (const o of world.vehicles) if (o !== v) { check(o.x, o.z, 1.7 + o.t.W / 2); if (o === BUS.v) for (const k of [-3, 3]) check(o.x + Math.sin(o.yaw) * k, o.z + Math.cos(o.yaw) * k, 1.7 + o.t.W / 2); }
-    for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat') check(p.x, p.z, 1.3);
-    check(G.player.ped.x, G.player.ped.z, 1.4);
-  }
+  let porEla = false;
+  const check = (ox, oz, w, ela) => { const rx = ox - v.x, rz = oz - v.z, al = rx * fx + rz * fz; if (al < 0.5 || al > range) return; const lat = Math.abs(rx * fz - rz * fx); if (lat < w && al < block) { block = al; porEla = !!ela; } };
+  const cego = ai.ignore > 0; if (cego) ai.ignore -= dt;
+  // aos que están parados pola Xacia non se lles pasa por riba, nin aínda perdendo a paciencia
+  for (const o of world.vehicles) if (o !== v && (!cego || vehPorEla(o))) { const ela = vehPorEla(o); check(o.x, o.z, 1.7 + o.t.W / 2, ela); if (o === BUS.v) for (const k of [-3, 3]) check(o.x + Math.sin(o.yaw) * k, o.z + Math.cos(o.yaw) * k, 1.7 + o.t.W / 2, ela); }
+  if (!cego) for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat' && p !== G.player.ped) check(p.x, p.z, 1.3);
+  if (vehEstorba(v)) check(G.player.ped.x, G.player.ped.z, 1.4, true);
+  if (porEla) v.xaPara = G.t;
   if (block < 99) target = Math.min(target, Math.max(0, (block - v.t.L / 2 - 2.5) * 0.9));
   const dv = target - sp;
   if (dv > 0) { inp.throttle = clamp(dv * 0.35, 0, 0.85); inp.brake = 0; }

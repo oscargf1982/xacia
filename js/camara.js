@@ -57,7 +57,7 @@ function camLibre(ax, ay, az, bx, by, bz, aire) {
   G.colGrid.query((ax + bx) / 2, (az + bz) / 2, L / 2 + 0.5, _cqi);
   let m = 0;   // só estorba o que é grande de verdade: farolas, troncos e varandas non moven a cámara
   for (const o of _cqi) { if (o.off || o.tag === 'edif' || o.tag === 'rail' || XA_MONUM.has(o.tag)) continue; if (o.k === 'c' ? o.r < 0.7 : o.k === 'o' ? Math.min(o.hx, o.hz) < 0.25 : Math.min(o.x1 - o.x0, o.z1 - o.z0) < 0.5) continue; _cqi[m++] = o; }
-  _cqi.length = m; camTeitos(ax, az, bx, bz);
+  _cqi.length = m; camTeitos(ax, az, bx, bz); const bus = BUS.v && BUS.v.root.visible && Math.hypot(BUS.v.x - ax, BUS.v.z - az) < L + 6 ? BUS.v : null;
   for (let i = 1; i <= n; i++) {
     const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
     for (const b of _cbi) {
@@ -69,6 +69,7 @@ function camLibre(ax, ay, az, bx, by, bz, aire) {
       if (y > o.base + o.h || y < o.base) continue;
       if (o.k === 'b' ? x > o.x0 - 0.15 && x < o.x1 + 0.15 && z > o.z0 - 0.15 && z < o.z1 + 0.15 : o.k === 'c' ? Math.hypot(x - o.x, z - o.z) < o.r + 0.15 : (() => { const [lx, lz] = obbLocal(o, x, z); return Math.abs(lx) < o.hx + 0.15 && Math.abs(lz) < o.hz + 0.15; })()) return Math.max(0, L * (i - 1) / n - 0.3);
     }
+    if (bus) { const q = vehLocal(bus.x, bus.z, bus.yaw, x, z); if (Math.abs(q.x) < bus.t.W / 2 + 0.15 && Math.abs(q.z) < bus.t.L / 2 + 0.15 && y > bus.y && y < vehTeito(bus, q.x, q.z) + 0.1) return Math.max(0, L * (i - 1) / n - 0.3); }
     for (const e of _cti) { const yy = y - teitoDy(e, x, z); if (yy > e.y0 - 0.15 && yy < e.y1 + 0.15 && teitoEn(e, x, z)) return Math.max(0, L * (i - 1) / n - 0.3); }
     if (y > -1) { const b = bridgeAt(x, z); if (b) { const dk = bridgeDeck(b, x, z); if (y < dk + 0.1 && y > dk - 1.2) return Math.max(0, L * (i - 1) / n - 0.3); } }
   }
@@ -109,7 +110,7 @@ function updateCamera(dt) {
   } else {
     if (sp > 1.5) camYaw += angDiff(camYaw, p.yaw + Math.PI) * auto * sua(0.9) * Math.max(0, Math.cos(angDiff(camYaw, p.yaw + Math.PI) / 2));   // correr cara á cámara non a fai xirar
     if (camPitch < 0.05 || camPitch > 0.6) camPitch = lerp(camPitch, 0.26, auto * sua(0.8));
-    fov = 62 + clamp((sp - XA_RUN) * 0.6, 0, 6); if (XA.agua) alto = 1.2;
+    fov = 62 + clamp((sp - XA_RUN) * 0.6, 0, 6); if (XA.monta) dist *= XA.monta.v === BUS.v ? 1.4 : 1.15; if (XA.agua) alto = 1.2;
   }
   if (XA.colaT > 0) fov += 5;
   // punto que se mira: segue á Xacia cun chisco de atraso, máis brando en vertical ao andar por chanzos

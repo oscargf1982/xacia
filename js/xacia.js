@@ -297,15 +297,17 @@ function xaciaFoot(dt) {
   if (XA.press) XA.jbuf = 0.14;            // un salto pedido un intre antes de tocar o chan tamén vale
   const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw), rx = -fz, rz = fx, wx = fx * IN.my + rx * IN.mx, wz = fz * IN.my + rz * IN.mx, wl = Math.hypot(wx, wz);
   XV.mag = Math.min(1, Math.hypot(IN.mx, IN.my)); if (XV.mag < 0.06) XV.mag = 0; if (wl > 1e-4) { XV.x = wx / wl; XV.z = wz / wl; }
+  vehPerto(p); vehLeva(p); vehSegue(p);
   const O = XA.off || (XA.off = { x: 0, y: 0, z: 0 }), n = Math.max(1, Math.ceil(dt / XA_PASO - 0.01)), h = dt / n;
   for (let i = 0; i < n; i++) {
-    const x0 = p.x, y0 = p.y, z0 = p.z; xaPaso(p, h, rx, rz); XA.press = XA.colaPress = false;
+    const x0 = p.x, y0 = p.y, z0 = p.z; VEH.v = null; xaPaso(p, h, rx, rz); XA.press = XA.colaPress = false;
+    { const v = XA.st === 'ground' ? VEH.v : null; if (XA.monta && XA.monta.v !== v) vehBaixa(); if (v && !XA.monta) vehMonta(v); }
     // o que se move de máis nun paso (subir a un tellado, virar unha esquina) reparte en varios fotogramas o que se VE
     const dx = p.x - x0, dy = p.y - y0, dz = p.z - z0, d = Math.hypot(dx, dy, dz), lim = Math.max(8, Math.hypot(XA.vx, XA.vy, XA.vz)) * h * 1.6;
     if (d > lim && d < 6) { const k = 1 - lim / d; O.x -= dx * k; O.y -= dy * k; O.z -= dz * k; }
     const q = Math.exp(-h * 11); O.x *= q; O.y *= q; O.z *= q;
   }
-  xaPost(p, dt); updateAxuda(p, dt);
+  vehAnota(p); xaPost(p, dt); updateAxuda(p, dt);
 }
 /* golpe de cola: sempre empurra cara arriba e, se se pide unha dirección, tamén cara a ela. No aire, un só ata pousarse ou coller unha onda */
 function xaCola(p) {
@@ -342,7 +344,7 @@ function xaPaso(p, h, rx, rz) {
   if (XA.st === 'ground') {
     if (auga && XA.colaPress && xaMergulla(p)) return;
     // velocidade cara á pedida, con arrancada e freada: responde axiña pero non é instantánea
-    const run = IN.run || isTouch, top = (auga ? 8.5 : run ? XA_RUN : 4.2) * mag * (XA.golpe > 0 ? 0.35 : 1);
+    const run = IN.run || isTouch, top = (auga ? 8.5 : XA.monta ? 3.4 : run ? XA_RUN : 4.2) * mag * (XA.golpe > 0 ? 0.35 : 1);
     const cur = Math.hypot(XA.vx, XA.vz), ex = XV.x * top - XA.vx, ez = XV.z * top - XA.vz, e = Math.hypot(ex, ez);
     const contra = mag && cur > 1 && XA.vx * XV.x + XA.vz * XV.z < 0;
     let a = !mag ? 28 : contra ? 46 : 32; if (cur > top + 1.5 && mag) a = 20; if (auga) a *= 0.42;
@@ -412,12 +414,12 @@ function xaPaso(p, h, rx, rz) {
       xaEnterWall(p, { b, nx: -mdx / ml, nz: -mdz / ml, hx: ax, hz: az }); return;
     }
   }
-  // outros obstáculos: empurrar fóra
+  // outros obstáculos: empurrar fóra (enriba do bus non: o seu percorrido xa vai libre)
   const q = p._q || (p._q = { x: 0, z: 0 }), o = p._o || (p._o = {}); q.x = nx; q.z = nz;
   // por riba do chan (tellados, saltos): os muros finos das beiras dos edificios non frean; as fachadas máis altas xa se trepan
   const elev = ny > groundH(nx, nz) + 1.5 ? 2.2 : 0;
   G.colBaixo = auga && ny < -0.5;                          // baixo unha ponte non molestan as súas varandas
-  const bate = collideCircle(q, 0.32, ny + 0.4 + elev, o); G.colBaixo = false;
+  const bate = !(XA.monta && XA.monta.v === BUS.v) && collideCircle(q, 0.32, ny + 0.4 + elev, o); G.colBaixo = false;
   if (bate) {
     // o colisor dunha casa irregular é unha caixa que pode saír ata 2 m da fachada: se vai cara a ela, agárrase igual
     if (o.edif && !(XA.wallCd > 0) && ml > 1e-5 && mdx * o.x + mdz * o.z < -0.4 * ml) {
@@ -427,6 +429,9 @@ function xaPaso(p, h, rx, rz) {
     nx = q.x; nz = q.z;
     if (o.x || o.z) { const l = Math.hypot(o.x, o.z) || 1, ux = o.x / l, uz = o.z / l, vn = XA.vx * ux + XA.vz * uz; if (vn < 0) { XA.vx -= vn * ux; XA.vz -= vn * uz; } }
   }
+  // coches e bus: non se atravesan
+  if (VEH.L.length) { q.x = nx; q.z = nz; if (vehCostado(p, q, ny)) return; nx = q.x; nz = q.z; }
+  if (XA.monta && XA.st === 'ground') [nx, nz] = vehBordo(nx, nz, ny);
   // nunca dentro dunha casa
   const dentro = xaDentro(nx, nz, ny + 0.3);
   if (dentro) {
@@ -436,10 +441,10 @@ function xaPaso(p, h, rx, rz) {
   { const y = xaBaixoTeito(nx, nz, ny); if (y < ny) { ny = y; XA.vy = Math.min(XA.vy, 0); } }
   p.x = nx; p.z = nz; p.y = ny;
   // aterrar
-  const floor = xaFloor(p.x, p.z, p.y + 0.6);
+  let floor = xaFloor(p.x, p.z, p.y + 0.6); { const v = vehChan(p.x, p.z, p.y, XA.st === 'onda' ? 1.6 : VEH_CHANZO); if (v > floor) floor = v; else VEH.v = null; }
   if (XA.st === 'onda') { if (p.y < floor + 0.35) { p.y = floor + 0.35; XA.vy = Math.max(XA.vy, 0); } }   // a onda pode ir a rentes do chan
   else if (XA.st !== 'ground' && p.y <= floor && XA.vy <= 0) {
-    p.y = floor; const hit = -XA.vy, molla = xaAuga(p.x, p.z, p.y); XA.vy = 0; XA.st = 'ground'; XA.glide = XA.salto = false; XA.land = hit;
+    p.y = floor; const hit = -XA.vy, molla = xaAuga(p.x, p.z, p.y); XA.vy = 0; XA.st = 'ground'; XA.glide = XA.salto = false; XA.land = hit; if (VEH.v && !XA.monta) vehMonta(VEH.v);
     // aterrar correndo conserva a carreira; unha caída forte frea
     const k = molla ? 0.8 : mag && hit < 17 ? 0.94 : hit < 17 ? 0.7 : 0.35; XA.vx *= k; XA.vz *= k;
     XA.landT = molla ? 0 : clamp(hit / 40, 0.12, 0.4); if (hit > 17 && !molla) XA.golpe = 0.28;

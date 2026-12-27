@@ -810,7 +810,8 @@ function simulate(dt, menu) {
     v.root.visible = d < 300;
     if (v.ai) { if (d < 320) aiDrive(v, dt, world); else { v.inp.throttle = 0; } }
     if (d > 320 && v.ai && !v.driver) continue;
-    for (let s = 0; s < steps; s++) v.update(h);
+    if (vehAgarda(v)) { v.vx = v.vz = v.r = 0; continue; }
+    for (let s = 0; s < steps; s++) { const x0 = v.x, z0 = v.z, g0 = v.yaw; v.update(h); if (vehTopa(v, x0, z0, g0)) { v.x = x0; v.z = z0; v.yaw = g0; v.vx = v.vz = v.r = 0; } }   // se topa coa Xacia, para en seco
   }
   collideVehicles(world.vehicles.filter(v => Math.hypot(v.x - me.x, v.z - me.z) < 200));
   for (const v of world.vehicles) {
@@ -824,11 +825,10 @@ function simulate(dt, menu) {
   for (const v of world.vehicles) {
     const sp = v.speed; if (sp < 2) continue;
     for (const p of peds) {
-      if (!p.visible || p.state === 'down' || p.state === 'hidden') continue;
+      if (p === pl.ped || !p.visible || p.state === 'down' || p.state === 'hidden') continue;
       if (Math.abs(p.x - v.x) > 4 || Math.abs(p.z - v.z) > 4) continue;
       for (const c of v.worldCircles(_cc)) {
         if (Math.hypot(p.x - c.x, p.z - c.z) < v.rad + 0.3 && Math.abs(p.y - v.y) < 1.5) {
-          if (p === pl.ped) { if (sp > 6 && !(XA.malCd > G.t)) { XA.malCd = G.t + 1.2; G.shake = 0.5; XA.vx = v.vx * 0.9; XA.vz = v.vz * 0.9; XA.vy = 4.5; XA.st = 'air'; XA.airT = 0; XA.wall = null; XA.onda = null; xamMal(); G.sfx.thud(0.8, p); toast('Ai! Coidado co tráfico'); } break; }
           if (knockDown(p, v.vx, v.vz)) { v.vx *= 0.92; v.vz *= 0.92; }
           break;
         }
