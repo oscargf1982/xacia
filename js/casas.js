@@ -306,11 +306,11 @@ function casaParede(X, D, L, H, o) {
   if (H > B && !n) { const nf = D.fam === 'nave' ? Math.max(1, Math.round((H - B) / 3.2)) : 1; for (let k = 0; k < nb; k++) for (let f = 0; f < nf; f++) X.pano(D.muro + '.cego.0', k * sp, 0, (k + 1) * sp, 0, y0 + B + (H - B) * f / nf, y0 + B + (H - B) * (f + 1) / nf, D.cor, rec(CASAS.U, 0, clamp((H - B) / nf, 0.3, CASAS.U))); }
   // ---- andares ----
   const fh = n ? (H - g) / n : 0, rel = fronte && L > 2.2 && !nave, m2 = D.segunda || D.cor;
-  const sacado = k => D.patr === 'todos' ? false : D.patr === 'alterna' ? (k + D.variante) % 2 === 0 : D.patr === 'centro' ? k === (nb >> 1) : nb > 1 && (k === 0 || k === nb - 1);
+  const sacado = k => D.patr === 'todos' || D.patr === 'nunca' ? false : D.patr === 'alterna' ? (k + D.variante) % 2 === 0 : D.patr === 'centro' ? k === (nb >> 1) : nb > 1 && (k === 0 || k === nb - 1);
   const voo = rel && D.voo || 0, voa = q => { X.ax += X.ox * q; X.az += X.oz * q; };   // andares que saen sobre a rúa (js/zonas.js)
   for (let f = 0; f < n; f++) {
     if (voo && f === (D.soAlto ? n - 1 : 0)) { voa(voo); const y = y0 + g + f * fh, cc = D.muro + '.cego.0'; for (const [u, a, b] of [[0, -voo, 0], [L, 0, -voo]]) X.pano(cc, u, a, u, b, y, y0 + H, D.cor, [0, 0, voo, CASAS.U]); X.chan('liso', 0, L, -voo, 0, y, -1, D.mar); }
-    const y = y0 + g + f * fh, t0 = nave ? 'cego' : D.pisos[f]; let corr = null;   // corr: balcón corrido aberto
+    const y = y0 + g + f * fh, t0 = nave ? 'cego' : D.chaflan && L < D.chaflan ? 'galeria' : D.pisos[f]; let corr = null;   // corr: balcón corrido aberto
     if (rel && t0 === 'galeria' && !estreita) {   // galería de lado a lado
       const c = 'galeria.' + (D.galeria || (D.h(52) < 0.22 ? 3 : 0)), q = 0.6; for (let k = 0; k < nb; k++) X.pano(c, 0.1 + k * (L - 0.2) / nb, q, 0.1 + (k + 1) * (L - 0.2) / nb, q, y, y + fh - 0.12, D.cor, rec(CASAS.U), acesa(k, f + 1), D.acento);
       for (const [a, qa, d, qd] of [[0.1, 0, 0.1, q], [L - 0.1, q, L - 0.1, 0]]) X.pano(c, a, qa, d, qd, y, y + fh - 0.12, D.cor, [0, 0, 0.75, CASAS.U], 0, D.acento); X.caixa(0.04, L - 0.04, y - 0.12, y + 0.02, q + 0.07, D.mar); X.caixa(0.04, L - 0.04, y + fh - 0.13, y + fh, q + 0.1, D.mar); continue; }
