@@ -90,8 +90,8 @@ function estPosto(L, x, z, yaw, k) {
   for (let c = 0; c < 5; c++) { const u = -1.14 + c * 0.57; p(boxGeo(0.5, 0.14, 0.66), '#b8905a', u, 0.93, 0.36, 0.18); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) p(k % 6 === 3 ? new THREE.SphereGeometry(0.085, 6, 4) : new THREE.IcosahedronGeometry(0.07 + az(i, j) * 0.02, 0), G_[c % 3], u - 0.15 + i * 0.15, 1.04 - j * 0.026 + az(j, i) * 0.02, 0.12 + j * 0.155); }
   for (const u of [-1.0, 0.9]) p(boxGeo(0.55, 0.3, 0.4), '#b8905a', u, 0.16, 1.05); for (let i = 0; i < 6; i++) p(new THREE.IcosahedronGeometry(0.09, 0), G_[(i + 1) % 3], (i < 3 ? -1.17 : 0.73) + i % 3 * 0.17, 0.35, 1.05);
 }
-const _estG = [];
-const estGrupo = f => { const L = { add(g) { _estG.push(g); } }; _estG.length = 0; f(L); return new THREE.Mesh(mergeGeos(_estG.splice(0)), std({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.35 })); };
+const _estampaG = [];
+const estGrupo = f => { const L = { add(g) { _estampaG.push(g); } }; _estampaG.length = 0; f(L); return new THREE.Mesh(mergeGeos(_estampaG.splice(0)), std({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.35 })); };
 function estFeira(nome, di) {
   const a = AREAS.find(a => a.n === nome); if (!a) return null; const r = minRect(a.p), libre = (x, z, m) => inPoly(x, z, a.p) && !inRoad(x, z, 0.8) && ruLibre(x, z, m) && xhNPCdist(x, z) > 5; return { a, r, libre, L: [], C: [], S: [], di, polo: (x, z) => FUGA_RUAS.every(q => Math.hypot(q[0] - x, q[1] - z) > 6) };
 }
