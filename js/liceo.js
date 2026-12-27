@@ -19,9 +19,9 @@ function buildLiceo(B, scene) {
   const vila = _rng; _rng = mulberry32(1909); const C = LICEO, W = { ox: 0, oz: 0, rot: 0, pt: (x, z) => [x, z], inv: (x, z) => [x, z] };
   const M = { cal: new Batch(std({ map: obraRecebo(), color: new THREE.Color(1.15, 1.13, 1.1), vertexColors: true, roughness: 0.95 })), fies: new Batch(sanpFiestras(), { cast: false }), pedra: new Batch(std({ map: prGranito(), vertexColors: true, roughness: 0.95 })), tella: new Batch(std({ map: TEX.tile, normalMap: TEX.tileN, vertexColors: true, roughness: 0.9 })) }, A = Object.assign({}, B, M);
   rixido(A, scene, W, -98, 109, (L, g) => { liceoCorpo(L, g); liceoPortico(L, g); liceoGaleria(L, g); liceoBaixo(L, g); });
-  // colisións: a casa por detrás do pórtico, o corpo do norte, o andar de riba e as columnas
-  const mu = (a, b, f, h, base) => obraMuroCol(W, a, b, f, h, 'tellado', base); mu(C.ia, C.ib, 17, C.H + 3); mu(C.na, C.a, 3.6, 7.9); mu(C.a, C.b, 3, C.H + 1, C.y1 - 0.4); mu([-97.2, 104], [-79, 112], 9, C.H + 3);
-  const f = G._frame; G._frame = { ox: C.F.ox, oz: C.F.oz, rot: C.F.rot }; for (let i = 0; i < 13; i++) addSWRect(5.95 - (i + 1) * 0.3, -1.95, 5.95 - i * 0.3, -0.75, (i + 1) * C.pt / 13); addSWRect(0.1, -3, 2.05, -0.3, C.pt); addTeito([[0, 0.8], [10.3, 0.8], [10.3, -1.2], [0, -3]], C.y1 - 0.35, C.y1 + 0.2, W.pt(-98, 109)); G._frame = f;
+  // colisións: a casa por detrás do pórtico, o corpo do norte, as columnas; o andar de riba, que voa sobre o pórtico, vai como teito
+  const mu = (a, b, f, h, base) => obraMuroCol(W, a, b, f, h, 'tellado', base); mu(C.ia, C.ib, 17, C.H + 3); mu(C.na, C.a, 3.6, 7.9); mu([-97.2, 104], [-79, 112], 9, C.H + 3);
+  const f = G._frame; G._frame = { ox: C.F.ox, oz: C.F.oz, rot: C.F.rot }; for (let i = 0; i < 13; i++) addSWRect(5.95 - (i + 1) * 0.3, -1.95, 5.95 - i * 0.3, -0.75, (i + 1) * C.pt / 13); addSWRect(0.1, -3, 2.05, -0.3, C.pt); addTeito([[0, 0.8], [10.3, 0.8], [10.3, -1.2], [0, -3]], C.y1 - 0.35, C.H + 0.1, W.pt(-98, 109)); G._frame = f;
   for (const u of [0.35, 5.15, 9.95]) addCircCol0(...C.F.pt(u, -0.22), 0.4, 7, 'columna'); { const [x, z] = C.F.pt(4, -0.72); addOBB(x, z, 1.95, 0.08, C.F.rot, 3.2, 'varanda'); const [p, q] = C.F.pt(1.9, -0.2); addOBB(p, q, 1.4, 0.12, C.F.rot, 0.95, 'varanda'); }
   G.namedZones.push({ n: 'Antigo Liceo', p: [C.na, [-94.4, 102.4], [-74.3, 111.4], [-78.4, 122.3], C.b] }); (G.tesouros = G.tesouros || {}).mlice = [[C.na, C.a, C.b, C.ib, [-96.5, 101.8]], 6];
   for (const k in M) M[k].build(scene); _rng = vila;
