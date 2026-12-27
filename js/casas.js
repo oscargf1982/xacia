@@ -240,7 +240,7 @@ class CasaFluxo {
     for (let i = 0; i < n;) { let a = L[L.length - 1]; if (!a || a.v === a.m) L.push(a = CasaFluxo.anaco(L.length ? 16384 : 4096)); const m = Math.min(n - i, a.m - a.v); for (const [k, s] of [['p', 3], ['n', 4], ['u', 2], ['c', 4]]) a[k].set(t[k].subarray(i * s, (i + m) * s), a.v * s); a.v += m; i += m; }
   }
   * build(scene) {
-    const I = new Uint16Array(16384 * 1.5); for (let q = 0, v = 0; q < I.length; q += 6, v += 4) { I[q] = I[q + 3] = v; I[q + 1] = v + 1; I[q + 2] = I[q + 4] = v + 2; I[q + 5] = v + 3; } const indice = new THREE.BufferAttribute(I, 1);
+    const I = new Uint16Array(16384 * 1.5); for (let q = 0, v = 0; q < I.length; q += 6, v += 4) { I[q] = I[q + 3] = v; I[q + 1] = v + 1; I[q + 2] = I[q + 4] = v + 2; I[q + 5] = v + 3; } const indice = new THREE.BufferAttribute(I, 1); indice.comun = true;     // é de todos os anacos: non se solta
     for (const [q, L] of this.zonas) { this.zonas.delete(q); while (L.length) { const a = L.pop();     // cada anaco sóltase en canto está na tarxeta
       const g = new THREE.BufferGeometry(), x = (k, s) => a.v < a.m ? a[k].slice(0, a.v * s) : a[k], b = (k, s) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(x(k, s), s), 3, 0, true);
       g.setAttribute('position', new THREE.BufferAttribute(x('p', 3), 3)); g.setAttribute('normal', b('n', 4)); g.setAttribute('uv', new THREE.BufferAttribute(x('u', 2), 2)); g.setAttribute('color', b('c', 4)); g.setIndex(indice); g.setDrawRange(0, a.v * 1.5); g.computeBoundingSphere(); g.computeBoundingBox(); memXeometria(g, this.mat);

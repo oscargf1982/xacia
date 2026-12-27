@@ -13,7 +13,7 @@ async function anacos(xer, nota) {
   for (;;) {
     const { done, value } = xer.next(), b = performance.now(); memRepasa(); ARR.n++; if (b - a > 40) ARR.longos.push([String(value), Math.round(b - a)]); a = b;
     if (done) return value;
-    if (b - t > 12) { if (nota) nota(); if (MEM.on && b - (MEM.alento || 0) > 700) { await new Promise(ok => setTimeout(ok, 150)); MEM.alento = performance.now(); } else await respira();     // no iPhone, un respiro de cando en vez para que o navegador recolla o lixo
+    if (b - t > 12) { if (nota) nota(); if (MEM.ios && b - (MEM.alento || 0) > 700) { await new Promise(ok => setTimeout(ok, 150)); MEM.alento = performance.now(); } else await respira();     // no iPhone, un respiro de cando en vez para que o navegador recolla o lixo
       t = a = performance.now(); }
   }
 }
@@ -28,7 +28,7 @@ function progObxectos(raiz, todos) {   // un obxecto por cada mestura de materia
 }
 function* progPide(lista) {
   const gl = renderer.getContext(); if (!gl.fenceSync) return;
-  if (MEM.on) { for (const [o, m] of lista) { const uno = Object.create(o, { material: { value: m } }); scene.traverse = f => f(uno); try { renderer.compile(scene, camera); } finally { delete scene.traverse; } yield 'programa'; } return; }   // no iPhone, un a un: todos á vez gastan moita memoria
+  if (MEM.ios) { for (const [o, m] of lista) { const uno = Object.create(o, { material: { value: m } }); scene.traverse = f => f(uno); try { renderer.compile(scene, camera); } finally { delete scene.traverse; } yield 'programa'; } return; }   // no iPhone, un a un: todos á vez gastan moita memoria
   for (const [o, m] of lista) {
     const n = renderer.info.programs.length, erros = renderer.debug.checkShaderErrors, le = gl.getProgramParameter, uno = Object.create(o, { material: { value: m } });
     renderer.debug.checkShaderErrors = false; gl.getProgramParameter = function (p, q) { if (q === gl.ACTIVE_UNIFORMS) throw PROG; return le.call(gl, p, q); };
@@ -68,7 +68,7 @@ function* sobeTexturas(L) { for (const t of L) { renderer.initTexture(t); yield 
 /* os patróns de roupa de toda a xente da vila: antes facíanse na rúa, cando alguén se achegaba por primeira vez */
 function* patronsXente(C) { for (const p of C.peds) if (!p.npc && p !== G.player.ped) { const n = Object.keys(FIG.xeo).length; patronDe(p); if (Object.keys(FIG.xeo).length > n) yield 'patrón de roupa'; } }
 /* as texturas das zonas ás que aínda non se chegou, coa esfera que as contén: van subindo de unha en unha ao achegarse.
-   No iPhone non: alí ábrense e pechan por distancia (js/memoria.js) */
+   Nos móbiles non: alí ábrense e pechan segundo o preto que están (js/memoria.js) */
 const CHEGA = { L: [], t: 0, R: 700 };   // ata onde se distinguen as casas dende o fondo dunha rúa
 function* chegaLista() {
   if (MEM.on) return; const T = new Map(), e = new THREE.Sphere(); let n = 0; scene.updateMatrixWorld();
