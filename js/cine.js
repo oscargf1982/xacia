@@ -6,7 +6,8 @@
    garda e se devolve); o que pasa en cada unha está en cinematicas.js.
 
    cine({ id, planos, textos, feitos, musica, prepara }, fin)
-     planos:  [{ t, cam(k), trans, hora, tempo, entra(C), cada(k, s, dt, C), foco: [x, z], nitido: [x, y, z], sepia }]
+     planos:  [{ t, cam(k), trans, hora, tempo, entra(C), cada(k, s, dt, C), foco: [x, z], nitido: [x, y, z], sepia (sepia.js), epoca }]
+              epoca: agocha a vila de hoxe neste plano (epoca.js)
      trans:   'corte' (por defecto) · 'funde' · 'auga' · 'negro'
      textos:  [[segundo, dura, quen, texto en galego]]
      feitos:  [[segundo, C => ...]]
@@ -38,12 +39,12 @@ function cVolta(t, c, r0, r1, h0, h1, a0, a1, f0 = 45, f1 = f0, o = {}) {
 /* ---------- arrincar e rematar ---------- */
 const CINE_XA = ['st', 'vx', 'vy', 'vz', 'onda', 'wall', 'glide', 'salto', 'landT', 'colaT', 'agua', 'anchor', 'sw'];
 function cine(D, fin) {
-  escFin(true); const p = G.player.ped, C = { D, id: D.id, s: 0, i: -1, feito: 0, cousas: [], garda: [], dur: D.planos.reduce((a, q) => a + q.t, 0), xoga: [] };
+  escFin(true); const p = G.player.ped, C = { D, id: D.id, s: 0, i: -1, feito: 0, cousas: [], garda: [], traxes: D.traxes ? D.traxes.split(' ') : [], dur: D.planos.reduce((a, q) => a + q.t, 0), xoga: [] };
   C.antes = { p: { x: p.x, y: p.y, z: p.z, yaw: p.yaw }, XA: Object.fromEntries(CINE_XA.map(k => [k, XA[k]])), camYaw, camPitch, h: G.hour, abs: G.absHour, T: { est: TEMPO.est, resta: TEMPO.resta, nub: TEMPO.nub, chu: TEMPO.chu, neb: TEMPO.neb, mollado: TEMPO.mollado }, pose: XAM.pose };
   C.vista = cineXaVista(D.id) || !!D.repite; CINE.on = C; CINE.xacia = null; CINE.foco = null; camPitch = C.antes.camPitch;
   Object.assign(XA, { st: 'ground', vx: 0, vy: 0, vz: 0, onda: null, wall: null, glide: false, salto: false, colaT: 0 }); XAM.pose = null; XAM.festaT = 0;
   escena(D.planos, () => fin && fin()); ESC.on.real = true; ESC.on.cine = C; document.body.classList.add('cine'); cineMusica(D.musica, C.dur);
-  $('cineVeo').style.transition = ''; if (D.prepara) D.prepara(C); updateCine(0);
+  $('cineVeo').style.transition = ''; if (D.planos.some(q => q.sepia)) sepiaQuece(); if (D.prepara) D.prepara(C); updateCine(0);
 }
 function cineFin() {                                            // chámao escFin: tanto se remata coma se se salta
   const C = CINE.on; if (!C) return; CINE.on = null; const A = C.antes, p = G.player.ped; for (const f of C.xoga.reverse()) try { f(); } catch (e) { console.warn('cine', e); }
@@ -51,8 +52,8 @@ function cineFin() {                                            // chámao escFi
   Object.assign(p, A.p); Object.assign(XA, A.XA); camYaw = A.camYaw; camPitch = A.camPitch; XAM.pose = A.pose; if (Math.abs(angDiff(G.hour / 12 * Math.PI, A.h / 12 * Math.PI)) > 0.02 || C.mudouHora) { G.hour = A.h; envTimer = 0; lastEnvHour = -99; } G.hour = A.h; G.absHour = A.abs; Object.assign(TEMPO, A.T);
   CINE.xacia = CINE.foco = null; ANXO.cine = false; ANXO.fala = 0; ANXO.durme = 0; ANXO.xesto = 'idle'; if (ANXO.ok) { ANXO.v = 0; anxoColoca(...anxoRuta(ANXO.s), 'monta'); }
   for (const o of C.ocultos || []) o.visible = true;
-  if (_cx) { for (const q of _cx.peds) q.visible = false; _cxVer(false); }
-  document.body.classList.remove('cine'); $('escTexto').hidden = true; $('cineVeo').style.transition = 'opacity .7s'; $('cineVeo').style.opacity = 0; $('cineTon').style.opacity = 0; cineFotoFora(); musFinal(false); MUS.pausa = 1.5; camera._init = 0;
+  if (_cx) for (const q of _cx.peds) { q.visible = false; q.fig = null; } epocaFora(C.figs || []); epocaTira(C); sepiaFora();
+  document.body.classList.remove('cine'); $('escTexto').hidden = true; $('cineVeo').style.transition = 'opacity .7s'; $('cineVeo').style.opacity = 0; cineFotoFora(); musFinal(false); MUS.pausa = 1.5; camera._init = 0;
   if (C.D.id && save.xacia) { (save.xacia.vistas || (save.xacia.vistas = {}))[C.id] = 1; (save.cine || (save.cine = {}))[C.id] = 1; persist(); }
 }
 /* gardar como está algo do mundo que a escena vai mover */
@@ -66,9 +67,10 @@ function updateCine(dt) {
   if (C.i !== E.i) {
     const vai = P.trans || 'corte', antes = C.i >= 0 ? E.L[C.i] : null; if (antes && (vai === 'funde' || vai === 'auga') && !CAM.quieta) cineFotografa(antes, vai, P.dt || (vai === 'auga' ? 1.3 : 1)); else cineFotoFora();
     if (antes && typeof antes.fora === 'function') antes.fora(C); C.i = E.i; if (P.hora !== undefined && Math.abs(P.hora - G.hour) > 0.01) { G.hour = P.hora; C.mudouHora = true; envTimer = 0; lastEnvHour = -99; } if (P.tempo) tempoPon(P.tempo, true);
-    if (P.xacia !== undefined) CINE.xacia = P.xacia; if (P.entra) P.entra(C); $('cineTon').style.opacity = P.sepia ? 0.34 : 0; $('cineTon').style.background = P.ton || '#8a5a24';
+    if (P.xacia !== undefined) CINE.xacia = P.xacia; if (P.entra) P.entra(C); sepiaPon(P.sepia ? 1 : 0, P.sepia); if (P.epoca) epocaPon(typeof P.epoca === 'function' ? P.epoca : null); else epocaTira(C);
   }
   while (C.feito < (C.D.feitos || []).length && C.D.feitos[C.feito][0] <= s) C.D.feitos[C.feito++][1](C);
+  if (dt && C.traxes.length) epocaXeo(C.traxes.shift());      // os corpos de época fanse antes de saír, un por fotograma
   if (P.cada) P.cada(k, s, dt, C); if (C.D.sempre) C.D.sempre(s, dt, C);
   // fundidos a negro, amodo: metade ao saír e metade ao entrar
   const N = E.L[E.i + 1], d = 0.55; let v = 0; if (P.trans === 'negro' || E.i === 0 && !C.D.xaNegro) v = 1 - _paso(0, E.i ? d : 1.1, E.t); if (N && N.trans === 'negro' || !N && C.D.negroFin) v = Math.max(v, _paso(P.t - (N ? d : 0.9), P.t - 0.03, E.t)); if (C.veo) v = Math.max(v, C.veo); $('cineVeo').style.opacity = v.toFixed(3);
@@ -76,7 +78,8 @@ function updateCine(dt) {
   // subtítulos: quen fala, co seu retrato e a súa voz de letras
   const L = (C.D.textos || []).find(q => s >= q[0] && s < q[0] + q[1]), el = $('escTexto'); if (L !== C.texto) { C.texto = L; el.hidden = !L; if (L) cineSubtitulo(el, L); }
   C.fala = L && s < L[0] + Math.min(L[1] - 0.4, L[3].length * 0.062) ? L[2] : null; if (C.fala && dt && (C.son = (C.son || 0) - dt) <= 0) { C.son = 0.1; const q = C.fala === ANXO_NOME ? ESC_TOM.contos : ESC_TOM[C.fala] || ESC_TOM[(NPCS.find(n => n.name === C.fala) || {}).id] || 0.85; G.sfx.voz('fala', null, q); }
-  ANXO.fala = C.fala === ANXO_NOME ? 1 : 0; cineSonsPaso(); if (_cx && C.xente) { for (const q of _cx.peds) _cx.pose(q); _cx.flush(); }
+  ANXO.fala = C.fala === ANXO_NOME ? 1 : 0; cineSonsPaso(); if (C.figs) for (const q of _cx.peds) if (q.fig) { if (q.visible) { _cx.pose(q); q.fig.pon(QS.shadow > 0); } else q.fig.agocha(); }
+ 
   for (const f of C.vivos || []) f(dt, s);
   // que ninguén se pare diante da cámara nin tape a quen fala
   const q = P.cam(k), nz = P.nitido && (typeof P.nitido === 'function' ? P.nitido() : P.nitido), dx = nz ? nz[0] - q.x : 0, dz = nz ? nz[2] - q.z : 0, ll = dx * dx + dz * dz || 1; if (!C.ocultos) { C.ocultos = new Set(); C.seus = new Set(NPCS.map(n => n.p)); }
@@ -95,16 +98,13 @@ function cXacia(o) { const p = G.player.ped; Object.assign(XA, { st: o.dive ? 'd
 function cNpc(id, x, z, yaw, o = {}) { const n = npcDe(id); if (!n) return null; const p = n.p; if (!CINE.on.garda.some(q => q[0] === p)) { cGarda(p, 'x', 'y', 'z', 'yaw', 'manual', 'arms', 'garra', 'armUp', 'nod', 'look', 'walk', 'run', 'sit', 'talking', 'phase', 'visible', 'kneel'); CINE.on.xoga.push(() => { p._sm = null; }); } Object.assign(p, { x, z, y: groundH(x, z), yaw, manual: true, visible: true, walk: 0, armUp: 0, garra: null, ...o }); p._sm = null; return p; }
 
 /* ---------- xente de máis: lavandeiras, canteiros, ferreiros... ---------- */
-/* ollos, cellas e boca: a xente da rúa vese de lonxe e non os leva; estes si que saen de preto */
-const _ollos = () => mergeGeos([-1, 1].flatMap(l => [xform(new THREE.SphereGeometry(0.0135, 8, 6), l * 0.043, 0.012, 0.106, 0, 0, 0, 1, 1.25, 0.6), xform(new THREE.BoxGeometry(0.036, 0.007, 0.008), l * 0.044, 0.042, 0.104, l * 0.4, 0, l * -0.12)]).concat([xform(new THREE.BoxGeometry(0.036, 0.006, 0.006), 0, -0.055, 0.1)]));
-let _cx = null; const _cxVer = v => { for (const k in _cx.meshes) _cx.meshes[k].visible = v; };
+let _cx = null;
+/* os figurantes van co mesmo corpo detallado ca os veciños: con `traxe`, de época (epoca.js); sen el, vestidos de hoxe */
 function cXente(L) {
-  if (!_cx) { const v = _rng; _rng = mulberry32(77); _cx = new Crowd(G.scene, 14, true); for (let i = 0; i < 14; i++) _cx.add({ immune: true, visible: false }); _rng = v; _cx.meshes.hair.geometry.rotateX(-0.72); }
-  _cxVer(true); CINE.on.xente = true; _cx.peds.forEach((p, i) => { const o = L[i]; p.visible = !!o; if (!o) return; const { cores, ...r } = o; Object.assign(p, { walk: 0, run: 0, sit: 0, lie: 0, armUp: 0, kneel: 0, arms: null, nod: 0, look: 0, scale: 1, fat: 1, yaw: 0, _sm: null }, r); if (p.y === undefined || r.y === undefined) p.y = groundH(p.x, p.z); if (cores) { Object.assign(p.col, cores); _cx.paint(p); }
-    cPeza(p, 'head', _ollos(), '#1c1310'); }); return _cx.peds.slice(0, L.length);
+  const C = CINE.on; if (!_cx) { const v = _rng; _rng = mulberry32(77); _cx = new Crowd(G.scene, 14, true); for (let i = 0; i < 14; i++) _cx.add({ immune: true, visible: false }); _rng = v; for (const k in _cx.meshes) _cx.meshes[k].visible = false; }
+  C.figs = C.figs || []; _cx.peds.forEach((p, i) => { const o = L[i]; if (p.fig) { p.fig.agocha(); p.fig = null; } p.visible = !!o; if (!o) return; const { cores, traxe, tons, ...r } = o; Object.assign(p, { walk: 0, run: 0, sit: 0, lie: 0, armUp: 0, kneel: 0, arms: null, garra: null, mans: null, nod: 0, look: 0, inclina: 0, talking: false, emo: null, scale: 1, fat: 1, yaw: 0, _sm: null }, r); if (r.y === undefined) p.y = groundH(p.x, p.z); if (cores) Object.assign(p.col, cores);
+    p.fig = epocaFigura(p, _cx, o); C.figs.push(p.fig); }); return _cx.peds.slice(0, L.length);
 }
-/* roupa pegada ao corpo da xente de máis: saias, panos, mandís */
-function cPeza(p, parte, geo, cor, lado = 0) { const m = cPon(new THREE.Mesh(geo, std({ color: cor, roughness: 0.95, side: THREE.DoubleSide }))), i = ['torso', 'hips', 'head', 'hair'].includes(parte) ? p.idx : p.idx * 2 + lado; m.matrixAutoUpdate = false; m.castShadow = true; m.frustumCulled = false; (CINE.on.vivos = CINE.on.vivos || []).push(() => { m.visible = p.visible; _cx.meshes[parte].getMatrixAt(i, m.matrix); m.matrixWorldNeedsUpdate = true; }); return m; }
 const CX_MOVE = {        // brazos: [ombro adiante, ombro fóra, cóbado] × 2
   lava: t => { const a = Math.sin(t * 4.4); return [-1.05 - a * 0.28, 0.1, 0.25 + a * 0.35, -1.05 - a * 0.28, -0.1, 0.25 + a * 0.35]; },
   martelo: t => { const f = (t * 0.95) % 1, a = f < 0.55 ? _suave(f / 0.55) : 1 - ((f - 0.55) / 0.13 > 1 ? 1 : ((f - 0.55) / 0.13) ** 2); return [-0.75, 0.25, 0.7, -0.7 - a * 1.75, -0.1, 0.5 + a * 0.75]; },
@@ -149,8 +149,7 @@ function cineFotoPaso(dt) {
 function cineFotoFora() { const c = $('cineFoto'); if (c) { c.hidden = true; c.style.opacity = 0; } }
 /* textura co que se vería dende un plano; sepia para as placas de Nuno */
 function cineLamina(cam, o = {}) {
-  const w = o.w || 768, h = o.h || 432, c = cnv(w, h), x = c.getContext('2d'), v = renderer.domElement; const vai = ESC.on; escPon(cam); if (o.antes) o.antes(); draw(); const r = Math.min(v.width / w, v.height / h), sw = w * r, sh = h * r; x.drawImage(v, (v.width - sw) / 2, (v.height - sh) / 2, sw, sh, 0, 0, w, h); ESC.on = vai;
-  if (o.sepia) { const im = x.getImageData(0, 0, w, h), d = im.data, az = mulberry32(4); for (let i = 0; i < d.length; i += 4) { let l = (d[i] * 0.3 + d[i + 1] * 0.55 + d[i + 2] * 0.15) / 255; l = clamp((l - 0.45) * 1.15 + 0.5, 0, 1); const q = i / 4, u = (q % w) / w - 0.5, y = (q / w | 0) / h - 0.5, vg = 1 - clamp((u * u + y * y) * 1.7 - 0.25, 0, 0.8), g = (az() - 0.5) * 0.09, t = clamp(l * vg + g, 0, 1); d[i] = 40 + t * 205; d[i + 1] = 26 + t * 186; d[i + 2] = 14 + t * 142; } x.putImageData(im, 0, 0); x.strokeStyle = 'rgba(235,215,170,.35)'; for (let i = 0; i < 9; i++) { const a = az() * w, b = az() * h; x.lineWidth = 0.6; x.beginPath(); x.moveTo(a, b); x.lineTo(a + (az() - 0.5) * 60, b + az() * 90); x.stroke(); } }
+  const w = o.w || 768, h = o.h || 432, c = cnv(w, h), x = c.getContext('2d'), v = renderer.domElement; const vai = ESC.on, sv = SEPIA.v, so = SEPIA.o; escPon(cam); if (o.antes) o.antes(); sepiaPon(o.sepia ? 1 : 0, o.sepia); draw(); sepiaPon(sv, so); const r = Math.min(v.width / w, v.height / h), sw = w * r, sh = h * r; x.drawImage(v, (v.width - sw) / 2, (v.height - sh) / 2, sw, sh, 0, 0, w, h); ESC.on = vai;
   if (o.acuarela) { const im = x.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) { const y = Math.round(d[i + k] / 26) * 26; d[i + k] = Math.min(255, y * 0.8 + [62, 54, 40][k]); } x.putImageData(im, 0, 0); }
   const t = toTex(c); t.userData2 = 1; return t;
 }
@@ -174,7 +173,7 @@ vec4 q = vec4(transformed, 1.);
 q = instanceMatrix * q;
 #endif
 q = modelMatrix * q; if (uRel > .5) q.y += relieveH(q.xz); q = viewMatrix * q; vZ = -q.z; gl_Position = projectionMatrix * q; }`,
-      fragmentShader: '#include <packing>\nvarying float vZ; void main(){ gl_FragColor = packDepthToRGBA(clamp(vZ / 400., 0., .9999)); }' }); L.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); L.esc = new THREE.Scene();
+      fragmentShader: '#include <packing>\nvarying float vZ; void main(){ gl_FragColor = packDepthToRGBA(clamp(vZ / 400., 0., .9999)); }' }); L.dp = L.dm.clone(); L.dp.skinning = false; L.dp.uniforms = L.dm.uniforms; L.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); L.esc = new THREE.Scene();
     L.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tC: { value: null }, tD: { value: null }, uD: { value: 5 }, uP: { value: new THREE.Vector2() }, uA: { value: 1 } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
       fragmentShader: `#include <packing>
@@ -188,12 +187,16 @@ void main(){ float c = circulo(lonxe(vUv)); vec3 s = texture2D(tC, vUv).rgb * 1.
   }
   if (L.w !== w || L.h !== h) { L.w = w; L.h = h; if (L.rt) { L.rt.dispose(); L.tex.dispose(); } L.rt = new THREE.WebGLRenderTarget(w >> 1, h >> 1, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); L.tex = new THREE.DataTexture(new Uint8Array(w * h * 3), w, h, THREE.RGBFormat); L.tex.minFilter = L.tex.magFilter = THREE.LinearFilter; }
   renderer.copyFramebufferToTexture(new THREE.Vector2(), L.tex);
-  const fora = []; scene.traverseVisible(o => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && (o.isSprite || o.isPoints || o.isLine || [].concat(o.material).some(m => m.transparent || m.isShaderMaterial))) fora.push(o); }); for (const o of fora) o.visible = false;
-  const sm = renderer.shadowMap, u0 = sm.needsUpdate; sm.needsUpdate = false; L.dm.uniforms.uRel.value = RELEVO.on ? 1 : 0; const om = scene.overrideMaterial, bg = scene.background; scene.overrideMaterial = L.dm; scene.background = null; const cc = new THREE.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha(); renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(L.rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); scene.overrideMaterial = om; scene.background = bg; sm.needsUpdate = u0; for (const o of fora) o.visible = true;
+  const fora = [], pel = []; scene.traverseVisible(o => { if (o.isSkinnedMesh && o.layers.mask === 1) { pel.push(o); o.layers.mask = 128; } if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && (o.isSprite || o.isPoints || o.isLine || [].concat(o.material).some(m => m.transparent || m.isShaderMaterial))) fora.push(o); }); for (const o of fora) o.visible = false;
+  const sm = renderer.shadowMap, u0 = sm.needsUpdate; sm.needsUpdate = false; L.dm.uniforms.uRel.value = RELEVO.on ? 1 : 0; const om = scene.overrideMaterial, bg = scene.background; scene.overrideMaterial = L.dp; scene.background = null; const cc = new THREE.Color(); renderer.getClearColor(cc); const ca = renderer.getClearAlpha(); renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(L.rt); renderer.clear(); renderer.render(scene, camera);
+  // os corpos con osos van á parte: o mesmo programa non serve para o que ten osos e o que non, e sairían na pose de repouso
+  if (pel.length) { const ac = renderer.autoClear, cm = camera.layers.mask; renderer.autoClear = false; scene.overrideMaterial = L.dm; camera.layers.mask = 128; renderer.render(scene, camera); camera.layers.mask = cm; renderer.autoClear = ac; for (const o of pel) o.layers.mask = 1; }
+  renderer.setRenderTarget(null); renderer.setClearColor(cc, ca); scene.overrideMaterial = om; scene.background = bg; sm.needsUpdate = u0; for (const o of fora) o.visible = true;
   const U = L.q.material.uniforms, dy = relH(foco[0], foco[2]); U.tC.value = L.tex; U.tD.value = L.rt.texture; U.uD.value = Math.max(0.3, Math.hypot(foco[0] - camera.position.x, foco[1] + dy - camera.position.y, foco[2] - camera.position.z)); U.uP.value.set(1 / w, 1 / h); U.uA.value = h / 720;
   const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(L.esc, L.cam); renderer.autoClear = ac;
 }
-function cineDespois() { if (!lenteVale()) return; const L = LENTE; if (!window.__test) { L.lento = G.real > 0.045 ? L.lento + 1 : Math.max(0, L.lento - 0.5); if (L.lento > 25) { L.off = true; return; } } try { lentePasa(); } catch (e) { L.off = true; renderer.setRenderTarget(null); console.warn('lente', e); } }
+function cineDespois() { if (lenteVale()) cineLente(); try { sepiaPasa(); } catch (e) { SEPIA.off = true; console.warn('sepia', e); } }
+function cineLente() { const L = LENTE; if (!window.__test) { L.lento = G.real > 0.045 ? L.lento + 1 : Math.max(0, L.lento - 0.5); if (L.lento > 25) { L.off = true; return; } } try { lentePasa(); } catch (e) { L.off = true; renderer.setRenderTarget(null); console.warn('lente', e); } }
 
 /* ---------- son situado no espazo ---------- */
 const CSON = { auga: ['bandpass', 850, 0.6, 0.5], regueiro: ['bandpass', 1700, 1.1, 0.4], vento: ['bandpass', 420, 0.8, 0.5], xente: ['bandpass', 520, 1.6, 0.35], lume: ['lowpass', 700, 0.4, 0.5], vapor: ['highpass', 2600, 0.5, 0.12] };
