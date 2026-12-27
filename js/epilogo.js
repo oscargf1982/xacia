@@ -179,4 +179,4 @@ function updateEpilogo(dt) {
   if (!EPI.filme && t > EPI_DURA) epiRemata();
 }
 function epiRepite() { if (!festaFeita() || EPI.on || G.dialog || ESC.on) return; pechaCaderno(); togglePause(false); closeTravel(); epiComeza(true); }
-function initEpilogo() { $('accion').onclick = e => { e.stopPropagation(); epiPreme(); $('accion').blur(); }; }
+function initEpilogo() { $('accion').onclick = e => { e.stopPropagation(); accionPreme(); $('accion').blur(); }; }

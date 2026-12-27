@@ -373,7 +373,7 @@ const musPreto = (p, x, z, r) => Math.hypot(p.x - x, p.z - z) < r;
 function musEscolle() {
   const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped;
   if ((S && S.t === 'boss') || XH.boss) return 'secano';
-  if (S && S.t === 'chase') return 'carreira';
+  if (S && S.t === 'chase' || RET.on) return 'carreira';
   // un paso ou un capítulo pode pedir o seu ton: `musica: 'misterio'`, ou calquera outra situación do repertorio
   const ton = S && (S.musica || X.def.musica); if (ton && MUS_REPERTORIO[ton]) return ton;
   if (XA.st === 'dive' || CAM.baixo) return 'mergullo';

@@ -16,7 +16,7 @@ function initInterface() {
 function habilSalto(p) {
   if (XA.st === 'dive') return 'Subir';
   if (XA.st === 'onda') return 'Soltar';
-  if (XA.st === 'air') return XA.glide ? 'Planear' : 'Onda';
+  if (XA.st === 'air') return XA.glide || RET.senOnda ? 'Planear' : 'Onda';
   return 'Saltar';
 }
 function habilCola(p) { return XA.st === 'ground' && XA.agua && rioFondo(p.x, p.z) <= nivelRio(p.x, p.z) - 1.3 ? 'Mergullar' : XA.st === 'dive' ? 'Impulso' : 'Cola'; }

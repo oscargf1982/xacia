@@ -279,6 +279,7 @@ body.escena #hud, body.escena #touch, body.conversa #hud, body.conversa .tbtns, 
 body.cine #escena { background: radial-gradient(ellipse at 50% 48%, #0000 58%, #02080c8c 100%); }
 #escTexto.con-cara { display: flex; align-items: center; gap: 16px; text-align: left; width: min(820px, 86vw); } #escTexto[hidden] { display: none; } #escTexto img { flex: none; width: clamp(56px, 11vh, 92px); height: auto; aspect-ratio: 1; border: 2px solid var(--ouro); border-radius: 50%; object-fit: cover; } #escTexto b { display: block; font: 700 clamp(13px, 2vh, 16px)/1.2 var(--hud); letter-spacing: .08em; text-transform: uppercase; color: var(--ouro); margin-bottom: 3px; }
 .cad-festa { appearance: none; border: 0; cursor: pointer; min-height: 46px; margin: 4px 0 12px; padding: 10px 20px; background: var(--ouro); color: #1d1405; font: 700 17px var(--hud); }
+.cad-bots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; } .cad-bots button { appearance: none; border: 0; cursor: pointer; min-height: 44px; padding: 6px 14px; font: 700 15px var(--hud); color: var(--granite); background: var(--auga); } .cad-bots button:hover { background: #1b8398; } .cad-medalla, .cad-meta { display: block; margin-top: 4px; font: 700 15px var(--hud); } .cad-meta { font-weight: 500; color: var(--granite-dim); }
 .cad-cines { margin: 0 0 12px; } .cad-cines summary { cursor: pointer; padding: 8px 0; font-weight: 700; } .cad-cines div { display: flex; flex-wrap: wrap; gap: 8px; } .cad-cines button { appearance: none; border: 1px solid currentColor; background: none; color: inherit; border-radius: 6px; min-height: 44px; padding: 6px 14px; font: 600 15px var(--hud); cursor: pointer; }
 /* descubrimentos */
 #preto { position: absolute; left: 50%; top: 27%; transform: translateX(-50%); font: 600 16px var(--hud); letter-spacing: .04em; color: #fff2c4; background: #0b1e24cc; padding: 4px 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -337,8 +338,8 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
     <button class="btn" id="btnEntra" type="button" hidden></button>
   </div>
 </div>
-<script src="js/voo.js?v=75"></script>
-<script src="js/sintonia.js?v=75"></script>
+<script src="js/voo.js?v=76"></script>
+<script src="js/sintonia.js?v=76"></script>
 
 <div id="menu">
   <div class="menu-panel" id="menuMain" hidden>
@@ -350,6 +351,7 @@ body.foto #hud, body.foto #dialog, body.foto .tbtop, body.foto .tbtns { display:
     <button class="btn" id="btnResume" hidden>Continuar</button>
     <button class="btn ghost" id="btnCaderno" hidden>Descubrimentos</button>
     <button class="btn ghost" id="btnFoto" hidden>Modo foto</button>
+    <button class="btn ghost" id="btnDeixa" hidden>Deixar o encargo</button>
     <button class="btn ghost" id="btnReset" hidden>Volver á Ponte Vella</button>
     <div class="par">
       <button class="btn ghost" id="btnOpc" type="button">Opcións</button>
@@ -468,118 +470,120 @@ window.addEventListener('load',function(){try{if(window.THREE&&typeof initInterf
 window.__diag=show;window.addEventListener('error',function(e){show('Erro: '+e.message+' ('+(e.filename||'').split('/').pop()+':'+e.lineno+')')});window.addEventListener('unhandledrejection',function(e){show('Erro: '+(e.reason&&e.reason.message||e.reason))});
 var ce=console.error;console.error=function(){try{var t=Array.prototype.join.call(arguments,' ');if(/THREE|WebGL|shader|GL_/i.test(t))show(t.replace(/\n\s*\d+:/g,' ').slice(0,400))}catch(e){}return ce.apply(console,arguments)};
 document.addEventListener('webglcontextlost',function(){show(trad('Perdeuse o contexto WebGL (memoria gráfica esgotada?). Proba calidade Baixa e recarga.'))},true)})();</script>
-<script src="js/idioma.js?v=75"></script>
+<script src="js/idioma.js?v=76"></script>
 <script src="vendor/three.min.js"></script>
 <script src="vendor/GLTFLoader.js"></script>
 <!-- a orde importa: datos do mapa, núcleo, escenario, vida da vila, a Xacia e, de último, game.js (arranca o xogo) -->
-<script src="js/osmdata.js?v=75"></script>
-<script src="js/catastro.js?v=75"></script>
-<script src="js/alturas.js?v=75"></script>
-<script src="js/enderezos.js?v=75"></script>
-<script src="js/comercios.js?v=75"></script>
-<script src="js/fachadas.js?v=75"></script>
-<script src="js/ceip.js?v=75"></script>
-<script src="js/osmfix.js?v=75"></script>
-<script src="js/norte.js?v=75"></script>
-<script src="js/lagoa.js?v=75"></script>
-<script src="js/core.js?v=75"></script>
-<script src="js/presa.js?v=75"></script>
-<script src="js/memoria.js?v=75"></script>
-<script src="js/relevo_data.js?v=75"></script>
-<script src="js/luces.js?v=75"></script>
-<script src="js/relevo.js?v=75"></script>
-<script src="js/world.js?v=75"></script>
-<script src="js/arbores.js?v=75"></script>
-<script src="js/monuments.js?v=75"></script>
-<script src="js/lar.js?v=75"></script>
-<script src="js/casas.js?v=75"></script>
-<script src="js/firme.js?v=75"></script>
-<script src="js/charcos.js?v=75"></script>
-<script src="js/rueiro.js?v=75"></script>
-<script src="js/city.js?v=75"></script>
-<script src="js/places.js?v=75"></script>
-<script src="js/fluvial.js?v=75"></script>
-<script src="js/arenal.js?v=75"></script>
-<script src="js/pulperia.js?v=75"></script>
-<script src="js/goyanes.js?v=75"></script>
-<script src="js/concello.js?v=75"></script>
-<script src="js/zonas.js?v=75"></script>
-<script src="js/details.js?v=75"></script>
-<script src="js/colexio.js?v=75"></script>
-<script src="js/escolapios.js?v=75"></script>
-<script src="js/cantaria.js?v=75"></script>
-<script src="js/castelo.js?v=75"></script>
-<script src="js/estacion.js?v=75"></script>
-<script src="js/centro.js?v=75"></script>
-<script src="js/carude.js?v=75"></script>
-<script src="js/pontevella.js?v=75"></script>
-<script src="js/regoa.js?v=75"></script>
-<script src="js/davina.js?v=75"></script>
-<script src="js/sagrado.js?v=75"></script>
-<script src="js/gasolineira.js?v=75"></script>
-<script src="js/iescabe.js?v=75"></script>
-<script src="js/estacionbus.js?v=75"></script>
-<script src="js/sanpedro.js?v=75"></script>
-<script src="js/caneiro.js?v=75"></script>
-<script src="js/prazaestacion.js?v=75"></script>
-<script src="js/estatua.js?v=75"></script>
-<script src="js/correos.js?v=75"></script>
-<script src="js/goyanespraza.js?v=75"></script>
-<script src="js/liceo.js?v=75"></script>
-<script src="js/pasarela.js?v=75"></script>
-<script src="js/hogar.js?v=75"></script>
-<script src="js/malecon.js?v=75"></script>
-<script src="js/mural.js?v=75"></script>
-<script src="js/xoanramon.js?v=75"></script>
-<script src="js/muralla.js?v=75"></script>
-<script src="js/gaibor.js?v=75"></script>
-<script src="js/campo.js?v=75"></script>
-<script src="js/museo.js?v=75"></script>
-<script src="js/modelos.js?v=75"></script>
-<script src="js/corpos.js?v=75"></script>
-<script src="js/mans.js?v=75"></script>
-<script src="js/actors.js?v=75"></script>
-<script src="js/traxes.js?v=75"></script>
-<script src="js/figuras.js?v=75"></script>
-<script src="js/xente.js?v=75"></script>
-<script src="js/pobo.js?v=75"></script>
-<script src="js/estampas.js?v=75"></script>
-<script src="js/sons.js?v=75"></script>
-<script src="js/personaxes.js?v=75"></script>
-<script src="js/anxocorpo.js?v=75"></script>
-<script src="js/anxo.js?v=75"></script>
-<script src="js/fuga.js?v=75"></script>
-<script src="js/busdatos.js?v=75"></script>
-<script src="js/busmodelo.js?v=75"></script>
-<script src="js/bus.js?v=75"></script>
-<script src="js/vehiculos.js?v=75"></script>
-<script src="js/viaxe.js?v=75"></script>
-<script src="js/guia.js?v=75"></script>
-<script src="js/xacia.js?v=75"></script>
-<script src="js/xaciamodel.js?v=75"></script>
-<script src="js/xaciahistoria.js?v=75"></script>
-<script src="js/camara.js?v=75"></script>
-<script src="js/rio.js?v=75"></script>
-<script src="js/tempo.js?v=75"></script>
-<script src="js/natureza.js?v=75"></script>
-<script src="js/vida.js?v=75"></script>
-<script src="js/aves.js?v=75"></script>
-<script src="js/fauna.js?v=75"></script>
-<script src="js/farois.js?v=75"></script>
-<script src="js/fogos.js?v=75"></script>
-<script src="js/segredos.js?v=75"></script>
-<script src="js/escena.js?v=75"></script>
-<script src="js/musica.js?v=75"></script>
-<script src="js/sinal.js?v=75"></script>
-<script src="js/lixo.js?v=75"></script>
-<script src="js/cinemusica.js?v=75"></script>
-<script src="js/cine.js?v=75"></script>
-<script src="js/epilogo.js?v=75"></script>
-<script src="js/cinematicas.js?v=75"></script>
-<script src="js/interface.js?v=75"></script>
-<script src="js/app.js?v=75"></script>
-<script src="js/arranque.js?v=75"></script>
-<script src="js/game.js?v=75"></script>
+<script src="js/osmdata.js?v=76"></script>
+<script src="js/catastro.js?v=76"></script>
+<script src="js/alturas.js?v=76"></script>
+<script src="js/enderezos.js?v=76"></script>
+<script src="js/comercios.js?v=76"></script>
+<script src="js/fachadas.js?v=76"></script>
+<script src="js/ceip.js?v=76"></script>
+<script src="js/osmfix.js?v=76"></script>
+<script src="js/norte.js?v=76"></script>
+<script src="js/lagoa.js?v=76"></script>
+<script src="js/core.js?v=76"></script>
+<script src="js/presa.js?v=76"></script>
+<script src="js/memoria.js?v=76"></script>
+<script src="js/relevo_data.js?v=76"></script>
+<script src="js/luces.js?v=76"></script>
+<script src="js/relevo.js?v=76"></script>
+<script src="js/world.js?v=76"></script>
+<script src="js/arbores.js?v=76"></script>
+<script src="js/monuments.js?v=76"></script>
+<script src="js/lar.js?v=76"></script>
+<script src="js/casas.js?v=76"></script>
+<script src="js/firme.js?v=76"></script>
+<script src="js/charcos.js?v=76"></script>
+<script src="js/rueiro.js?v=76"></script>
+<script src="js/city.js?v=76"></script>
+<script src="js/places.js?v=76"></script>
+<script src="js/fluvial.js?v=76"></script>
+<script src="js/arenal.js?v=76"></script>
+<script src="js/pulperia.js?v=76"></script>
+<script src="js/goyanes.js?v=76"></script>
+<script src="js/concello.js?v=76"></script>
+<script src="js/zonas.js?v=76"></script>
+<script src="js/details.js?v=76"></script>
+<script src="js/colexio.js?v=76"></script>
+<script src="js/escolapios.js?v=76"></script>
+<script src="js/cantaria.js?v=76"></script>
+<script src="js/castelo.js?v=76"></script>
+<script src="js/estacion.js?v=76"></script>
+<script src="js/centro.js?v=76"></script>
+<script src="js/carude.js?v=76"></script>
+<script src="js/pontevella.js?v=76"></script>
+<script src="js/regoa.js?v=76"></script>
+<script src="js/davina.js?v=76"></script>
+<script src="js/sagrado.js?v=76"></script>
+<script src="js/gasolineira.js?v=76"></script>
+<script src="js/iescabe.js?v=76"></script>
+<script src="js/estacionbus.js?v=76"></script>
+<script src="js/sanpedro.js?v=76"></script>
+<script src="js/caneiro.js?v=76"></script>
+<script src="js/prazaestacion.js?v=76"></script>
+<script src="js/estatua.js?v=76"></script>
+<script src="js/correos.js?v=76"></script>
+<script src="js/goyanespraza.js?v=76"></script>
+<script src="js/liceo.js?v=76"></script>
+<script src="js/pasarela.js?v=76"></script>
+<script src="js/hogar.js?v=76"></script>
+<script src="js/malecon.js?v=76"></script>
+<script src="js/mural.js?v=76"></script>
+<script src="js/xoanramon.js?v=76"></script>
+<script src="js/muralla.js?v=76"></script>
+<script src="js/gaibor.js?v=76"></script>
+<script src="js/campo.js?v=76"></script>
+<script src="js/museo.js?v=76"></script>
+<script src="js/modelos.js?v=76"></script>
+<script src="js/corpos.js?v=76"></script>
+<script src="js/mans.js?v=76"></script>
+<script src="js/actors.js?v=76"></script>
+<script src="js/traxes.js?v=76"></script>
+<script src="js/figuras.js?v=76"></script>
+<script src="js/xente.js?v=76"></script>
+<script src="js/pobo.js?v=76"></script>
+<script src="js/estampas.js?v=76"></script>
+<script src="js/sons.js?v=76"></script>
+<script src="js/personaxes.js?v=76"></script>
+<script src="js/anxocorpo.js?v=76"></script>
+<script src="js/anxo.js?v=76"></script>
+<script src="js/fuga.js?v=76"></script>
+<script src="js/busdatos.js?v=76"></script>
+<script src="js/busmodelo.js?v=76"></script>
+<script src="js/bus.js?v=76"></script>
+<script src="js/vehiculos.js?v=76"></script>
+<script src="js/viaxe.js?v=76"></script>
+<script src="js/guia.js?v=76"></script>
+<script src="js/xacia.js?v=76"></script>
+<script src="js/xaciamodel.js?v=76"></script>
+<script src="js/xaciahistoria.js?v=76"></script>
+<script src="js/camara.js?v=76"></script>
+<script src="js/rio.js?v=76"></script>
+<script src="js/tempo.js?v=76"></script>
+<script src="js/natureza.js?v=76"></script>
+<script src="js/vida.js?v=76"></script>
+<script src="js/aves.js?v=76"></script>
+<script src="js/fauna.js?v=76"></script>
+<script src="js/farois.js?v=76"></script>
+<script src="js/fogos.js?v=76"></script>
+<script src="js/segredos.js?v=76"></script>
+<script src="js/escena.js?v=76"></script>
+<script src="js/musica.js?v=76"></script>
+<script src="js/sinal.js?v=76"></script>
+<script src="js/lixo.js?v=76"></script>
+<script src="js/cinemusica.js?v=76"></script>
+<script src="js/cine.js?v=76"></script>
+<script src="js/epilogo.js?v=76"></script>
+<script src="js/encargos.js?v=76"></script>
+<script src="js/retos.js?v=76"></script>
+<script src="js/cinematicas.js?v=76"></script>
+<script src="js/interface.js?v=76"></script>
+<script src="js/app.js?v=76"></script>
+<script src="js/arranque.js?v=76"></script>
+<script src="js/game.js?v=76"></script>
 
 </body>
 </html>

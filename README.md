@@ -103,6 +103,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Anxo O dos Contos**: `js/anxo.js`: arreglos del modelo (`models/anxo.glb`), poses, paseo por el parque (`ANX_PASEO`), conversación (`ANX_CONVERSA`) y frases sueltas (`ANX_DITOS`). Su retrato es `img/anxo-contos.jpg`.
 - **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
+- **Encargos de los vecinos**: tabla `ENCARGOS`, al principio de `js/encargos.js`, con los diálogos y los pasos de cada uno en los dos idiomas. Se guardan en `save.encargos` y `save.encargo`.
+- **Retos**: tabla `RETOS`, al principio de `js/retos.js`: recorrido, banderín y segundos de cada medalla. Los mejores tiempos se guardan en `save.retos`. Si se mueve un aro, hay que volver a medir los tiempos.
 - **Farolillos**: tabla `FAROIS`, al principio de `js/farois.js` (cuántos, viento, zona de la gente). **Fuegos artificiales**: `js/fogos.js` (colores en `FOG_COR`). Si los cambias, no pases de dos por segundo: más de tres destellos por segundo pueden sentar mal a quien es sensible a la luz.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
 - **Calidades gráficas**: tabla `QUALITY`, al principio de `js/game.js`.
@@ -117,6 +119,14 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Encargos de los vecinos y retos
+
+- Al terminar la historia y su escena final, los vecinos piden favores. Son nueve encargos y ninguno se puede perder: lo que se deja a medias espera donde quedó.
+- Uno de ellos recoge la tradición de llevar huevos a las clarisas de Santa Clara para pedir buen tiempo, contada por Oscar. Los huevos se rompen si la Xacia cae de golpe, así que hay que planear. Quien habla en el convento es un personaje inventado.
+- Hay seis retos con cronómetro y medallas: dos de nado, dos de vuelo y dos de saltos. Empiezan en los banderines de colores y se repiten cuando se quiera.
+- El Cuaderno reúne los encargos y los retos, con botones para ir a cada sitio. Los nueve encargos dan el título de Vecina de Monforte, y las seis medallas de oro, una estela dorada.
+- Antes del final de la historia no aparece nada de esto.
 
 ### Diciembre de 2026 · El Hogar San José y el Paseo do Malecón
 Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo referencia: no se usan como textura.

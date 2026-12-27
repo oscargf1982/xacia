@@ -363,7 +363,7 @@ function xaPaso(p, h, rx, rz) {
   } else {
     XA.airT = (XA.airT || 0) + h;
     // no aire: cada pulsación chama unha onda, que dura mentres se manteña premido
-    if (XA.st === 'air' && XA.press) { if (XA.coiote > 0) xaSalta(p, false); else xaOnda(p); }
+    if (XA.st === 'air' && XA.press) { if (XA.coiote > 0) xaSalta(p, false); else if (RET.senOnda) retNonHaiOnda(); else xaOnda(p); }
     // quen segue premendo dende o salto (ou dende a onda) planea ao empezar a caer
     if (XA.st === 'air' && IN.jump && !XA.glide && XA.vy < -2 && XA.airT > 0.3) XA.glide = true;
     if (XA.glide && (!IN.jump || XA.st !== 'air')) XA.glide = false;
