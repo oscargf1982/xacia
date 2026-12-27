@@ -165,6 +165,7 @@ function busEstorbo(B, r, cego) {
   for (const o of world.vehicles) if (o !== B && o.root.visible && (!cego || vehPorEla(o))) mira(o.x, o.z, B.t.W / 2 + o.t.W / 2 + 0.1, 3.4, vehPorEla(o));
   if (!cego) for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat' && p !== G.player.ped) mira(p.x, p.z, 1.6, 1.5);
   if (vehEstorba(B)) mira(G.player.ped.x, G.player.ped.z, 1.7, 2, true);
+  { const q = pasoFreo(B.x, B.z, B.yaw, B.t.L) * 0.8; if (q < v && q < 30) { v = q; r.pola = q < 6; } }      // paso a nivel pechado: agarda sen impacientarse
   if (r.pola) B.xaPara = G.t;
   return v;
 }

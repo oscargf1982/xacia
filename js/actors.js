@@ -519,7 +519,7 @@ function pedThink(p, dt, world) {
   }
   switch (p.state) {
     case 'walk': {
-      if (p.par && parVai(p, dt)) break; if (p.rumbo) poboChega(p); if (p.parado > G.t) { poboParado(p, dt); break; }
+      if (pasoPeon(p, dt)) break; if (p.par && parVai(p, dt)) break; if (p.rumbo) poboChega(p); if (p.parado > G.t) { poboParado(p, dt); break; }
       if (!p.edge) { const n = nearestNode(p.x, p.z); p.from = n; p.edge = pick(n.edges); p.side = R() < 0.5 ? -1 : 1; }
       const A = p.from, Bn = p.edge.to, dx = Bn.x - A.x, dz = Bn.z - A.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
       const off = pedOffset(p.edge.road) + (p.lane || 0);
@@ -652,6 +652,7 @@ function aiDrive(v, dt, world) {
   for (const o of world.vehicles) if (o !== v && (!cego || vehPorEla(o))) { const ela = vehPorEla(o); check(o.x, o.z, 1.7 + o.t.W / 2, ela); if (o === BUS.v) for (const k of [-3, 3]) check(o.x + Math.sin(o.yaw) * k, o.z + Math.cos(o.yaw) * k, 1.7 + o.t.W / 2, ela); }
   if (!cego) for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat' && p !== G.player.ped) check(p.x, p.z, 1.3);
   if (vehEstorba(v)) check(G.player.ped.x, G.player.ped.z, 1.4, true);
+  const paso = pasoFreo(v.x, v.z, v.yaw, v.t.L); if (paso < 99) { target = Math.min(target, paso * 0.7); if (paso < 6) { porEla = true; ai.stuck = 0; } }      // paso a nivel pechado
   if (porEla) v.xaPara = G.t;
   if (block < 99) target = Math.min(target, Math.max(0, (block - v.t.L / 2 - 2.5) * 0.9));
   const dv = target - sp;
@@ -670,35 +671,13 @@ function aiDrive(v, dt, world) {
 class Train {
   constructor(scene) {
     this.g = new THREE.Group(); scene.add(this.g);
-    const body = new THREE.MeshPhysicalMaterial({ color: 0xf1f1ee, metalness: 0.4, roughness: 0.35, clearcoat: 0.6 });
-    const stripe = new THREE.MeshStandardMaterial({ color: 0x7a1f3d, roughness: 0.4 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.3, metalness: 0.5 });
-    const glass = VMAT.glass;
-    this.cars = 3; this.carL = 24; this.len = this.cars * this.carL + 2;
-    for (let i = 0; i < this.cars; i++) {
-      const cz = (i - 1) * (this.carL + 1);
-      const c = new THREE.Mesh(new THREE.BoxGeometry(2.9, 3.0, this.carL), body); c.position.set(0, 2.35, cz); c.castShadow = true; this.g.add(c);
-      const roof = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, this.carL, 16, 1, false, -Math.PI / 2, Math.PI), body); roof.rotation.x = Math.PI / 2; roof.scale.set(1, 1, 0.25); roof.position.set(0, 3.85, cz); this.g.add(roof);
-      for (const s of [-1, 1]) {
-        const st = new THREE.Mesh(new THREE.PlaneGeometry(this.carL - 0.4, 0.28), stripe); st.position.set(s * 1.46, 1.35, cz); st.rotation.y = s * Math.PI / 2; this.g.add(st);
-        const win = new THREE.Mesh(new THREE.PlaneGeometry(this.carL - 3, 0.9), glass); win.position.set(s * 1.46, 2.6, cz); win.rotation.y = s * Math.PI / 2; this.g.add(win);
-        for (const dz of [-this.carL / 2 + 2.5, this.carL / 2 - 2.5]) { const door = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.2), dark); door.position.set(s * 1.465, 2.0, cz + dz); door.rotation.y = s * Math.PI / 2; this.g.add(door); }
-      }
-      const skirt = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, this.carL - 2), dark); skirt.position.set(0, 0.65, cz); this.g.add(skirt);
-      for (const bz of [-this.carL / 2 + 3, this.carL / 2 - 3]) for (const s of [-1, 1]) for (const k of [-1, 1]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 14), dark); w.rotation.z = Math.PI / 2; w.position.set(s * 0.834, 0.75, cz + bz + k * 1.1); this.g.add(w); }
-    }
-    // cabinas aerodinámicas
-    for (const s of [-1, 1]) {
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(1.45, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), body); nose.rotation.x = s * Math.PI / 2; nose.scale.set(1, 1.6, 1.05); nose.position.set(0, 2.35, s * (this.len / 2 - 1)); this.g.add(nose);
-      const ws = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.9), glass); ws.position.set(0, 3.0, s * (this.len / 2 + 0.6)); ws.rotation.y = s > 0 ? 0 : Math.PI; ws.rotation.x = -0.4 * 1; this.g.add(ws);
-      const hl = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.18), VMAT.head); hl.position.set(0, 1.6, s * (this.len / 2 + 0.75)); hl.rotation.y = s > 0 ? 0 : Math.PI; this.g.add(hl);
-    }
+    trenMonta(this);      // js/tren.js
     // percorrido real da liña (OSM) e parada na vía 1 da estación
     const P = TRAIN_PATH, cum = [0]; for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     this.P = P; this.cum = cum; this.L = cum[cum.length - 1];
     const st = G.stationStop || { x: P[0][0], z: P[0][1] }; let bs = 0, bd = 1e9;
     for (let s = 0; s < this.L; s += 1) { const q = this.at(s), d = Math.hypot(q.x - st.x, q.z - st.z); if (d < bd) { bd = d; bs = s; } }
-    this.stopS = bs; this.lonxe = { '1': Math.min(bs - 20, NORTE ? 1850 : 700), '-1': 700 };   // de onde vén segundo o sentido: polo norte, de máis alá da rotonda
+    this.stopS = bs; this.lonxe = { '1': Math.min(bs - 20, NORTE ? 1850 : 700), '-1': 1120 };   // de onde vén segundo o sentido: polo norte, de máis alá da rotonda; polo sur, de máis alá do paso a nivel da Florida
     this.s = bs - Math.max(900, this.lonxe[1]); this.v = 0; this.state = 'away'; this.timer = 25; this.dir = 1; this.place();
     this.nextDeparture = null;
   }
@@ -707,23 +686,24 @@ class Train {
     const q = this.at(this.s), q0 = this.at(this.s - this.len / 2), q1 = this.at(this.s + this.len / 2);
     let ux = q1.x - q0.x, uz = q1.z - q0.z; const l = Math.hypot(ux, uz) || 1; ux /= l; uz /= l;
     this.x = q.x; this.z = q.z; this.yaw = Math.atan2(ux, uz) + (this.dir > 0 ? 0 : Math.PI);
-    this.g.position.set(q.x, Math.max(0, terrainH(q.x, q.z)) + 0.38, q.z); this.g.rotation.y = this.yaw;
-    G.trainBox = Math.abs(this.s - this.stopS) < (this.s < this.stopS && NORTE ? this.lonxe[1] - 60 : 650) ? { x: q.x, z: q.z, ux, uz, half: this.len / 2 + 1, hw: 1.5 } : null;
+    this.g.position.set(q.x, Math.max(0, terrainH(q.x, q.z)) + 0.38, q.z); this.g.rotation.y = this.yaw; trenDobra(this);
+    G.trainBox = Math.abs(this.s - this.stopS) < (this.s < this.stopS && NORTE ? this.lonxe[1] - 60 : this.s > this.stopS ? this.lonxe[-1] - 20 : 650) ? { x: q.x, z: q.z, ux, uz, half: this.len / 2 + 1, hw: 1.5 } : null;
   }
   update(dt) {
     const S0 = this.stopS;
     switch (this.state) {
-      case 'away': this.timer -= dt; if (this.timer <= 0) { this.dir = R() < 0.5 ? 1 : -1; this.s = S0 - this.dir * this.lonxe[this.dir]; this.v = 24; this.state = 'arriving'; if (G.sfx) G.sfx.trainHorn(this); } break;
+      case 'away': { this.timer -= dt; const preto = pasoPreto(); if (preto) this.timer = Math.min(this.timer, 20);      // canda o paso a nivel non se agarda tanto polo seguinte
+        if (this.timer <= 0) { this.dir = R() < (preto ? 0.35 : 0.5) ? 1 : -1; this.s = S0 - this.dir * (preto && this.dir > 0 ? Math.min(700, this.lonxe[1]) : this.lonxe[this.dir]); this.v = 24; this.state = 'arriving'; if (G.sfx) G.sfx.trainHorn(this); } break; }
       case 'arriving': {
         const dist = (S0 - this.s) * this.dir; const vT = Math.sqrt(Math.max(0, 2 * (this.decel || 0.55) * dist));
         this.v = Math.min(this.v, vT); if (dist < 0.3) { this.v = 0; this.decel = 0; this.state = 'stopped'; this.timer = this.holdTime || 30; this.holdTime = 0; }
         break;
       }
       case 'stopped': this.timer -= dt; if (this.timer <= 0) { this.state = 'departing'; if (G.sfx) G.sfx.trainHorn(this); if (G.onTrainDepart) G.onTrainDepart(); } break;
-      case 'departing': this.v = Math.min(30, this.v + 0.7 * dt); if (Math.abs(this.s - S0) > (this.dir < 0 && NORTE ? this.lonxe[1] : 720)) { this.state = 'away'; this.timer = RR(40, 70); } break;
+      case 'departing': this.v = Math.min(30, this.v + 0.7 * dt); if (Math.abs(this.s - S0) > (this.dir < 0 ? NORTE && !pasoPreto() ? this.lonxe[1] : 720 : this.lonxe[-1])) { this.state = 'away'; this.timer = RR(40, 70); } break;
     }
     this.s += this.v * this.dir * dt;
-    this.place();
+    this.place(); this.g.visible = this.state !== 'away' || CINE.on || Math.hypot(this.x - camera.position.x, this.z - camera.position.z) < 180;      // xa marchou: non queda parado na vía
     return this.v;
   }
 }

@@ -441,6 +441,7 @@ function* buildOSMBuildings(B, F) {
       else if (doorI >= 0) doors.set(doorI, [{ t: 0.5, n: parcelNum }]);
     } else if (doorI >= 0) doors.set(doorI, [{ t: 0.5, n: null }]);
     if (D && b.cat && enAbeledos(cx, cz)) { shopMode = null; abelCasa(D, cx, cz); }
+    if (D && b.paso) pasoCasa(D, b.paso);   // js/pasonivel.js
     for (let i = 0; i < P.length; i++) {
       let a = P[i], c = P[(i + 1) % P.length]; if (A2 > 0) { const t = a; a = c; c = t; } // percorrido horario: a cara frontal (esquerda) mira cara a fóra
       const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
@@ -567,15 +568,15 @@ function buildFrontage(B, F, Q) {
 
 /* ---------- Vías do tren (OSM) ---------- */
 function buildRailsOSM(B, scene, skipFn) {
-  const sleepers = [];
+  const sleepers = [], placas = new Batch(pasoPlacas(), { cast: false }), H = (x, z) => Math.max(terrainH(x, z), 0);   // nos cruces coas rúas: js/pasonivel.js
   for (const rl of OSM.rails) {
     // anaco a anaco, saltando a zona da estación (as vías da estación constrúense no seu marco)
     let cur = [];
     const flush = () => {
       if (cur.length > 1) {
-        const bal = ribbon(cur, 3.2, { step: 4, vScale: 4, yFn: (x, z) => Math.max(terrainH(x, z), 0), yOff: 0.12 }); B.ballast.add(bal);
-        for (const s of [-1, 1]) { const l2 = offsetLine(cur, s * 0.834); B.rail.add(wallStrip(l2, 0.22, 0.36, (x, z) => Math.max(terrainH(x, z), 0))); }
-        for (let i = 0; i < cur.length - 1; i++) { const a = cur[i], b = cur[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < L; t += 0.9) { const x = lerp(a[0], b[0], t / L), z = lerp(a[1], b[1], t / L); if (foraD(x, z) < 300) sleepers.push([x, Math.max(terrainH(x, z), 0), z, yaw]); } }
+        const bal = ribbon(cur, 3.2, { step: 4, vScale: 4, yFn: H, yOff: 0.12 }); viaCinta(bal, B, placas);
+        for (const s of [-1, 1]) for (const l2 of viaFora(offsetLine(cur, s * 0.834))) B.rail.add(wallStrip(l2, 0.22, 0.36, (x, z) => H(x, z) - viaBaixa(x, z)));
+        for (let i = 0; i < cur.length - 1; i++) { const a = cur[i], b = cur[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), yaw = Math.atan2(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < L; t += 0.9) { const x = lerp(a[0], b[0], t / L), z = lerp(a[1], b[1], t / L); if (foraD(x, z) < 300 && viaRua(x, z) > 0.3) sleepers.push([x, H(x, z) - viaBaixa(x, z), z, yaw]); } }
       }
       cur = [];
     };
@@ -588,6 +589,7 @@ function buildRailsOSM(B, scene, skipFn) {
     }
     flush();
   }
+  placas.build(scene);
   if (sleepers.length > 90000) sleepers.length = 90000;
   const sm = new THREE.InstancedMesh(boxGeo(2.6, 0.14, 0.28), MAT.concrete, sleepers.length), o = new THREE.Object3D();
   sleepers.forEach(([x, y, z, yaw], i) => { o.position.set(x, y + 0.24, z); o.rotation.set(0, yaw, 0); o.updateMatrix(); sm.setMatrixAt(i, o.matrix); });
@@ -601,8 +603,9 @@ function buildStreetProps(B, scene, Q) {
     azar(r); if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.name === 'Rúa da Costa da Pena' && !r.sw || r.sen) continue;
     let k = 0;
     for (let s = 8; s < r.len - 4; s += r.major ? 26 : 32, k++) {
-      const side = k % 2 ? 1 : -1, p = roadPoint(r, s), nx = -p.uz * side, nz = p.ux * side, off = r.hw + (r.sw > 0 ? Math.min(0.6, r.sw * 0.3) : 0.6);
-      const x = p.x + nx * off, z = p.z + nz * off;
+      const side = k % 2 ? 1 : -1, off = r.hw + (r.sw > 0 ? Math.min(0.6, r.sw * 0.3) : 0.6); let p, nx, nz, x, z;
+      for (const c of [0, 3, -3, 6, -6]) { p = roadPoint(r, s + c); nx = -p.uz * side; nz = p.ux * side; x = p.x + nx * off; z = p.z + nz * off; if (!viaPreto(x, z, 3.4)) break; }
+      if (Math.hypot(x - PASO.illa[0], z - PASO.illa[1]) < 6) continue;   // alí están as farolas altas da Florida   // ningunha no medio da vía
       if (inRoad(x, z, -0.2) || r.glorieta) continue;
       const yaw = Math.atan2(-nx, -nz), y = terrainH(x, z) + (r.sw > 0 ? 0.16 : 0);
       poles.push([x, y, z, yaw]); G.lamps.push({ x: x + Math.sin(yaw) * 1.7, y: y + 7.4, z: z + Math.cos(yaw) * 1.7 });
