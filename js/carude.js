@@ -58,7 +58,7 @@ function carudePlatanos(scene, L) {
 }
 function buildCarude(B, scene) {
   const F0 = { pt: (x, z) => [x, z] }, A = CARUDE.alto, T = (x, z) => terrainH(x, z), P = carudeBorde(0), E = CARUDE.eixos;
-  const lo = new Batch(std({ ...texLousas([112, 106, 96], 6, 95, 185), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { cast: false }), cen = new Batch(nightMat(std({ color: 0xf1ead6, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.5 }), 0.05, 1.5));
+  const lo = new Batch(std({ ...texLousas([112, 106, 96], 6, 95, 185), roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), { cast: false }), herba = new Batch(Object.assign(MAT.parkGrass.clone(), { polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), { cast: false }), cen = new Batch(nightMat(std({ color: 0xf1ead6, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.5 }), 0.05, 1.5));
   const chanRua = new Batch(std({ ...texLousas([104, 101, 95], 8, 80, 150), roughness: 0.9 }), { cast: false }); chanCosta(F0, CARUDE.chan, chanRua, 0.022, 4, 4);   // sen polygonOffset: o asfalto das rúas queda por riba
   chanCosta(F0, P, lo, A + 0.01, 4, 3);
   const R0 = carudeBorde(0, [4.04, 3.04, 3.04], [3, 2.2, 2.4]), bei = new Batch(std({ ...texLousas([120, 115, 106], 8, 60, 110), roughness: 0.9 }), { cast: false }); chanCosta(F0, R0, bei, 0.175, 4, 3); bei.build(scene);   // beirarrúa e aparcadoiro arredor da explanada
@@ -70,7 +70,7 @@ function buildCarude(B, scene) {
   const S1 = nor(P[1], P[2]), S2 = nor(P[2], P[3]), arb = [], q0 = 1.7, q1 = 4.6;
   const sebe = (x, z, r, i) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const f = 0.86 + cenHash(p.getX(k) * 9 + i, p.getZ(k) * 7 + p.getY(k) * 5) * 0.26; p.setXYZ(k, p.getX(k) * f, p.getY(k) * f * 0.95, p.getZ(k) * f); } g.computeVertexNormals(); xform(g, x, T(x, z) + A + r * 0.72, z, i); B.vcol.add(colorize(g, ['#5b7a2c', '#6d8a34', '#4d6c28', '#7b8f3a'][i % 4])); };
   for (const [S, s0, s1] of [[S1, 1.5, S1.L - 3.5], [S1, S1.L - 1, S1.L + 0.4], [S2, 0.4, S2.L * 0.52], [S2, S2.L * 0.52 + 2.4, S2.L - 1.2]]) {
-    const Q = [S.at(s0, q0), S.at(s1, q0), S.at(s1, q1), S.at(s0, q1)]; if (s1 - s0 > 1) { chanCosta(F0, Q, B.park, A + 0.05, 10, 2); for (const [a, b] of [[Q[0], Q[1]], [Q[1], Q[2]], [Q[2], Q[3]], [Q[3], Q[0]]]) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = boxGeo(L + 0.12, 0.16, 0.12), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; xform(g, x, T(x, z) + A + 0.05, z, -Math.atan2(b[1] - a[1], b[0] - a[0])); B.concrete.add(g); } }
+    const Q = [S.at(s0, q0), S.at(s1, q0), S.at(s1, q1), S.at(s0, q1)]; if (s1 - s0 > 1) { chanCosta(F0, Q, herba, A + 0.05, 10, 2); for (const [a, b] of [[Q[0], Q[1]], [Q[1], Q[2]], [Q[2], Q[3]], [Q[3], Q[0]]]) { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), g = boxGeo(L + 0.12, 0.16, 0.12), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; xform(g, x, T(x, z) + A + 0.05, z, -Math.atan2(b[1] - a[1], b[0] - a[0])); B.concrete.add(g); } }
     if (s1 - s0 < 5) continue; const n = Math.max(1, Math.round((s1 - s0) / 6.2)), d = (s1 - s0) / n;
     for (let k = 0; k < n; k++) { const c = s0 + (k + 0.5) * d; arb.push(S.at(c, 3.1)); for (const g of [-1, 1]) for (let j = 0; j < 3; j++) { const [x, z] = S.at(c + g * (1.05 + j * 0.72), 3.75); sebe(x, z, 0.52 + cenHash(k, j, g + 3) * 0.1, k * 6 + j + (g > 0 ? 3 : 0)); } for (const g of [-1, 1]) { const [x, z] = S.at(c + g * 1.8, 3.75); addOBB(x, z, 1.1, 0.4, S.yaw, 1, 'sebe', T(x, z) - 0.2); } }
     // bancos de madeira mirando á explanada
@@ -93,7 +93,7 @@ function buildCarude(B, scene) {
   // aparcadoiro: en liña xunto á estrada e á rúa das casas, en batería diante das galerías
   const liña = (S, d, a, b, paso, g = 0) => { for (let s = a; s <= b; s += paso) { const [x, z] = S.at(s, d); G.parking.push({ x, z, yaw: Math.atan2(S.u[0], S.u[1]) + g }); } };
   liña(S1, -1.25, 3, S1.L - 5, 5.6, Math.PI * 0); liña(S2, -1.25, 3.5, S2.L * 0.45, 5.6); liña(nor(P[5], P[6]), -1.2, 3, nor(P[5], P[6]).L - 3, 5.6);
-  chanRua.build(scene); lo.build(scene); cen.build(scene);
+  chanRua.build(scene); lo.build(scene); herba.build(scene); cen.build(scene);
 }
 /* tellado alto con xanelas das galerías e ático ocre do edificio de pedra */
 function carudeTellados(B) {

@@ -24,7 +24,7 @@ const XEITOS = {
 };
 /* postura de cada brazo: [cara atrás, cara a fóra, cóbado, canto segue abaneando] */
 const XEITO_MAN = { peto: [0.34, 0.2, 0.62, 0.12], costas: [0.62, -0.2, 0.42, 0.05], mobil: [-0.5, -0.1, 1.65, 0.05], bolsa: [0.02, 0.1, 0.06, 0.25], 'bastón': [-0.18, 0.1, 0.42, 0.55], paraugas: [-0.42, 0.02, 1.75, 0.04], deLado: [0, 0.16, 0.05, 0.12], arriba: [0, 1.12, 0.1, 0.05] };
-const XENTE = { pezas: {}, W: [], pares: 0 };
+const XENTE = { pezas: {}, W: [], pares: 0, cadro: 0 };
 const xeNum = (p, k) => cenHash(p.idx * 3.7 + 11, k * 5.3 + 2, k);
 const ROUPA_CORES = ['#22405f', '#6e1f36', '#ece6da', '#355a40', '#c2622b', '#23242a', '#74808c', '#b59b72', '#8e2f2b', '#2b6f7b', '#d8c7a0', '#53426f', '#e3bf45', '#a9b8c4', '#c9828a', '#5e7a52', '#e8d7d0', '#3f5b8a', '#9a5a3a', '#7f9fb5'];
 const BAIXO_CORES = ['#1f2a44', '#2b2b2e', '#5a4a3a', '#3c4d63', '#77705f', '#17181b', '#6a3d2a', '#4a5f7d', '#9a8e78', '#4d5340', '#50506a'], ZAPATO_CORES = ['#151515', '#3a2a1e', '#e9e9e9', '#5a1e14', '#8a6038', '#2f4866', '#a33a2e'];
@@ -102,6 +102,15 @@ function xentePasa(dt) {
     else pon(k, p.manP[1], S, -0.5, 0, e, e, '#ffffff');
   }
   for (const k in N) { const m = Z[k]; m.count = N[k]; m.visible = N[k] > 0; if (N[k]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } }
+}
+
+/* a xente de lonxe e a que queda ás costas da cámara non precisa pensar nin mover as pernas en cada fotograma: vai por quendas,
+   co tempo que lle toca xunto. Devolve 0 se hoxe pasa quenda. Quen leva o corpo completo (js/figuras.js) vai sempre, e un fotograma máis ao deixalo */
+function xenteQuenda(p, i, dt) {
+  const ve = !!(p.fig && p.fig.ve), antes = p.veFig; p.veFig = ve; p.lonxe = (p.lonxe || 0) + dt;
+  const dx = p.x - camera.position.x, dz = p.z - camera.position.z, d = Math.hypot(dx, dz), e = camera.matrixWorld.elements, tras = d > 14 && dx * e[8] + dz * e[10] > 0;
+  const n = p.npc || ve || antes ? 1 : tras || d > 150 ? 4 : d > 75 ? 2 : 1; if (n > 1 && (i + XENTE.cadro) % n) return 0;
+  const t = Math.min(p.lonxe, 0.15); p.lonxe = 0; return Math.max(t, dt);
 }
 
 /* ---------- ir de dous en dous ---------- */
