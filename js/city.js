@@ -150,10 +150,10 @@ function* buildRoadsOSM(B) {
       const c = r.bridge ? g : firmeRecorta(g, FIRME.calzada, q => !q || q.type === 'car').queda; if (c) B.cobble.add(c);
     } else if (r.type === 'path') {
       const m = roadPoint(r, r.len / 2), green = AREAS.some(a => (a.t === 'park' || a.t === 'grass' || a.t === 'wood') && inPoly(m.x, m.z, a.p)) || !r.urban;
-      const g = ribbon(r.pts, r.w, { step: 2, vScale: 4, yFn: yF, yOff: green ? 0.05 : 0.07 });
+      const g = ribbon(r.pts, r.w, { step: 2, vScale: 4, yFn: yF, yOff: green && !r.lousa ? 0.05 : 0.07 });
       if (!r.bridge) { const P = g.attributes.position, I = Array.from(g.index.array), q = []; for (let i = 0; i < I.length; i += 3) { const t = I.slice(i, i + 3); if (!t.some(j => { const b = bridgeAt(P.getX(j), P.getZ(j)); return b && b.type === 'vella'; })) q.push(...t); } if (q.length < I.length) g.setIndex(q); }      // o empedrado da Ponte Vella xa leva o seu chan
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
-      const c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) (green ? B.gravel : B.paving).add(c);   // os sendeiros paran na beirarrúa
+      const c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) (green && !r.lousa ? B.gravel : B.paving).add(c);   // os sendeiros paran na beirarrúa
     } else if (r.type === 'track') {
       const g = ribbon(r.pts, r.w, { step: 3, vScale: 5, yFn: yF, yOff: 0.04 }), c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) B.gravel.add(c);
     }

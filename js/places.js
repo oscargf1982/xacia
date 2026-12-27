@@ -204,6 +204,7 @@ function buildRoadBridge(B, b) {
 }
 function buildBridgesOSM(B, scene) {
   for (const b of BRIDGES) {
+    if (b.pasarela) { const V = pasarelaLotes(B); inFrame(V, scene, b.x, b.z, b.rot, LB => buildPasarela(LB, { ...b, x: 0, z: 0, ux: 0, uz: 1 })); buildPasarelaPaseo(V, scene, b); V.pasMad.build(scene); V.pasLuz.build(scene); continue; }
     const lb = { dir: 'ns', x: 0, z: 0, c: 0, ux: 0, uz: 1, hw: b.hw, half: b.half, type: b.type };
     const fn = b.type === 'vella' ? buildPonteVella : b.type === 'wood' ? buildWoodBridge : b.type === 'parque' ? buildPonteParque : buildRoadBridge;
     const V = b.type === 'vella' ? vellaLotes(B) : b.type === 'parque' ? Object.assign({}, B, { lagoaPedra: lagoaPedra(), terraPonte: new Batch(std({ map: TEX.gravel, roughness: 1 }), { cast: false }), lousaPonte: new Batch(std({ map: TEX.stone, color: 0x8d9090, roughness: 0.8 })) }) : B;
