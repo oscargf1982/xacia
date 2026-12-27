@@ -56,6 +56,18 @@ function memPerdida() {
   document.body.appendChild(d); return true;
 }
 
+/* o navegador non dá gráficos 3D (aparello vello, aceleración apagada, memoria chea): dise claro, en vez de quedar na pantalla de carga */
+function memSenGrafica() {
+  memPon(MEM.CHAVE, 0); MEM.cargando = false;     // non foi unha caída: a seguinte vez ábrese coa calidade de sempre
+  const d = document.createElement('div'), pon = (e, t, css) => { const q = document.createElement(e); q.textContent = trad(t); q.style.cssText = css; d.appendChild(q); return q; };
+  d.id = 'senGrafica'; d.setAttribute('role', 'alert'); d.style.cssText = 'position:fixed;inset:0;z-index:99997;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;padding:24px;background:#0b2229;color:#f3ead8;font:17px/1.45 sans-serif;text-align:center';
+  pon('h2', 'Este aparello non puido abrir os gráficos 3D', 'margin:0;font-size:22px;max-width:26em');
+  pon('p', 'O xogo non pode empezar sen eles. Pecha outras apps ou pestanas e proba de novo.', 'margin:0;max-width:34em');
+  pon('p', 'Se segue igual, actualiza o navegador ou abre o xogo noutro. Nun ordenador, mira que a aceleración por hardware estea activada na configuración do navegador.', 'margin:0;max-width:34em');
+  const b = pon('button', 'Tentar de novo', 'min-height:48px;padding:10px 26px;border:0;border-radius:10px;background:#f3ead8;color:#0b2229;font:600 18px sans-serif;cursor:pointer'); b.type = 'button'; b.onclick = () => location.reload();
+  document.body.appendChild(d); b.focus();
+}
+
 /* toTex() apunta aquí cada textura; ao rematar o treito no que se pintou, memRepasa() déixaa lista.
    Un lenzo que despois se usa de pincel para pintar outros leva c.fonte e non se toca */
 function memTextura(t) { if (MEM.on && !MEM.lista) MEM.novas.push(t); else delete t.__orixe; }
