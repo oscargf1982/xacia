@@ -70,3 +70,5 @@ for (const r of OSM.roads) if (r.n === 'Praza do Campo de San Antonio') r.sen = 
   if (norte) Object.assign(norte, { p: [norte.p[0], [761.4, -610.3], [738.7, -618.2], norte.p[2]], w: 6, glorieta: 1 }); }
 /* Rotonda pequena de Roberto Baamonde co Cardeal, diante do parque: sen farolas no medio (a illa constrúea js/correos.js) */
 for (const r of OSM.roads) if (!r.n && r.k === 'car' && r.p.every(([x, z]) => Math.hypot(x + 196.3, z - 531) < 9)) r.glorieta = 1;
+/* accesos da pasarela do Malecón: enlousados e máis anchos, coma o paseo (js/pasarela.js) */
+for (const r of OSM.roads) if (r.k === 'path' && r.p.length === 2 && [[-89.7, -3.5], [-123.3, -22]].some(q => r.p[0][0] === q[0] && r.p[0][1] === q[1]) && Math.hypot(r.p[1][0] - r.p[0][0], r.p[1][1] - r.p[0][1]) < 5) { r.lousa = 1; r.w = 4; }
