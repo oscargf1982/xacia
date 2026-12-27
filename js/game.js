@@ -32,7 +32,7 @@ function boot() {
   if (MEM.ios) MAPS = 0.8;
   MEM.tope = [{ low: 240, med: 300, high: 420 }[Q], 120, 70][MEM.nivel] * 1048576;     // só en Android (js/memoria.js)
   QS = MEM.ios && Q === 'low' && !MEM.nivel ? { ...QUALITY.low, pr: 1.25 } : QUALITY[Q];
-  renderer = new THREE.WebGLRenderer({ antialias: Q !== 'low', powerPreference: 'high-performance' });
+  try { renderer = new THREE.WebGLRenderer({ antialias: Q !== 'low', powerPreference: 'high-performance' }); } catch (e) { return memSenGrafica(); }
   renderer.setPixelRatio(Math.min(devicePixelRatio, QS.pr, appMode() ? 1.25 : 9));
   renderer.setSize(innerWidth, innerHeight, false);   // o tamaño en pantalla ponno o CSS (100%)
   renderer.outputEncoding = THREE.sRGBEncoding;
