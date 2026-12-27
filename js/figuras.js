@@ -8,13 +8,13 @@
 const FIG = { lista: [], xeo: {}, veciños: 130, n: 0, outra: null, outraT: 0 };
 const FIG_PRETO = { high: [24, 60], med: [16, 50], low: [7, 28] };   // [cantas figuras detalladas á vez, ata cantos metros]
 const FIG_LEVE = 22;
-const FIG_INV = OSO_XUNTA.map(([x, y, z]) => new THREE.Matrix4().makeTranslation(-x, -y, -z));
+const FIG_INV = FIG_XUNTA.map(([x, y, z]) => new THREE.Matrix4().makeTranslation(-x, -y, -z));
 const FIG_PARTES = [['hips', 1, 0], ['torso', 1, 1], ['head', 1, 2], ['uarm', 2, 3], ['farm', 2, 5], ['thigh', 2, 7], ['shin', 2, 9], ['shoe', 2, 11]];
 const _fa = new THREE.Matrix4(), _fb = new THREE.Matrix4();
 class Figura {
   /* `leve`: a mesma figura con menos puntos, para cando está a máis de FIG_LEVE metros */
   constructor(p, C, geo, cores, leve) {
-    const M = teas(); this.p = p; this.C = C; this.ollos = geo.userData.ollos; this.osos = OSO_XUNTA.map(() => ({ matrixWorld: new THREE.Matrix4() }));
+    const M = teas(); this.p = p; this.C = C; this.ollos = geo.userData.ollos; this.osos = FIG_XUNTA.map(() => ({ matrixWorld: new THREE.Matrix4() }));
     const S = new THREE.Skeleton(this.osos, FIG_INV), I = new THREE.Matrix4(), fai = g => { const m = new THREE.SkinnedMesh(tingue(g, cores), g.userData.mats.map(k => M[k])); m.bind(S, I); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.visible = false; m.userData.vivo = true; G.scene.add(m); return m; };
     this.malla = fai(geo); this.leve = leve ? fai(leve) : null;
     this.boca = 0; this.cella = 0; this.fase = p.idx * 1.37; this.pisca = 1 + p.idx % 5; this.ve = false;
@@ -24,7 +24,7 @@ class Figura {
     const C = this.C, i = this.p.idx, O = this.osos, z = C.zero;
     for (const [k, n, o] of FIG_PARTES) for (let s = 0; s < n; s++) { C.meshes[k].getMatrixAt(i * n + s, O[o + s].matrixWorld); C.meshes[k].setMatrixAt(i * n + s, z); }
     C.meshes.hair.setMatrixAt(i, z); if (C.meshes.man) for (const s of [0, 1]) C.meshes.man.setMatrixAt(i * 2 + s, z);
-    this.cara(); const l = this.leve && d > FIG_LEVE, m = l ? this.leve : this.malla; if (this.leve) (l ? this.malla : this.leve).visible = false; m.visible = true; m.castShadow = sombra; this.ve = true;
+    figMans(this, this.garra); figLeva(this, true); this.cara(); const l = this.leve && d > FIG_LEVE, m = l ? this.leve : this.malla; if (this.leve) (l ? this.malla : this.leve).visible = false; m.visible = true; m.castShadow = sombra; this.ve = true;
   }
   cara() {
     const p = this.p, H = this.osos[OSO.testa].matrixWorld, t = G.t + this.fase, dt = Math.min(0.05, Math.max(0, t - (this.t0 || t))); this.t0 = t;
@@ -39,7 +39,7 @@ class Figura {
     this.osos[OSO.cella].matrixWorld.multiplyMatrices(H, _fa.makeTranslation(0, this.cella, 0));
   }
   oso(o, H, y, z, a) { _fa.makeRotationX(a); _fb.makeTranslation(0, -y, -z); _fa.multiply(_fb); _fb.makeTranslation(0, y, z).multiply(_fa); this.osos[o].matrixWorld.multiplyMatrices(H, _fb); }
-  agocha() { if (this.ve) { this.malla.visible = false; if (this.leve) this.leve.visible = false; this.ve = false; } }
+  agocha() { if (this.ve) { this.malla.visible = false; if (this.leve) this.leve.visible = false; figLeva(this, false); this.ve = false; } }
 }
 /* cores do corpo a partir das do peón; `outra` é a segunda prenda, sempre a mesma para cada persoa */
 const FIG_OUTRA = ['#e8e4dc', '#f0ebe0', '#c9b48a', '#8aa2b8', '#b8564a', '#d9a441', '#5f7f6a', '#3a3f4c'], FIG_IRIS = ['#5a3a22', '#4a2f1c', '#6a4a2a', '#4a6a3a', '#3f6480', '#2f2119'];
@@ -50,11 +50,15 @@ function figCores(p, mais = {}) {
 /* un dos oito: corpo propio, a todo detalle */
 function facerVecino(n) {
   const T = TRAXES[n.id], p = n.p, geo = facerCorpo(T, Q === 'low' ? 0.72 : 1), leve = facerCorpo(T, 0.42); p.female = !!T.muller; p.old = !!T.idade; p.repouso = T.repouso || null;
-  p.fig = new Figura(p, world.crowd, geo, figCores(p, T.cores), leve); FIG.lista.push(p.fig); return p.fig;
+  p.fig = new Figura(p, world.crowd, geo, figCores(p, T.cores), leve); p.fig.garra = T.garra ? T.garra((a, y, off) => facerTronco(T)(a, y, off)) : null; p.fig.manTam = T.muller ? 0.92 : 1.04; if (T.leva) p.fig.leva = facerLeva(T.leva); FIG.lista.push(p.fig); return p.fig;
 }
 /* alguén da rúa: patrón segundo a idade, o sexo e a manga */
+function traxeDe(p) {
+  const g = p.scale < 0.8 ? 'neno' : p.old ? p.female ? 'avoa' : 'avo' : p.female ? 'muller' : 'home', L = PASEANTES[g], A = g === 'neno' ? L : L.filter(q => !!q.curta === !!p.col.sleeve && !!q.deporte === !!p.corre), T = A[(p.idx * 7 + (p.idx >> 2)) % A.length];
+  return [T, g + L.indexOf(T)];
+}
 function facerPaseante(p, C) {
-  const g = p.scale < 0.8 ? 'neno' : p.old ? p.female ? 'avoa' : 'avo' : p.female ? 'muller' : 'home', L = PASEANTES[g], A = g === 'neno' ? L : L.filter(q => !!q.curta === !!p.col.sleeve), T = A[(p.idx * 7 + (p.idx >> 2)) % A.length], k = g + L.indexOf(T);
+  const [T, k] = traxeDe(p);
   const X = FIG.xeo[k] || (FIG.xeo[k] = facerCorpo(T, Q === 'low' ? 0.42 : 0.56)); return p.fig = new Figura(p, C, X, figCores(p));
 }
 /* os oito veciños: despois da pose e antes de Crowd.flush */

@@ -44,6 +44,9 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Memoria en iPhone y iPad**: `js/memoria.js`. El iPhone cierra la página si gasta demasiada memoria al cargar. Solo ahí (en Android no se toca nada): las piezas de cada lote se juntan según se construyen y las paredes de las casas se escriben ya en su formato final (`CasaFluxo`, en `js/casas.js`); los vértices se sueltan en cuanto están en la tarjeta gráfica; los dibujos de más de 256 × 256 quedan a la mitad y se guardan comprimidos, con una miniatura mientras están lejos (`MEM_PRETO`, `MEM_LONXE`). Marcas: `t.nitida` no se reduce, `t.viva` se repinta jugando, `lienzo.fonte` se usa de pincel para pintar otros. Quien necesite leer los vértices de un lote tiene que hacerlo antes de `memXeometria`. Si la página se cae durante la carga, la siguiente vez se abre en calidad baja (`xaciacabe_leve2`), hasta que se elige otra en Opciones, y una línea arriba dice en qué momento se cayó.
 - **Personajes** (nombre, ropa, colores, retrato): la tabla `ELENCO`, al principio de `js/personaxes.js`. Cambiar `nome` lo cambia también en los objetivos y en el cuadro de diálogo; los nombres escritos dentro de una frase se cambian en `js/xaciahistoria.js`.
 - **Ropa, cara y pelo de los vecinos**: `TRAXES`, en `js/traxes.js`; ahí también están los modelos de paseante (`PASEANTES`). `js/corpos.js` construye los cuerpos y `js/figuras.js` los mueve y decide cuántos se ven con detalle según la calidad (`FIG_PRETO`). Lo que cada vecino tiene al lado (cesta, cámara, farol) está en `AO_LADO`, en `js/personaxes.js`.
+- **Formas de andar de los paseantes, parejas, niños de la mano, paraguas, bolsas y quién se sienta en las terrazas**: `js/xente.js` (`XEITOS` tiene cada forma de andar). Cuánta gente hay según la calidad: `peds` y `mais` en `QUALITY`, `js/game.js`.
+- **Bancos, jardineras, papeleras, terrazas, pizarras de menú, carteles de fiestas y placas de calle**: `js/rueiro.js`. Los sitios que se dejan libres están en `rueiroVedado`.
+- **Suelo mojado y charcos**: `js/charcos.js`; `CHARCOS_ESC` es el tamaño de las manchas.
 - **Retratos de los diálogos**: `img/retratos/`, una lámina por vecino hecha con su propio modelo (cinco emociones por tres gestos de boca y ojos). Si cambia la cara o la ropa de alguien, hay que volver a generar su lámina.
 - **Capítulos y diálogos**: `js/xaciahistoria.js`. En un paso, `musica` pide un tono a `js/musica.js` y `voces` es lo que dice la Xacia al apagar cada ojo del Secaño.
 - **Qué es historia, leyenda, naturaleza o invención en cada capítulo**: `ESC_CAP`, en `js/escena.js`. Sale en el Cuaderno, en «Que hai de certo».
@@ -107,6 +110,14 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Manos que agarran
+
+- Las manos de vecinos y paseantes tienen muñeca, cuatro dedos que se cierran y pulgar (js/mans.js). El brazo va a buscar lo que coge en lugar de quedarse en el aire.
+- Breixo toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Ramiro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Teresa y Pablo juntan las manos.
+- También en las cinemáticas (la placa de Nuno, la luz que Pablo le da a Herminia) y con los farolillos del final.
+- Para añadir otro objeto: `garra` en js/traxes.js para lo que alguien lleva siempre, o `p.garra` para un momento (`garraDous` si es con las dos manos).
+- Al retomar una partida guardada en el final, los vecinos ya tienen su farolillo.
 
 ### Diciembre de 2026 · La historia, jugada de principio a fin
 

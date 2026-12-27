@@ -109,10 +109,14 @@ function nameSprite(text, color = '#9be8ff') {
 const cil = (r0, r1, h, seg = 20, aberto = false) => new THREE.CylinderGeometry(r0, r1, h, seg, 1, aberto);
 const esf = (r, t0 = 0, t1 = Math.PI) => new THREE.SphereGeometry(r, 22, 14, 0, Math.PI * 2, t0, t1);
 /* xunta todo nunha soa malla con cor por vértice */
-function solto(n, fn) {
+function pezaSolta(fn) {
   const L = []; fn((geo, cor, x, y, z, rx = 0, ry = 0, rz = 0) => { geo = xform(geo.index ? geo.toNonIndexed() : geo, x, y, z, ry, rx, rz); const [r, g, b] = corLineal(cor), k = geo.attributes.position.count, a = new Float32Array(k * 3); for (let i = 0; i < k; i++) a.set([r, g, b], i * 3); geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); L.push(geo); });
-  const m = new THREE.Mesh(mergeGeos(L), std({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide })); m.position.set(n.p.x, n.p.y, n.p.z); m.rotation.y = n.p.yaw; m.castShadow = m.receiveShadow = true; G.scene.add(m); return m;
+  const m = new THREE.Mesh(mergeGeos(L), std({ vertexColors: true, roughness: 0.7, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; G.scene.add(m); return m;
 }
+// queda no chan, onde está cada un
+function solto(n, fn) { const m = pezaSolta(fn); m.position.set(n.p.x, n.p.y, n.p.z); m.rotation.y = n.p.yaw; return m; }
+// vai na man: figLeva (mans.js) lévaa co corpo
+function facerLeva(L) { const m = pezaSolta(L.peza); m.userData.man = L.man; m.userData.vivo = true; m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; return m; }
 const aro = (r, t, arco = Math.PI * 2, seg = 24) => new THREE.TorusGeometry(r, t, 7, seg, arco);
 const AO_LADO = {
   sabela(n) { // cesta de vimbio con flores do río
@@ -135,10 +139,9 @@ const AO_LADO = {
     solto(n, m => { const X = 0.52, Z = 0.16; m(cil(0.085, 0.095, 0.045, 18), '#23262c', X, 0.024, Z); m(cil(0.07, 0.08, 0.02, 18), '#b8322e', X, 0.055, Z); for (let k = 0; k < 4; k++) { const a = k * 1.5708 + 0.785; m(cil(0.005, 0.005, 0.17, 6), '#23262c', X + Math.sin(a) * 0.066, 0.145, Z + Math.cos(a) * 0.066); } for (const y of [0.1, 0.19]) m(aro(0.066, 0.004), '#23262c', X, y, Z, Math.PI / 2); m(cil(0.072, 0.07, 0.018, 18), '#23262c', X, 0.235, Z); m(new THREE.ConeGeometry(0.08, 0.06, 18), '#23262c', X, 0.272, Z); m(cil(0.024, 0.03, 0.035, 12), '#23262c', X, 0.31, Z); m(aro(0.07, 0.006, Math.PI), '#8a8f96', X, 0.31, Z); });
     const l = new THREE.Mesh(xform(cil(0.052, 0.052, 0.15, 14), 0.52, 0.145, 0.16), std({ color: '#ffcf7a', roughness: 0.4, emissive: 0xffa040, emissiveIntensity: 0.9 })); l.position.set(n.p.x, n.p.y, n.p.z); l.rotation.y = n.p.yaw; G.scene.add(l);
   },
-  ramiro(n) { // vasoira de xesta e o capacho das follas
+  ramiro(n) { // o capacho das follas (a vasoira lévaa na man: traxes.js)
     solto(n, m => {
-      const X = 0.36, Z = 0.33, d = dado(9); m(cil(0.0135, 0.0155, 1.36, 10), '#a87c42', X, 0.98, Z, 0, 0, -0.03); for (let k = 0; k < 46; k++) { const a = k * 2.4, r = Math.sqrt(k / 46), s = 0.09 * r; m(cil(0.004, 0.0065, 0.36 + d() * 0.06, 5), ['#a8843c', '#8f6c2c', '#c09a4c'][k % 3], X + 0.02 + Math.cos(a) * s, 0.19, Z + Math.sin(a) * s * 0.75, Math.sin(a) * -r * 0.27, 0, Math.cos(a) * r * 0.36); } for (const y of [0.32, 0.36, 0.4]) m(aro(0.034, 0.0055), '#7a2f2a', X + 0.019, y, Z, Math.PI / 2);
-      const U = -0.62, V = 0.1; m(cil(0.2, 0.15, 0.3, 18, true), '#6a4a2a', U, 0.16, V); m(aro(0.2, 0.012), '#8a6238', U, 0.31, V, Math.PI / 2); for (const s of [-1, 1]) m(aro(0.045, 0.009, Math.PI), '#8a6238', U + s * 0.195, 0.31, V, 0, Math.PI / 2); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = Math.sqrt(i / 40) * 0.185; m(new THREE.SphereGeometry(0.042, 6, 4).scale(1, 0.16, 0.6), ['#c8842a', '#a8542a', '#d9a83a', '#8a6a2a'][i % 4], U + Math.cos(a) * r, 0.3 + (0.19 - r) * 0.35 + d() * 0.02, V + Math.sin(a) * r, d() - 0.5, a, d() - 0.5); }
+      const d = dado(9), U = -0.62, V = 0.1; m(cil(0.2, 0.15, 0.3, 18, true), '#6a4a2a', U, 0.16, V); m(aro(0.2, 0.012), '#8a6238', U, 0.31, V, Math.PI / 2); for (const s of [-1, 1]) m(aro(0.045, 0.009, Math.PI), '#8a6238', U + s * 0.195, 0.31, V, 0, Math.PI / 2); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = Math.sqrt(i / 40) * 0.185; m(new THREE.SphereGeometry(0.042, 6, 4).scale(1, 0.16, 0.6), ['#c8842a', '#a8542a', '#d9a83a', '#8a6a2a'][i % 4], U + Math.cos(a) * r, 0.3 + (0.19 - r) * 0.35 + d() * 0.02, V + Math.sin(a) * r, d() - 0.5, a, d() - 0.5); }
     });
   },
 };
@@ -163,6 +166,8 @@ function makeBike() {
 // volta arredor da fonte
 function rondaPt(a) { const C = LM.parkC; return [C.x + Math.cos(a) * RONDA.r, C.z + Math.sin(a) * RONDA.r]; }
 const BICI_BRAZOS = [-0.64, 0.02, 0.8, -0.64, -0.02, 0.8];   // as dúas mans no guiador
+// e o sitio xusto onde as collen, no propio manillar
+function biciGarra(n) { n.bici.updateMatrixWorld(true); const M = n.bici.matrixWorld, v = (x, y, z) => new THREE.Vector3(x, y, z), d = v(0, -0.12, 1).transformDirection(M).toArray(), b = v(0, -1, -0.12).transformDirection(M).toArray(); return [-1, 1].map(s => ({ mundo: 1, man: 'pau', r: 0.016, p: v(s * 0.205, 1.02, 0.43).applyMatrix4(M).toArray(), d, n: b, cobado: [s, -0.5, -0.3] })); }
 function updateIago(n, dt) {
   const p = n.p, me = G.player.ped, preto = Math.hypot(me.x - p.x, me.z - p.z) < 7.5;
   let x, z, y, yaw;
@@ -173,8 +178,10 @@ function updateIago(n, dt) {
   }
   n.bici.position.set(x, y, z); n.bici.rotation.set(0, yaw, n.vel < 0.3 ? 0.12 : 0); for (const w of n.bici.userData.wheels) w.rotation.x += dt * n.vel / 0.34;
   p.x = x - Math.sin(yaw) * 0.16; p.z = z - Math.cos(yaw) * 0.16; p.y = y + 0.3; p.yaw = yaw;
-  p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0; p.inclina = 0.45; p.arms = BICI_BRAZOS;
+  p.sit = 0.72; p.walk = n.vel > 0.3 ? 1 : 0.15; p.run = 0; p.phase += dt * n.vel * 2.2; p.armUp = 0; p.inclina = 0.45; p.arms = BICI_BRAZOS; p.garra = biciGarra(n);
   p.look = preto && !CINE.on ? clamp(angDiff(yaw, Math.atan2(me.x - p.x, me.z - p.z)), -1, 1) : 0;
+  // a postura calculouse co sitio do fotograma anterior: a velocidade, as mans quedaban atrás do manillar
+  const F = p.fig; if (F && F.ve) { const q = G.poseDt; G.poseDt = 1e-6; world.crowd.pose(p); G.poseDt = q; F.pon(F.malla.castShadow, F.leve && F.leve.visible ? 99 : 0); }
 }
 function updateBreixo(n) { // toca: os brazos na gaita e a cabeza levando o compás
   if (n.festa) return; const p = n.p, toca = !p.talking; p.armUp = toca ? 0 : 0.12; p.nod = toca ? Math.sin(G.t * 4.6) * 0.06 : 0;

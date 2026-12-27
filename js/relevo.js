@@ -229,7 +229,7 @@ float relieveH(vec2 p){ vec2 g = (p - relO) / relStep; vec2 i = floor(g); vec2 f
 `;
 /* o mapa de sombras só cobre un cadrado arredor da Xacia: cara ao bordo as sombras esvaécense, en vez de cortarse */
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('return shadow;', 'vec2 bordo = abs( shadowCoord.xy - 0.5 ) * 2.0; shadow = mix( shadow, 1.0, smoothstep( 0.74, 0.98, max( bordo.x, bordo.y ) ) ); return shadow;');
-THREE.Material.prototype.customProgramCacheKey = function () { return (this.userData && this.userData.noRelief) ? 'flat' : RELEVO.on ? 'relevo' : 'plain'; };
+THREE.Material.prototype.customProgramCacheKey = function () { return ((this.userData && this.userData.noRelief) ? 'flat' : RELEVO.on ? 'relevo' : 'plain') + (this.userData && this.userData.molla ? 'molla' : ''); };
 THREE.Material.prototype.onBeforeCompile = function (sh) {
   if (this.isShaderMaterial) return; if (typeof lucesMaterial === 'function') lucesMaterial(this, sh);
   if (!RELEVO.on || (this.userData && this.userData.noRelief)) return;

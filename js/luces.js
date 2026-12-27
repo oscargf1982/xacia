@@ -53,6 +53,7 @@ function lucesMapa() {
 function lucesMaterial(m, sh) {
   const saida = 'vec3 outgoingLight = reflectedLight.directDiffuse'; if (sh.fragmentShader.indexOf(saida) < 0 || sh.vertexShader.indexOf('#include <fog_vertex>') < 0) return;
   Object.assign(sh.uniforms, LUCES.U); const chan = RELEVO.on && m.userData && m.userData.noRelief;   // o chan xa trae o relevo posto: non se compara a altura
+  const molla = m.userData && m.userData.molla && typeof charcosMaterial === 'function'; if (molla) charcosMaterial(m, sh);      // charcos (js/charcos.js)
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLuz;').replace('#include <fog_vertex>', `#include <fog_vertex>
 { vec4 lp = vec4(transformed, 1.);
 #ifdef USE_INSTANCING
@@ -60,11 +61,11 @@ lp = instanceMatrix * lp;
 #endif
 vLuz = (modelMatrix * lp).xyz; }`);
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-varying highp vec3 vLuz; uniform sampler2D uLuzT; uniform highp vec4 uLuzO; uniform vec2 uLuzF;`).replace(saida, `if (uLuzF.x + uLuzF.y > .003) {
+varying highp vec3 vLuz; uniform sampler2D uLuzT; uniform highp vec4 uLuzO; uniform vec2 uLuzF;`).replace(saida, `${molla ? CHARCOS_LUZ : ''}if (uLuzF.x + uLuzF.y > .003) {
 ${m.isMeshStandardMaterial ? `vec3 lN = inverseTransformDirection(normal, viewMatrix); float lK = clamp(.43 + .57 * lN.y, .1, 1.); highp vec2 lP = vLuz.xz + lN.xz * 1.7;` : 'float lK = .55; highp vec2 lP = vLuz.xz;'}
 vec3 lT = texture2D(uLuzT, (lP - uLuzO.xy) * uLuzO.zw).rgb;
 ${chan ? '' : `float lH = vLuz.y - (lT.g * ${LUCES.YK.toFixed(1)} + ${LUCES.Y0.toFixed(1)}); lK *= (1. - smoothstep(3.5, 9., lH)) * smoothstep(-3.2, -1., lH);`}
-reflectedLight.directDiffuse += diffuseColor.rgb * lK * (vec3(1., .61, .25) * (lT.r * lT.r * uLuzF.x) + vec3(1., .42, .12) * (lT.b * lT.b * uLuzF.y)); }
+reflectedLight.directDiffuse += diffuseColor.rgb * lK * (vec3(1., .61, .25) * (lT.r * lT.r * uLuzF.x) + vec3(1., .42, .12) * (lT.b * lT.b * uLuzF.y)); ${molla ? CHARCOS_FAROLA : ''} }
 ${saida}`);
 }
 /* cada fotograma: van co resto das luces da vila (G.luces); os fachos prenden e apagan de vagar */

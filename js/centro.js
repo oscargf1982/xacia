@@ -243,7 +243,7 @@ function texLousas(cor = [128, 124, 116], tiras = 8, lm = 95, lM = 185) {   // 4
     for (let i = 0; i < cs.length - 1; i++) for (const o of [-S, 0]) { const X = cs[i] + d + o, w = cs[i + 1] - cs[i], v = i * 7 % 5 * 3 + (r * 5 + i * 3) % 7 * 3 - 14; x.fillStyle = `rgb(${cor.map(t => t + v).join()})`; x.fillRect(X, r * al, w, al); x.fillStyle = 'rgba(30,27,22,.75)'; x.fillRect(X, r * al, 2.5, al); y.fillStyle = '#333'; y.fillRect(X, r * al, 3, al); }
     x.fillStyle = 'rgba(30,27,22,.75)'; x.fillRect(0, r * al, S, 2.5); y.fillStyle = '#333'; y.fillRect(0, r * al, S, 3); }
   for (let i = 0; i < 7000; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,250' : '20,18,14'},${Math.random() * 0.11})`; x.fillRect(Math.random() * S, Math.random() * S, 2, 2); } for (let i = 0; i < 30; i++) { x.fillStyle = `rgba(35,32,26,${Math.random() * 0.06})`; x.beginPath(); x.ellipse(Math.random() * S, Math.random() * S, 20 + Math.random() * 60, 14 + Math.random() * 40, 0, 0, 7); x.fill(); }
-  return { map: toTex(c), normalMap: normalFrom(h, 1.2) };
+  const map = toTex(c); map.lousas = true; return { map, normalMap: normalFrom(h, 1.2) };      // lousas: con choiva fai charcos (js/charcos.js)
 }
 function centroMat() { return CENTRO.lousa || (CENTRO.lousa = std({ ...texLousas(), roughness: 0.82, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); }
 /* distancia do eixo á fachada máis próxima nunha dirección */
