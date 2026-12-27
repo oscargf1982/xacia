@@ -455,7 +455,7 @@ function buildTrees(scene, Q) {
   marca('rio');
   // avenidas arboradas
   for (const r of ROADS) if (r.type === 'car' && r.major && r.urban && !r.bridge && !r.norte) for (let s = 10; s < r.len - 6; s += 16) {
-    const p = roadPoint(r, s), side = (Math.floor(s / 16) % 2) ? 1 : -1, off = r.hw + Math.max(1.2, r.sw * 0.7), x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
+    const p = roadPoint(r, s), side = (Math.floor(s / 16) % 2) ? 1 : -1, off = r.hw0 + Math.max(1.2, r.sw0 * 0.7), x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
     const bx = p.x - p.uz * side * (off + 4), bz = p.z + p.ux * side * (off + 4);
     if (!inRoad(x, z, 0.4) && !obbOverlaps(x, z, 0.8, 0.8, 0, 0) && !G.lamps.some(l => Math.abs(l.x - x) < 4 && Math.abs(l.z - z) < 4) && !G.monumentZones.some(q => inPoly(bx, bz, q))) trees.push([x, z, RR(0.7, 0.95)]);
   }

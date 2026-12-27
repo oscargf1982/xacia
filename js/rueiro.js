@@ -156,7 +156,7 @@ function* buildRueiro(B, scene) {
   }
   // na beira das beirarrúas anchas: bancos mirando ás casas, xardineiras, papeleiras e carteis
   for (const r of ROADS) {
-    if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.sen || r.glorieta || r.sw < 2.4 || r.len < 34 || /Caneiro|San Pedro/.test(r.name || '')) continue; yield 'beirarrúas';
+    if (r.type !== 'car' || !r.urban || r.cls === 'service' || r.bridge || r.sen || r.glorieta || r.sw0 < 2.4 || r.len < 34 || /Caneiro|San Pedro/.test(r.name || '')) continue; yield 'beirarrúas';
     let j = Math.floor(cenHash(r.pts[0][0], r.pts[0][1], 50) * 4); for (let s = 13; s < r.len - 11; s += 9.5, j++) {
       const lado = cenHash(r.id, j, 51) < 0.5 ? -1 : 1, p = roadPoint(r, s), nx = -p.uz * lado, nz = p.ux * lado, x = p.x + nx * (r.hw + 0.43), z = p.z + nz * (r.hw + 0.43), yaw = Math.atan2(nx, nz);
       if (vedado(x, z) || !onSidewalk(x, z) || [-0.9, 0, 0.9].some(d => !ruLibre(x + p.ux * d, z + p.uz * d, 0.32) || inRoad(x + p.ux * d, z + p.uz * d, 0.08)) || FIRME.pasos.some(o => Math.hypot(o.x - x, o.z - z) < r.hw + 4)) continue;

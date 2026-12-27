@@ -612,10 +612,10 @@ function buildStreetProps(B, scene, Q) {
       addCircCol(x, z, 0.2, 7, 'farola');
     }
     // aparcamento en liña nas rúas residenciais
-    if (!r.major && !r.senAp && (r.w >= 6 || r.glorieta) && r.len > 30) for (let s = 12; s < (r.len0 || r.len) - 12; s += RR(14, 40)) {   // len0: o longo de antes de partir a rúa, para gastar o mesmo azar
+    if (!r.major && !r.senAp && (r.hw0 >= 3 || r.glorieta) && r.len > 30) for (let s = 12; s < (r.len0 || r.len) - 12; s += RR(14, 40)) {   // len0: o longo de antes de partir a rúa, para gastar o mesmo azar
       const side = r.ow ? 1 : (R() < 0.5 ? -1 : 1), p = roadPoint(r, s), off = r.hw - 1.1;
       const x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
-      if (s > r.len - 12 || bridgeAt(x, z) || juncAt(r, 0).length > 1 && s < 14 || juncAt(r, 1).length > 1 && s > r.len - 14 || r.glorieta) continue;
+      if (s > r.len - 12 || r.hw < (r.ow ? 2.9 : 3.2) && r.hw < r.hw0 || bridgeAt(x, z) || juncAt(r, 0).length > 1 && s < 14 || juncAt(r, 1).length > 1 && s > r.len - 14 || r.glorieta) continue;
       G.parking.push({ x, z, yaw: Math.atan2(p.ux, p.uz) + (side > 0 ? Math.PI : 0) });
     }
   }

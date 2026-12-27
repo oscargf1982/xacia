@@ -112,7 +112,9 @@ function endTrim(r, end) { let m = 0; for (const o of juncAt(r, end)) if (o.r !=
 const URBAN = [[-1090, 1330], [-1000, 1060], [-760, 1010], [-600, 880], [-560, 640], [-600, 420], [-470, 260], [-360, -20], [-170, -230], [60, -380], [330, -600], [560, -760], [930, -760], [930, -280], [760, 60], [600, 330], [500, 600], [300, 760], [0, 840], [-280, 990], [-560, 1180], [-760, 1360]];
 const URBAN_N = [[430, -721], [930, -721], [935, -1050], [1090, -1000], [1095, -1060], [1010, -1080], [975, -1200], [1120, -1270], [1125, -1300], [1010, -1330], [1005, -1405], [930, -1420], [935, -1530], [880, -1700], [960, -1890], [1000, -2105], [905, -2105], [800, -1750], [625, -1235], [520, -960]];
 function isUrban(x, z) { return inPoly(x, z, URBAN) || z < -720 && inPoly(x, z, URBAN_N); }
-for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.x, m.z); if (!r.urban) r.sw = r.beira; }
+for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.x, m.z); if (!r.urban) r.sw = r.beira;
+  // calzada axustada ao oco entre as fachadas (js/anchos.js): o que perde gáñao a beirarrúa. hw0 e sw0, os anchos de antes, para gastar o mesmo azar; `libre`, o que queda ata as casas
+  r.hw0 = r.hw; r.sw0 = r.sw; const a = r.pts[0], b = r.pts[r.pts.length - 1], q = r.sw && ANCHOS[[...a, ...b].join()]; if (q) { r.sw += r.hw - q[0]; r.hw = q[0]; r.w = r.hw * 2; r.libre = q[1] - q[0]; } }
 
 /* Pontes: rúas marcadas como ponte en OSM que cruzan o Cabe */
 const BRIDGES = [], PASARELA_ALTO = 1.8, VELLA_ALTO = 3.8, VELLA_CRISTA = 7;   // frecha do taboleiro da Ponte Vella (m) e onde está o máis alto: cara á banda da praza, coma na de verdade
