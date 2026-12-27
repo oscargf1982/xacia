@@ -37,7 +37,7 @@ function trenCoche(mat, cab, medio) {
     const F = H + 0.35, orix = [corpo.length, vidro.length, letra.length, luz.length];
     lado([[8.95, 3.52], [9.35, 2.95], [9.35, 2.1], [10.7, 1.78], [F, 1.78], [F, 3.52]], 2.96, T.laranxa); longo(teito(1.48, 0.02), 8.95, F - 0.02, T.laranxa); cx(2.92, 0.62, 0.5, 0, 1.45, F - 0.26, T.branco);
     cx(3, 1.24, 1.05, 0, 2.72, 10.35, T.negro); cx(3.02, 1, 0.42, 0, 2.72, 10.1, null, vidro);                                                       // porta e xanela do maquinista
-    cx(2.62, 1.72, 0.1, 0, 2.72, F, T.negro); for (const x of [-0.63, 0.63]) cx(1.18, 1.04, 0.06, x, 2.82, F + 0.04, null, vidro);                   // luneta partida
+    cx(2.62, 1.72, 0.1, 0, 2.72, F, T.negro); for (const x of [-0.63, 0.63]) cx(1.18, 1.04, 0.06, x, 2.82, F + 0.04, '#141c22');                   // luneta partida
     for (const x of [-0.5, 0.75]) { const q = boxGeo(0.035, 0.85, 0.04); q.rotateZ(0.35); q.translate(x, 2.9, F + 0.1); corpo.push(colorize(q, '#1c1e20')); }
     cx(0.62, 0.3, 0.12, 0, 3.8, F, T.negro); for (const x of [-0.98, 0.98]) cx(0.4, 0.24, 0.1, x, 3.66, F, T.negro);
     for (const x of [-0.14, 0.14]) cx(0.2, 0.18, 0.05, x, 3.8, F + 0.06, null, luz); for (const x of [-1.05, 1.05]) cx(0.3, 0.2, 0.05, x, 2.02, F + 0.06, null, luz);
@@ -55,7 +55,7 @@ function trenCoche(mat, cab, medio) {
 
 /* monta os tres coches en `tren.g`: +z é sempre a cabeza */
 function trenMonta(tren) {
-  const mat = { corpo: std({ vertexColors: true, roughness: 0.5, metalness: 0.12 }), vidro: nightMat(std({ color: 0x0d1318, emissive: 0xffdfae, emissiveIntensity: 0, roughness: 0.08, metalness: 0.2 }), 0, 0.75), letra: std({ map: trenRotulos(), roughness: 0.6 }) };
+  const mat = { corpo: std({ vertexColors: true, roughness: 0.5, metalness: 0.12 }), vidro: nightMat(std({ color: 0x0d1318, emissive: 0xffdfae, emissiveIntensity: 0, roughness: 0.08, metalness: 0.2 }), 0, 0.3), letra: std({ map: trenRotulos(), roughness: 0.6 }) };
   tren.cars = TREN.coches; tren.carL = TREN.L; tren.len = TREN.coches * TREN.paso + 1;
   tren.coches = [1, 0, -1].map(k => { const c = trenCoche(mat, k !== 0, k === 0), p = new THREE.Group(); if (k < 0) { c.rotation.y = Math.PI; if (c.luz) c.luz.material = VMAT.tailOn; } p.add(c); p.k = k; tren.g.add(p); return p; });
 }
