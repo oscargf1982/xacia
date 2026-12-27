@@ -77,6 +77,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Rúa do Caneiro**: `js/caneiro.js` (`CANEIRO`): casa de la hiedra, casas blancas de enfrente, caseta y aparcamiento, casa naranja, entrada del Club Fluvial con la alambrada de las pulseras de tela, barandilla del canal, naves y muros. El eje de la calle se corrige en `js/osmfix.js`. Taller inventado: `ROTULOS.caneiro`.
 - **Glorieta de la estación**: `js/prazaestacion.js` (`GLORIETA`, coordenadas `(u, v)` desde el centro de la fuente): fuente, isleta, quiosco de Dona Herminia (`G.quiosco`) y los cuatro edificios que la rodean. Los dos carriles se corrigen en `js/osmfix.js`. Hotel, hostal y cafetería inventados (`ROTULOS`).
 - **Plazuela de Correos y rotonda pequeña**: `js/correos.js` (`CORREOS`): pérgolas de colores, bancos corridos, estatua de Manuel María (`js/estatua.js`, modelada a partir de fotos de la escultura, con su placa), Correos, bloque rosa e isla de la rotonda con su palmera. Tiendas inventadas en `ROTULOS.prazaCorreos`.
+- **Praza do Doutor Goyanes y salida de la Ponte Vella**: `js/goyanespraza.js` (`GOYP`): clínica auditiva, óptica, Oficina del Peregrino, hostal, casa del estanco, empedrado, muro en curva, escalera, bolardos, bancos y árboles, sobre las plantas del Catastro. El bar está en `js/goyanes.js` y las casas de la Rúa do Comercio, en `CENTRO.casas`. Letreros inventados: `ROTULOS.goyanes`.
+- **Antiguo Liceo**: `js/liceo.js` (`LICEO`): pórtico con la escalera, galería y cuerpo de la terraza. Se puede subir al rellano.
 - **Casa roja del 211**: entradas `casares211`, `casares211muro` y `nave211` de `js/fachadas.js`. `chapa: true` pone tejado de chapa gris.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
@@ -112,6 +114,15 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · La plaza de Doutor Goyanes en su sitio y el Liceo
+
+- Se quitan dos edificios que no están en el Catastro. La clínica auditiva pasa a la derecha según se sale de la Ponte Vella, y en su lugar queda la óptica.
+- La Oficina del Peregrino, el hostal y la casa del estanco se rehacen con las fotos de Oscar y el ancho que da el Catastro.
+- La salida del puente lleva adoquín, pasos de peatones, muro en curva y escalera. En la plaza hay bancos de granito, bolardos y árboles nuevos.
+- El comienzo de la Rúa do Comercio cambia sus galerías, la cruz de la farmacia y la franja de adoquín.
+- El antiguo Liceo se levanta en el Paseo do Malecón y es un monumento más del Cuaderno.
+- Supuesto, porque no sale en las fotos: las traseras y laterales, y el frente de la óptica que da a la plaza por abajo.
 
 ### Diciembre de 2026 · De paseo encima del bus
 
@@ -423,6 +434,7 @@ Monumentos del Cuaderno:
 
 - [Torre](https://turismo.ribeirasacra.org/en/keep-museum), [conjunto de San Vicente](https://turismo.ribeirasacra.org/conjunto-monumental-san-vicente-do-pino) (pazo, incendio de 1672, sepulcro de 1334), [monasterio](https://turismo.ribeirasacra.org/monasterio-san-vicente-do-pino) y [A Régoa](https://turismo.ribeirasacra.org/convento-de-santo-domingo-da-regoa): Turismo Ribeira Sacra. El taller de cañones de 1809, en la historia del Concello, que recoge dos versiones del lugar.
 - Santa Clara: [Museos de Galicia](https://museos.xunta.gal/en/clarisas-monforte) (1622) y [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/museum-of-sacred-art-of-the-clarisas-in-monforte), que da 1662, fecha imposible porque el conde ya había muerto.
+- Antiguo Liceo: texto de Oscar, [El Progreso, el edificio](https://www.elprogreso.es/articulo/ribeira-sacra/venta-antiguo-liceo-monforte-reconvertido-edificio-apartamentos/202602061251301943865.html) (riada de 1909, terminado en 1911, juzgado y registro), [El Progreso, el viceconsulado alemán](https://www.elprogreso.es/articulo/ribeira-sacra/conoce-aqui-curiosa-historia-viceconsul-aleman-que-echo-raices-monforte/202603091058251951485.html) y [Jrcasan](http://www.jrcasan.com/MONFORTE/malecon/maleconpgoyanes.htm).
 - Ponte Vella, riada de 1909 y Malecón: [El puente viejo y los desbordamientos del Cabe](https://galicia.swred.com/monforte_lemos_puente.htm) y [Jrcasan](http://www.jrcasan.com/MONFORTE/malecon/maleconpgoyanes.htm) (1929).
 - Muralla y puertas: [Turismo Ribeira Sacra](https://turismo.ribeirasacra.org/en/medieval-walls), [Páxinas Galegas](https://www.paxinasgalegas.es/fiestas/la-muralla-de-monforte-de-lemos-4877.html) y [Rede de Xudarías](https://redjuderias.org/wp-content/uploads/2020/03/M.Lemos19320.pdf), que también sitúa las casas de los Gaibor.
 - Estación: [Turismo de Galicia](https://blog.turismo.gal/?p=8969).
