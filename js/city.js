@@ -143,15 +143,15 @@ function* buildRoadsOSM(B) {
       const { queda, quitado } = firmeRecorta(g, FIRME.calzada, q => q && q !== r && q.type === 'car' && q.cls !== 'service' && !(r.bridge || q.bridge));
       if (queda) markedB.add(queda); if (quitado) plainB.add(quitado);
     } else if (r.type === 'ped') {
-      const w = r.bridge && r.bridge.type === 'vella' ? r.bridge.hw * 2 - 1.25 : r.w;
-      // na Ponte Vella vai polo eixo: o trazado do mapa desvíase 1 m no medio, a beira saía do taboleiro e o adoquín colgaba ata o leito, tapando os ollos
-      const vella = r.bridge && r.bridge.type === 'vella';
-      const g = ribbon(vella ? [r.pts[0], r.pts[r.pts.length - 1]] : r.pts, w, { step: 0.75, vScale: 6, yFn: vella ? (x, z) => bridgeDeck(r.bridge, x, z) : yF, yOff: 0.055 });
+      if (r.bridge && r.bridge.type === 'vella') continue;      // o empedrado e a beirarrúa da Ponte Vella están en pontevella.js
+      const w = r.w;
+      const g = ribbon(r.pts, w, { step: 0.75, vScale: 6, yFn: yF, yOff: 0.055 });
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       const c = r.bridge ? g : firmeRecorta(g, FIRME.calzada, q => !q || q.type === 'car').queda; if (c) B.cobble.add(c);
     } else if (r.type === 'path') {
       const m = roadPoint(r, r.len / 2), green = AREAS.some(a => (a.t === 'park' || a.t === 'grass' || a.t === 'wood') && inPoly(m.x, m.z, a.p)) || !r.urban;
       const g = ribbon(r.pts, r.w, { step: 2, vScale: 4, yFn: yF, yOff: green ? 0.05 : 0.07 });
+      if (!r.bridge) { const P = g.attributes.position, I = Array.from(g.index.array), q = []; for (let i = 0; i < I.length; i += 3) { const t = I.slice(i, i + 3); if (!t.some(j => { const b = bridgeAt(P.getX(j), P.getZ(j)); return b && b.type === 'vella'; })) q.push(...t); } if (q.length < I.length) g.setIndex(q); }      // o empedrado da Ponte Vella xa leva o seu chan
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       const c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) (green ? B.gravel : B.paving).add(c);   // os sendeiros paran na beirarrúa
     } else if (r.type === 'track') {
@@ -159,6 +159,7 @@ function* buildRoadsOSM(B) {
     }
   }
   yield* firmeBeirarruas(B);
+  for (const k of ['paving', 'gravel', 'asphalt']) B[k].list = B[k].list.map(firmeSenBeira).filter(Boolean);   // o que se puxo antes de haber beirarrúas
   // cruces: parche de asfalto (tapa as liñas) e pasos de peóns
   const crosswalkTex = (() => { const c = cnv(256, 64), x = c.getContext('2d'); x.clearRect(0, 0, 256, 64); x.fillStyle = 'rgba(240,240,232,.92)'; for (let i = 0; i < 8; i++) x.fillRect(i * 32 + 6, 4, 18, 56); return toTex(c, false); })();
   const cwB = new Batch(std({ map: crosswalkTex, transparent: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
@@ -407,7 +408,7 @@ function* buildOSMBuildings(B, F) {
     else if (use === 4) shopMode = 'oficina';
     else if (use === 5) shopMode = 'tenda';
     else if (b.cat && use === 1 && lv >= 3) { const h = (Math.abs(Math.sin(cx * 12.9898 + cz * 78.233)) * 43758.5453) % 1; if (h < 0.8) shopMode = h < 0.12 ? 'bar' : h < 0.24 ? 'comida' : h < 0.34 ? 'moda' : h < 0.4 ? 'saude' : h < 0.46 ? 'taller' : 'tenda'; }
-    const D = propia ? casaDeseno(b, cx, cz, H, use || (nave ? 3 : 0), style === 5 && !b.roof) : null, X = propia ? new CasaXeo(BF) : null;
+    const D = propia ? casaDeseno(b, cx, cz, H, use || (nave ? 3 : 0), style === 5 && !b.roof) : null, X = propia ? Object.assign(new CasaXeo(BF), { cx, cz }) : null;
     const shopOld0 = !!(b.y && b.y < 1950) || style === 3, shopOld = shopOld0 || D && (D.fam === 'soar' || D.fam === 'eclectica');
     // paredes, aresta a aresta (as que dan á rúa levan baixo comercial)
     let A2 = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A2 += P[j][0] * P[i][1] - P[i][0] * P[j][1];

@@ -173,18 +173,18 @@ function xaRoofH(b, x, z) {
   return clamp(k, 0, 1) * R.h;
 }
 /* ---------- o río: por onde se nada ---------- */
-// ollos da Ponte Vella polos que se pasa: [centro, luz] ao longo da ponte (as mesmas medidas ca buildPonteVella)
+// ollos da Ponte Vella polos que se pasa: [centro, luz] ao longo da ponte (js/pontevella.js)
 function xaVan(b, x, z) {
   const a = bridgeLocal(b, x, z)[0];
   if (b.type === 'road') return Math.abs(a) > 1.5;            // unha pía no medio
-  if (b.type === 'vella') return VELLA_VANS(b.half).some(([c, luz]) => Math.abs(Math.abs(a) - c) < luz / 2 - 0.45);
+  if (b.type === 'vella') return VELLA_VANS.some(([c, luz]) => Math.abs(a - c) < luz / 2 - 0.45);
   if (b.type === 'parque') return PARQUE_VANS.some(([c, luz]) => Math.abs(a - c) < luz / 2 - 0.35);
   return true;
 }
 // ¿hai auga en (x,z) para quen está á altura y? Por debaixo das pontes tamén se nada
 function xaAuga(x, z, y) {
-  if (riverDist(x, z) >= RIVER_HW - 2) return false;
-  const b = bridgeAt(x, z); return !b || (y < bridgeDeck(b, x, z) - 0.4 && xaVan(b, x, z));
+  const b = bridgeAt(x, z); if (riverDist(x, z) >= RIVER_HW - 2 && !(b && b.type === 'vella' && terrainH(x, z) < -0.6)) return false;      // baixo a Ponte Vella tamén na beira, que é baixa pero mollada
+  return !b || (y < bridgeDeck(b, x, z) - 0.4 && xaVan(b, x, z));
 }
 /* edificio do catastro que nos ten dentro á altura y (non debería pasar nunca: úsase para saír) */
 function xaDentro(x, z, y, salvo) {
@@ -418,7 +418,7 @@ function xaPaso(p, h, rx, rz) {
   const q = p._q || (p._q = { x: 0, z: 0 }), o = p._o || (p._o = {}); q.x = nx; q.z = nz;
   // por riba do chan (tellados, saltos): os muros finos das beiras dos edificios non frean; as fachadas máis altas xa se trepan
   const elev = ny > groundH(nx, nz) + 1.5 ? 2.2 : 0;
-  G.colBaixo = auga && ny < -0.5;                          // baixo unha ponte non molestan as súas varandas
+  G.colBaixo = ny < -0.5 && (auga || xaAuga(nx + XA.vx * 0.12, nz + XA.vz * 0.12, ny));                          // baixo unha ponte non molestan as súas varandas
   const bate = !(XA.monta && XA.monta.v === BUS.v) && collideCircle(q, 0.32, ny + 0.4 + elev, o); G.colBaixo = false;
   if (bate) {
     // o colisor dunha casa irregular é unha caixa que pode saír ata 2 m da fachada: se vai cara a ela, agárrase igual

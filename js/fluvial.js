@@ -168,7 +168,7 @@ function buildClubFluvial(B, scene) {
       for (let i = 0; i < 4; i++) { sunbed(LB, -8 + i * 2.2, y0 + 0.02, -9.6, 0); }
       parasol(g, -4.5, y0, -11.5, 0x1d4fd8);
     });
-    const [rx, rz] = F.pt(78.2, -7.6); firmeMete(FIRME.beira, firmeDisco(rx, rz, 4.7), null);
+    const [rx, rz] = F.pt(78.2, -7.6); firmeMete(FIRME.beira, firmeDisco(rx, rz, 4.9), null);
     inFrame(B, scene, rx, rz, 0, (LB, g) => {
       const d = new THREE.CylinderGeometry(4.8, 4.8, 0.5, 28); xform(d, 0, y0 - 0.15, 0); LB.sidewalk.add(d); addSWRect(-4.6, -4.6, 4.6, 4.6, 0.1);
       const ring = new THREE.TorusGeometry(3.2, 0.14, 6, 32); ring.rotateX(Math.PI / 2); xform(ring, 0, y0 + 0.14, 0); LB.white.add(ring);
