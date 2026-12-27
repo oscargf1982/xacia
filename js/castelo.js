@@ -254,7 +254,8 @@ function chanCosta(F, P, batch, y, uvm, lado = 3, local = false) {   // local: a
   const med = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], largo = () => T.reduce((m, [p, q, r]) => Math.max(m, Math.hypot(p[0] - q[0], p[1] - q[1]), Math.hypot(q[0] - r[0], q[1] - r[1]), Math.hypot(r[0] - p[0], r[1] - p[1])), 0);
   while (largo() > lado) T = T.flatMap(([p, q, r]) => { const m = med(p, q), n = med(q, r), o = med(r, p); return [[p, m, o], [m, q, n], [o, n, r], [m, n, o]]; });
   const pos = [], uv = []; for (const t of T) for (const q of t) { const [x, z] = F.pt(...q); pos.push(x, terrainH(x, z) + y, z); uv.push(...(local ? q : [x, z]).map(v => v / uvm)); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); batch.add(g);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
+  g.setIndex(pos.map((_, i) => i).slice(0, pos.length / 3)); batch.add(g);
 }
 const PRAZA_PAZO = [[-74.5, -96.6], [-76.1, -98.7], [-87.1, -105.2], [-84.7, -107.4], [-72.3, -103.5], [-64.5, -101], [-58.2, -98.5], [-48.8, -98.4], [-36, -92.6], [-34, -89], [-32.4, -82.3], [-32.4, -75.5], [-34.1, -70.6], [-37.7, -64.5], [-42.4, -59.9], [-52.9, -71.8]];
 /* ---------- Pazo dos Condes: corpo alto con catro balcóns, corpo baixo coa portada en arco e o escudo ---------- */

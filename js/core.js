@@ -508,7 +508,7 @@ const memLotes = new Set();   // os que aínda se están enchendo
 /* Lotes de xeometría por material → unha malla por material */
 class Batch {
   constructor(mat, opts = {}) { this.mat = mat; this.list = []; this.cast = opts.cast !== false; this.recv = opts.recv !== false; memLotes.add(this); }
-  add(g) { if (typeof mataDeBola === 'function' && mataDeBola(this, g)) return g; if (typeof relevoTess === 'function') g = relevoTess(g); this.list.push(g); return g; }
+  add(g) { if (typeof mataDeBola === 'function' && mataDeBola(this, g)) return g; if (this.mat && this.mat.polygonOffset && !(g = firmeSenBeira(g))) return g; if (typeof relevoTess === 'function') g = relevoTess(g); this.list.push(g); return g; }
   /* zona de ~320 m na que cae unha peza */
   zona(g) { const T = 320, a = g.attributes.position.array; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
     return (x1 - x0 > T * 1.5 || z1 - z0 > T * 1.5) ? 'big' : Math.floor((x0 + x1) / 2 / T) + ',' + Math.floor((z0 + z1) / 2 / T); }

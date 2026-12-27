@@ -2,7 +2,7 @@
 /* A lenda da Xacia do Cabe · o firme: que cada anaco de chan remate onde empeza o outro.
    As rúas do plano son liñas que se xuntan, se abren e van en paralelo; se cada unha debuxa a súa beirarrúa enteira,
    unhas pasan por riba da calzada das outras. Aquí recórtanse os polígonos: beirarrúa menos calzadas, herba menos rúas… */
-const FIRME = { calzada: new Grid(24), rua: new Grid(24), nodos: new Map(), pasos: [] };   // calzada: só asfalto ou adoquín; rua: coa beirarrúa
+const FIRME = { calzada: new Grid(24), rua: new Grid(24), beira: new Grid(24), nodos: new Map(), pasos: [] };   // calzada: só asfalto ou adoquín; rua: coa beirarrúa; beira: as beirarrúas tal como quedan
 
 /* polígonos convexos en [x, z, …]: todos co mesmo sentido de xiro (área positiva) */
 function firmeOrde(P) { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return a < 0 ? P.slice().reverse() : P; }
@@ -54,6 +54,7 @@ function firmeXeo(anacos, vert) {
   for (const V of anacos) { const o = P.length / 3; for (const p of V) { const q = vert(p); P.push(q[0], q[1], q[2]); U.push(q[3], q[4]); } for (let i = 2; i < V.length; i++) I.push(o, o + i, o + i - 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
+function firmeSuperficie(g) { const p = g.attributes.position, I = g.index.array; let a = 0; for (let i = 0; i < I.length; i += 3) { const [m, n, o] = [I[i], I[i + 1], I[i + 2]]; a += Math.abs((p.getX(n) - p.getX(m)) * (p.getZ(o) - p.getZ(m)) - (p.getX(o) - p.getX(m)) * (p.getZ(n) - p.getZ(m))) / 2; } return a; }
 /* recorta unha xeometría chan xa feita (cinta, prancha) conservando altura e textura: { queda, quitado } */
 function firmeRecorta(g, grid, filtro) {
   const p = g.attributes.position, uv = g.attributes.uv, ix = g.index.array, queda = [], quitado = []; let algo = false;
@@ -64,6 +65,17 @@ function firmeRecorta(g, grid, filtro) {
   }
   if (!algo) return { queda: g, quitado: null };
   const v = q => [q[0], q[2], q[1], q[3], q[4]]; return { queda: queda.length ? firmeXeo(queda, v) : null, quitado: quitado.length ? firmeXeo(quitado, v) : null };
+}
+
+/* Por baixo dunha beirarrúa non vai nada. Os chans que se pousan no terreo levan polygonOffset para non parpadear contra el, e de lonxe
+   ese empurrón é máis grande ca o escalón: debuxábanse por riba da beirarrúa e ela «ía aparecendo» ao achegarse. Batch.add pasa por aquí todas
+   as pezas con polygonOffset: así tamén quedan recortados os chans que se engadan máis adiante. null = quedaba toda debaixo */
+function firmeSenBeira(g) {
+  const p = g.attributes.position; if (!FIRME.beira.m.size || !g.index || !g.attributes.uv || g.attributes.color) return g;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+  if (!firmePreto(FIRME.beira, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]).length) return g;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) - terrainH(p.getX(i), p.getZ(i)) > 0.156) return g;   // xa vai por riba, ou non é un chan
+  return firmeRecorta(g, FIRME.beira).queda;
 }
 
 /* ---------- os recortadores: cada tramo de rúa é un rectángulo, máis unha cuña no lado de fóra das curvas e un disco nos cruces ---------- */
@@ -96,6 +108,7 @@ function firmeInicio() {
 function firmeBeirarrua(P, B) {
   P = firmeOrde(P); if (firmeArea(P) < 1e-3) return;
   const C = firmePreto(FIRME.calzada, P, null, 0.1), V = firmeResta(P, C); if (!V.length) return;
+  for (const v of V) firmeMete(FIRME.beira, v, null);
   B.sidewalk.add(firmeXeo(V, ([x, z]) => [x, terrainH(x, z) + 0.16, z, x / 3, z / 3]));
   // cada lado do que queda que coincide cun lado de calzada leva bordo
   for (const A of V) for (let i = 0; i < A.length; i++) {

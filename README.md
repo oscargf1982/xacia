@@ -83,6 +83,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
 - **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`, con el modelo `models/xacia.glb`: un solo cuerpo y esqueleto, con las piezas `Terra` (falda, mallas y botas) y `Auga` (cola de pez) que se alternan. El pelo, las trenzas y la falda se mueven solos (`XAM_SOLTO`: fuerza, freno y peso de cada hueso) y los ojos parpadean (`xamPisca`). El modelo se genera con los guiones de `modelo-xacia/` de la carpeta del proyecto; la anatomía de partida es la malla de MakeHuman (dominio público, CC0) y el resto es propio.
 - **Pantalla de carga**: `js/voo.js`. La Xacia vuela sobre el Cabe y se guía con el dedo, el ratón o las flechas. Se dibuja aparte del juego (en un «worker» si el navegador lo permite) para que no se pare mientras se levanta la villa. Las frases están en `VOO_FRASES`, con `lenda` o `real` y los dos idiomas. La figura es `img/xacia-voa.webp`, hecha con el modelo del juego: si cambia el modelo, hay que volver a generarla.
+- **Música de la carga y del menú**: `js/sintonia.js` y `son/sintonia.mp3` (440 KB). Es la pieza `poza` de `js/musica.js` ya grabada, porque durante la carga no se puede tocar en directo sin tirones. Empieza al abrir si el navegador lo permite; si no, con el primer toque. Respeta el volumen de Opciones y se retira al pulsar Jugar. Si cambia esa pieza, hay que volver a grabarla y subir el `?v=` de su dirección.
 - **Arranque a trozos**: `js/arranque.js` y `arrinca()` en `js/game.js`. Las funciones que construyen la villa son generadores (`function*`) y ceden el paso con `yield`. El orden no puede cambiar: el azar `R()` depende de él. Quien llame a una de esas funciones tiene que usar `yield*`.
 - **Carga de los modelos 3D**: `js/modelos.js`. Reintenta si la descarga falla o se para y guarda el modelo en el móvil (caché `xacia-cabe-modelos`, que se conserva entre versiones). Si cambias un archivo de `models/`, sube el `?v=` de su dirección. La partida no se abre hasta que la Xacia está cargada (`agardaXacia` en `js/game.js`).
 - **Cámara y modo foto**: `js/camara.js`. **Río, fondo y peces**: `js/rio.js`.
@@ -110,6 +111,15 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Aceras enteras de lejos y menos tirones
+
+- **Aceras.** Los suelos que pasan por debajo de una acera (aparcamientos, losas de plaza, césped) se dibujaban por encima de ella a partir de cierta distancia, y la acera parecía construirse al acercarse. Ahora todo suelo que entra en un lote se recorta por el borde de las aceras (`firmeSenBeira`, en `js/firme.js`), también los que se añadan más adelante.
+- **Tirones.** La ropa y los cuerpos de los paseantes se preparan durante la carga, no cuando alguien se acerca por primera vez. Las fachadas a las que aún no se ha llegado se van preparando poco a poco, de la más cercana a la más lejana (en iPhone no, por la memoria). La gente que queda lejos o a la espalda se actualiza por turnos.
+
+### Diciembre de 2026 · Música en la carga y el menú
+
+- El tema de la Xacia suena durante el vuelo de carga y en el menú.
 
 ### Diciembre de 2026 · Manos que agarran
 
