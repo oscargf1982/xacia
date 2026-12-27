@@ -51,7 +51,7 @@ function maleGaleria(L, K, x0, x1, y0, h, f = 0.4, s = 0) {
 /* colisión dun volume calquera: un muro por cara e, se é case rectangular, a caixa enteira para poder pisar o tellado */
 function maleCol(P, h, tag = 'tellado', enteira = true) {
   let a2 = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; a2 += p[0] * q[1] - q[0] * p[1]; }); const D = a2 > 0 ? P : P.slice().reverse(), W = { pt: (x, z) => [x, z] };
-  D.forEach((p, i) => obraMuroCol(W, D[(i + 1) % D.length], p, -0.5, h + 5, tag)); if (enteira) { const r = minRect(P); addOBB(r.cx, r.cz, r.w / 2 - 0.5, r.d / 2 - 0.5, -r.ang, h + 5, tag); }
+  D.forEach((p, i) => obraMuroCol(W, D[(i + 1) % D.length], p, 1.8, h + 5, tag)); if (enteira) { const r = minRect(P); addOBB(r.cx, r.cz, r.w / 2 - 1.7, r.d / 2 - 1.7, -r.ang, h + 5, tag); }
 }
 const maleBaixo = (g, K, l, h, x, z, fn, k = 52) => prPlano(g, K, goypPano(l, h, fn, k), l, h, x, h / 2, z);
 const maleReixa = (P, x, y, w, h, vidro = 'rgba(255,214,150,.4)') => { P.V(x, y, w, h, vidro); for (let i = 1; i < w / 0.14; i++) P.Q(x + i * 0.14, y, 0.025, h, '#3a3d40'); };
