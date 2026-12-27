@@ -747,7 +747,7 @@ G.sfx = (() => {
    PAUSA / MENÚ
    ========================================================== */
 function startGame() {
-  rioQuentaXa();
+  SINTONIA.acaba(); rioQuentaXa();
   G.sfx.init();
   G.started = true; G.paused = false; document.body.classList.add('playing'); $('menu').classList.add('ingame'); $('menu').hidden = true; $('hud').hidden = false; if (isTouch) $('touch').hidden = false;
   G.hour = +$('optTime').value; if (TEMPO.modo !== 'cambia') tempoPon(TEMPO.modo, true);
@@ -770,9 +770,9 @@ function initOpcions() {
   const v = $('optVol'), s = $('optSens');
   const pon = (el, val) => { let b = el.options[0]; for (const o of el.options) if (Math.abs(o.value - val) < Math.abs(b.value - val)) b = o; el.value = b.value; };
   pon(v, VOLUME); pon(s, CAM.sens);
-  v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } };
+  v.onchange = () => { VOLUME = +v.value; try { localStorage.setItem('xaciacabe_vol', VOLUME); } catch (e) { } SINTONIA.volume(); };
   s.onchange = () => { CAM.sens = +s.value; camGarda(); };
-  const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); };
+  const m = $('optMus'); pon(m, MUS.vol); m.onchange = () => { MUS.vol = +m.value; localPon('xaciacabe_musica', m.value); SINTONIA.volume(); };
   const e = $('optEstilo'); e.value = MUS.estilo; e.onchange = () => { MUS.estilo = e.value; localPon('xaciacabe_estilo', e.value); MUS.P = null; MUS.pausa = 0.6; };
   // ao saír da pestana ou apagar a pantalla, o xogo queda en pausa e cala
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (G.started && !G.paused && !FOTO.on) togglePause(true); if (G.sfx.ac) try { G.sfx.ac.suspend().catch(() => { }); } catch (e) { } });
