@@ -67,7 +67,7 @@ function elevBox(scene, w, h, d, faces, x, y, z, ry = 0, sideMat) {
 function elevMat(t, nightK = 0.9, tipo = 'granito') {
   const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal || null, roughness: 0.86, envMapIntensity: 0.35 });
   if (t.emissive) { m.emissiveMap = t.emissive; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 0; nightMat(m, 0, nightK); }
-  return PBR.obra ? pbrMat(m, tipo, t.metros, { vidro: true }) : m;
+  return PBR.obra ? pbrMat(m, tipo, t.metros, { vidro: true, patina: true, fondo: 2 }) : m;
 }
 
 /* ==========================================================

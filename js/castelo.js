@@ -38,7 +38,7 @@ function* castelo(B, scene, Q) {
   const adoquin = new Batch(std({ ...texLaxas(11, [10, 0, -18], 0.12), color: 0xb9ae9c, roughness: 0.95, ...chan(-2) }), { cast: false });
   const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false }); yield 'castelo';
   const seca = new Batch(std({ map: TEX.grass, color: new THREE.Color(2.1, 1.15, 0.75), roughness: 1, ...chan(-2) }), { cast: false });
-  const cal = new Batch(pbrMat(std({ color: 0xcbb698, roughness: 0.95 }), 'cal', [3.2, 3])), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin, torre: new Batch(pbrMat(cantariaMat(new THREE.Color(0.75, 0.57, 0.34), [0xffbc66, 0.26]), 'granito', [CANT_LADO, CANT_LADO])) }), tella = pbrTella(B2);
+  const cal = new Batch(pbrMat(std({ color: 0xcbb698, roughness: 0.95 }), 'cal', [3.2, 3], { patina: true })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin, torre: new Batch(pbrMat(cantariaMat(new THREE.Color(0.75, 0.57, 0.34), [0xffbc66, 0.26]), 'granito', [CANT_LADO, CANT_LADO], { fondo: 2 })) }), tella = pbrTella(B2);
   casteloChan(B2, T, C, M); yield 'castelo';
   rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T, B2.torre.mat)); yield 'castelo';
   rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); }); yield 'castelo';
@@ -72,7 +72,7 @@ function casteloTorre(B, scene, T, pm) {
       for (const s of [-1, 1]) { x.fillStyle = '#17130e'; archPath(x, P, w / 2 + s * 0.68, 17.6, 1.1, 3); x.fill(); ex.fillStyle = 'rgba(255,190,120,.6)'; archPath(ex, P, w / 2 + s * 0.68, 17.6, 1.1, 3); ex.fill(); } shield(x, P, w / 2, 21.05, 0.7, '#8d7650'); }
     if (k === 3) { van(w * 0.35, 24, 0.9, 2); x.fillStyle = '#2b1c12'; archPath(x, P, w * 0.7, 5.6, 1.3, 2.7); x.fill(); }
   }, [1, w / 2, w - 1], 0);
-  const m = [0, 1, 2, 3].map(k => pbrMat(cantariaAlzado(elevMat(cara(k), 0.95), w, th, LISOS[k], k * 1.37), 'granito', [w, th])); pm.userData.cor = pm.color.toArray(); G.torreMats = [...m, pm];
+  const m = [0, 1, 2, 3].map(k => pbrMat(cantariaAlzado(elevMat(cara(k), 0.95), w, th, LISOS[k], k * 1.37), 'granito', [w, th], { fondo: 2 })); pm.userData.cor = pm.color.toArray(); G.torreMats = [...m, pm];
   const muro = elevBox(scene, w, th, w, { pz: m[0], px: m[1], nx: m[2], nz: m[3] }, tx, T, tz, 0, pm); muro.material[2] = pm;      // a terraza, de lousas
   pano(w + 0.5, 9, w + 0.5, tx, -3.7, tz);
   // canzorros, antepeito e ameas

@@ -47,13 +47,14 @@ function escAlzado(W, fn) {
     // choiva e brión baixo as cornixas
     for (let k = 0; k < W * 1.6; k++) { const u = R() * W, y = R() < 0.5 ? cornixa : H - 0.85, l = RR(0.3, 1.5), g = x.createLinearGradient(0, P.Y(y), 0, P.Y(y - l)); g.addColorStop(0, 'rgba(44,42,28,.34)'); g.addColorStop(1, 'rgba(44,42,28,0)'); x.fillStyle = g; x.fillRect(P.X(u), P.Y(y), P.S(RR(0.08, 0.5)), P.S(l)); }
   }, { emissive: true, normal: 1.5 }), 0.9);
-  m.color.setRGB(1.42, 1.44, 1.5); return m;   // esta cara mira ao norte e case nunca lle dá o sol
+  m.color.setRGB(1.42, 1.44, 1.5); if (m.userData.pbrK) m.userData.pbrK.w = 0.02;      // aquí hai lousa gris, que non é vidro
+  return m;   // esta cara mira ao norte e case nunca lle dá o sol
 }
 
 /* ---------- a á ---------- */
 function escolapiosLado(B, scene, C) {
   const E = ESCOLAPIOS, { x: X, ancho: A, longo: L, base, cornixa, andar } = E, H = COLEXIO.H, z0 = COLEXIO.z0, z1 = z0 + L, luz = p => R() < p ? RR(0.5, 0.85) : 0;
-  const pedra = std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.9, envMapIntensity: 0.35 }); pedra.color.setRGB(1.62, 1.5, 1.27); pbrMat(pedra, 'granito', [3, 3]); const B2 = Object.assign({}, B, { granito: new Batch(pedra) });
+  const pedra = std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.9, envMapIntensity: 0.35 }); pedra.color.setRGB(1.62, 1.5, 1.27); pbrMat(pedra, 'granito', [3, 3], { patina: true, fondo: 1.5 }); const B2 = Object.assign({}, B, { granito: new Batch(pedra) });
   // toda a peza segue o terreo da esquina da praza: a parede baixa ata o chan do aparcadoiro
   rixido(B2, scene, C, X, z0, (LB, grp) => {
     const pon = (bat, w, h, d, x, y, z, ry = 0) => { const g = boxGeo(w, h, d, [3, 3]); xform(g, x, y, z, ry); LB[bat].add(g); }, cara = (W, x, z, ry, fn) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H + base), escAlzado(W, fn)); m.position.set(x, (H - base) / 2, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; grp.add(m); };

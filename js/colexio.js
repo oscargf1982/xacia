@@ -16,13 +16,13 @@ function matOuro() {
   if (MAT.ouro) return MAT.ouro;
   MAT.ouro = nightMat(std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.86, emissiveMap: TEX.stone, emissive: 0xffbc66, emissiveIntensity: 0, envMapIntensity: 0.35 }), 0, 0.3);
   MAT.ouro.color.setRGB(1.36, 1.05, 0.7);   // a textura de pedra é escura: por riba de 1 iguala o ton dos muros
-  return pbrMat(MAT.ouro, 'granito', [3, 3]);
+  return pbrMat(MAT.ouro, 'granito', [3, 3], { patina: true, fondo: 1.5 });
 }
 /* constrúe con azar propio e deixa a secuencia da vila como estaba */
 function* colexioMarco(B, scene, Q) {
   const vila = _rng, C = LM.comp; _rng = mulberry32(1593); PBR.obra = true;
   const chan = (base, cor, off) => { const m = base.clone(); m.color.setHex(cor); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = off; return new Batch(m, { cast: false }); };
-  const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), cachote = new Batch(pbrMat(std({ ...texLaxas(12, [-4, -24, -50], 0), roughness: 0.95 }), 'granito', [2.6, 2.6])), B2 = Object.assign({}, B, { ouro, cobble, paving, cachote }), tella = pbrTella(B2);
+  const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), cachote = new Batch(pbrMat(std({ ...texLaxas(12, [-4, -24, -50], 0), roughness: 0.95 }), 'granito', [2.6, 2.6], { fondo: 1.5 })), B2 = Object.assign({}, B, { ouro, cobble, paving, cachote }), tella = pbrTella(B2);
   inFrame(B2, scene, C.ox, C.oz, C.rot, (LB, g) => { colexioEdificio(LB, g); colexioExplanada(LB, g); colexioXardins(LB, g, Q); colexioMuro(LB); });
   escolapiosLado(B2, scene, C); ouro.build(scene); cobble.build(scene); paving.build(scene); cachote.build(scene); if (tella) tella.build(scene); PBR.obra = false;
   const [sx, sz] = C.pt(COLEXIO.cx, COLEXIO.z0 - 6); G.statue = { x: sx, z: sz };

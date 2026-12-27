@@ -60,29 +60,44 @@ vec2 pbrLuz = vec2(1., 0.);      // canto recolle a luz e canto se inclina cara 
 #endif
   float pB = (pC.r + pC.g + pC.b) / 3., pV = 0.;
 #ifdef PBR_VIDRO
-  pV = max(smoothstep(.02, .2, (pC.b - pC.r) / (pB + .004)), smoothstep(1.65, 1.95, pC.r / (pB + .004)));      // nos alzados, o azulado son os vidros e o moi encarnado, a madeira pintada
+  pV = max(smoothstep(uPbrK.w, uPbrK.w + .18, (pC.b - pC.r) / (pB + .004)), smoothstep(1.65, 1.95, pC.r / (pB + .004)));      // nos alzados, o azulado son os vidros e o moi encarnado, a madeira pintada
 #endif
   float pM = (1. - pV) * smoothstep(.045, .1, pB), pA = uChuvia * pM;      // nin nos vidros, nin na carpintería, nin nos ocos escuros hai pedra
   vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(pQ), s1 = dFdy(pQ); vec3 q1p = cross(q1, normal), q0p = cross(normal, q0), T = q1p * s0.x + q0p * s1.x, B = q1p * s0.y + q0p * s1.y;
-  float d = max(dot(T, T), dot(B, B)), e = d == 0. ? 0. : faceDirection * inversesqrt(d); pI *= uPbrK.z * pM * (1. - .5 * pA);
+  float d = max(dot(T, T), dot(B, B)), e = d == 0. ? 0. : faceDirection * inversesqrt(d); pI *= uPbrK.z * 1.7 * pM * (1. - .5 * pA);
   normal = normalize(T * (pI.x * e) + B * (pI.y * e) + normal);
-  float l = mix(1., .4 + 1.2 * pT.b, pM); diffuseColor.rgb *= l * (1. - .36 * pA);
+  float l = mix(1., .3 + 1.4 * pT.b, pM);
+  // luz do ceo: o que mira cara arriba aclara e o que mira cara abaixo escurece, tamén á sombra e de lonxe (xuntas, cantos, relevo do alzado)
+  float pU = dot(normal - geometryNormal, (viewMatrix * vec4(0., 1., 0., 0.)).xyz); l *= mix(1., clamp(1. + 1.1 * pU, .45, 1.5), pM);
+#ifdef PBR_PATINA
+  // o tempo: manchas grandes, escorregaduras que baixan das cornixas e o pé escuro da humidade
+  vec2 pW = vUv * uPbrM; float a = texture2D(uTrama, pW * .031).b, b = texture2D(uTrama, pW.yx * .13).b, c = texture2D(uTrama, vec2(pW.x * .19, pW.y * .014)).b;
+  float pP = (.7 + .55 * a + .22 * b) * (1. - .42 * smoothstep(.5, .74, c));
+#ifdef PBR_VIDRO
+  pP *= mix(.68, 1., smoothstep(0., 3.4, pW.y + (b - .5) * 3.));
+#endif
+  diffuseColor.rgb *= mix(vec3(1.), pP * mix(vec3(1.1, 1., .86), vec3(.92, 1., 1.12), smoothstep(.38, .62, b)), pM);
+  // as xuntas, máis fondas
+  diffuseColor.rgb *= mix(1., mix(.6, 1.06, smoothstep(.1, .34, pB)), pM);
+#endif
+  diffuseColor.rgb *= l * (1. - .36 * pA);
   roughnessFactor = mix(clamp(roughnessFactor + (.5 - pT.b) * .4 * pM, .3, 1.), .34 + .3 * (1. - pT.b), pA);
   pbrLuz = vec2(l, pI.y); }
 `;
 /* tipo: granito, cal ou tella. metros: canto mide na parede unha volta das coordenadas do debuxo de cor */
 function pbrMat(m, tipo, metros, o = {}) {
   if (!pbrOn()) return m;
-  const t = pbrTex(tipo), l = PBR.lado[tipo], K = new THREE.Vector4(metros[0] / l, metros[1] / l, o.forza || 1, 0), antes = m.onBeforeCompile, chave = m.customProgramCacheKey, vidro = !!o.vidro;
+  const t = pbrTex(tipo), l = PBR.lado[tipo], K = new THREE.Vector4(metros[0] / l, metros[1] / l, o.forza || 1, -0.4), antes = m.onBeforeCompile, chave = m.customProgramCacheKey, vidro = !!o.vidro, patina = !!o.patina, L = new THREE.Vector2(...metros); rioTexturas(); if (o.fondo && m.normalMap) m.normalScale.set(o.fondo, o.fondo);
+  m.userData.pbrK = K;      // o cuarto número: dende que ton azulado se toma por vidro
   m.pbrDetalle = t;      // á vista de js/memoria.js, que abre e pecha as texturas segundo a distancia
   if (!m.map) m.defines = Object.assign({}, m.defines, { USE_UV: '' });
   m.onBeforeCompile = function (sh, r) {
-    antes.call(this, sh, r); Object.assign(sh.uniforms, { uPbr: { value: t }, uPbrK: { value: K }, uChuvia: RIO.U.uChuvia });
-    const f = sh.fragmentShader, ten = /uniform[^;]*\buChuvia\b/.test(f);
-    sh.fragmentShader = (vidro ? '#define PBR_VIDRO\n' : '') + f.replace('#include <common>', `#include <common>\nuniform sampler2D uPbr; uniform vec4 uPbrK;${ten ? '' : ' uniform float uChuvia;'}`)
+    antes.call(this, sh, r); Object.assign(sh.uniforms, { uPbr: { value: t }, uPbrK: { value: K }, uPbrM: { value: L }, uTrama: RIO.U.uTrama, uChuvia: RIO.U.uChuvia });
+    const f = sh.fragmentShader, ten = n => new RegExp('uniform[^;]*\\b' + n + '\\b').test(f);
+    sh.fragmentShader = (vidro ? '#define PBR_VIDRO\n' : '') + (patina ? '#define PBR_PATINA\n' : '') + f.replace('#include <common>', `#include <common>\nuniform sampler2D uPbr; uniform vec4 uPbrK; uniform vec2 uPbrM;${ten('uChuvia') ? '' : ' uniform float uChuvia;'}${ten('uTrama') ? '' : ' uniform sampler2D uTrama;'}`)
       .replace('#include <emissivemap_fragment>', PBR_GLSL + '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= pbrLuz.x * (1. - .45 * pbrLuz.y);');      // de noite os focos alumean dende o chan
   };
-  m.customProgramCacheKey = function () { return 'pbr' + (vidro ? 'v' : '') + chave.call(this); };
+  m.customProgramCacheKey = function () { return 'pbr' + (vidro ? 'v' : '') + (patina ? 'p' : '') + chave.call(this); };
   return m;
 }
 /* os tellados deses sitios van nun lote á parte, para que a tella nova non pase ao resto da vila */
