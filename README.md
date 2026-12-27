@@ -23,6 +23,7 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 | Ola: en el aire, pulsar y mantener; soltar para salir lanzada | Espacio | botón AUGA |
 | Planear | mantener Espacio al caer | mantener AUGA al caer |
 | Golpe de cola: impulso hacia arriba y hacia donde vayas | E | botón COLA |
+| Picado: en el aire, mantener; soltar para remontar (mientras brilla, sube más) | E | botón COLA |
 | Bucear · subir | E mantenida · Espacio | COLA mantenida · AUGA |
 | Girar la cámara | ratón | arrastrar el dedo |
 | Distancia de la cámara | C o rueda | botón de cámara |
@@ -105,7 +106,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
-- **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`, con el modelo `models/xacia.glb`: un solo cuerpo y esqueleto, con las piezas `Terra` (falda, mallas y botas) y `Auga` (cola de pez) que se alternan. El pelo, las trenzas y la falda se mueven solos (`XAM_SOLTO`: fuerza, freno y peso de cada hueso) y los ojos parpadean (`xamPisca`). El modelo se genera con los guiones de `modelo-xacia/` de la carpeta del proyecto; la anatomía de partida es la malla de MakeHuman (dominio público, CC0) y el resto es propio.
+- **Movimiento de la Xacia**: `js/xacia.js`. El picado y la remontada se ajustan en `PIC` (altura mínima, momento del brillo, metros que gana cada acierto y techo) y el tope de la ola en `ONDA_TEITO`. **Modelo, poses y animaciones**: `js/xaciamodel.js`, con el modelo `models/xacia.glb`: un solo cuerpo y esqueleto, con las piezas `Terra` (falda, mallas y botas) y `Auga` (cola de pez) que se alternan. El pelo, las trenzas y la falda se mueven solos (`XAM_SOLTO`: fuerza, freno y peso de cada hueso) y los ojos parpadean (`xamPisca`). El modelo se genera con los guiones de `modelo-xacia/` de la carpeta del proyecto; la anatomía de partida es la malla de MakeHuman (dominio público, CC0) y el resto es propio.
 - **Pantalla de carga**: `js/voo.js`. La Xacia vuela sobre el Cabe y se guía con el dedo, el ratón o las flechas. Se dibuja aparte del juego (en un «worker» si el navegador lo permite) para que no se pare mientras se levanta la villa. Las frases están en `VOO_FRASES`, con `lenda` o `real` y los dos idiomas. La figura es `img/xacia-voa.webp`, hecha con el modelo del juego: si cambia el modelo, hay que volver a generarla.
 - **Música de la carga y del menú**: `js/sintonia.js` y `son/sintonia.mp3` (440 KB). Es la pieza `poza` de `js/musica.js` ya grabada, porque durante la carga no se puede tocar en directo sin tirones. Empieza al abrir si el navegador lo permite; si no, con el primer toque. Respeta el volumen de Opciones y se retira al pulsar Jugar. Si cambia esa pieza, hay que volver a grabarla y subir el `?v=` de su dirección.
 - **Arranque a trozos**: `js/arranque.js` y `arrinca()` en `js/game.js`. Las funciones que construyen la villa son generadores (`function*`) y ceden el paso con `yield`. El orden no puede cambiar: el azar `R()` depende de él. Quien llame a una de esas funciones tiene que usar `yield*`.
@@ -137,6 +138,14 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Picado y remontada
+
+- En el aire, mantener COLA (o E) lanza a la Xacia en picado; al soltar, remonta. El toque corto sigue siendo el impulso de siempre.
+- Soltar mientras brilla el botón la sube más de donde empezó. Cada acierto seguido gana más altura (6, 9, 12, 15 y 18 metros), hasta unos 160 metros sobre el suelo.
+- Fuera de tiempo recupera casi toda la altura, y si no se suelta remonta sola antes de tocar el suelo. Sobre el río, se zambulle.
+- La ola sola sigue subiendo hasta unos 24 metros, pero más arriba ya no la hace bajar de golpe: la mantiene casi a la misma altura.
+- En los retos de saltos no hay picado, igual que no hay olas. Un consejo lo explica la primera vez que se vuela alto. Prueba: `picado.js`.
 
 ### Diciembre de 2026 · Los focos de los Escolapios
 

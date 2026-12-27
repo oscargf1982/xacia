@@ -62,7 +62,7 @@ const CASTELAN = {
   'Historia, personaxes e música orixinais. Anxo O dos Contos é un personaxe inventado, en homenaxe a quen leva os contos de vila en vila. Cidade recreada a escala reducida.':
     'Historia, personajes y música originales. Anxo O dos Contos es un personaje inventado, en homenaje a quienes llevan los cuentos de pueblo en pueblo. Ciudad recreada a escala reducida.',
 
-  'Impulso da cola; no río, mergullarse (mantén para baixar)': 'Impulso de la cola; en el río, sumergirse (mantén para bajar)', 'Cola: impulso; no río, mergullarse': 'Cola: impulso; en el río, sumergirse',
+  'Impulso da cola (mantén no aire: picado; solta: remontas); no río, mergullarse': 'Impulso de la cola (mantén en el aire: picado; suelta: remontas); en el río, sumergirse', 'Cola: impulso (mantén no aire: picado; solta: remontas); no río, mergullarse': 'Cola: impulso (mantén en el aire: picado; suelta: remontas); en el río, sumergirse',
   'Xiro da cámara': 'Giro de la cámara', 'Amodo': 'Lento', 'Rápido': 'Rápido', 'Son': 'Sonido', 'Baixo': 'Bajo', 'Sen son': 'Sin sonido',
   /* ---- modo foto ---- */
   'Modo foto': 'Modo foto', 'Gardar foto': 'Guardar foto', 'Saír': 'Salir', 'Foto gardada nas descargas': 'Foto guardada en las descargas', 'Non se puido gardar a foto': 'No se ha podido guardar la foto',
@@ -84,6 +84,9 @@ const CASTELAN = {
   'Solta na crista e volve premer: encadea ondas': 'Suelta en la cresta y vuelve a pulsar: encadena olas',
   'No aire, preme Espazo outra vez e mantén: unha onda lévate': 'En el aire, pulsa Espacio otra vez y mantén: una ola te lleva', 'No aire, preme AUGA outra vez e mantén: unha onda lévate': 'En el aire, pulsa AGUA otra vez y mantén: una ola te lleva',
   'E no aire: impulso da cola. Sen dirección, vai cara arriba': 'E en el aire: impulso de la cola. Sin dirección, va hacia arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba': 'COLA en el aire: impulso. Sin dirección, va hacia arriba',
+  'Desde o alto, mantén E no aire: picado': 'Desde lo alto, mantén E en el aire: picado', 'Desde o alto, mantén COLA no aire: picado': 'Desde lo alto, mantén COLA en el aire: picado',
+  'Solta E cando brille e subirás máis ca antes': 'Suelta E cuando brille y subirás más que antes', 'Solta COLA cando brille e subirás máis ca antes': 'Suelta COLA cuando brille y subirás más que antes',
+  'Picado': 'Picado', 'Solta!': '¡Suelta!',
   'Mantén Espazo ao caer e planearás': 'Mantén Espacio al caer y planearás', 'Mantén AUGA ao caer e planearás': 'Mantén AGUA al caer y planearás', 'Quitar axuda ✕': 'Quitar ayuda ✕',
   'A Xacia do Cabe · modo libre: percorre a vila ao teu xeito': 'La Xacia del Cabe · modo libre: recorre la villa a tu manera',
   'A XACIA DO CABE': 'LA XACIA DEL CABE', 'CAPÍTULO {0} DE {1}': 'CAPÍTULO {0} DE {1}', 'CAPÍTULO SUPERADO': 'CAPÍTULO SUPERADO',

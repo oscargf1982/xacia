@@ -9,6 +9,7 @@
      · manter = a onda lévaa en arco cara adiante e cara arriba
      · soltar = sae lanzada coa inercia que leve (preto da crista, máis)
      · volver premer = outra onda; encadeadas, cada unha corre máis
+   E no aire, coa cola mantida: picado; ao soltala, remontada (xaPicado)
    ========================================================== */
 const XA = {
   st: 'ground', vx: 0, vy: 0, vz: 0, prevJump: false,
@@ -241,7 +242,8 @@ function xaOndaPaso(p, h) {
   if (XV.mag) { const cur = Math.atan2(W.ux, W.uz), na = cur + clamp(angDiff(cur, Math.atan2(XV.x, XV.z)), -1, 1) * 2.4 * h; W.ux = Math.sin(na); W.uz = Math.cos(na); }
   XA.vx = lerp(XA.vx, W.ux * W.v, k); XA.vz = lerp(XA.vz, W.uz * W.v, k);
   // arco: baixa un chisco, colle pulo e sobe; canto máis preto do teito, menos empurra cara arriba
-  const chan = xaFloor(p.x, p.z, p.y + 0.6), alto = p.y - chan; let vy = -4 + 18 * sstep(0.08, 0.8, u); vy = Math.min(vy, (ONDA_TEITO - alto) * 1.3); if (alto < 1.4) vy = Math.max(vy, 1.5);
+  const chan = xaFloor(p.x, p.z, p.y + 0.6), alto = p.y - chan; let vy = -4 + 18 * sstep(0.08, 0.8, u); vy = Math.min(vy, Math.max((ONDA_TEITO - alto) * 1.3, 0.3));   // por riba do teito (gáñase a picados) a onda non a sube, pero sostena
+  if (alto < 1.4) vy = Math.max(vy, 1.5);
   XA.vy = lerp(XA.vy, vy, k); if (u >= 1) xaOndaFin(p);
 }
 function xaOndaFin(p) {
@@ -249,6 +251,43 @@ function xaOndaFin(p) {
  
   if (u > 0.3 && XA.vy > 0) XA.vy += ben ? 3.5 : 1.5;
   if (ben) { XA.vx *= 1.12; XA.vz *= 1.12; for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283; world.smoke.emit(p.x, p.y + 0.6, p.z, Math.cos(a) * 4 + XA.vx * 0.4, Math.sin(a) * 4 + 2, Math.sin(a * 2) * 2 + XA.vz * 0.4, 0.16, 0.7, 0xffffff, 0.85); } if (G.sfx.voz) G.sfx.voz('crista', p, 1 + (XA.cadea || 0) * 0.12); }
+}
+/* ---------- picado e remontada ----------
+   No aire, coa COLA mantida, lánzase cara abaixo e colle velocidade; ao soltala, remonta.
+   Soltar mentres brilla (a tempo) lévaa máis arriba de onde empezou, e cada acerto seguido sobe máis que o anterior.
+   Fóra de tempo volve case á altura de antes. Se non solta, remonta soa antes de tocar o chan; sobre auga fonda, mergúllase. */
+const PIC = { alto: 7, man: 0.22, vy: -31, brilla: 0.45, dura: 0.6, curva: 0.32, gana: 6, mais: 3, teito: 160 };      // metros, segundos e metros por segundo
+const picAlto = p => p.y - xaFloor(p.x, p.z, p.y + 0.6);
+const picPode = p => XA.st === 'air' && !RET.senOnda && picAlto(p) > PIC.alto;
+const picBrilla = () => { const Q = XA.pic; return !!Q && !Q.sobe && Q.t >= PIC.brilla && Q.t < PIC.brilla + PIC.dura - 0.05 * Math.min(5, XA.ritmo || 0); };      // canto mellor vai, menos marxe
+function picAnel(p, n, v, cor) { for (let i = 0; i < n; i++) { const a = i / n * 6.283, s = Math.hypot(XA.vx, XA.vz) || 1, c = Math.cos(a) * v; world.smoke.emit(p.x, p.y + 0.6, p.z, XA.vz / s * c + XA.vx * 0.5, Math.sin(a) * v + XA.vy * 0.5, -XA.vx / s * c + XA.vz * 0.5, 0.17, 0.6, cor, 0.9); } }
+function xaPicEntra(p) {
+  XA.pic = { t: 0, y0: p.y, sobe: 0 }; XA.colaMan = -1; XA.glide = false; XA.salto = true; XA.jhold = 0; XA.colaT = 0;
+  if (G.sfx.whoosh) G.sfx.whoosh();
+}
+function xaPicSolta(p, ben) {
+  const Q = XA.pic, cae = Math.max(0, Q.y0 - p.y); Q.v0 = XA.vy; XA.ritmo = ben ? (XA.ritmo || 0) + 1 : 0; XA.picT = 3; save.picado = 1;
+  Q.meta = ben ? Q.y0 + (PIC.gana + PIC.mais * Math.min(4, XA.ritmo - 1)) * clamp((PIC.teito - (Q.y0 - groundH(p.x, p.z))) / 50, 0, 1) : Q.y0 - (picBrilla() ? 0 : cae * 0.08);      // se a tempo lle chega antes o chan, non perde nada
+  Q.sobe = 1e-6; if (ben) { XA.vx *= 1.1; XA.vz *= 1.1; picAnel(p, 24, 6, 0xffe9a8); if (G.sfx.voz) G.sfx.voz('onda', p, 1); } else if (G.sfx.whoosh) G.sfx.whoosh();
+}
+const picPulo = (Q, p) => clamp(Math.sqrt(2 * XA_G * Math.max(0, Q.meta - p.y)), 6, 36);        // o pulo xusto para chegar á altura gañada
+function xaPicado(p, h) {
+  const Q = XA.pic; Q.t += h;
+  let hs = Math.hypot(XA.vx, XA.vz), a = hs > 0.5 ? Math.atan2(XA.vx, XA.vz) : p.yaw; if (XV.mag) a += clamp(angDiff(a, Math.atan2(XV.x, XV.z)), -1, 1) * 2.6 * h;
+  if (!Q.sobe) {
+    hs = lerp(hs, XV.mag ? 24 : 5, 1 - Math.exp(-h * 2)); XA.vy = lerp(XA.vy, PIC.vy, 1 - Math.exp(-h * 2.4));
+    if (!Q.luz && picBrilla()) { Q.luz = true; picAnel(p, 16, 3, 0xffd54a); if (G.sfx.voz) G.sfx.voz('crista', p, 1 + Math.min(5, XA.ritmo || 0) * 0.12); }
+    if (!IN.tail) xaPicSolta(p, picBrilla());
+    else {      // o chan (ou o tellado de diante) chega: remonta soa
+      const dx = Math.sin(a) * hs * 0.3, dz = Math.cos(a) * hs * 0.3, chan = Math.max(xaFloor(p.x, p.z, p.y + 0.6), xaFloor(p.x + dx, p.z + dz, p.y + 0.6));
+      if (p.y - chan < 1.5 - XA.vy * 0.11 && !(xaAuga(p.x, p.z, p.y) && rioFondo(p.x, p.z) < nivelRio(p.x, p.z) - 1.3)) xaPicSolta(p, false);
+    }
+  } else {
+    const u = Math.min(1, (Q.sobe += h) / PIC.curva), V = picPulo(Q, p); XA.vy = lerp(Q.v0, V, u);
+    const chan = xaFloor(p.x, p.z, p.y + 0.6); if (p.y < chan + 1) XA.vy = Math.max(XA.vy, 2);
+    if (u >= 1) XA.pic = null;
+  }
+  XA.vx = Math.sin(a) * hs; XA.vz = Math.cos(a) * hs;
 }
 /* o corpo da onda: unha lámina de auga cos bordos levantados que queda atrás do seu paso e se desfai */
 const ON_N = 30, ON_K = 7, ON_VIDA = 0.85;
@@ -267,16 +306,17 @@ function xaOndaMalla() {
   XA.ondaM.visible = false; XA.ondaM.frustumCulled = false; XA.rastro = []; G.scene.add(XA.ondaM); return XA.ondaM;
 }
 function xaDrawOnda(p) {
-  const m = xaOndaMalla(), R0 = XA.rastro, vai = XA.st === 'onda';
-  if (vai) { const s = Math.hypot(XA.vx, XA.vz) || 1, l = R0[0]; if (!l || Math.hypot(p.x - l.x, p.y - l.y, p.z - l.z) > 0.5) { if (l && Math.hypot(p.x - l.x, p.z - l.z) > 6) R0.length = 0; R0.unshift({ x: p.x, y: p.y, z: p.z, lx: XA.vz / s, lz: -XA.vx / s, t: XA.t, w: 0.75 + sstep(0, 0.4, XA.onda.t) * 0.9 }); } }
+  const m = xaOndaMalla(), R0 = XA.rastro, vai = XA.st === 'onda' || !!XA.pic;
+  if (vai) { const s = Math.hypot(XA.vx, XA.vz) || 1, l = R0[0]; if (!l || Math.hypot(p.x - l.x, p.y - l.y, p.z - l.z) > 0.5) { if (l && Math.hypot(p.x - l.x, p.z - l.z) > 6) R0.length = 0; R0.unshift({ x: p.x, y: p.y, z: p.z, lx: XA.vz / s, lz: -XA.vx / s, t: XA.t, w: XA.onda ? 0.75 + sstep(0, 0.4, XA.onda.t) * 0.9 : 0.3, pic: !XA.onda }); } }
   while (R0.length && (XA.t - R0[R0.length - 1].t > ON_VIDA || R0.length > ON_N - 1)) R0.pop();
   if (R0.length < 2) { if (!vai) R0.length = 0; m.visible = false; return; }
   const P = m.geometry.attributes.position, C = m.geometry.attributes.color, a = P.array, c = C.array, n = R0.length;
   // as catro primeiras filas son a proa: sae por diante dela, estreita e ergueita, e vai abrindo
   const s0 = Math.hypot(XA.vx, XA.vz) || 1, ux = XA.vx / s0, uz = XA.vz / s0, proa = vai ? 4 : 0;
   for (let i = 0, o = 0, t = 0; i < ON_N; i++) {
-    const cab = i < proa, q = R0[clamp(i - proa, 0, n - 1)], g = cab ? (3 - i) / 3 : 0, id = cab ? 0 : clamp((XA.t - q.t) / ON_VIDA, 0, 1), f = i - proa >= n - 1 ? 0 : (1 - id) ** 1.2;
-    const lx = cab ? uz : q.lx, lz = cab ? -ux : q.lz, w = q.w * (0.75 + id * 0.9) * (cab ? 0.12 + 0.88 * Math.sqrt(1 - g) : 1), av = 0.25 + g * 1.5, x = cab ? p.x + ux * av : q.x, z = cab ? p.z + uz * av : q.z, y = (cab ? p.y + XA.vy * 0.03 * g + g * g * 0.5 : q.y) - 0.45 - id * id * 2.4;
+    const cab = i < proa, q = R0[clamp(i - proa, 0, n - 1)], g = cab ? (3 - i) / 3 : 0, id = cab ? 0 : clamp((XA.t - q.t) / ON_VIDA, 0, 1), f = (i - proa >= n - 1 ? 0 : (1 - id) ** 1.2) * (q.pic ? clamp((Math.hypot(q.x - camera.position.x, q.y - camera.position.y, q.z - camera.position.z) - 2.5) / 3, 0, 1) : 1);      // no picado a estela pasa a rentes da cámara: alí esvaece
+   
+    const lx = cab ? uz : q.lx, lz = cab ? -ux : q.lz, w = q.w * (0.75 + id * (q.pic ? 0.3 : 0.9)) * (cab ? 0.12 + 0.88 * Math.sqrt(1 - g) : 1), av = 0.25 + g * 1.5, x = cab ? p.x + ux * av : q.x, z = cab ? p.z + uz * av : q.z, y = (cab ? p.y + XA.vy * 0.03 * g + g * g * 0.5 : q.y) - 0.45 - id * id * 2.4;
     for (let k = 0; k < ON_K; k++, o += 3, t += 4) {
       const s = k / (ON_K - 1) * 2 - 1, e = Math.abs(s), br = Math.sin(q.t * 23 + s * 5 + XA.t * 9) * 0.09, rizo = e * e * e * 0.95 * (1 - id * 0.6) * (1 - g * 0.8), dentro = e > 0.9 ? 0.86 : 1;   // o bordo ergue e vólvese cara a dentro
       a[o] = x + lx * s * w * dentro; a[o + 1] = y + rizo + br; a[o + 2] = z + lz * s * w * dentro;
@@ -338,7 +378,9 @@ function xaMergulla(p) {
 }
 function xaPaso(p, h, rx, rz) {
   const st0 = XA.st, mag = XV.mag;
-  for (const k of ['colaCd', 'colaT', 'jbuf', 'coiote', 'wallCd', 'sube', 'golpe', 'trepa', 'jhold', 'landT', 'cadeaT']) XA[k] = Math.max(0, (XA[k] || 0) - h);
+  for (const k of ['colaCd', 'colaT', 'jbuf', 'coiote', 'wallCd', 'sube', 'golpe', 'trepa', 'jhold', 'landT', 'cadeaT', 'picT']) XA[k] = Math.max(0, (XA[k] || 0) - h);
+  XA.colaMan = !IN.tail ? 0 : XA.st === 'dive' ? -1 : XA.colaMan >= 0 ? XA.colaMan + h : -1;      // tempo coa cola mantida; -1: xa se usou, hai que soltala
+  if (XA.st !== 'air') XA.pic = null; if (XA.st === 'ground' || XA.st === 'wall' || XA.st === 'dive') XA.ritmo = 0;
   if (XA.st === 'dive') return xaBaixoAuga(p, h);
   const auga = xaAuga(p.x, p.z, p.y);
   if (XA.colaPress && !(auga && XA.st === 'ground')) xaCola(p);
@@ -364,10 +406,12 @@ function xaPaso(p, h, rx, rz) {
     XA.airT = (XA.airT || 0) + h;
     // no aire: cada pulsación chama unha onda, que dura mentres se manteña premido
     if (XA.st === 'air' && XA.press) { if (XA.coiote > 0) xaSalta(p, false); else if (RET.senOnda) retNonHaiOnda(); else xaOnda(p); }
+    if (XA.st === 'air' && !XA.pic && XA.colaMan > PIC.man && picPode(p)) xaPicEntra(p);
     // quen segue premendo dende o salto (ou dende a onda) planea ao empezar a caer
-    if (XA.st === 'air' && IN.jump && !XA.glide && XA.vy < -2 && XA.airT > 0.3) XA.glide = true;
+    if (XA.st === 'air' && !XA.pic && IN.jump && !XA.glide && XA.vy < -2 && XA.airT > 0.3) XA.glide = true;
     if (XA.glide && (!IN.jump || XA.st !== 'air')) XA.glide = false;
-    if (XA.glide) {
+    if (XA.pic && XA.st === 'air') xaPicado(p, h);
+    else if (XA.glide) {
       // planear: brazos abertos, caída lenta; adiante gaña avance, atrás frea
       XA.vy = XA.vy > 0 ? XA.vy - XA_G * h : lerp(XA.vy, -2.2, 1 - Math.exp(-h * 3.5));
       let hs = Math.hypot(XA.vx, XA.vz), hx = hs > 0.5 ? XA.vx / hs : Math.sin(p.yaw), hz = hs > 0.5 ? XA.vz / hs : Math.cos(p.yaw), quer = 11;
@@ -387,7 +431,7 @@ function xaPaso(p, h, rx, rz) {
   }
   if (XA.st === 'onda') { if (IN.jump) xaOndaPaso(p, h); else xaOndaFin(p); }          // soltar a tecla: deixar a onda
   // integrar
-  { const s3 = Math.hypot(XA.vx, XA.vy, XA.vz); if (s3 > XA_MAX) { const k = XA_MAX / s3; XA.vx *= k; XA.vy *= k; XA.vz *= k; } }
+  { const s3 = Math.hypot(XA.vx, XA.vy, XA.vz); const max = XA.pic || XA.picT > 0 ? 48 : XA_MAX; if (s3 > max) { const k = max / s3; XA.vx *= k; XA.vy *= k; XA.vz *= k; } }
   let nx = p.x + XA.vx * h, ny = p.y + XA.vy * h, nz = p.z + XA.vz * h;
   if (XA.st === 'wall') return xaParede(p, nx, ny, nz);
   // nadando: as pías e os estribos das pontes paran; por debaixo dun ollo hai teito
@@ -535,7 +579,7 @@ function xaHud(txt) {
   if ($('mText').textContent !== txt) $('mText').textContent = txt; escObxectivo();
 }
 function xaSay(lines, then) {
-  if (XA.st === 'air' || XA.st === 'onda') { Object.assign(XA, { st: 'air', onda: null, glide: false, vx: 0, vz: 0, vy: Math.min(XA.vy, 0) }); }      // en pleno voo: déixase caer dereita, sen seguir subindo mentres fala
+  if (XA.st === 'air' || XA.st === 'onda') { Object.assign(XA, { st: 'air', onda: null, pic: null, glide: false, vx: 0, vz: 0, vy: Math.min(XA.vy, 0) }); }      // en pleno voo: déixase caer dereita, sen seguir subindo mentres fala
   openDialog(lines.map(([w, t, e]) => ({ who: w, text: t, emo: e })), then);
 }
 
@@ -549,15 +593,20 @@ const AXUDAS = [
   ['Solta na crista e volve premer: encadea ondas', 'Solta na crista e volve premer: encadea ondas', () => XA.cadea > 1],
   ['E no aire: impulso da cola. Sen dirección, vai cara arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba', () => XA.colaT > 0 && XA.st === 'air'],
   ['Mantén Espazo ao caer e planearás', 'Mantén AUGA ao caer e planearás', () => XA.glide],
+  ['Desde o alto, mantén E no aire: picado', 'Desde o alto, mantén COLA no aire: picado', () => !!XA.pic],
+  ['Solta E cando brille e subirás máis ca antes', 'Solta COLA cando brille e subirás máis ca antes', () => XA.ritmo > 0],
 ];
+const AXUDA_PIC = 8;      // onde empezan os consellos do picado
 function updateAxuda(p, dt) {
+  // quen xa pasou os primeiros pasos antes de que houbese picado: cóntaselle a primeira vez que anda alta
+  if (!XA.axuda && save.guia && !save.picado && !RET.on && !G.dialog && !G.cine && XA.st === 'air' && XA.vy < 0 && picAlto(p) > 14) XA.axuda = { i: AXUDA_PIC, t: 0 };
   const A = XA.axuda, el = $('axuda'); if (!A) { if (!el.hidden) el.hidden = true; return; }
   if (XA.mission && !XA.mission.started) { el.hidden = true; return; }        // mentres se conta a historia, agarda
   const d = AXUDAS[A.i]; A.t += dt; const t = trad(d[isTouch ? 1 : 0]); el.hidden = false; if ($('axudaTxt').textContent !== t) $('axudaTxt').textContent = t;
   if (A.t > 0.6 && d[2](p, A)) { A.i++; A.t = 0; G.sfx.ding(); } else if (A.t > 60) { A.i++; A.t = 0; }
   if (A.i >= (A.ata || AXUDAS.length)) pechaAxuda();
 }
-function pechaAxuda() { XA.axuda = null; $('axuda').hidden = true; save.guia = 1; persist(); }
+function pechaAxuda() { if (XA.axuda && XA.axuda.i >= AXUDA_PIC) save.picado = 1; XA.axuda = null; $('axuda').hidden = true; save.guia = 1; persist(); }
 
 /* ---------- menú e arranque ---------- */
 // quen xa rematara a historia antes de que houbese epílogo aínda o ten por vivir

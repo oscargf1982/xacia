@@ -219,9 +219,9 @@ function updateXaciaModel(dt) {
 
   // inclinación do corpo: planear, balancearse, mergullarse; ao correr, tómbase nas curvas e bótase adiante ao arrincar
   const k1 = Math.max(dt, 1e-3), xiro = dt ? clamp(angDiff(XAM.yawA, p.yaw) / k1, -6, 6) : 0, ac = dt ? clamp((sp - XAM.spA) / k1, -40, 40) : 0; XAM.yawA = p.yaw; XAM.spA = sp;
-  const wantPitch = merg ? clamp(-XA.vy * 0.13, -0.9, 0.9) * (0.4 + Math.min(1, sp / 6) * 0.6) : water ? 0 : glide ? 1.15 : cola && st === 'air' ? 0.95 : st === 'ground' ? clamp(ac * 0.008 + sp * 0.008, -0.2, 0.26) : 0;
+  const wantPitch = XA.pic ? clamp(-Math.atan2(XA.vy, sp), -1.2, 1.2) : merg ? clamp(-XA.vy * 0.13, -0.9, 0.9) * (0.4 + Math.min(1, sp / 6) * 0.6) : water ? 0 : glide ? 1.15 : cola && st === 'air' ? 0.95 : st === 'ground' ? clamp(ac * 0.008 + sp * 0.008, -0.2, 0.26) : 0;
   const wantRoll = st === 'ground' || glide || merg ? clamp(-xiro * Math.min(sp, 12) * (glide ? 0.03 : 0.011), -0.5, 0.5) : 0;
-  XAM.pitch = lerp(XAM.pitch, wantPitch, sua(9)); XAM.roll = lerp(XAM.roll, wantRoll, sua(7));
+  XAM.pitch = lerp(XAM.pitch, wantPitch, sua(XA.pic ? 14 : 9)); XAM.roll = lerp(XAM.roll, wantRoll, sua(7));
   _qa.setFromAxisAngle(_va.set(0, 1, 0), p.yaw); _qb.setFromAxisAngle(_va.set(1, 0, 0), XAM.pitch); XAM.root.quaternion.copy(_qa).multiply(_qb).multiply(_qb.setFromAxisAngle(_va.set(0, 0, 1), XAM.roll));
   if (CINE.on && CINE.xacia && CINE.xacia.xiro) XAM.root.quaternion.multiply(_qb.setFromEuler(_xe.set(...CINE.xacia.xiro)));
   // aterrar: flexiona as pernas; canto máis forte a caída, máis baixa
