@@ -112,6 +112,16 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · La villa tiene vida propia
+
+- **Un pueblo con horario** (`js/pobo.js`). Por la mañana se va al colegio y a la compra, a mediodía se llenan las terrazas, por la tarde se pasea por el Malecón y de noche quedan cuatro. Con lluvia sale menos gente.
+- **Los vecinos ven a la Xacia.** La saludan, se giran o comentan algo en un globo pequeño. Antes del final nadie dice quién es.
+- **Escenas en sitios fijos** (`js/estampas.js`): partida de cartas en el parque, pesca en el Malecón, pandereta en la Praza de España y quien riega las jardineras.
+- **Días especiales.** Uno de cada tres días hay mercado en el Campo da Compañía por la mañana, y otro, fiesta en el Campo de San Antonio al caer la tarde.
+- **Detalles que se mueven** (`js/lar.js`): ropa tendida, humo en las chimeneas, persianas que suben y bajan y ventanas que se encienden a distintas horas.
+- **Sonidos de cada sitio** (`js/sons.js`): campanas del Colexio dando la hora, terrazas, niños, mercado, avisos de la estación y pandereta.
+- La gente que está lejos o a la espalda se mueve por turnos, y nada aparece ni desaparece a la vista.
+
 ### Diciembre de 2026 · Aceras enteras de lejos y menos tirones
 
 - **Aceras.** Los suelos que pasan por debajo de una acera (aparcamientos, losas de plaza, césped) se dibujaban por encima de ella a partir de cierta distancia, y la acera parecía construirse al acercarse. Ahora todo suelo que entra en un lote se recorta por el borde de las aceras (`firmeSenBeira`, en `js/firme.js`), también los que se añadan más adelante.

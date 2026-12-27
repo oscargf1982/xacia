@@ -75,6 +75,21 @@ function poboReparte(me) {
   POBO.tick = (POBO.tick + 7) % T;
 }
 
+/* ---------- como se moven ---------- */
+/* na encrucillada, quen leva un neno ao cole colle cara alá */
+function poboEscolle(p, O) { if (!p.rumbo || Math.random() < 0.12) return pick(O); let b = O[0], bd = 1e9; for (const e of O) { const d = Math.hypot(e.to.x - p.rumbo[0], e.to.z - p.rumbo[1]); if (d < bd) { bd = d; b = e; } } return b; }
+/* quedo un intre, mirando para algo (p.mira) */
+function poboParado(p, dt, mira = p.mira) { p.speed = 0; p.walk = lerp(p.walk, 0, Math.min(1, dt * 6)); p.run = 0; if (mira) p.yaw += angDiff(p.yaw, Math.atan2(mira.x - p.x, mira.z - p.z)) * Math.min(1, dt * 5); }
+/* o punto do Malecón a s metros: quen vai e quen vén, cada un pola súa banda */
+function poboMalecon(p, s, d) { const M = LM.malecon, q = M.path.at(clamp(s, 0, M.path.len)), o = (d > 0 ? 4.1 : 5.7) + xeNum(p, 41) * 1.1; return { x: q.x - q.uz * M.side * o, z: q.z + q.ux * M.side * o, ux: q.ux, uz: q.uz }; }
+function poboPasea(p, dt) {
+  const L = LM.malecon.path.len; p.paseoS += p.paseoD * p.speed * dt * 0.98; if (p.paseoS > L - 3 && p.paseoD > 0 || p.paseoS < 3 && p.paseoD < 0) p.paseoD *= -1; p.side = -p.paseoD;
+  const q = poboMalecon(p, p.paseoS + p.paseoD * 3, p.paseoD); if (Math.hypot(q.x - p.x, q.z - p.z) > 9) { p.state = 'walk'; p.edge = null; return; }
+  steerPed(p, q.x, q.z, (p.walkSpeed || 1.3) * (p.corre ? 1 : 0.86), dt);
+}
+/* chegar ao cole: un anaco á porta, de parola, ata que toque a campá */
+function poboChega(p) { if (p.rumbo && !(p.parado > G.t) && Math.hypot(p.x - p.rumbo[0], p.z - p.rumbo[1]) < 62) { p.mira = { x: p.rumbo[0], z: p.rumbo[1] }; p.parado = G.t + 14 + xeNum(p, 42) * 22; p.rumbo = null; } }
+
 /* ---------- a Xacia pasa ---------- */
 /* [galego, castelán, cando]: sen `cando` vale sempre. Antes do final ninguén di quen é: os que o saben, calan */
 const _cap = () => (save.xacia && save.xacia.step) || 0, _fin = () => _cap() >= 99;

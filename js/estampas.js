@@ -84,10 +84,10 @@ function estRega() {
 const EST_XENERO = [['#d8402f', '#e8a030', '#5a8a34'], ['#4a7a34', '#e8e2d2', '#c86a2a'], ['#e8c86a', '#f0e2b0', '#d8a84a'], ['#b8763a', '#d89a5a', '#8a4f28'], ['#d86a9a', '#f0c040', '#e8e2f2'], ['#7a3048', '#5a7a3a', '#d8c25a']], EST_TOLDO = ['#8a2430', '#2f5a6a', '#2f6a4a', '#c8862a', '#4a4a7a', '#a34a2a'];
 function estPosto(L, x, z, yaw, k) {
   const y = groundH(x, z), p = ruPon(L, x, y, z, yaw), tx = EST_TOLDO[k % 6], G_ = EST_XENERO[k % 6], az = (i, j) => cenHash(x + i, z + j, k + 3);
-  for (const u of [-1.45, 1.45]) { p(boxGeo(0.05, 2.45, 0.05), '#c8ccd0', u, 1.22, 0.75); p(boxGeo(0.05, 2.1, 0.05), '#c8ccd0', u, 1.05, -0.95); }
+  for (const u of [-1.45, 1.45]) { p(boxGeo(0.05, 2.12, 0.05), '#c8ccd0', u, 1.06, 0.75); p(boxGeo(0.05, 2.46, 0.05), '#c8ccd0', u, 1.23, -0.95); }
   for (let i = 0; i < 8; i++) { const c = i % 2 ? '#efe6d2' : tx; p(boxGeo(0.39, 0.025, 2.15), c, -1.365 + i * 0.39, 2.3, -0.02, 0.2); p(boxGeo(0.39, 0.2, 0.02), c, -1.365 + i * 0.39, 1.97, 1.04); }
   p(boxGeo(2.9, 0.05, 0.95), '#a8845a', 0, 0.8, 0.35); p(boxGeo(2.9, 0.72, 0.02), '#e8e0cc', 0, 0.42, 0.82); for (const u of [-1.3, 1.3]) p(boxGeo(0.06, 0.8, 0.8), '#7a5a3a', u, 0.4, 0.35);
-  for (let c = 0; c < 5; c++) { const u = -1.14 + c * 0.57; p(boxGeo(0.5, 0.14, 0.66), '#b8905a', u, 0.93, 0.36, 0.18); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) p(k % 6 === 3 ? new THREE.CapsuleGeometry ? new THREE.SphereGeometry(0.085, 6, 4) : new THREE.SphereGeometry(0.085, 6, 4) : new THREE.IcosahedronGeometry(0.07 + az(i, j) * 0.02, 0), G_[c % 3], u - 0.15 + i * 0.15, 1.04 - j * 0.026 + az(j, i) * 0.02, 0.12 + j * 0.155); }
+  for (let c = 0; c < 5; c++) { const u = -1.14 + c * 0.57; p(boxGeo(0.5, 0.14, 0.66), '#b8905a', u, 0.93, 0.36, 0.18); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) p(k % 6 === 3 ? new THREE.SphereGeometry(0.085, 6, 4) : new THREE.IcosahedronGeometry(0.07 + az(i, j) * 0.02, 0), G_[c % 3], u - 0.15 + i * 0.15, 1.04 - j * 0.026 + az(j, i) * 0.02, 0.12 + j * 0.155); }
   for (const u of [-1.0, 0.9]) p(boxGeo(0.55, 0.3, 0.4), '#b8905a', u, 0.16, 1.05); for (let i = 0; i < 6; i++) p(new THREE.IcosahedronGeometry(0.09, 0), G_[(i + 1) % 3], (i < 3 ? -1.17 : 0.73) + i % 3 * 0.17, 0.35, 1.05);
 }
 const _estG = [];
@@ -142,9 +142,9 @@ function estFesta() {
 }
 
 function* estampasConstrue() {
-  const garda = _rng; _rng = mulberry32(5150); POBO.punto = POBO.punto || {};
+  const garda = _rng; _rng = mulberry32(5150); POBO.punto = POBO.punto || {}; ruCasas();
   for (const f of [estCartas, estPesca, estMusica, estRega, estMercado, estFesta]) { try { f(); } catch (e) { console.warn('estampa', f.name, e); } yield 'estampas'; }
-  _rng = garda;
+  _rng = garda; RUEIRO.casas = null;
 }
 
 /* ---------- entrar e saír de escena ---------- */

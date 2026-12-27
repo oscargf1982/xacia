@@ -781,7 +781,7 @@ function loop(now) {
     updatePersonaxes(dt); updateXaciaMission(dt); updateEpilogo(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
   }
   else if (FOTO.on) updateFoto(real);
-  G.sfx.update(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);
+  G.sfx.update(dt); updateSons(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);
   draw();
   // resolución dinámica: baixa a densidade de píxeles se o equipo non chega a ~35 fps
   if (dt > 0 && !window.__test && !appMode()) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const avg = fpsAcc / fpsN; const pr = renderer.getPixelRatio(); if (avg > 0.029 && pr > 0.6) { porResolucion(Math.max(0.6, pr - 0.15)); } else if (avg < 0.017 && pr < Math.min(devicePixelRatio, QS.pr) - 0.01) { porResolucion(Math.min(Math.min(devicePixelRatio, QS.pr), pr + 0.1)); } fpsAcc = 0; fpsN = 0; } }

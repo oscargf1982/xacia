@@ -159,6 +159,7 @@ function* buildRoadsOSM(B) {
     }
   }
   yield* firmeBeirarruas(B);
+  for (const k of ['paving', 'gravel', 'asphalt']) B[k].list = B[k].list.map(firmeSenBeira).filter(Boolean);   // o que se puxo antes de haber beirarrúas
   // cruces: parche de asfalto (tapa as liñas) e pasos de peóns
   const crosswalkTex = (() => { const c = cnv(256, 64), x = c.getContext('2d'); x.clearRect(0, 0, 256, 64); x.fillStyle = 'rgba(240,240,232,.92)'; for (let i = 0; i < 8; i++) x.fillRect(i * 32 + 6, 4, 18, 56); return toTex(c, false); })();
   const cwB = new Batch(std({ map: crosswalkTex, transparent: true, roughness: .7, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
