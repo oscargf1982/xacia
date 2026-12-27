@@ -478,6 +478,7 @@ function buildTrees(scene, Q) {
   trees.forEach((t, i) => { const [x, z, s, h] = t; if (i === trees.nV) azar({ norte: 1 });
     const y = h !== undefined ? h : Math.max(0, terrainH(x, z)), xiro = R() * 6.28, alto = s * RR(0.9, 1.15), k = LAGOA.magnolios.has(t) ? 'magnolio' : t.tipo || arbEspecie(t.sitio, x, z);
     c.setHSL(RR(0.2, 0.3), RR(0.35, 0.55), RR(0.22, 0.34)).convertSRGBToLinear(); if (ARB_TON[k]) ARB_TON[k](c, cenHash(x, z, 5), cenHash(x, z, 6));
+    if ((G.ocosTarde || []).some(q => inPoly(x, z, q))) return;      // gasta as súas tiradas pero non se planta: así o resto da vila non cambia
     arbore(k, x, y, z, s, xiro, c, alto);
     if (h === undefined) addCircCol(x, z, 0.35 * s, 6, 'arbore');
   }); azar();

@@ -483,6 +483,7 @@ function xaBaixoAuga(p, h) {
   XA.vy = xaChega(XA.vy, IN.tail ? -4.5 : IN.jump ? 7 : XV.mag ? 0 : 0.7, h * (IN.jump ? 20 : 13));
   if (XV.mag) p.yaw += angDiff(p.yaw, Math.atan2(XV.x, XV.z)) * (1 - Math.exp(-h * 8));
   let nx = p.x + XA.vx * h, nz = p.z + XA.vz * h, ny = p.y + XA.vy * h;
+  if (XV.mag && presaY(nx, nz) !== null) XA.vy = Math.max(XA.vy, 5);      // contra a presa, sobe para pasala por riba
   if (!xaAuga(nx, nz, p.y)) { if (xaAuga(nx, p.z, p.y)) { nz = p.z; XA.vz = 0; } else if (xaAuga(p.x, nz, p.y)) { nx = p.x; XA.vx = 0; } else { nx = p.x; nz = p.z; XA.vx = XA.vz = 0; } }
   const nivel = nivelRio(nx, nz), fondo = Math.min(nivel, rioFondo(nx, nz) + 0.75); if (ny < fondo) { ny = fondo; XA.vy = Math.max(0, XA.vy); }
   p.x = nx; p.z = nz; p.y = ny;

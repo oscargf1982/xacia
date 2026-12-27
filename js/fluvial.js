@@ -32,7 +32,7 @@ function fluvialLandmarks() {
   LM.fluvialCourts.push({ kind: 'volei', F: FLUV.area, L: 26, W: 25, poly: frameRectPoly(FLUV.area, -13, -12.5, 13, 12.5) });
   // o recinto que se reservaba antes segue igual: se cambiase, cambiarían as árbores de toda a vila. As que caen no sitio novo quítanse ao final
   const vello = frameRectPoly(makeFrame(289, -487, Math.atan2(0.948, 0.319)), -42, -30, 86, 20); reserve(vello); G.noTrees.push(vello);
-  const P = FLUV; (G.semArbores = G.semArbores || []).push(frameRectPoly(P.piscina, -31, -24, 31, 16), frameRectPoly(P.piscina, -23, 16, 27, 29), frameRectPoly(P.mediana, -14, -14, 14, 11), frameRectPoly(P.pequena, -8, -7, 8, 7), frameRectPoly(P.bar, -9, -10, 9, 15), frameRectPoly(P.area, -15, -14.5, 15, 14.5));
+  const P = FLUV; (G.ocosTarde = G.ocosTarde || []).push(frameRectPoly(P.piscina, -31, -24, 31, 16), frameRectPoly(P.piscina, -23, 16, 27, 29), frameRectPoly(P.mediana, -14, -14, 14, 11), frameRectPoly(P.pequena, -8, -7, 8, 7), frameRectPoly(P.bar, -9, -10, 9, 15), frameRectPoly(P.area, -15, -14.5, 15, 14.5));
   G.namedZones.push({ n: 'Club Fluvial de Monforte', p: [P.piscina.pt(-31, -26), P.piscina.pt(-31, 29), P.piscina.pt(27, 29), P.pequena.pt(9, 8), P.pequena.pt(9, -9), P.pequena.pt(-14, -9), P.bar.pt(-14, 12)] });
   for (const c of LM.fluvialCourts) G.namedZones.unshift({ n: 'Club Fluvial · ' + { tenis: 'pista de tenis', volei: 'volei praia', futbol: 'pista de fútbol', padel: 'pista de pádel', patio: 'pista vella' }[c.kind], p: c.poly });
 }
@@ -52,22 +52,22 @@ function courtTex(kind, L, W) {
   x.lineWidth = 3; x.strokeStyle = '#f4f4f0';
   const asfalto = cor => { x.fillStyle = cor; x.fillRect(0, 0, c.width, c.height); for (let i = 0; i < 5000; i++) { const v = R() < 0.5 ? 0 : 255; x.fillStyle = `rgba(${v},${v},${v},${RR(0.02, 0.09)})`; const t = RR(1, 5); x.fillRect(R() * c.width, R() * c.height, t, t); } for (let i = 0; i < 9; i++) { const a = R() * c.width, b = R() * c.height, r = RR(30, 110), g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, 'rgba(40,38,32,.16)'); g.addColorStop(1, 'rgba(40,38,32,0)'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); } };
   if (kind === 'tenis') {
-    asfalto('#7d776d');
-    x.fillStyle = '#a8563f'; x.fillRect(cx - 13.5 * S, cy - 6.6 * S, 27 * S, 13.2 * S);
+    asfalto('#625d55');
+    x.fillStyle = '#874535'; x.fillRect(cx - 13.5 * S, cy - 6.6 * S, 27 * S, 13.2 * S);
     rect(11.885, 5.485); rect(11.885, 4.115); line(-6.4, 0, 6.4, 0); line(-6.4, -4.115, -6.4, 4.115); line(6.4, -4.115, 6.4, 4.115); line(-11.885, 0, -11.6, 0); line(11.6, 0, 11.885, 0);
   } else if (kind === 'futbol') {      // verde, cos cantos redondos, sobre a explanada de asfalto
-    asfalto('#857f74'); const [ox, oz] = FLUV.futbolLocal, X = cx + ox * S, Y = cy + oz * S, hl = 13.7 * S, hw = 7.6 * S, e = 3 * S;
-    x.beginPath(); x.moveTo(X - hl + e, Y - hw); for (const [a, b, d, f] of [[hl, -hw, hl, hw], [hl, hw, -hl, hw], [-hl, hw, -hl, -hw], [-hl, -hw, hl, -hw]]) x.arcTo(X + a, Y + b, X + d, Y + f, e); x.closePath(); x.fillStyle = '#4d7f58'; x.fill(); x.save(); x.clip();
+    asfalto('#69645b'); const [ox, oz] = FLUV.futbolLocal, X = cx + ox * S, Y = cy + oz * S, hl = 13.7 * S, hw = 7.6 * S, e = 3 * S;
+    x.beginPath(); x.moveTo(X - hl + e, Y - hw); for (const [a, b, d, f] of [[hl, -hw, hl, hw], [hl, hw, -hl, hw], [-hl, hw, -hl, -hw], [-hl, -hw, hl, -hw]]) x.arcTo(X + a, Y + b, X + d, Y + f, e); x.closePath(); x.fillStyle = '#3c6a47'; x.fill(); x.save(); x.clip();
     x.strokeRect(X - 12.6 * S, Y - 6.7 * S, 25.2 * S, 13.4 * S); x.beginPath(); x.moveTo(X, Y - 6.7 * S); x.lineTo(X, Y + 6.7 * S); x.moveTo(X + 2 * S, Y); x.arc(X, Y, 2 * S, 0, 7); x.stroke();
     for (const s of [-1, 1]) { x.beginPath(); x.arc(X + s * 12.6 * S, Y, 5 * S, s > 0 ? Math.PI / 2 : -Math.PI / 2, s > 0 ? Math.PI * 1.5 : Math.PI / 2); x.stroke(); x.fillStyle = '#f4f4f0'; x.beginPath(); x.arc(X + s * 6.6 * S, Y, 4, 0, 7); x.fill(); } x.restore();
   } else if (kind === 'patio') {      // asfalto vello, coas liñas case borradas
-    asfalto('#8d877c'); x.strokeStyle = 'rgba(244,244,240,.22)'; rect(13, 7); line(0, -7, 0, 7);
+    asfalto('#6d685f'); x.strokeStyle = 'rgba(244,244,240,.22)'; rect(13, 7); line(0, -7, 0, 7);
   } else if (kind === 'padel') {
     x.fillStyle = '#2f6aa3'; x.fillRect(0, 0, c.width, c.height);
     rect(10, 5); line(0, -5, 0, 5); line(-6.95, -5, -6.95, 5); line(6.95, -5, 6.95, 5); line(-6.95, 0, 6.95, 0);
   } else { // volei: area
-    x.fillStyle = '#e2cb98'; x.fillRect(0, 0, c.width, c.height);
-    for (let i = 0; i < 6000; i++) { const v = RR(-28, 22); x.fillStyle = `rgba(${150 + v},${120 + v},${70 + v},${RR(0.15, 0.4)})`; x.fillRect(R() * c.width, R() * c.height, 2, 2); }
+    x.fillStyle = '#c4ab7c'; x.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < 6000; i++) { const v = RR(-28, 22); x.fillStyle = `rgba(${140 + v},${112 + v},${66 + v},${RR(0.15, 0.4)})`; x.fillRect(R() * c.width, R() * c.height, 2, 2); }
     x.strokeStyle = '#1d4fd8'; x.lineWidth = 4; rect(8, 4);
   }
   return toTex(c, false);
@@ -137,7 +137,7 @@ function redeTex() {
 /* ---------- a terraza de lousas da beira do río ---------- */
 const FLUV_TERRAZA = [8.6, 13, 23.5, 27.2];      // no marco da piscina
 function fluvialTerraza(LB, y0) {
-  const [x0, z0, x1, z1] = FLUV_TERRAZA, lo = boxGeo(x1 - x0, 1.4, z1 - z0, [3, 3]); xform(lo, (x0 + x1) / 2, y0 + 0.1 - 0.7, (z0 + z1) / 2); LB.paving.add(lo); addSWRect(x0, z0, x1, z1, 0.1);
+  const [x0, z0, x1, z1] = FLUV_TERRAZA, lo = boxGeo(x1 - x0, 1.4, z1 - z0, [3, 3]); xform(lo, (x0 + x1) / 2, y0 + 0.1 - 0.7, (z0 + z1) / 2); LB.stone.add(lo); addSWRect(x0, z0, x1, z1, 0.1);
   const barra = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 1.6), ry = Math.atan2(bx - ax, bz - az), mx = (ax + bx) / 2, mz = (az + bz) / 2;
     for (const y of [0.18, 1.0]) { const r = boxGeo(0.05, 0.05, L); xform(r, mx, y0 + 0.1 + y, mz, ry); LB.metalDark.add(r); }
     for (let i = 0; i <= n; i++) { const p = boxGeo(0.06, 1.02, 0.06); xform(p, lerp(ax, bx, i / n), y0 + 0.61, lerp(az, bz, i / n), ry); LB.metalDark.add(p); }
@@ -187,7 +187,7 @@ function buildClubFluvial(B, scene) {
       parasol(g, 15.6, y0, 1.2, 0x1d4fd8);
       for (const [a, b] of [[-13, -4], [0, 13]]) { const s = boxGeo(b - a, 0.95, 0.7); xform(s, (a + b) / 2, y0 + 0.45, -10.6); LB.vcol.add(colorize(s, '#3b5a26')); addBoxCol(a, -10.95, b, -10.25, 0.95, 'sebe'); }
     });
-    firmeMete(FIRME.beira, oval(6.3, 5.3), null);
+    firmeMete(FIRME.beira, oval(6.55, 5.55), null);
     inFrame(B, scene, K.ox, K.oz, K.rot, (LB, g) => {
       const d = new THREE.CylinderGeometry(6.4, 6.4, 0.5, 32); xform(d, 0, y0 - 0.15, 0, 0, 0, 0, 1, 1, 5.4 / 6.4); LB.sidewalk.add(d); addSWRect(-4.6, -3.9, 4.6, 3.9, 0.1);
       const ring = new THREE.TorusGeometry(4.2, 0.14, 6, 36); ring.rotateX(Math.PI / 2); xform(ring, 0, y0 + 0.14, 0, 0, 0, 0, 1, 1, 0.8); LB.white.add(ring);

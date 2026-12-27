@@ -55,7 +55,7 @@ function buildPresa(scene) {
       .replace('#include <color_fragment>', `#include <color_fragment>
 vec2 pP = vPre.xy; float pM = texture2D(uTrama, pP * vec2(.09, .16)).b, pG = texture2D(uTrama, pP * vec2(.7, .5)).b;
 float pF = texture2D(uTrama, vec2(pP.x * .62, pP.y * .07 - uT * .16)).g, pF2 = texture2D(uTrama, vec2(pP.x * 1.7 + .3, pP.y * .11 - uT * .27)).g;      // fíos de auga que baixan
-vec3 pC = mix(vec3(.034, .034, .029), vec3(.085, .082, .066), pG) * (.7 + .7 * pM); pC = mix(pC, vec3(.035, .055, .016), smoothstep(.5, .75, pM) * .6);
+vec3 pC = mix(vec3(.052, .050, .040), vec3(.125, .118, .092), pG) * (.7 + .7 * pM); pC = mix(pC, vec3(.035, .055, .016), smoothstep(.5, .75, pM) * .6);
 float pR = smoothstep(.5, 1., vPre.z), pL = smoothstep(1.1, 2., vPre.z), pE = pR * smoothstep(.42, .85, pF * .65 + pF2 * .5) * .34;
 pE = max(pE, pL * (.62 + .38 * smoothstep(.12, .5, pF * .5 + pF2 * .6)));
 diffuseColor.rgb = mix(pC, vec3(.86, .91, .9), pE);`)
@@ -74,6 +74,7 @@ diffuseColor.rgb = mix(pC, vec3(.86, .91, .9), pE);`)
 float eA = texture2D(uTrama, vEs * vec2(.33, .26) + vec2(sin(vEs.x * .8) * .03, -uT * .07)).g, eB = texture2D(uTrama, vEs * vec2(.8, .6) + vec2(.4, -uT * .12)).g, eD = 1. - vEs.y / 4.6;
 diffuseColor.a = clamp(smoothstep(.95 - eD * .95, 1.15 - eD * .7, eA * .7 + eB * .5) * .92, 0., 1.) * smoothstep(0., .25, eD);`);
     })); k.renderOrder = 3; scene.add(k); }
+  (G.ocosTarde = G.ocosTarde || []).push([[-15, -2], [15, -2], [15, 6.5], [-15, 6.5]].map(q => presaPunto(...q)));      // sen árbores enriba
   G.namedZones.push({ n: 'Presa do Club Fluvial', p: [[-15, -7], [15, -7], [15, 11], [-15, 11]].map(q => presaPunto(...q)) });
   (G.mapExtra = G.mapExtra || []).push([[[-13, 0], [13, 0], [13, 4], [-13, 4]].map(q => presaPunto(...q)), '#dfe9ea']);
 }

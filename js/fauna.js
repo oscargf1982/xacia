@@ -105,7 +105,7 @@ function troncoXeo() {
 const FA_MALECON = [1366, 1500], FA_CLUB = [626, 740];
 const faRio = (s, u, m = 3) => { const q = rioPunto(s), w = Math.max(1, q.w - m); return [q.x - q.tz * u * w, q.z + q.tx * u * w]; }, faAuga = (x, z, m = 2.6) => riverDist(x, z) < RIVER_HW - m && !bridgeAt(x, z) && presaY(x, z, 1.2) === null;
 /* os cangrexos andan polo fondo baixo, polas pedras da beira e polo lombo da presa */
-const faCanY = (x, z) => { const p = presaY(x, z); return p === null ? rioFondo(x, z) : p; }, faCan = (x, z, f = 0.6) => { const [u, v] = presaLocal(x, z); if (Math.abs(u) > 17 || v < 0.6 || v > 21 || Math.abs(u) > PRESA.muro - 0.4 && v < 4.6 || cuberto(x, z)) return false; const y = faCanY(x, z), n = nivelRio(x, z); return v < 4.1 || v > 4.6 && y > n - f && y < n + 0.4; };
+const faCanY = (x, z) => { const p = presaY(x, z); return p === null ? rioFondo(x, z) : p; }, faCan = (x, z, f = 0.6) => { const [u, v] = presaLocal(x, z); if (Math.abs(u) > 17 || v < 0.6 || v > 21 || Math.abs(u) > PRESA.muro - 0.4 && v < 4.6) return false; if (v < 4.1) return true; if (cuberto(x, z)) return false; const y = faCanY(x, z), n = nivelRio(x, z); return v > 4.6 && y > n - f && y < n + 0.4; };
 function initFauna(scene) {
   const rnd = mulberry32(6607), fino = Q !== 'low', mat = AVES.g.b.m.material, novo = (fn, L, tam) => { const b = new Ave(scene, avXeo(fn, fino), L.length, mat); L.forEach((a, i) => { a.tam = tam * (0.93 + rnd() * 0.14); a.f = rnd() * 50; b.pon(i, a, a.tam); }); b.listo(L.length); return { b, L }; };
   const est = (x, z, y) => ({ x, y, z, yaw: rnd() * 6.28, v: 0, voo: 0, pico: 0, paso: 0, ang: 0, t: rnd() * 6, st: '' });
