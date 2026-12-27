@@ -80,6 +80,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Praza do Doutor Goyanes y salida de la Ponte Vella**: `js/goyanespraza.js` (`GOYP`): clínica auditiva, óptica, Oficina del Peregrino, hostal, casa del estanco, empedrado, muro en curva, escalera, bolardos, bancos y árboles, sobre las plantas del Catastro. El bar está en `js/goyanes.js` y las casas de la Rúa do Comercio, en `CENTRO.casas`. Letreros inventados: `ROTULOS.goyanes`.
 - **Antiguo Liceo**: `js/liceo.js` (`LICEO`): pórtico con la escalera, galería y cuerpo de la terraza. Se puede subir al rellano.
 - **Pasarela do Malecón**: `js/pasarela.js` (`PASARELA`): arcos de madera, tablero en lomo, barandilla, focos y el paseo de la orilla del Malecón (murete, bancos, fuente, valla y árboles). La altura del tablero es `PASARELA_ALTO`, en `js/core.js`; los accesos enlosados, en `js/osmfix.js`.
+- **Hogar San José**: `js/hogar.js` (`HOGAR`): edificio, torre, verja, muro del Malecón y la huerta cerrada con su pabellón. Se entra por la cancela de Doutor Casares.
+- **Paseo do Malecón**: `js/malecon.js` (`MALE`): casas, caseta pintada, molino, paseo arbolado, aparcamientos, traseras del centro de salud, casa del mural y hotel. `MALE.P(s, d)` da un punto a `s` metros de Doutor Casares y a `d` del eje (positivo hacia el río). El quiosco Anchoas se dibuja en `js/details.js`.
 - **Casa roja del 211**: entradas `casares211`, `casares211muro` y `nave211` de `js/fachadas.js`. `chapa: true` pone tejado de chapa gris.
 - **Fachadas copiadas de fotos**: `js/fachadas.js`. Cada `add(...)` es un edificio: un punto junto a su pared (o su calle y número con `ad`), una función que dibuja la fachada en metros y, si lleva `relevo`, las piezas que sobresalen (pilastras, balcones, frontones). `tramos` reparte una fachada entre varios edificios del mapa, `H` fija la altura, `muro` es el color de las demás paredes, `ref` iguala el apoyo de casas pegadas y `arbore` aparta un árbol que la tape. Las fotos solo sirven de referencia: no se suben al repositorio, y los rótulos son inventados (`ROTULOS` en `js/comercios.js`).
 - **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
@@ -101,6 +103,8 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Anxo O dos Contos**: `js/anxo.js`: arreglos del modelo (`models/anxo.glb`), poses, paseo por el parque (`ANX_PASEO`), conversación (`ANX_CONVERSA`) y frases sueltas (`ANX_DITOS`). Su retrato es `img/anxo-contos.jpg`.
 - **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
+- **Encargos de los vecinos**: tabla `ENCARGOS`, al principio de `js/encargos.js`, con los diálogos y los pasos de cada uno en los dos idiomas. Se guardan en `save.encargos` y `save.encargo`.
+- **Retos**: tabla `RETOS`, al principio de `js/retos.js`: recorrido, banderín y segundos de cada medalla. Los mejores tiempos se guardan en `save.retos`. Si se mueve un aro, hay que volver a medir los tiempos.
 - **Farolillos**: tabla `FAROIS`, al principio de `js/farois.js` (cuántos, viento, zona de la gente). **Fuegos artificiales**: `js/fogos.js` (colores en `FOG_COR`). Si los cambias, no pases de dos por segundo: más de tres destellos por segundo pueden sentar mal a quien es sensible a la luz.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
 - **Calidades gráficas**: tabla `QUALITY`, al principio de `js/game.js`.
@@ -115,6 +119,21 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Encargos de los vecinos y retos
+
+- Al terminar la historia y su escena final, los vecinos piden favores. Son nueve encargos y ninguno se puede perder: lo que se deja a medias espera donde quedó.
+- Uno de ellos recoge la tradición de llevar huevos a las clarisas de Santa Clara para pedir buen tiempo, contada por Oscar. Los huevos se rompen si la Xacia cae de golpe, así que hay que planear. Quien habla en el convento es un personaje inventado.
+- Hay seis retos con cronómetro y medallas: dos de nado, dos de vuelo y dos de saltos. Empiezan en los banderines de colores y se repiten cuando se quiera.
+- El Cuaderno reúne los encargos y los retos, con botones para ir a cada sitio. Los nueve encargos dan el título de Vecina de Monforte, y las seis medallas de oro, una estela dorada.
+- Antes del final de la historia no aparece nada de esto.
+
+### Diciembre de 2026 · El Hogar San José y el Paseo do Malecón
+Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo referencia: no se usan como textura.
+- Hogar San José con su torre, la mansarda de pizarra con terrazas blancas, la verja y, detrás, la huerta cerrada con muro, el pabellón de ocho lados, los caminos y los árboles de la vista aérea.
+- El Malecón entero, de Doutor Casares a la Praza de Doutor Goyanes: calzada de hormigón, muro de piedra ocre, bloque amarillo, casa del hastial granate, caseta pintada, molino viejo, paseo de árboles con bancos, quiosco Anchoas, traseras del centro de salud, casa del mural y hotel.
+- Los dos murales son dibujos propios. El nombre del hotel es inventado; Anchoas se usa porque Oscar lo pidió.
+- La calle que sube a Doutor Casares junto al centro de salud sigue llana: el terreno del juego no tiene ahí desnivel. Alturas y traseras sin foto, supuestas.
 
 ### Diciembre de 2026 · La pasarela de madera del Malecón
 

@@ -495,7 +495,7 @@ class Crowd {
 
 /* ---------- Comportamento dos peóns ---------- */
 G.AREAS = {};
-function pedOffset(r) { return r.type === 'path' ? 0.45 : r.type === 'ped' ? Math.max(0.6, r.hw - 1.5) : r.type === 'track' ? r.hw + 0.6 : r.hw + (r.sw ? r.sw / 2 : 0.9); }
+function pedOffset(r) { return r.pe ? r.pe : r.type === 'path' ? 0.45 : r.type === 'ped' ? Math.max(0.6, r.hw - 1.5) : r.type === 'track' ? r.hw + 0.6 : r.hw + (r.sw ? r.sw / 2 : 0.9); }
 function randomAreaPoint(area) {
   if (area === 'park') return pick(G.parkPoints);
   if (area === 'cardeal') { const P = LM.cardeal, q = P.at(RR(3, P.len - 3)), o = RR(-2.5, 2.5); return [q.x - q.uz * o, q.z + q.ux * o]; }

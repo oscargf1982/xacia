@@ -210,7 +210,7 @@ function buildAreasOSM(B, scene) {
     if (a.skip) continue;
     switch (a.t) {
       case 'park': case 'grass': case 'cemetery': case 'play':
-        fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, menos: q => { const b = polyBox(q); return rua(q).concat(a.t === 'play' ? [] : duras.flatMap(d => d.o === a ? [] : d.T.filter(t => firmeToca(t, b)))); }, skip: (x, z) => LAGOA.cadro(x, z) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && o.t === 'pitch' && inPoly(x, z, o.p))) });
+        if (!a.horto) fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, menos: q => { const b = polyBox(q); return rua(q).concat(a.t === 'play' ? [] : duras.flatMap(d => d.o === a ? [] : d.T.filter(t => firmeToca(t, b)))); }, skip: (x, z) => LAGOA.cadro(x, z) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && o.t === 'pitch' && inPoly(x, z, o.p))) });
         if (a.t !== 'play' && a.t !== 'cemetery' && polyArea(P) > 400) reserve(P, a.n || null);
         if (a.t === 'play') { reserve(P); const r = minRect(P); buildPlayground(B, r.cx, r.cz, -r.ang); }
         break;
@@ -221,7 +221,7 @@ function buildAreasOSM(B, scene) {
       case 'parking': {
         // nas que van en ringleira pola rúa case todo cae na calzada: a franxa que sobra detrás da beirarrúa é beirarrúa tamén
         let sobra = 0; fillPoly(P, { add: g => { sobra += firmeSuperficie(g); } }, { step: 4, menos: rua }); const tira = sobra < polyArea(P) * 0.4;
-        if (!a.adro) fillPoly(P, tira ? B.paving : B.asphalt, { step: 4, yOff: tira ? 0.07 : 0.05, uv: tira ? 4 : 12, menos: rua }); reserve(P);
+        if (!a.adro && !a.horto) fillPoly(P, tira ? B.paving : B.asphalt, { step: 4, yOff: tira ? 0.07 : 0.05, uv: tira ? 4 : 12, menos: rua }); reserve(P);
         // prazas: filas ao longo do eixo longo
         const r = minRect(P), c = Math.cos(r.ang), s = Math.sin(r.ang);
         if (r.w > 12 && r.d > 10) {
@@ -607,10 +607,10 @@ function buildStreetProps(B, scene, Q) {
       addCircCol(x, z, 0.2, 7, 'farola');
     }
     // aparcamento en liña nas rúas residenciais
-    if (!r.major && (r.w >= 6 || r.glorieta) && r.len > 30) for (let s = 12; s < r.len - 12; s += RR(14, 40)) {
+    if (!r.major && !r.senAp && (r.w >= 6 || r.glorieta) && r.len > 30) for (let s = 12; s < (r.len0 || r.len) - 12; s += RR(14, 40)) {   // len0: o longo de antes de partir a rúa, para gastar o mesmo azar
       const side = r.ow ? 1 : (R() < 0.5 ? -1 : 1), p = roadPoint(r, s), off = r.hw - 1.1;
       const x = p.x - p.uz * side * off, z = p.z + p.ux * side * off;
-      if (bridgeAt(x, z) || juncAt(r, 0).length > 1 && s < 14 || juncAt(r, 1).length > 1 && s > r.len - 14 || r.glorieta) continue;
+      if (s > r.len - 12 || bridgeAt(x, z) || juncAt(r, 0).length > 1 && s < 14 || juncAt(r, 1).length > 1 && s > r.len - 14 || r.glorieta) continue;
       G.parking.push({ x, z, yaw: Math.atan2(p.ux, p.uz) + (side > 0 ? Math.PI : 0) });
     }
   }
