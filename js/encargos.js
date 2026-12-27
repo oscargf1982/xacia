@@ -45,7 +45,7 @@ const ENCARGOS = [
     fin: ['O domingo tocamos baixo a ponte. O eco xa ten ensaiado.', 'El domingo tocamos bajo el puente. El eco ya ha ensayado.'] },
 
   { id: 'iago', n: ['Empanada quente', 'Empanada caliente'],
-    di: [['iago', 'A avoa fixo empanada para media vila! Eu levo a da outra beira do río e ti a desta: Ramiro, Nuno e ela mesma, que quedou sen probala.', '¡La abuela ha hecho empanada para media villa! Yo llevo la de la otra orilla del río y tú la de esta: Ramiro, Nuno y ella misma, que se ha quedado sin probarla.', 'riso'],
+    di: [['iago', 'A avoa fixo empanada para media vila! Eu levo a da outra beira do río e ti a desta: Pedro, Nuno e ela mesma, que quedou sen probala.', '¡La abuela ha hecho empanada para media villa! Yo llevo la de la otra orilla del río y tú la de esta: Pedro, Nuno y ella misma, que se ha quedado sin probarla.', 'riso'],
       [EU, 'E a que vén tanta présa?', '¿Y a qué viene tanta prisa?'], ['iago', 'É que fría non é empanada: é un castigo. Dálle, que xa está fumegando menos!', 'Es que fría no es empanada: es un castigo. ¡Dale, que ya echa menos humo!', 'sorpresa']],
     pasos: [
       { t: 'quente', s: 240, l: ['Reparte a empanada antes de que arrefríe', 'Reparte la empanada antes de que se enfríe'], outra: [['iago', 'Arrefriou? Toma outra. A avoa conta sempre co que se perde polo camiño.', '¿Se ha enfriado? Toma otra. La abuela cuenta siempre con lo que se pierde por el camino.', 'riso']], casas: [

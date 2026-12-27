@@ -19,7 +19,7 @@ const ESC_CAP = [
       ['h', 'Os lemavos eran o pobo destas terras, e o Castro Dactonio adoita situarse no monte de San Vicente. Na revolta irmandiña caeu a torre, e os rebeldes tiveron que reconstruíla.', 'Los lemavos eran el pueblo de estas tierras, y el Castro Dactonio suele situarse en el monte de San Vicente. En la revuelta irmandiña cayó la torre, y los rebeldes tuvieron que reconstruirla.'],
       ['l', 'As xacias viven nos contos da Ribeira Sacra, sobre todo á beira do Miño.', 'Las xacias viven en los cuentos de la Ribeira Sacra, sobre todo a la orilla del Miño.'],
       ['i', 'O pacto, a cuncha, as pingotas e o Secaño.', 'El pacto, la concha, las pingotas y el Secaño.']] },
-  { d: 4, r: ['Dona Teresiña, neta de lavandeiras, púxolle unha condición: antes de pedirlle algo ao río, facer algo por el.', 'Doña Teresa, nieta de lavanderas, le puso una condición: antes de pedirle algo al río, hacer algo por él.'],
+  { d: 4, r: ['Dona Rosiña, neta de lavandeiras, púxolle unha condición: antes de pedirlle algo ao río, facer algo por el.', 'Doña Rosa, nieta de lavanderas, le puso una condición: antes de pedirle algo al río, hacer algo por él.'],
     v: [
       ['h', 'Quedan fotos antigas das lavandeiras traballando baixo a Ponte Vella.', 'Quedan fotos antiguas de las lavanderas trabajando bajo la Ponte Vella.'],
       ['n', 'No Cabe, dentro da vila, viven lontras. O cangrexo de río autóctono desapareceu da zona; o que hai agora é americano, unha especie invasora.', 'En el Cabe, dentro de la villa, viven nutrias. El cangrejo de río autóctono desapareció de la zona; el que hay ahora es americano, una especie invasora.'],
@@ -46,7 +46,7 @@ const ESC_CAP = [
       ['h', 'O cardeal Rodrigo de Castro fundou o Colexio, que se empezou en 1593. En 1913 vendeuse un cadro de Hugo van der Goes para poder rematar as obras.', 'El cardenal Rodrigo de Castro fundó el Colegio, que se empezó en 1593. En 1913 se vendió un cuadro de Hugo van der Goes para poder terminar las obras.'],
       ['h', 'A Ponte Vella que vemos refíxoa o mestre Pedro Rodríguez Remberde a finais do século XVI. A tradición di que antes houbo alí unha ponte romana.', 'La Ponte Vella que vemos la rehízo el maestro Pedro Rodríguez Remberde a finales del siglo XVI. La tradición dice que antes hubo allí un puente romano.'],
       ['n', 'As follas que caen, ao apodreceren, devólvenlle alimento ao chan.', 'Las hojas que caen, al pudrirse, devuelven alimento al suelo.'],
-      ['i', 'Ramiro, os seus canteiros e o berro da ponte.', 'Ramiro, sus canteros y el grito del puente.']] },
+      ['i', 'Pedro, os seus canteiros e o berro da ponte.', 'Pedro, sus canteros y el grito del puente.']] },
   { d: 2, r: ['A Xacia chamou polo seu nome as cinco aceas do Cabe, e os cinco ollos do Secaño apagáronse.', 'La Xacia llamó por su nombre a las cinco aceñas del Cabe, y los cinco ojos del Secaño se apagaron.'],
     v: [
       ['h', 'En 1753 moían no Cabe cinco aceas: Caneiro, a Pena, Carude, San Lázaro e Covas. Consta no Catastro de Ensenada.', 'En 1753 molían en el Cabe cinco aceñas: Caneiro, A Pena, Carude, San Lázaro y Covas. Consta en el Catastro de Ensenada.'],

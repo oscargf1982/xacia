@@ -19,7 +19,7 @@ const GORRO = {
   viseira(B, H, mat, cor, y, r, l, cae, ancho = 1.15) { B.rella(mat, B.n(22, 10), 5, (u, v) => { const a = (u - 0.5) * 2 * ancho, k = Math.cos((u - 0.5) * 3.1416) ** 0.7, q = v < 0.5 ? v * 2 : (1 - v) * 2, R = r + l * k * q, z = Math.cos(a) * R * 1.1; return [...H.pon(Math.sin(a) * R, y - cae * q * k * l * 10 * 0.1 - Math.abs(Math.sin(a)) * 0.004 + (v < 0.5 ? 0.003 : -0.002), z - 0.006), H.T1, cor, v < 0.5 ? 1 : 0.6]; }); },
 };
 const TRAXES = {
-  /* ---- Dona Teresiña: neta de lavandeiras. Sombreiro de palla, blusa, toquilla, saia longa e mandil ---- */
+  /* ---- Dona Rosiña: neta de lavandeiras. Sombreiro de palla, blusa, toquilla, saia longa e mandil ---- */
   sabela: {
     cores: { iris: '#5f7a4a', saia: '#6a2f3f', mandil: '#efe6d2', toca: '#d8c39a' }, repouso: [-0.3, 0.4, 0.8, -0.34, -0.42, 0.8],
     garra: tr => { const y = 1.04, z = tr(0, y, 0)[2] + 0.045; return [{ p: [0.0, y + 0.008, z + 0.034], d: [1, -0.12, 0.05], n: [0, 0, -1], cobado: [-1, -0.7, -0.35], man: 'collida' }, { p: [0.005, y, z], d: [-1, -0.12, 0.05], n: [0, 0, -1], cobado: [1, -0.7, -0.35], man: 'collida' }]; },
@@ -145,7 +145,7 @@ const TRAXES = {
       B.tubo('lis', [[-0.06, 0.175, -0.01, 0.0045, 0.0045], [0.1, 0.12, -0.05, 0.0045, 0.0045]].map(q => [...H.pon(q[0], q[1], q[2]), q[3], q[4]]), H.T1, '#e8a22a', { seg: 6, sub: 1, tapa: 3 }); B.bola('lis', ...H.pon(-0.064, 0.176, -0.009), 0.006, 0.006, 0.006, H.T1, '#d86a7a', { seg: 8 });
     },
   },
-  /* ---- Ramiro: varredor de noite. Boina, bufanda, chaquetón con banda reflectora e luvas ---- */
+  /* ---- Pedro: varredor de noite. Boina, bufanda, chaquetón con banda reflectora e luvas ---- */
   ramiro: {
     cores: { iris: '#2f1c12', bufanda: '#b07a2e', xersei: '#c9bfa6' }, repouso: [-0.1, 0.06, 0.3, -0.72, 0.12, 0.75],
     // vasoira de xesta, collida polo pau
