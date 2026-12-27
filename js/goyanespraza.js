@@ -13,9 +13,10 @@ const GOYP = {
   hostal: { P: [[-97.4, 173.6], [-102.7, 173.6], [-102.2, 156.8], [-96.8, 156.8]], g: 3.9, H: 16.7 },
   estanco: { P: [[-89.9, 173.6], [-97.4, 173.6], [-96.8, 156.8], [-89.9, 156.8]], g: 3.7, H: 10.6 },
   // saída da ponte: calzada de adoquín, beirarrúas e o muro que remata o pretil diante da clínica
-  calzada: [[-121.6, 180.3], [-119.9, 173.3], [-115.6, 173.4], [-112.9, 172.3], [-111.2, 170.6], [-111.15, 178], [-113.2, 184.4], [-114.4, 183.4], [-116, 181.9], [-118.6, 180.9]],
+  calzada: [[-121.6, 180.3], [-119.9, 173.3], [-115.6, 173.4], [-112.9, 172.3], [-111.2, 170.6], [-111.15, 178], [-112.3, 181.6], [-114.3, 183.2], [-116, 181.9], [-118.6, 180.9]],
   sur: [[-121.5, 180.3], [-118.6, 180.9], [-116, 181.9], [-114.4, 183.4], [-113.3, 184.6], [-115.9, 191.4], [-116.7, 191.1], [-116.5, 189.7], [-117.5, 188.3], [-119.4, 185.9], [-120.7, 183.2]],
   norte: [[-119.8, 173.2], [-115.6, 173.3], [-112.9, 172.2], [-112.9, 168.6], [-118.6, 169.4], [-121.2, 169.8]],
+  hortas: [[-100.3, 189.8], [-108.5, 198.3], [-102.8, 202.5], [-107, 207.6], [-108.7, 206], [-113.4, 211], [-115, 211.5], [-105, 181.4], [-102, 185.5]],      // entre a beirarrúa das Hortas e as casas
   muro: [[-121.8, 180.6], [-120.8, 183.2], [-119.5, 185.9], [-117.6, 188.3], [-116.6, 189.7]],
 };
 { const f = P => { for (const b of OSM.bldgs) if (b.cat && !b.modelo) { let x = 0, z = 0; for (const q of b.p) { x += q[0] / b.p.length; z += q[1] / b.p.length; } if (inPoly(x, z, P)) b.modelo = 1; } }; for (const k of ['clinica', 'optica', 'peregrino', 'hostal', 'estanco']) f(GOYP[k].P); }
@@ -190,7 +191,7 @@ function goypEstanco(L, g, o) {
 
 /* ---------- saída da ponte: adoquín, pasos, beirarrúas, muro con brión, escaleira e sinais ---------- */
 function goypSaida(A, scene, M, W) {
-  const C = GOYP; chanCosta(W, C.calzada, M.adoquin, 0.075, 1.7, 2); chanCosta(W, C.sur, M.lousa, 0.17, 4, 2); chanCosta(W, C.norte, M.lousa, 0.17, 4, 2);
+  const C = GOYP; chanCosta(W, C.calzada, M.adoquin, 0.075, 1.7, 2); chanCosta(W, C.sur, M.lousa, 0.17, 4, 2); chanCosta(W, C.norte, M.lousa, 0.17, 4, 2); chanCosta(W, C.hortas, M.lousa, 0.12, 4, 3);
   const bordo = P => { for (let i = 1; i < P.length; i++) { const T = caneTramo(P[i - 1], P[i]), n = Math.ceil(T.l / 1.6); for (let k = 0; k < n; k++) { const [x, z] = T.at((k + 0.5) * T.l / n); obraPon(W)(M.pedra, obraCaixa(T.l / n + 0.02, 0.3, 0.17, 0, 0.055, 0, [2, 2]), x, z, '#c9c6be', T.ry); } } }; bordo([C.sur[0], ...C.sur.slice(1, 5)]); bordo(C.norte.slice(0, 3));
   // raias dos pasos: na boca da ponte, na da praza e sobre o asfalto do Malecón
   const raia = (a, b, w) => { const T = caneTramo(a, b), g = new THREE.PlaneGeometry(T.l, w, 2, 1); g.rotateX(-Math.PI / 2); g.rotateY(T.ry); const [mx, mz] = T.at(T.l / 2); g.translate(mx, 0, mz); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, terrainH(p.getX(i), p.getZ(i)) + 0.09); M.pinta.add(colorize(g, '#cfcfca')); };
