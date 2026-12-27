@@ -86,6 +86,7 @@ const CASTELAN = {
   'E no aire: impulso da cola. Sen dirección, vai cara arriba': 'E en el aire: impulso de la cola. Sin dirección, va hacia arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba': 'COLA en el aire: impulso. Sin dirección, va hacia arriba',
   'Desde o alto, mantén E no aire: picado': 'Desde lo alto, mantén E en el aire: picado', 'Desde o alto, mantén COLA no aire: picado': 'Desde lo alto, mantén COLA en el aire: picado',
   'Solta E cando brille e subirás máis ca antes': 'Suelta E cuando brille y subirás más que antes', 'Solta COLA cando brille e subirás máis ca antes': 'Suelta COLA cuando brille y subirás más que antes',
+  'Logro': 'Logro', 'Logros': 'Logros', 'A gran zambullida': 'La gran zambullida', 'Un picado de máis de cen metros, e a fonte dos Condes, baleira. A praza enteira aplaude.': 'Un picado de más de cien metros, y la fuente de los Condes, vacía. La plaza entera aplaude.',
   'Picado': 'Picado', 'Solta!': '¡Suelta!',
   'Mantén Espazo ao caer e planearás': 'Mantén Espacio al caer y planearás', 'Mantén AUGA ao caer e planearás': 'Mantén AGUA al caer y planearás', 'Quitar axuda ✕': 'Quitar ayuda ✕',
   'A Xacia do Cabe · modo libre: percorre a vila ao teu xeito': 'La Xacia del Cabe · modo libre: recorre la villa a tu manera',

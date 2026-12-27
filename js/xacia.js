@@ -208,7 +208,7 @@ function xaSaca(p, b) {   // ao punto da fachada máis próximo, por fóra; se o
   if (bd < 1e8) { p.x = bx; p.z = bz; } else p.y = b._top + xaRoofH(b, p.x, p.z);
 }
 function xaFloor(x, z, y) {
-  let f = xaAuga(x, z, y) ? nivelRio(x, z) : groundH(x, z);   // a xacia vai pola superficie da auga
+  let f = xaAuga(x, z, y) ? nivelRio(x, z) : Math.max(groundH(x, z), zamChan(x, z));   // a xacia vai pola superficie da auga
   for (const b of xaNear(x, z, 1)) {
     const bb = b._bb; if (x < bb.x0 || x > bb.x1 || z < bb.z0 || z > bb.z1) continue;
     if (b.hm) { const h = xaHM(b, x, z); if (h > f && y >= h - 0.9) f = h; continue; }
@@ -262,7 +262,7 @@ const picPode = p => XA.st === 'air' && !RET.senOnda && picAlto(p) > PIC.alto;
 const picBrilla = () => { const Q = XA.pic; return !!Q && !Q.sobe && Q.t >= PIC.brilla && Q.t < PIC.brilla + PIC.dura - 0.05 * Math.min(5, XA.ritmo || 0); };      // canto mellor vai, menos marxe
 function picAnel(p, n, v, cor) { for (let i = 0; i < n; i++) { const a = i / n * 6.283, s = Math.hypot(XA.vx, XA.vz) || 1, c = Math.cos(a) * v; world.smoke.emit(p.x, p.y + 0.6, p.z, XA.vz / s * c + XA.vx * 0.5, Math.sin(a) * v + XA.vy * 0.5, -XA.vx / s * c + XA.vz * 0.5, 0.17, 0.6, cor, 0.9); } }
 function xaPicEntra(p) {
-  XA.pic = { t: 0, y0: p.y, sobe: 0 }; XA.colaMan = -1; XA.glide = false; XA.salto = true; XA.jhold = 0; XA.colaT = 0;
+  XA.pic = { t: 0, y0: p.y, sobe: 0, alta: p.y - groundH(p.x, p.z) >= ZAM.alto }; XA.colaMan = -1; XA.glide = false; XA.salto = true; XA.jhold = 0; XA.colaT = 0;
   if (G.sfx.whoosh) G.sfx.whoosh();
 }
 function xaPicSolta(p, ben) {
@@ -273,6 +273,7 @@ function xaPicSolta(p, ben) {
 const picPulo = (Q, p) => clamp(Math.sqrt(2 * XA_G * Math.max(0, Q.meta - p.y)), 6, 36);        // o pulo xusto para chegar á altura gañada
 function xaPicado(p, h) {
   const Q = XA.pic; Q.t += h;
+  const fonte = Q.sobe ? 0 : zamGuia(p, h);      // dende máis de cen metros, a fonte grande non se esquiva
   let hs = Math.hypot(XA.vx, XA.vz), a = hs > 0.5 ? Math.atan2(XA.vx, XA.vz) : p.yaw; if (XV.mag) a += clamp(angDiff(a, Math.atan2(XV.x, XV.z)), -1, 1) * 2.6 * h;
   if (!Q.sobe) {
     hs = lerp(hs, XV.mag ? 24 : 5, 1 - Math.exp(-h * 2)); XA.vy = lerp(XA.vy, PIC.vy, 1 - Math.exp(-h * 2.4));
@@ -280,14 +281,14 @@ function xaPicado(p, h) {
     if (!IN.tail) xaPicSolta(p, picBrilla());
     else {      // o chan (ou o tellado de diante) chega: remonta soa
       const dx = Math.sin(a) * hs * 0.3, dz = Math.cos(a) * hs * 0.3, chan = Math.max(xaFloor(p.x, p.z, p.y + 0.6), xaFloor(p.x + dx, p.z + dz, p.y + 0.6));
-      if (p.y - chan < 1.5 - XA.vy * 0.11 && !(xaAuga(p.x, p.z, p.y) && rioFondo(p.x, p.z) < nivelRio(p.x, p.z) - 1.3)) xaPicSolta(p, false);
+      if (p.y - chan < 1.5 - XA.vy * 0.11 && fonte < 2 && !(xaAuga(p.x, p.z, p.y) && rioFondo(p.x, p.z) < nivelRio(p.x, p.z) - 1.3)) xaPicSolta(p, false);
     }
   } else {
     const u = Math.min(1, (Q.sobe += h) / PIC.curva), V = picPulo(Q, p); XA.vy = lerp(Q.v0, V, u);
     const chan = xaFloor(p.x, p.z, p.y + 0.6); if (p.y < chan + 1) XA.vy = Math.max(XA.vy, 2);
     if (u >= 1) XA.pic = null;
   }
-  XA.vx = Math.sin(a) * hs; XA.vz = Math.cos(a) * hs;
+  if (!fonte) { XA.vx = Math.sin(a) * hs; XA.vz = Math.cos(a) * hs; }
 }
 /* o corpo da onda: unha lámina de auga cos bordos levantados que queda atrás do seu paso e se desfai */
 const ON_N = 30, ON_K = 7, ON_VIDA = 0.85;
@@ -489,6 +490,7 @@ function xaPaso(p, h, rx, rz) {
   let floor = xaFloor(p.x, p.z, p.y + 0.6); { const v = vehChan(p.x, p.z, p.y, XA.st === 'onda' ? 1.6 : VEH_CHANZO); if (v > floor) floor = v; else VEH.v = null; }
   if (XA.st === 'onda') { if (p.y < floor + 0.35) { p.y = floor + 0.35; XA.vy = Math.max(XA.vy, 0); } }   // a onda pode ir a rentes do chan
   else if (XA.st !== 'ground' && p.y <= floor && XA.vy <= 0) {
+    if (XA.pic && XA.pic.alta && !XA.pic.sobe && !ZAM.on && zamPerto(p.x, p.z, 12)) zambulle(p);
     p.y = floor; const hit = -XA.vy, molla = xaAuga(p.x, p.z, p.y); XA.vy = 0; XA.st = 'ground'; XA.glide = XA.salto = false; XA.land = hit; if (VEH.v && !XA.monta) vehMonta(VEH.v);
     // aterrar correndo conserva a carreira; unha caída forte frea
     const k = molla ? 0.8 : mag && hit < 17 ? 0.94 : hit < 17 ? 0.7 : 0.35; XA.vx *= k; XA.vz *= k;

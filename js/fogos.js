@@ -62,7 +62,7 @@ function fogosSerie(n) {
 function updateFogos(dt) {
   const F = FOGOS; if (!F.L.length) return;
   if (!EPI.on && festaFeita() && G.night > 0.9 && TEMPO.chu < 0.3 && !F.cola.length && (F.resta -= dt) < 0) { F.resta = 110; fogosPrograma(fogosSerie(22)); }
-  if (!EPI.on && F.cola.length && G.night < 0.5) F.cola = [];
+  if (!EPI.on && !ZAM.on && F.cola.length && G.night < 0.5) F.cola = [];
   while (F.cola.length && F.cola[0][0] <= G.t) fogo(...F.cola.shift()[1]);
   F.px.value = renderer.domElement.height * 0.9; const esp = espelloSeVe(), alt = esp ? espelloAltura() : 0;
   for (const o of F.L) {
