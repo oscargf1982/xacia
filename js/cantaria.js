@@ -63,19 +63,22 @@ float cantK = 1.;
   float h = vCan.y - (${'AUGA'}) + (b - .5) * .9, br = smoothstep(1.7, .35, h) * smoothstep(.3, .62, b * .6 + a * .55);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.052, .078, .02) * (.7 + 1.1 * b), br * .72);
   // cara ao pretil a pedra vai escura e con liques brancos; nas costas dos tallamares, brión vivo
-  vec3 v = vellaLombo(vCan.xz); float t = vCan.y - v.x; vec2 w = vec2(v.y + v.z, vCan.y);
+  vec3 v = vellaLombo(vCan.xz); float t = vCan.y - v.x; vec2 w = vec2(v.y + abs(v.z), vCan.y);
   float c = texture2D(uTrama, w * vec2(.21, .27)).b * .55 + LISTAS(w.yx * vec2(1.13, .97) + .3) * .45;
   diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.12)) * mix(vec3(1.), vec3(.47, .47, .46), smoothstep(-1.1, .5, t) * (.45 + .55 * a));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .42, .375), smoothstep(-.8, .9, t) * smoothstep(.5, .6, c) * .6);
-  float m = smoothstep(.35, .6, vCanN) * smoothstep(5.5, 5.8, v.z) * smoothstep(-.4, -.9, t);
+  float m = smoothstep(.35, .6, vCanN) * smoothstep(5.5, 5.8, abs(v.z)) * smoothstep(-.4, -.9, t);
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.035, .055, .01), vec3(.2, .205, .022), smoothstep(.35, .65, c)), m * smoothstep(.36, .46, c + .12 * b));
+  // o pretil do sur, á sombra, ten brión por riba e pola cara de dentro
+  float p = smoothstep(-4.2, -4.4, v.z) * smoothstep(-.05, .25, t) * max(smoothstep(.5, .8, vCanN) * .95, smoothstep(-4.76, -4.6, v.z) * (.35 + .45 * t));
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.03, .045, .008), vec3(.17, .185, .018), smoothstep(.3, .7, c)), clamp(p * smoothstep(.25, .5, a * .5 + b * .6), 0., 1.) * .9);
   diffuseColor.rgb *= mix(1., .4, smoothstep(.5, .02, h)); cantK *= mix(1., .3, smoothstep(1.2, 0., h));
   #endif
 }`;
-/* o lombo da Ponte Vella para a tarxeta gráfica: altura do taboleiro (igual ca vellaLombo, core.js), metros ao longo e metros a través */
+/* o lombo da Ponte Vella para a tarxeta gráfica: altura do taboleiro (igual ca vellaLombo, core.js), metros ao longo e metros a través (co signo: o norte é positivo) */
 function vellaLomboGLSL() {
   const b = BRIDGES.find(q => q.type === 'vella'), f = v => v.toFixed(4), e = b.half - 0.5;
-  return `\nvec3 vellaLombo(vec2 p) { p -= vec2(${f(b.x)}, ${f(b.z)}); float s = dot(p, vec2(${f(b.ux)}, ${f(b.uz)})), z = s - ${f(VELLA_CRISTA)}; return vec3(${f(VELLA_ALTO)} * max(0., 1. - pow(abs(z) / (z > 0. ? ${f(e - VELLA_CRISTA)} : ${f(e + VELLA_CRISTA)}), 1.8)), s, abs(dot(p, vec2(${f(b.uz)}, ${f(-b.ux)})))); }`;
+  return `\nvec3 vellaLombo(vec2 p) { p -= vec2(${f(b.x)}, ${f(b.z)}); float s = dot(p, vec2(${f(b.ux)}, ${f(b.uz)})), z = s - ${f(VELLA_CRISTA)}; return vec3(${f(VELLA_ALTO)} * max(0., 1. - pow(abs(z) / (z > 0. ? ${f(e - VELLA_CRISTA)} : ${f(e + VELLA_CRISTA)}), 1.8)), s, dot(p, vec2(${f(b.uz)}, ${f(-b.ux)}))); }`;
 }
 function cantariaMat(cor, noite, rio) {
   cantariaTex(); rioTexturas();
