@@ -11,7 +11,7 @@ const CANT = { pedras: [] };                 // {u0, v0, u1, v1, f}: cada perpia
 function cantariaTex() {
   if (TEX.cantaria) return;
   const S = appMode() ? 512 : 1024, E = S / CANT_LADO, az = mulberry32(4127), rr = (a, b) => a + (b - a) * az();
-  const c = cnv(S, S), x = c.getContext('2d'), hc = cnv(S, S), y = hc.getContext('2d');
+  const c = cnv(S, S), x = c.getContext('2d', { willReadFrequently: true }), hc = cnv(S, S), y = hc.getContext('2d');     // c lese ao final
   x.fillStyle = '#8f8672'; x.fillRect(0, 0, S, S); y.fillStyle = '#000'; y.fillRect(0, 0, S, S);
   const TON = [[206, 194, 172], [198, 188, 170], [212, 196, 166], [190, 182, 168], [204, 186, 156], [184, 172, 150], [216, 204, 184]];
   // contorno a man: catro lados que non van dereitos de todo e esquinas comestas

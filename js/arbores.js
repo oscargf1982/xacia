@@ -15,7 +15,7 @@ function arbore(tipo, x, y, z, s, ry, cor, sy) { (ARB.L[tipo] = ARB.L[tipo] || [
 /* ---------- atlas: follas, cascas e flores (4 × 4 casas) ---------- */
 const FO = { ancha: 0, platano: 1, chorona: 2, magnolio: 3, miuda: 4, cedro: 5, pino: 6, mata: 7, florida: 8, casca: 9, cascaPl: 10, cascaBi: 11, fento: 12, xunco: 13, prado: 14, prado2: 15 };
 function arbAtlas() {
-  const S = 1024, K = S / 4, c = cnv(S, S), x = c.getContext('2d'), h = mulberry32(4711), rr = (a, b) => a + (b - a) * h();
+  const S = 1024, K = S / 4, c = cnv(S, S), x = c.getContext('2d', { willReadFrequently: true }), h = mulberry32(4711), rr = (a, b) => a + (b - a) * h();
   const gris = (v, t = 0) => `rgb(${clamp(v + t, 0, 255) | 0},${clamp(v + 4, 0, 255) | 0},${clamp(v - 26 - t, 0, 255) | 0})`;
   // unha folla: do pé á punta, con metade clara e metade escura e o nervio no medio
   const folla = (px, py, a, l, w, v, forma = 0) => {
