@@ -8,7 +8,7 @@
    ========================================================== */
 const BUS_LONXE = 275;        // de tan lonxe case non se ve entrar; con máis distancia as viaxes alónganse e sáltase saídas
 const BUS_VEL = 11, BUS_FREA = 1.7, BUS_PARA = 4;   // m/s, m/s², segundos coas portas abertas
-const BUS = { v: null, liñas: [], paradas: new Map(), falta: 0, plan: 0, r: null };
+const BUS = { v: null, liñas: [], paradas: new Map(), segue: {}, falta: 0, plan: 0, r: null };
 
 /* tramo dirixido da rúa onde para: a rúa do cartel, co portal á dereita */
 function busTramo(k) {
@@ -93,7 +93,17 @@ function busMinuto(l, M, i) {
 function busHoras(k) { const H = []; for (const d of BUS_LIÑAS) { const j = d.p.split(' ').indexOf(k); if (j >= 0) for (const [hs, m] of d.v) for (const h of hs) H.push(h * 60 + +m.split(' ')[j]); } return H.sort((a, b) => a - b); }
 const busHora = m => `${Math.floor(m / 60) % 24}:${String(Math.round(m) % 60).padStart(2, '0')}`;
 
+/* coa Xacia enriba o bus non remata nunca: ao chegar á derradeira parada dá a volta e enlaza co percorrido contrario */
+const BUS_IDA = `m203 m163 m121 m63 m43 ca24 cs199 po57 po1 sp8 ${BUS_C} ${BUS_O}`, BUS_VOLTA = `gas ch131 ch69 ch1 card36 ${BUS_R}`;
+const BUS_SEGUE = { chpb: ['corr', BUS_VOLTA], asilo: ['po1', BUS_VOLTA], oeste: ['chpb', BUS_VOLTA], m228: ['m194', BUS_IDA], norte: ['m228', BUS_IDA], ca19: ['cs200', 'm38 m72 m152 m194 m228 norte'] };   // [parada anterior, as que seguen]
+function busEnlaza(r, k, max) {
+  const l = BUS.segue[k]; if (!l) return false; const [x, z] = [0, 1].map(c => lerp(r.l.L[Math.floor(r.i)][c], r.l.L[Math.min(r.l.L.length - 1, Math.floor(r.i) + 1)][c], r.i % 1));
+  let bi = -1, bd = max; const j = l.par[1].i; for (let i = Math.max(2, j - 30); i < Math.min(l.L.length - 1, j + 30); i++) { const [a, b] = l.L[i], [c, d] = l.L[i + 1], ux = c - a, uz = d - b, t = clamp(((x - a) * ux + (z - b) * uz) / (ux * ux + uz * uz || 1), 0, 1), q = Math.hypot(a + ux * t - x, b + uz * t - z); if (q < bd - 0.01) { bd = q; bi = i + t; } if (bi >= 0 && i > bi + 12) break; }
+  if (bi < 0) return false;
+  Object.assign(r, { l, i: bi, piv: -1, T: 0, M: null, feita: bi + 3, prox: 0, para: 0, agarda: 0 }); return true;
+}
 function* initBus() { BUS.v = new BusUrbano(scene); world.vehicles.push(BUS.v); BUS.liñas = []; for (const d of BUS_LIÑAS) { const l = busTraza(d); if (l) BUS.liñas.push(l); yield 'liña do bus'; }
+  for (const k in BUS_SEGUE) { BUS.segue[k] = busTraza({ p: `${BUS_SEGUE[k][0]} ${k} ${BUS_SEGUE[k][1]}`, v: [] }); yield 'volta do bus'; }
   BUS.casas = null;
   G.parking = G.parking.filter(s => !BUS.liñas.some(l => l.L.some((p, i) => i % 2 === 0 && Math.abs(p[0] - s.x) < 2.3 && Math.abs(p[1] - s.z) < 2.3 && Math.hypot(p[0] - s.x, p[1] - s.z) < 2.3)));   // as prazas que lle estorban
   busPostes(scene); }
@@ -122,34 +132,39 @@ function updateBus(dt) {
   const B = BUS.v; if (!B) return;
   if (!G.started) { B.garda(); return; }
   if (!BUS.r) { B.garda(); BUS.plan -= dt; if (BUS.plan <= 0) { BUS.plan = 0.4; busPensa(); } if (!BUS.r) return; }
-  const r = BUS.r, { L, V, par } = r.l, me = G.player.ped, n = L.length, agora = G.hour * 60;
+  const r = BUS.r, me = G.player.ped, agora = G.hour * 60, enriba = !!XA.monta && XA.monta.v === B;
+  if (enriba && !(r.para > 0)) { const q = r.l.par, u = BUS_PARADAS[q[q.length - 1].k][0] ? q[q.length - 1] : q[q.length - 2]; if (r.feita >= u.i && r.i < u.i + 6) busEnlaza(r, u.k, 1.2); }
+  if (r.i > r.l.L.length - 7 && Math.hypot(B.x - me.x, B.z - me.z) < 40) busEnlaza(r, r.l.par[r.l.par.length - 1].k, 4);
+  const { L, V, par } = r.l, n = L.length, i0 = r.i;
   while (r.prox < par.length && (!BUS_PARADAS[par[r.prox].k][0] || par[r.prox].i <= r.feita)) r.prox++;
   const P = par[r.prox], porS = G.timeScale * 60;
   if (r.para > 0) {                                     // parado coas portas abertas; na parada de referencia agarda á hora do cartel
-    r.para -= dt; r.v = 0; const cedo = P && P.i === r.piv && r.T - agora > 0 && r.T - agora < 15 * porS; r.agarda = (r.agarda || 0) + dt;
+    r.para -= dt; r.v = 0; const cedo = !enriba && P && P.i === r.piv && r.T - agora > 0 && r.T - agora < 15 * porS; r.agarda = (r.agarda || 0) + dt;
     if (r.para <= 0 && cedo && r.agarda < 15) r.para = 0.05;
     if (r.para <= 0) { r.feita = P.i; r.agarda = 0; }
   } else {
     let obx = V[Math.min(n - 1, Math.floor(r.i))];
     if (P) { const d = (P.i - r.i) * 1.5; obx = Math.min(obx, Math.sqrt(Math.max(0, 2 * BUS_FREA * d))); if (d < 0.35 || (d < 1 && r.v < 0.4)) { r.para = BUS_PARA; } else obx = Math.max(obx, 0.5); }
-    if (r.ignora > 0) r.ignora -= dt; else obx = Math.min(obx, busEstorbo(B, r));
+    if (r.ignora > 0) r.ignora -= dt; obx = Math.min(obx, busEstorbo(B, r, r.ignora > 0)); if (vehAgarda(B)) { obx = 0; r.pola = true; }
     r.quieto = r.v < 0.3 && obx < 0.3 ? r.quieto + dt : 0; if (r.quieto > 3 && !r.pola) { r.ignora = 2.5; r.quieto = 0; }
-    r.v = obx > r.v ? Math.min(obx, r.v + 1.4 * dt) : Math.max(obx, r.v - (obx < 0.1 ? 6 : 2.6) * dt);
+    r.v = obx > r.v ? Math.min(obx, r.v + 1.4 * dt) : Math.max(obx, r.v - (obx < 0.1 ? r.pola ? 9 : 6 : 2.6) * dt);
     if (r.para > 0) r.v = 0;
   }
   r.i += r.v * dt / 1.5;
-  B.pon(r, dt, r.para > 0.4 ? 1 : 0);
+  const x0 = B.x, z0 = B.z, g0 = B.yaw; B.pon(r, dt, r.para > 0.4 ? 1 : 0);
+  if (x0 < 9e4 && vehTopa(B, x0, z0, g0)) { r.i = i0; r.v = 0; B.pon(r, 0, 0); }       // topou coa Xacia: para en seco
   const d = Math.hypot(B.x - me.x, B.z - me.z); if (d < BUS_LONXE - 20) r.visto = true;
   if (r.i >= n - 5 || d > BUS_LONXE + 25 || (r.visto && d > BUS_LONXE) || (r.visto && r.i > r.piv + 10 && d > 120 && !busNaVista(B.x, B.y, B.z))) { BUS.r = null; B.garda(); BUS.plan = 0; }
 }
 const _bv = new THREE.Vector3();
 function busNaVista(x, y, z) { for (const [a, b] of [[4, 4], [4, -4], [-4, 4], [-4, -4]]) { _bv.set(x + a, y + 1.5, z + b).project(camera); if (_bv.z < 1 && Math.abs(_bv.x) < 1.1 && Math.abs(_bv.y) < 1.4) return true; } return false; }
 /* coches, xente ou a Xacia diante, seguindo a curva que vai facer */
-function busEstorbo(B, r) {
+function busEstorbo(B, r, cego) {
   const L = r.l.L, i = Math.floor(r.i), ata = Math.ceil((5 + r.v * 1.7) / 1.5) + 3; let v = 99; r.pola = false;
   const mira = (x, z, w, atras, ela) => { if (Math.abs(x - B.x) > 32 || Math.abs(z - B.z) > 32) return; for (let k = 3; k <= ata; k++) { const p = L[Math.min(L.length - 1, i + k)]; if (Math.hypot(p[0] - x, p[1] - z) < w) { const q = Math.max(0, (k - 3) * 1.5 - atras) * 0.8; if (q < v) { v = q; r.pola = ela; } return; } } };
-  for (const o of world.vehicles) if (o !== B && o.root.visible) mira(o.x, o.z, B.t.W / 2 + o.t.W / 2 + 0.1, 3.4);
-  for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat' && p !== G.player.ped) mira(p.x, p.z, 1.6, 1.5);
-  if (Math.abs(G.player.ped.y - B.y) < 2.5) mira(G.player.ped.x, G.player.ped.z, 1.7, 2, true);
+  for (const o of world.vehicles) if (o !== B && o.root.visible && (!cego || vehPorEla(o))) mira(o.x, o.z, B.t.W / 2 + o.t.W / 2 + 0.1, 3.4, vehPorEla(o));
+  if (!cego) for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat' && p !== G.player.ped) mira(p.x, p.z, 1.6, 1.5);
+  if (vehEstorba(B)) mira(G.player.ped.x, G.player.ped.z, 1.7, 2, true);
+  if (r.pola) B.xaPara = G.t;
   return v;
 }
