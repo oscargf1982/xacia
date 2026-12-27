@@ -131,6 +131,7 @@ function buildClubFluvial(B, scene) {
   const F = LM.fluvial; if (!F) return;
   const y0 = terrainH(F.ox, F.oz);
   // --- piscina olímpica (50 × 21, 8 rúas), vestiarios de tellado violeta ---
+  firmeMete(FIRME.beira, frameRectPoly(F, -28.5, -12.75, 28.5, 12.75), null);   // a praia da piscina é coma unha beirarrúa: a herba non pasa por baixo
   inFrame(B, scene, F.ox, F.oz, F.rot, (LB, g) => {
     buildPool(LB, g, y0, 50, 21, 8, 57, 25.5);
     (G.mapExtra = G.mapExtra || []).push([frameRectPoly(F, -25, -10.5, 25, 10.5), '#3cc3dc'], [frameRectPoly(F, -16, 13.1, 12, 17.7), '#6b4fc8']);
@@ -160,13 +161,14 @@ function buildClubFluvial(B, scene) {
   {
     const [cx, cz] = F.pt(59.6, -9.3), [ax, az] = F.pt(72.6, -10.7), [bx, bz] = F.pt(57.2, 4.9);
     const dx = bx - ax, dz = bz - az, rot = Math.atan2(-dz, dx);
+    firmeMete(FIRME.beira, frameRectPoly(makeFrame(cx, cz, rot), -11, -8.3, 11, 8.3), null);
     inFrame(B, scene, cx, cz, rot, (LB, g) => {
       buildPool(LB, g, y0, 18, 10, 0, 22, 16.6);
       G.mapExtra.push([frameRectPoly(makeFrame(cx, cz, rot), -9, -5, 9, 5), '#3cc3dc']);
       for (let i = 0; i < 4; i++) { sunbed(LB, -8 + i * 2.2, y0 + 0.02, -9.6, 0); }
       parasol(g, -4.5, y0, -11.5, 0x1d4fd8);
     });
-    const [rx, rz] = F.pt(78.2, -7.6);
+    const [rx, rz] = F.pt(78.2, -7.6); firmeMete(FIRME.beira, firmeDisco(rx, rz, 4.9), null);
     inFrame(B, scene, rx, rz, 0, (LB, g) => {
       const d = new THREE.CylinderGeometry(4.8, 4.8, 0.5, 28); xform(d, 0, y0 - 0.15, 0); LB.sidewalk.add(d); addSWRect(-4.6, -4.6, 4.6, 4.6, 0.1);
       const ring = new THREE.TorusGeometry(3.2, 0.14, 6, 32); ring.rotateX(Math.PI / 2); xform(ring, 0, y0 + 0.14, 0); LB.white.add(ring);

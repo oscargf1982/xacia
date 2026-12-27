@@ -42,7 +42,7 @@ const TRAXES = {
     cores: { iris: '#6e4a22', chaleco: '#d8962c', pano: '#c0392f', veludo: '#8a1f3a' }, repouso: [-0.25, 0.42, 0.78, -0.3, -0.4, 0.96],
     // unha man enriba da outra no punteiro, co fol baixo o brazo
     garra: () => [{ p: [-0.011, 1.065, 0.313], d: [0.75, 0.05, 0.65], n: [0.65, 0, -0.75], r: 0.0125, cobado: [-1, -0.8, -0.2], man: 'frauta', fixa: 1 }, { p: [0.007, 1.155, 0.287], d: [-0.75, 0.05, 0.65], n: [-0.65, 0, -0.75], r: 0.0125, cobado: [1, -0.35, -0.2], man: 'frauta', fixa: 1 }],
-    muller: 1, peito: 1, cara: { ancho: 0.96, queixada: 0.36, queixo: 0.9, nariz: 0.84, narizA: 1.0, meixela: 1.2, riso: 0.95, beizo: 1.15, ollo: 1.1 }, corCella: 'pelo',
+    muller: 1, peito: 1, cara: { ancho: 1.0, queixada: 0.42, queixo: 0.78, nariz: 0.72, narizA: 0.95, meixela: 1.4, riso: 1.05, beizo: 1.1, ollo: 1.2 }, corCella: 'pelo',
     pelo: { lina: 'muller', grosor: 0.014, raia: 0.01, trenza: 2 }, pendentes: '#d9b45a', folgada: 1.15, metida: 1, saia: [0.47, 0.13, 10, 0.014], corS: 'baixo', cenefa: [[0.53, 0.009, '#d8962c'], [0.5, 0.005, '#c0392f']], medias: '#3a2c38', semCordons: 1, bota: 0.27, sola: '#3a2418',
     extra(B, H, U) {
       PRENDA.camisa(U, 'tea', 'roupa'); PRENDA.chaleco(U, 'tea', 'chaleco', { botons: 4 }); GORRO.cinta(H, 'pano');
