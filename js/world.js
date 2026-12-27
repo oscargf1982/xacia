@@ -109,8 +109,7 @@ function* buildWorld(scene, Q) {
   yield* castelo(B, scene, Q); lap('castle'); yield 'castelo';
   // monumentos deseñados nas súas coordenadas propias e colocados no plano real (OSM)
   yield* colexioMarco(B, scene, Q); yield 'colexio';
-  { const C = LM.ping; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildPinguela(LB, g));
-    const pc = C.pt(G.pinguela.x, G.pinguela.z), gt = C.pt(G.pinguela.gate.x, G.pinguela.gate.z); G.pinguela = { x: pc[0], z: pc[1], gate: { x: gt[0], z: gt[1] } }; }
+  buildPinguela(B, scene); yield 'pinguela';
   { const C = LM.station; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => { buildStation(LB, g); buildRailYard(LB, g); buildStationPlaza(LB, g); });
     G.stationCenter = (([x, z]) => ({ x, z }))(C.pt(315, 0)); } yield 'estación';
   { const C = LM.ferro; inFrame(B, scene, C.ox, C.oz, C.rot, (LB, g) => buildFerroviario(LB, g)); }
