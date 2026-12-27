@@ -13,7 +13,7 @@ const PASO = {
   luces: [[-13.6, -7.2], [11.8, 5.2], [-4.6, 5.4]],                    // sinais de dúas luces redondas
   aviso: 300, baixa: 4.5,                                              // metros aos que avisa o tren; segundos que tarda o brazo
   illa: [573.5, 256.8],                                                // farolas altas entre Calvo Sotelo, Baamonde e A Florida
-  caseta: [[583.6, 249.5], [590.9, 252.5], [593.2, 246.4], [585.8, 243.6]],
+  caseta: [[583.5, 249.3], [590.7, 252.6], [593.3, 246.7], [586.1, 243.4]],      // a parede de atrás, paralela á vía
   pecha: false, k: 0, son: 0, pe: null, s: 0,
 };
 PASO.pt = (s, d) => [PASO.x + PASO.u[0] * s + PASO.n[0] * d, PASO.z + PASO.u[1] * s + PASO.n[1] * d];
@@ -70,7 +70,7 @@ const PASO_CASAS = (() => {
     [610.1, 242.9, { fam: 'encalada', muro: 'cal', baixoMuro: 'cal', cor: '#8f8a7e', baixoCor: '#8b9299', mar: '#77736a', saca: null, patr: 'nunca', pisos: ['fiestra'] }],
     ...[[541.3, 229.6], [545.4, 231.1], [553.9, 229.4], [554, 238.5], [560.6, 236.8], [566.6, 242.2], [565.9, 241.3], [566.7, 230.1], [559.9, 230.3]].map(q => [...q, crema])];
 })();
-for (const b of OSM.bldgs) if (b.cat) { const n = b.p.length; let x = 0, z = 0; for (const q of b.p) { x += q[0] / n; z += q[1] / n; } if (Math.hypot(x - 587, z - 258) > 60) continue; const c = PASO_CASAS.find(q => Math.hypot(q[0] - x, q[1] - z) < 0.6); if (c) b.paso = c[2]; if (Math.hypot(x - 589.2, z - 248.7) < 0.6) b.modelo = 1; if (Math.hypot(x - 564.7, z - 287.3) < 0.6) { b.roof = 1; b.rise = 2.3; } }
+for (const b of OSM.bldgs) if (b.cat) { const n = b.p.length; let x = 0, z = 0; for (const q of b.p) { x += q[0] / n; z += q[1] / n; } if (Math.hypot(x - 587, z - 258) > 60) continue; const c = PASO_CASAS.find(q => Math.hypot(q[0] - x, q[1] - z) < 0.6); if (c) b.paso = c[2]; if (Math.hypot(x - 589.2, z - 248.7) < 0.6 || ['581.2,221.6', '584.9,213.4', '583,236.6'].includes(b.p[0].join())) b.modelo = 1; if (Math.hypot(x - 564.7, z - 287.3) < 0.6) { b.roof = 1; b.rise = 2.3; } }
 function pasoCasa(D, c) { const { pisos, ...o } = c; Object.assign(D, o); D.pisos = Array.from({ length: D.n }, (_, i) => pisos[Math.min(i, pisos.length - 1)]); }
 
 /* ---------- cruce da Florida ---------- */
@@ -118,7 +118,7 @@ function buildPasoFlorida(B, scene) {
   // buzón amarelo, armario branco e reixas; as varandas seguen a vía a cada lado
   ci(16.2, 7.4, 0.26, 0.26, 1, 0, 0.72, 0, '#d9a520', 14); ci(16.2, 7.4, 0.02, 0.28, 0.16, 0, 1.3, 0, '#d9a520', 14); ci(16.2, 7.4, 0.12, 0.16, 0.24, 0, 0.12, 0, '#4a4a48'); addCircCol(...P.pt(16.2, 7.4), 0.28, 1.3, 'poste');
   cx(13.6, 6.6, 1.1, 1.25, 0.45, 0, 0.62, 0, '#c4c6c2'); cx(13.6, 6.6, 1.16, 0.06, 0.52, 0, 1.27, 0, '#a7a9a6'); addOBB(...P.pt(13.6, 6.6), 0.55, 0.24, ry, 1.3, 'poste');
-  pasoVarandas(scene, V); pasoCatenaria(B, scene, V); pasoCaseta(B, scene); pasoIlla(scene, V);
+  pasoVarandas(scene, V); pasoCatenaria(B, scene, V); pasoCaseta(B, scene); pasoVecina(B, scene); pasoIlla(scene, V);
   G.namedZones.push({ n: 'Paso a nivel da Florida', p: [P.pt(-14, -5), P.pt(13, -5), P.pt(13, 5), P.pt(-14, 5)] });
   { const e = (s, d) => { const q = P.via(s, d); return [q.x, q.z]; }; (G.semArbores = G.semArbores || []).push([e(-60, -5), e(-60, 5), P.pt(-14, 7), P.pt(-3, 9), P.pt(13, 9), P.pt(22, 7), e(50, 5), e(50, -5), P.pt(20, -7), P.pt(-10, -9), P.pt(-16, -9)]); }
   _rng = vila; pasoPon(0);
@@ -147,21 +147,60 @@ function pasoCatenaria(B, scene, V) {
 }
 /* caseta do gardabarreira: dous andares, esquinas e marcos de pedra, beiril verde */
 function pasoCaseta(B, scene) {
-  const [a, b, c, d] = PASO.caseta, y = terrainH(589, 248.7), K = obraCara(a, b, y), W = K.L, F = Math.hypot(c[0] - b[0], c[1] - b[1]), M = emblemaLotes(), H = 4.05, R = 6, cor = '#cdbd8e', pe = PASO_COR.pedra, v = 0.65, T4 = [3, 3];
+  const [a, b, c, d] = PASO.caseta, y = terrainH(589, 248.7), K = obraCara(a, b, y), W = K.L, F = Math.hypot(c[0] - b[0], c[1] - b[1]), M = emblemaLotes(), H = 4.45, R = 6.4, cor = '#cdbd8e', pe = PASO_COR.pedra, v = 0.65, T4 = [3, 3];
   const cx = (sx, sy, sz, x, h, z, k, t) => K.pon(t ? M.cal : B.vcol, obraCaixa(sx, sy, sz, x, h, z, t), k), p3 = (x, h, z) => { const q = new THREE.Vector3(x, h, z).applyMatrix4(K.M); return [q.x, q.y, q.z]; };
   cx(W, H + 0.8, F, W / 2, H / 2 - 0.4, -F / 2, cor, T4); cx(W + 0.12, 0.9, F + 0.12, W / 2, 0.1, -F / 2, pe); cx(W + 0.08, 0.2, F + 0.08, W / 2, 2.85, -F / 2, pe);
   for (const x of [0.12, W - 0.12]) { const g = new THREE.ExtrudeGeometry(new THREE.Shape([[0, H], [F, H], [F / 2, R - 0.12]].map(q => new THREE.Vector2(...q))), { depth: 0.24, bevelEnabled: false }); g.rotateY(Math.PI / 2); g.translate(x - 0.12, 0, 0); K.pon(M.cal, g, cor); }
   for (let i = 0; i < 8; i++) for (const x of [0, W]) for (const z of [0, -F]) { const l = i % 2 ? 0.62 : 0.4, m = i % 2 ? 0.4 : 0.62, sx = x ? -1 : 1, sz = z ? 1 : -1; cx(l, 0.4, m, x + sx * (l / 2 - 0.045), 0.75 + i * 0.41, z + sz * (m / 2 - 0.045), i % 3 ? pe : '#97907f'); }
-  // ocos: [cara, posición, altura do pé, ancho, alto]; caras 0 rúa, 1 atrás, 2 poñente, 3 a vía
-  const oco = (cara, u, h, w, al, cr = '#4a3222') => { const f = (sx, sy, q, uu, hh, k) => cara < 2 ? cx(sx, sy, q, uu, hh, cara ? -F : 0, k) : cx(q, sy, sx, cara === 2 ? 0 : W, hh, -uu, k);
-    f(w + 0.44, al + 0.4, 0.12, u, h + al / 2 + 0.05, pe); f(w + 0.2, 0.2, 0.12, u, h + al + 0.3, pe); f(w, al, 0.17, u, h + al / 2, cr); f(0.04, al, 0.2, u, h + al / 2, '#33221a'); for (const e of [0.3, 0.66]) f(w, 0.05, 0.19, u, h + al * e, '#33221a'); f(w + 0.5, 0.12, 0.26, u, h - 0.12, pe); };
-  // arriba só hai xanela nos testeiros; no lado longo, a porta entre dúas xanelas pequenas
-  for (const k of [2, 3]) { oco(k, F / 2, 3.1, 0.75, 1.5); oco(k, F / 2, 0.85, 0.85, 1.35); } for (const k of [0, 1]) { for (const u of [W * 0.2, W * 0.8]) oco(k, u, 0.95, 0.6, 1.2); oco(k, W * 0.5, 0, 1, 2.2, k ? PASO_COR.verde : '#3a2a20'); }
+  // ocos con marco de pedra e lintel en arco rebaixado; caras 0 rúa, 1 a vía, 2 atrás, 3 poñente
+  const caras = PASO.caseta.map((p, i, P) => obraCara(p, P[(i + 1) % 4], y)), arco = (Kf, u, h, w, f, z, g, k) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.quadraticCurveTo(0, f * 2, w / 2, 0); s.lineTo(-w / 2, 0); const q = new THREE.ExtrudeGeometry(s, { depth: g, bevelEnabled: false, curveSegments: 6 }); q.translate(u, h, z); Kf.pon(B.vcol, q, k); };
+  const oco = (cara, t, h, w, al, cr = '#4a3222', cego = false) => {
+    const Kf = caras[cara], u = Kf.L * t, f = (sx, sy, sz, a, b, k) => Kf.pon(B.vcol, obraCaixa(sx, sy, sz, a, b, 0), k);
+    if (cego) { f(w + 0.3, al, 0.1, u, h + al / 2, '#a99f86'); arco(Kf, u, h + al, w + 0.3, 0.2, 0, 0.05, '#a99f86'); f(w, al - 0.04, 0.13, u, h + al / 2, cor); arco(Kf, u, h + al - 0.02, w, 0.14, 0, 0.066, cor); return; }
+    f(w + 0.4, al + 0.12, 0.12, u, h + al / 2 + 0.02, pe); arco(Kf, u, h + al + 0.06, w + 0.4, 0.27, 0, 0.06, pe); f(w, al, 0.17, u, h + al / 2, cr); arco(Kf, u, h + al - 0.01, w, 0.15, 0, 0.085, cr);
+    f(0.04, al, 0.2, u, h + al / 2, '#33221a'); for (const e of [0.3, 0.66]) f(w, 0.05, 0.19, u, h + al * e, '#33221a'); if (h) f(w + 0.46, 0.12, 0.26, u, h - 0.1, pe);
+  };
+  // arriba só hai xanela nos testeiros; no lado da rúa, xanela pequena, porta e un arco cego
+  for (const k of [1, 3]) { oco(k, 0.5, 3.15, 0.75, 1.4); oco(k, 0.5, 0.9, 0.85, 1.25); } oco(0, 0.2, 1, 0.55, 1.15); oco(0, 0.5, 0, 0.85, 2.05, '#2a1f19'); oco(0, 0.76, 0, 0.8, 2.05, null, true); for (const t of [0.25, 0.75]) oco(2, t, 1, 0.6, 1.15);
+  for (const [u0, u1, z] of [[0.55, 0.78, 2.3], [0.84, 1.06, 2.5]]) emblemaVaranda({ vcol: B.vcol }, K, W * u0, z, W * u1, z, 0, 1, '#55585a', 0.16);
   const e = (R - H) / (F / 2), yv = H - v * e, A = p3(-v, yv, v), Bb = p3(W + v, yv, v), C = p3(W + v, R, -F / 2), D = p3(-v, R, -F / 2), E = p3(W + v, yv, -F - v), G_ = p3(-v, yv, -F - v);
-  emblemaTeito(M.tella, [[A, Bb, C], [A, C, D], [E, G_, D], [E, D, C]], '7d6a58');
+  M.vella = new Batch(std({ map: TEX.tile, normalMap: TEX.tileN, color: new THREE.Color(0.62, 1.5, 1.7), vertexColors: true, roughness: 0.95 })); emblemaTeito(M.vella, [[A, Bb, C], [A, C, D], [E, G_, D], [E, D, C]], '#b0a89c');
   for (const x of [-v, W + v]) for (const z of [v, -F - v]) emblemaBarra(B.vcol, K, [x, yv - 0.1, z], [x, R - 0.1, -F / 2], 0.09, PASO_COR.verde, 0.24); for (const z of [v, -F - v]) emblemaBarra(B.vcol, K, [-v, yv - 0.09, z], [W + v, yv - 0.09, z], 0.16, PASO_COR.verde, 0.07);
   cx(0.5, 0.8, 0.5, W * 0.3, R + 0.05, -F / 2 - 0.5, '#a08a70');
   for (const k in M) M[k].build(scene); maleCol(PASO.caseta, H + 0.6);
+}
+/* casa sen rematar ao norte da caseta (cemento e ladrillo á vista, tellado a catro augas), alpendre de ladrillo e o muro da horta */
+function pasoVecina(B, scene) {
+  const h = mulberry32(2260), M = emblemaLotes(), cem = '#85827a', mar = '#c9c0ae', c = cnv(128, 128), x = c.getContext('2d'); x.fillStyle = '#b9ab98'; x.fillRect(0, 0, 128, 128);
+  for (let j = 0; j < 8; j++) for (let i = -1; i < 4; i++) { const v = 0.82 + h() * 0.3; x.fillStyle = `rgb(${168 * v | 0},${92 * v | 0},${64 * v | 0})`; x.fillRect(i * 32 + (j % 2) * 16 + 1, j * 16 + 1, 30, 14); }
+  M.tixolo = new Batch(std({ map: toTex(c), vertexColors: true, roughness: 0.95 }));
+  // casa: planta de poñente a levante polo sur; cada cara mira cara a fóra
+  const P = [[582.1, 230.8], [593.3, 229.5], [587.3, 221.2], [584.9, 213.4], [580.5, 213.7]], y0 = Math.min(...P.map(q => terrainH(...q))), H = 6.1, F = 3.05;
+  const caixa = (K, L, sx, sy, sz, a, b, z, cor, t) => K.pon(L, obraCaixa(sx, sy, sz, a, b, z, t), cor), T1 = [1, 1], T3 = [3, 3];
+  const xan = (K, u, b, w, al, pat) => { if (pat) caixa(K, M.tixolo, w + 0.9, al + 0.8, 0.06, u - 0.15, b + al / 2, 0, '#ffffff', T1); caixa(K, B.vcol, w + 0.16, al + 0.16, 0.1, u, b + al / 2, 0, '#6d6a62'); caixa(K, B.vcol, w, al, 0.14, u, b + al / 2, 0, '#171b1e'); caixa(K, B.vcol, 0.05, al, 0.17, u, b + al / 2, 0, '#3b3d3e'); };
+  P.forEach((a, i) => { const b = P[(i + 1) % P.length], K = obraCara(a, b, y0), L = K.L, rua = i === 4, sur = i === 0;
+    caixa(K, M.cal, L, F + 1, 0.3, L / 2, F / 2 - 0.5, -0.15, cem, T3); caixa(K, rua ? M.tixolo : M.cal, L, H - F, 0.3, L / 2, (H + F) / 2, -0.15, rua ? '#ffffff' : '#918e85', rua ? T1 : T3);
+    if (rua) { caixa(K, M.cal, L, 0.28, 0.95, L / 2, F, 0.2, cem, T3); for (const u of [0.2, L / 3, L * 2 / 3, L - 0.2]) caixa(K, M.cal, 0.4, H, 0.12, u, H / 2, 0.02, cem, T3); for (const t of [0.18, 0.5, 0.82]) xan(K, L * t, F + 0.35, 1.1, 1.9); for (const t of [0.17, 0.5]) { caixa(K, B.vcol, 2.3, 2.4, 0.12, L * t, 1.2, 0, '#5b4335'); } xan(K, L * 0.83, 0, 1, 2.2); }
+    else if (sur) { xan(K, L * 0.52, F + 0.75, 0.75, 1.15, true); xan(K, L * 0.78, F + 0.65, 1.05, 1.35); caixa(K, M.tixolo, 1.7, 0.45, 0.06, L * 0.3, H - 0.32, 0, '#ffffff', T1); }
+    else if (i === 1) { xan(K, L * 0.35, F + 0.7, 1, 1.3); xan(K, L * 0.7, F + 0.7, 1, 1.3); } });
+  const ce = polyCentroid(P), E = P.map(([a, b]) => { const l = Math.hypot(a - ce[0], b - ce[1]); return [a + (a - ce[0]) / l * 0.75, y0 + H + 0.1, b + (b - ce[1]) / l * 0.75]; }), C1 = [586, y0 + H + 2.9, 225], C0 = [582.9, y0 + H + 2.9, 215.6];
+  emblemaTeito(M.tella, [[E[0], E[1], C1], [E[1], E[2], C1], [E[2], C0, C1], [E[2], E[3], C0], [E[3], E[4], C0], [E[4], E[0], C1], [E[4], C1, C0]], '#f0c8a4');
+  E.forEach((a, i) => { const b = E[(i + 1) % E.length], K = obraCara([a[0], a[2]], [b[0], b[2]], y0); caixa(K, M.cal, K.L, 0.3, 0.8, K.L / 2, H, -0.38, mar, T3); });
+  maleCol(P, H + 0.4);
+  // alpendre baixo de ladrillo, con portalón, pegado ao muro
+  const Q = [[583.2, 235], [588.4, 234.6], [588.2, 231.2], [582.8, 231.6]], yq = Math.min(...Q.map(q => terrainH(...q)));
+  Q.forEach((a, i) => { const K = obraCara(a, Q[(i + 1) % 4], yq); caixa(K, M.tixolo, K.L, 3, 0.2, K.L / 2, 1, -0.1, '#e6dcd2', T1); if (i === 3) caixa(K, B.vcol, 2.4, 2.1, 0.1, K.L / 2, 1.05, 0.02, '#4e3a2f'); });
+  emblemaTeito(M.tella, [[0, 1, 2], [0, 2, 3]].map(t => t.map(i => [Q[i][0], yq + (i < 2 ? 2.35 : 3), Q[i][1]])), '#8a6a56'); maleCol(Q, 2.6);
+  // muro: lousas de pedra de pé e, enriba, bloque rosado
+  const W = [[583.2, 235], [584, 238.6], [584.9, 241.6], [585.8, 243.8]];
+  for (let i = 1; i < W.length; i++) { const a = W[i - 1], b = W[i], y = Math.min(groundH(...a), groundH(...b)), K = obraCara(a, b, y), L = K.L; caixa(K, M.pedra, L, 1.75, 0.2, L / 2, 0.42, -0.16, '#e4d8c8', T3);
+    for (let u = 0, k = 0; u < L - 0.1; k++) { const w = Math.min(0.42 + h() * 0.3, L - u); caixa(K, M.pedra, w - 0.05, 1.4 + h() * 0.1, 0.14, u + w / 2, 0.55, -0.08, ['#d0b9a2', '#bfa994', '#dcc8b2', '#c7b09a'][Math.floor(h() * 4)], T3); u += w; }
+    caixa(K, M.cal, L + 0.04, 0.78, 0.22, L / 2, 1.62, -0.14, '#b7958a', T3); caixa(K, M.cal, L + 0.06, 0.07, 0.3, L / 2, 2.03, -0.14, '#a5867b', T3); emblemaFreo(K, 0, -0.14, L, -0.14, 2.1, 'muro'); }
+  // horta medrada detrás do muro, e matas arredor da caseta
+  const cr = new THREE.Color(), mata = (a, b, e, al) => { cr.setHSL(0.2 + h() * 0.09, 0.4, 0.12 + h() * 0.08).convertSRGBToLinear(); arbore('mata', a, terrainH(a, b), b, e, h() * 6, cr, al); };
+  for (let a = 585; a < 595; a += 1.15) for (let b = 235.6; b < 244; b += 1.15) { const u = a + h() * 0.7, v = b + h() * 0.7; if (h() < 0.3 || inPoly(u, v, Q) || u < 584.6 + (v - 235) * 0.27 || Math.hypot(...[u - 589.2, v - 248.7]) < 5.6 || Math.abs(PASO.loc(u, v)[1]) < 4.4) continue; const e = 0.7 + h() * 0.75; mata(u, v, e, e * (0.9 + h() * 0.5)); }
+  const [p, q] = PASO.caseta, K = obraCara(p, q, 0); for (let u = -1.6; u < K.L + 0.6; u += 0.55) for (const z of [0.9, 1.5, 2.1]) { const o = new THREE.Vector3(u + h() * 0.3, 0, z + h() * 0.3).applyMatrix4(K.M); if (Math.abs(u - K.L / 2) < 1 || onSidewalk(o.x, o.z) || inRoad(o.x, o.z, 0.3) || Math.abs(PASO.loc(o.x, o.z)[1]) < 3) continue; mata(o.x, o.z, 0.42 + h() * 0.2, 0.4 + h() * 0.2); }
+  for (const k in M) M[k].build(scene);
 }
 /* isleta: matas e un feixe de nove farolas altas que se abren coma un surtidor */
 function pasoIlla(scene, V) {
@@ -170,7 +209,13 @@ function pasoIlla(scene, V) {
     V.add(colorize(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([0, 0.25, 0.5, 0.7, 0.85, 1].map(at)), 14, 0.075, 6, false), '#c3c8ca'));
     const q = at(0.84), ry = -a; for (const [lote, sy, dy, cor] of [[V, 0.09, 0, '#6d7376'], [luz, 0.03, -0.06, null]]) { const g = boxGeo(0.62, sy, 0.26); g.translate(0.36, dy, 0); g.rotateY(ry); g.translate(q.x, q.y, q.z); lote.add(cor ? colorize(g, cor) : g); } }
   luz.build(scene); addCircCol(x0, z0, 0.55, 7, 'farola'); for (const [a, b] of [[2, 0], [-2, 1]]) G.lamps.push({ x: x0 + a, y: y + 7.6, z: z0 + b });
-  for (let x = 571; x < 576.5; x += 0.75) for (let z = 247.5; z < 263; z += 0.75) { const a = x + h() * 0.5, b = z + h() * 0.5, k = h(); if (inRoad(a, b, 0.42) || Math.hypot(a - x0, b - z0) > 6.5) continue; c.setHSL(0.2 + h() * 0.08, 0.36, 0.13 + h() * 0.08).convertSRGBToLinear(); arbore('mata', a, groundH(a, b) + 0.12, b, 0.42 + k * 0.22, k * 6, c, 0.36 + k * 0.16); }
+  const libre = (a, b, m) => !inRoad(a, b, m) && Math.hypot(a - x0, b - z0) < 6.5;
+  // grava entre as matas, deixando á vista o bordo de granito
+  { const g = [], paso = 0.4; for (let x = 570.6; x < 577; x += paso) for (let z = 247.5; z < 263; z += paso) if (libre(x, z, 0.5)) { const q = new THREE.PlaneGeometry(paso, paso); q.rotateX(-Math.PI / 2); q.translate(x, groundH(x, z) + 0.05, z); g.push(colorize(q, ['#8d8468', '#7b7258', '#9a9176'][Math.floor(h() * 3)])); } if (g.length) V.add(mergeGeos(g)); }
+  for (let x = 570.6; x < 577; x += 0.62) for (let z = 247.5; z < 263; z += 0.62) { const a = x + h() * 0.4, b = z + h() * 0.4, k = h(); if (!libre(a, b, 0.62)) continue; c.setHSL(0.17 + h() * 0.1, 0.42, 0.13 + h() * 0.08).convertSRGBToLinear(); arbore('mata', a, groundH(a, b) + 0.1, b, 0.5 + k * 0.26, k * 6, c, 0.44 + k * 0.24); }
+  // tres uves brancas pintadas diante da punta
+  { const m = [], d1 = [0.133, 0.991], d2 = [-0.429, 0.903], P0 = [574.45, 254.26]; for (let i = 0; i < 3; i++) for (const d of [d1, d2]) { const g = new THREE.PlaneGeometry(0.32, 1.5 - i * 0.2, 1, 2); g.rotateX(-Math.PI / 2); g.translate(0, 0, 0.75 - i * 0.1); g.rotateY(Math.atan2(d[0], d[1]) + (d === d1 ? 0.45 : -0.45)); g.translate(P0[0] + 0.15 * (i + 1.2), 0, P0[1] - 1.6 - i * 1.15); const q = g.attributes.position; for (let k = 0; k < q.count; k++) q.setY(k, surfY(q.getX(k), q.getZ(k)) + 0.09); m.push(g); }
+    const o = new Batch(std({ color: 0xd9d8d2, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), { cast: false }); for (const g of m) { const q = firmeRecorta(g, FIRME.calzada).quitado; if (q) o.add(q); } o.build(scene); }
 }
 function pasoPon(k) { for (const g of PASO.pe) g.rotation.z = (1 - k) * 1.42; }
 
