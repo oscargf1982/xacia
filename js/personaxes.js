@@ -15,8 +15,8 @@ const ELENCO = {
   breixo: {   // Sofía, a irmá de Uxío; o id é o antigo para que valgan as partidas gardadas
     nome: 'Sofía a Gaiteira', dito: 'Unha muiñeira sen río soa a zapato mollado.',
     corpo: { scale: 0.95, fat: 0.9 }, look: { female: 1, smile: 1 },
-    cores: { skin: '#cf9870', hair: '#2a1712', shirt: '#f3ece0', pants: '#27355c', shoe: '#6a3a22', sleeve: false },
-    retrato: { skin: '#cf9870', skinD: '#a87450', hair: '#2a1712', shirt: '#f3ece0', lapel: '#d8962c', smile: true, bg: '#2c2a4a', bg2: '#8a78a8' },
+    cores: { skin: '#cf9870', hair: '#5a2f1a', shirt: '#f3ece0', pants: '#27355c', shoe: '#6a3a22', sleeve: false },
+    retrato: { skin: '#cf9870', skinD: '#a87450', hair: '#5a2f1a', shirt: '#f3ece0', lapel: '#d8962c', smile: true, bg: '#2c2a4a', bg2: '#8a78a8' },
   },
   iago: {
     nome: 'Uxío Centella', dito: 'Non podo parar! É longo de explicar!',
