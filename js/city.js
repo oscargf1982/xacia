@@ -229,7 +229,7 @@ function buildAreasOSM(B, scene) {
           for (let j = 0; j < rows; j++) for (let u = -r.w / 2 + 2; u < r.w / 2 - 2; u += 2.6) {
             const v = -r.d / 2 + 3 + j * 5.5, x = r.cx + u * c - v * s, z = r.cz + u * s + v * c;
             if (!inPoly(x, z, P) || inRoad(x, z, 0.5)) continue;
-            if (R() < 0.6 && !a.adro) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0) });
+            if (R() < 0.6 && !a.adro) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0), area: P, tira });
             if (a.adro || tira) continue; // a raia de cada praza, só ata onde chega o asfalto
             const lx = x + 1.3 * c, lz = z + 1.3 * s, raia = firmeOrde(firmeTramo([lx + s * 2.4, lz - c * 2.4], [lx - s * 2.4, lz + c * 2.4], -0.05, 0.05)), V = firmeCortes(P).map(t => { let q = raia; for (let i = 0; i < 3 && q; i++) q = firmeParte(q, t.P[i], t.P[(i + 1) % 3])[0]; return q; }).filter(Boolean).flatMap(q => firmeResta(q, rua(q)));
             if (V.length) lin.add(firmeXeo(V, ([px, pz]) => [px, terrainH(px, pz) + 0.07, pz, 0, 0]));

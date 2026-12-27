@@ -80,6 +80,13 @@ function buildStationPlaza(B, scene) {
   for (const dz of [-3.9, 2.4]) { const g = new THREE.CylinderGeometry(0.35, 0.3, 0.7, 10); xform(g, xf - 0.2, 0.5, dz); B.vcol.add(colorize(g, '#3b3d40')); const b = new THREE.IcosahedronGeometry(0.42, 1); xform(b, xf - 0.2, 1.1, dz); B.vcol.add(colorize(b, '#2f5a24')); addCircCol(xf - 0.2, dz, 0.4, 1.2, 'macetón'); }
 }
 
+/* Os coches van nas prazas pintadas, coa roda antes da raia amarela; quítanse as que o mapa xeraba enriba da beirarrúa e do carril */
+function estPrazas() {
+  const C = LM.station; G.parking = G.parking.filter(s => { const [x, z] = C.inv(s.x, s.z); return !(x > 303 && x < 326 && z > -76 && z < 66); });
+  const pon = (z, i) => { if (cenHash(i, 57) < 0.6) { const [x, y] = C.pt(316.1, z); G.parking.push({ x, z: y, yaw: C.yaw(cenHash(i, 58) < 0.75 ? Math.PI / 2 : -Math.PI / 2) }); } };
+  for (let k = 0; k < 15; k++) pon(15.45 + k * 2.8, k); for (let k = 0; k < 5; k++) pon(-60.55 + k * 2.8, 20 + k);
+}
+
 /* ---------- o medio da praza: catro farolas clásicas de catro focos e xardineiras longas con abetos ----------
    Van na franxa que deixan libre os dous carrís; entre a terceira e a cuarta queda a entrada da glorieta. */
 const EST_MEDIO = { x: 311.3, farolas: [27, 0, -26.5, -45], xardineiras: [[32.5, 44], [7, 20.5], [-20, -6], [-53.2, -48.2]] };

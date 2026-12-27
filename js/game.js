@@ -293,7 +293,7 @@ function* spawnActors() {
   world.crowd = new Crowd(scene, QS.peds + QS.mais + 1 + RESERVE);
   const pp = world.crowd.add({ state: 'player' });
   pp.x = G.startPos.x; pp.z = G.startPos.z; pp.yaw = G.startPos.yaw; pp.y = groundH(pp.x, pp.z); G.player.ped = pp;
-  yield 'multitude'; yield* initBus(); yield 'bus';   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)
+  yield 'multitude'; prazasRepasa(); yield 'prazas'; yield* initBus(); yield 'bus';   // js/bus.js: o único autobús (antes dos aparcados: quita as prazas que lle estorban)
   // aparcados
   const spots = G.parking.filter(sp => Math.hypot(sp.x - pp.x, sp.z - pp.z) < 300).sort(() => R() - 0.5).slice(0, QS.parked);
   for (const s of spots) { const v = spawnVehicle(pick(['compacto', 'compacto', 'berlina', 'suv', 'furgoneta', 'suv', 'compacto']), s.x, s.z, s.yaw); v.sleep = true; yield 'aparcados'; }
