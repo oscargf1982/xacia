@@ -620,9 +620,20 @@ function toTex(c, rep = true, srgb = true) {
   t.anisotropy = MAXANISO; if (typeof memTextura === 'function') { t.__orixe = c; memTextura(t); } return t;
 }
 function noiseFill(ctx, w, h, base, amp, scale = 1, alpha = 1) {
+  if (MEM.android && !MEM.lista) return ruidoEnriba(ctx, w, h, amp);
   const img = ctx.getImageData(0, 0, w, h), d = img.data;
   for (let i = 0; i < d.length; i += 4) { const n = (R() - 0.5) * amp; d[i] = clamp(d[i] + n, 0, 255); d[i + 1] = clamp(d[i + 1] + n, 0, 255); d[i + 2] = clamp(d[i + 2] + n, 0, 255); }
   ctx.putImageData(img, 0, 0);
+}
+/* o mesmo ruído sen ler o lenzo: ler un que está na tarxeta gráfica para o móbil uns 40 ms. O que aclara súmase e o que escurece réstase, cada un cunha pasada.
+   Só cambia nos puntos case negros, onde a resta non queda en cero. O lenzo ten que estar xa pintado, sen transparencias: as filas e columnas do bordo,
+   que ás veces quedan a medio cubrir, van sen ruído */
+function ruidoEnriba(ctx, w, h, amp) {
+  const F = [0, 1].map(() => { const c = cnv(w, h), x = c.getContext('2d', { willReadFrequently: true }), m = x.createImageData(w, h); return { c, x, m, d: new Uint32Array(m.data.buffer) }; }), [mais, menos] = F;
+  for (let i = 0; i < w * h; i++) { const n = Math.round((R() - 0.5) * amp); const c = i % w; if (!c || c === w - 1 || i < w || i >= w * (h - 1)) continue; if (n > 0) mais.d[i] = 0xff000000 | n * 0x10101; else if (n < 0) menos.d[i] = 0xff000000 | -n * 0x10101; }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
+  for (const [f, op] of [[mais, 'lighter'], [menos, 'difference']]) { f.x.putImageData(f.m, 0, 0); ctx.globalCompositeOperation = op; ctx.drawImage(f.c, 0, 0); }
+  ctx.restore();
 }
 function blotches(ctx, w, h, n, rMin, rMax, color, aMin = 0.03, aMax = 0.1) {
   for (let i = 0; i < n; i++) {

@@ -40,6 +40,9 @@ function* progPide(lista) {
     yield 'programa';
   }
 }
+/* co menú xa aberto, os programas do que aínda non se viu porque está agochado ou lonxe: persianas, tendais, bichos, pingotas, a Xacia… Se se deixan
+   para cando saen por primeira vez, cada un para o xogo un bo anaco nun móbil */
+function* progAgochados() { guiaInit(); yield* progPide(progObxectos(scene, true)); PROG.pend = []; }
 /* agarda sen parar a páxina a que a tarxeta gráfica remate todo o que ten pedido */
 async function graficaRemata(nota) {
   const gl = renderer.getContext(); if (!gl.fenceSync) return; const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), T = performance.now(); gl.flush();
