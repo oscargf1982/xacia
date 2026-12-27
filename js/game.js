@@ -33,7 +33,7 @@ function boot() {
   MEM.tope = [{ low: 240, med: 300, high: 420 }[Q], 120, 70][MEM.nivel] * 1048576;     // só en Android (js/memoria.js)
   QS = MEM.ios && Q === 'low' && !MEM.nivel ? { ...QUALITY.low, pr: 1.25 } : QUALITY[Q];
   try { renderer = new THREE.WebGLRenderer({ antialias: Q !== 'low', powerPreference: 'high-performance' }); } catch (e) { return memSenGrafica(); }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, QS.pr, appMode() ? 1.25 : 9));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, nitidezInicial(QS.pr), appMode() ? 1.25 : 9));
   renderer.setSize(innerWidth, innerHeight, false);   // o tamaño en pantalla ponno o CSS (100%)
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -75,7 +75,7 @@ async function arrinca() {
   await anacos(ergueVila(), passo(0.03, 0.7));
   await anacos(primeiroCadro());
   setLoad(0.72, 'Espertando a auga e as luces…'); await anacos(progPide(progObxectos(scene)));
-  await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); memFase('texturas'); await memGardado(); if (MEM.on) await memPrepara(); const vista = vistaTexturas(); await anacos(sobeTexturas(vista), () => pintaBarra(0.9)); memFase('primeiro debuxo'); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
+  await progAgarda(f => pintaBarra(0.72 + 0.16 * f)); memFase('gardando fachadas'); await memGardado(); memFase('abrindo fachadas'); if (MEM.on) await memPrepara(); memFase('texturas'); const vista = vistaTexturas(); await anacos(sobeTexturas(vista), () => pintaBarra(0.9)); memFase('primeiro debuxo'); await new Promise(agardaXacia); pintaBarra(0.96); draw(); await graficaRemata();
   // o que aínda non se ve vaise preparando detrás, sen facer agardar: a Xacia e o de baixo a auga
   await anacos(progPide([XAM.root, ...rioAgochado(), ...Object.values(XENTE.pezas), VIDA.vaga && VIDA.vaga.m, G.rainMesh].filter(Boolean).flatMap(o => progObxectos(o, true))));
   await anacos(chegaLista());
@@ -380,7 +380,7 @@ function setupInput() {
   hold('tbCam', () => cycleCam()); hold('tbMap', () => { if (!G.dialog) toggleMap(); }); hold('tbPause', () => togglePause());
   // botóns do menú
   $('dialog').addEventListener('click', () => dialogAdvance()); $('btnResume').onclick = () => togglePause(false);
-  $('optQuality').onchange = e => { try { localStorage.setItem(QUALITY_KEY, e.target.value); memPon(MEM.LEVE, 0); } catch (er) { } $('qNote').hidden = false; };
+  $('optQuality').onchange = e => { try { localStorage.setItem(QUALITY_KEY, e.target.value); memPon(MEM.LEVE, 0); memPon(MEM.FIRME, 0); memPon(MEM.ALIVIO, 0); } catch (er) { } $('qNote').hidden = false; };
   $('optTime').onchange = e => { G.hour = +e.target.value; envTimer = 0; lastEnvHour = -99; };
   $('optRain').value = TEMPO.modo; $('optRain').onchange = e => tempoModo(e.target.value);
   $('btnMapClose').onclick = () => toggleMap(false);
@@ -780,7 +780,7 @@ function loop(now) {
   memPasa(dt); const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
   if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.ios) rioQuenta(0.016); chegaTexturas(real, true); draw(); return; }
-  if (dt > 0) {
+  const xoga = dt > 0 && !document.hidden, t0 = performance.now(); if (dt > 0) {
     readInput();
     simulate(dt, false);
     updateCamera(dt);
@@ -789,7 +789,7 @@ function loop(now) {
   }
   else if (FOTO.on) updateFoto(real);
   G.sfx.update(dt); updateSons(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);
-  draw();
+  draw(); if (xoga && loop.xogaba) nitidezMide(now - loop.antes, performance.now() - t0); loop.xogaba = xoga; loop.antes = now;     // js/nitidez.js
   // resolución dinámica: baixa a densidade de píxeles se o equipo non chega a ~35 fps
   if (dt > 0 && !window.__test && !appMode()) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const avg = fpsAcc / fpsN; const pr = renderer.getPixelRatio(); if (avg > 0.029 && pr > 0.6) { porResolucion(Math.max(0.6, pr - 0.15)); } else if (avg < 0.017 && pr < Math.min(devicePixelRatio, QS.pr) - 0.01) { porResolucion(Math.min(Math.min(devicePixelRatio, QS.pr), pr + 0.1)); } fpsAcc = 0; fpsN = 0; } }
 }
