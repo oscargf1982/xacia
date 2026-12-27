@@ -407,7 +407,7 @@ function* buildOSMBuildings(B, F) {
     else if (use === 4) shopMode = 'oficina';
     else if (use === 5) shopMode = 'tenda';
     else if (b.cat && use === 1 && lv >= 3) { const h = (Math.abs(Math.sin(cx * 12.9898 + cz * 78.233)) * 43758.5453) % 1; if (h < 0.8) shopMode = h < 0.12 ? 'bar' : h < 0.24 ? 'comida' : h < 0.34 ? 'moda' : h < 0.4 ? 'saude' : h < 0.46 ? 'taller' : 'tenda'; }
-    const D = propia ? casaDeseno(b, cx, cz, H, use || (nave ? 3 : 0), style === 5 && !b.roof) : null, X = propia ? new CasaXeo(BF) : null;
+    const D = propia ? casaDeseno(b, cx, cz, H, use || (nave ? 3 : 0), style === 5 && !b.roof) : null, X = propia ? Object.assign(new CasaXeo(BF), { cx, cz }) : null;
     const shopOld0 = !!(b.y && b.y < 1950) || style === 3, shopOld = shopOld0 || D && (D.fam === 'soar' || D.fam === 'eclectica');
     // paredes, aresta a aresta (as que dan á rúa levan baixo comercial)
     let A2 = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) A2 += P[j][0] * P[i][1] - P[i][0] * P[j][1];
