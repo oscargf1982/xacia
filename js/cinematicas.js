@@ -102,7 +102,7 @@ function cMans(diante = 0.08, alto = 0) {
   if (Math.hypot(XAM.root.position.x - p.x, XAM.root.position.z - p.z) > 1.5) updateXaciaModel(0);      // acaba de cambiar o plano: a pose aínda é a do sitio anterior
   B.HandL.getWorldPosition(a); B.HandR.getWorldPosition(b); return [(a.x + b.x) / 2 + Math.sin(p.yaw) * diante, (a.y + b.y) / 2 + alto, (a.z + b.z) / 2 + Math.cos(p.yaw) * diante];
 }
-/* placa de vidro de Nuno */
+/* placa de vidro de David */
 function cPlaca(tex, w = 1.6) { const g = cPon(new THREE.Group()), h = w * 0.625, m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: false, toneMapped: false })); const f = new THREE.Mesh(mergeGeos([[0, h / 2, w + 0.08, 0.05], [0, -h / 2, w + 0.08, 0.05], [w / 2, 0, 0.05, h], [-w / 2, 0, 0.05, h]].map(([a, b, c, d]) => xform(new THREE.BoxGeometry(c, d, 0.04), a, b, 0))), std({ color: 0x3a2616, roughness: 0.6 })); f.castShadow = true; g.add(m, f); g.lam = m; return g; }
 const cTarxeta = (i, s = 4.2) => [C => C, i, s];
 const tarCap = i => () => { const M = xaMissions()[i], l = escLugar(i); G.sfx.voz('capitulo', null, 1); escTarxeta(escNome(i, EPI_CAP), trad(M.name), `${trad(l.n)} · ${escHora(M.hour)}`, EPI_CAP, i); };

@@ -135,7 +135,7 @@ function xaMissions() {
           X('E os fillos?', 'pena'),
           brais('Diso xa ninguén se lembra. Oe, estás ben? Pingas máis ca antes.', 'sorpresa'),
           X('É auga. Que é o que brilla alá, nos tellados?', 'serio'),
-          brais('Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Herminia, a do quiosco: coñece as voces de toda a vila.')] },
+          brais('Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Teresiña, a do quiosco: coñece as voces de toda a vila.')] },
         { t: 'items', label: 'Colle as pingas de lembranza dos tellados', n: 3, color: 0x6fdcff, pts: () => { const t = xhNPC('brais'); return xhRoofs(t.x - 30, t.z, 3, 130); } },
         { t: 'talk', npc: 'herminia', label: trad('Lévalle as pingas a {0}', nomeDe('herminia')), lines: [
           herminia('Aquí vendo xornais, pero as novas de verdade cóntanmas. A ver esas pingas... Agarda. Esta canta.', 'riso'),

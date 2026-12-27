@@ -74,7 +74,7 @@ const TRAXES = {
       for (const s of [-1, 1]) B.tubo('tea', [[s * 0.1505, 0.6, 0.006, 0.0025, 0.03], [s * 0.147, 0.3, -0.004, 0.0025, 0.022]].map(q => q), (x, y) => pesoPerna(s, y), 'raia', { seg: 6, sub: 5, tapa: 0 });
     },
   },
-  /* ---- Nuno o Retratista: pucha, lentes redondas, bigote, chaleco, gravata de lazo e chaqueta ---- */
+  /* ---- David o Retratista: pucha, lentes redondas, bigote, chaleco, gravata de lazo e chaqueta ---- */
   nuno: {
     cores: { iris: '#6a4a2a', camisa: '#f0e8d6', pucha: '#6a4a34', chaleco: '#7a3b2c' }, repouso: [-0.05, 0, 0.3, -0.22, -0.42, 1.5],
     garra: tr => [null, { p: tr(0.42, 1.155, 0.082), d: [-0.55, 0.5, 0.8], n: [-0.62, -0.5, -0.6], r: 0.011, cobado: [0.6, -1, -0.4], man: 'correa' }],      // colle a correa da carteira
@@ -126,7 +126,7 @@ const TRAXES = {
       B.xeo('lis', xform(new THREE.CylinderGeometry(0.019, 0.019, 0.006, 20), ...H.pon(0, 0.094, 0.133), 0, 1.45), H.T1, '#d9b45a'); B.xeo('lis', xform(new THREE.TorusGeometry(0.0105, 0.0026, 6, 16), ...H.pon(0, 0.094, 0.137), 0, -0.1), H.T1, '#8a6420'); for (const s of [-1, 1]) B.bola('lis', ...H.pon(s * 0.103, 0.056, 0.068), 0.006, 0.006, 0.006, H.T1, '#d9b45a', { seg: 8 });
     },
   },
-  /* ---- Dona Herminia: quiosqueira. Rizos con moño, lentes turquesa, chaqueta de punto e saia de lunares ---- */
+  /* ---- Dona Teresiña: quiosqueira. Rizos con moño, lentes turquesa, chaqueta de punto e saia de lunares ---- */
   herminia: {
     cores: { iris: '#4a7a5a', blusa: '#f6e9ee', toca: '#ead9b4' }, repouso: [-0.16, 0.12, 1.35, -0.3, -0.42, 1.1],
     // o xornal do día, enrolado e collido coas dúas mans

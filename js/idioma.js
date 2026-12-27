@@ -110,7 +110,7 @@ const CASTELAN = {
   'Muíño de Acea de Covas': 'Molino de Acea de Covas', 'Muíño de Acea da Pena': 'Molino de Acea da Pena', 'Aparcadoiro da Estación': 'Aparcamiento de la Estación', 'Área Recreativa do Río Cabe': 'Área Recreativa del Río Cabe', 'Parque da Gardería': 'Parque de la Guardería', 'Parque do Hospital': 'Parque del Hospital', 'Instalacións Deportivas Álex Blanco Regalado': 'Instalaciones Deportivas Álex Blanco Regalado',
 
   /* ---- personaxes ---- */
-  'A Xacia': 'La Xacia', 'O Secaño': 'El Secaño', 'Dona Rosiña': 'Doña Rosa', 'Sofía a Gaiteira': 'Sofía la Gaitera', 'Nuno o Retratista': 'Nuno el Retratista', 'Brais o Recolledor': 'Brais el Recolector', 'Pablo O Ferroviario': 'Pablo O Ferroviario', 'Anxo O dos Contos': 'Anxo O dos Contos', 'Dona Herminia': 'Doña Herminia',
+  'A Xacia': 'La Xacia', 'O Secaño': 'El Secaño', 'Dona Rosiña': 'Doña Rosa', 'Sofía a Gaiteira': 'Sofía la Gaitera', 'David o Retratista': 'David el Retratista', 'Brais o Recolledor': 'Brais el Recolector', 'Pablo O Ferroviario': 'Pablo O Ferroviario', 'Anxo O dos Contos': 'Anxo O dos Contos', 'Dona Teresiña': 'Doña Teresiña',
   'O río fala baixiño, pero fala.': 'El río habla bajito, pero habla.', 'Unha muiñeira sen río soa a zapato mollado.': 'Una muiñeira sin río suena a zapato mojado.', 'Non podo parar! É longo de explicar!': '¡No puedo parar! ¡Es largo de explicar!',
   'Unha foto é un río que se está quedo. Por iso hai que mirala amodo.': 'Una foto es un río que se está quieto. Por eso hay que mirarla despacio.', 'Un conto que non se conta dúas veces xa vai camiño de perderse.': 'Un cuento que no se cuenta dos veces ya va camino de perderse.',
   'As vías lembran todos os trens que pasaron.': 'Las vías recuerdan todos los trenes que han pasado.', 'Xornal, caramelos ou conversa? A conversa págase con outra.': '¿Periódico, caramelos o conversación? La conversación se paga con otra.', 'De noite varro as follas. De día volven caer.': 'De noche barro las hojas. De día vuelven a caer.',
@@ -205,7 +205,7 @@ const CASTELAN = {
   'E os fillos?': '¿Y los hijos?',
   'Diso xa ninguén se lembra. Oe, estás ben? Pingas máis ca antes.': 'De eso ya nadie se acuerda. Oye, ¿estás bien? Chorreas más que antes.',
   'É auga. Que é o que brilla alá, nos tellados?': 'Es agua. ¿Qué es lo que brilla allá, en los tejados?',
-  'Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Herminia, a do quiosco: coñece as voces de toda a vila.': 'Tres gotas azules. Y si pones la oreja, hablan. Lo mío no son los tejados, pero si las coges, llévaselas a Herminia, la del quiosco: conoce las voces de toda la villa.',
+  'Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Teresiña, a do quiosco: coñece as voces de toda a vila.': 'Tres gotas azules. Y si pones la oreja, hablan. Lo mío no son los tejados, pero si las coges, llévaselas a Teresiña, la del quiosco: conoce las voces de toda la villa.',
   'Lévalle as pingas a {0}': 'Llévale las gotas a {0}',
   'Aquí vendo xornais, pero as novas de verdade cóntanmas. A ver esas pingas... Agarda. Esta canta.': 'Aquí vendo periódicos, pero las noticias de verdad me las cuentan. A ver esas gotas... Espera. Esta canta.',
   '«...e a de Covas, a derradeira». Esa voz é a da miña nai! Cantaba esa muiñeira todas as mañás, mentres abría o quiosco.': '«...y la de Covas, la última». ¡Esa voz es la de mi madre! Cantaba esa muiñeira todas las mañanas, mientras abría el quiosco.',
