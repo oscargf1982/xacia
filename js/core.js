@@ -306,6 +306,7 @@ function inStreet(x, z, pad = 0) {
 }
 function onSidewalk(x, z) {
   if (G.swGrid) { const c = G.swGrid.get(x, z); if (c) for (const s of c) if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1) { if (s.obb) { const dx = x - s.x, dz = z - s.z; if (Math.abs(dx * s.c - dz * s.s) > s.hx || Math.abs(dx * s.s + dz * s.c) > s.hz) continue; } return s.h || 0.15; } }
+  for (const e of G.esquinas || []) if (x > e.x0 && x < e.x1 && z > e.z0 && z < e.z1) { if (inPoly(x, z, e.asfalto)) return 0; if (inPoly(x, z, e.beira)) return 0.15; }
   const c = ROADGRID && ROADGRID.get(x, z); if (!c) return 0;
   let on = false;
   for (const sg of c) {

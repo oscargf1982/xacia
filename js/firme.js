@@ -100,6 +100,8 @@ function firmeInicio() {
     }
   }
   for (const n of FIRME.nodos.values()) { firmeMete(FIRME.calzada, firmeDisco(n.x, n.z, n.hw), null); firmeMete(FIRME.rua, firmeDisco(n.x, n.z, Math.max(n.hw, n.rua)), null); }
+  // esquinas en curva: o asfalto que lle come o pico á beirarrúa e a beirarrúa que o segue
+  G.esquinas = [pasoEsquina()].map(e => { for (const T of firmeTri(e.asfalto)) for (const g of [FIRME.calzada, FIRME.rua]) firmeMete(g, T, null); for (const T of firmeTri(e.beira)) firmeMete(FIRME.rua, T, null); const q = polyBox(e.asfalto.concat(e.beira)); return { ...e, ...q }; });
   // para as alturas ao camiñar (onSidewalk)
   for (const s of SEGS) { const r = s.r, P = r.pts, nodo = (p, extremo) => extremo && FIRME.nodos.get(jkey(p[0], p[1])) || null; s.n0 = nodo(P[0], s.ax === P[0][0] && s.az === P[0][1]); s.n1 = nodo(P[P.length - 1], s.bx === P[P.length - 1][0] && s.bz === P[P.length - 1][1]); }
 }
@@ -130,6 +132,7 @@ function* firmeBeirarruas(B) {
       if (i < P.length - 1) { const c = firmeCunha(a, b, P[i + 1], R); if (c) firmeBeirarrua(c, B); }
     }
   }
+  for (const e of G.esquinas) for (const T of firmeTri(e.beira)) firmeBeirarrua(T, B);
   for (const n of FIRME.nodos.values()) if (n.rua > n.hw) firmeBeirarrua(firmeDisco(n.x, n.z, n.rua), B);
 }
 
@@ -141,6 +144,7 @@ function firmePaso(r, end) {
     for (let d = -1.5; vale && d <= 1.5; d += 1.5) for (let w = -1; vale && w <= 1; w += 0.25) vale = livre(q.x + q.ux * d + nx * r.hw * w, q.z + q.uz * d + nz * r.hw * w);
     for (const w of [-1, 1]) if (vale) vale = onSidewalk(q.x + nx * (r.hw + r.sw / 2) * w, q.z + nz * (r.hw + r.sw / 2) * w) > 0;
     if (!vale) continue;
+    if (G.esquinas.some(e => Math.hypot(q.x - e.senPaso[0], q.z - e.senPaso[1]) < 6)) return null;      // a beirarrúa remata en curva: non hai onde chegar
     if (Math.hypot(q.x - PASO.x, q.z - PASO.z) < 8) return null;      // entre as barreiras da Florida non hai paso de peóns
     if (FIRME.pasos.some(o => Math.hypot(o.x - q.x, o.z - q.z) < (o.r === r ? 17 : 7.5))) return null;
     FIRME.pasos.push({ x: q.x, z: q.z, r }); return q;
