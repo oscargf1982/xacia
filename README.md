@@ -138,6 +138,10 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Pedro y Doña Rosa
+
+- El barrendero se llama Pedro (antes Ramiro) y la vecina, Dona Rosiña (en castellano, Doña Rosa; antes Dona Teresiña y Doña Teresa). Por dentro conservan los identificadores `ramiro` y `sabela`, de los que dependen las partidas guardadas y los retratos.
+
 ### Diciembre de 2026 · El pasado, en fotografía antigua
 - Las cinemáticas en sepia ya no llevan muñecos sencillos: lavanderas, canteros, herrero y aprendiz, molineros, bailadores y vecinas de otro tiempo tienen el mismo detalle que los vecinos, con ropa de época y manos que agarran la herramienta.
 - Cada una tiene más cosas que ver: lavaderos, cestos y sábanas al clareo; aceñas con su rueda y una muiñada en la orilla; andamios, grúa y bloques a medio labrar ante los Escolapios; la fragua con su fuelle; y el hombre de la capa con su farol en A Ponte Vella. Estos decorados y personas son inventados.
@@ -209,14 +213,14 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 - Materiales de los monumentos (prueba): `js/pbr.js` añade grano, poros, brillo desigual piedra mojada con la lluvia, juntas y sillares con volumen también en sombra, y manchas de humedad y desgaste a los Escolapios, al conjunto de San Vicente do Pino y a A Ponte Vella. Son tres dibujos compartidos (granito, cal y teja, unos 4 MB en total); a cambio, el relieve propio de esas fachadas va a la mitad de tamaño. Se apaga en Opciones («Piedra de los monumentos») o con `?pbr=off`. En el iPhone y en el modo ligero de Android viene apagado.
 - Piedra y orilla: la torre del castillo y A Ponte Vella comparten la cantería de `js/cantaria.js` (sillares desiguales, esquinas gastadas, musgo junto al agua). La orilla del Cabe lleva tierra húmeda, cantos, piedras (`rioOrela` en js/rio.js) y juncos (`plantarOrela` en js/arbores.js); en el móvil hay menos.
 - A Ponte Vella sigue las fotos del puente real (js/pontevella.js): cuatro arcos desiguales (`VELLA_VANS`), pilares hasta el pretil (`VELLA_PIAS`), tajamares con musgo y farolas por parejas en los apartaderos. El suelo (`vellaChan`) es de piedras pequeñas atravesadas, con acera solo en el lado norte; `VELLA_BEIRA` y `VELLA_NICHOS` (js/core.js) dan su altura al andar. La altura del tablero es `vellaLombo` (js/core.js).
-- Sofía toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Ramiro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Teresa y Pablo juntan las manos.
+- Sofía toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Pedro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Rosa y Pablo juntan las manos.
 - También en las cinemáticas (la placa de Nuno, la luz que Pablo le da a la Xacia) y con los farolillos del final.
 - Para añadir otro objeto: `garra` en js/traxes.js para lo que alguien lleva siempre, o `p.garra` para un momento (`garraDous` si es con las dos manos).
 - Al retomar una partida guardada en el final, los vecinos ya tienen su farolillo.
 
 ### Diciembre de 2026 · La historia, jugada de principio a fin
 
-- Nombres nuevos: Dona Teresiña (en castellano, Doña Teresa) y Uxío Foguete. Por dentro conservan los identificadores `sabela` e `iago`, de los que dependen las partidas guardadas y los retratos.
+- Nombres nuevos: Dona Rosiña (en castellano, Doña Rosa) y Uxío Foguete. Por dentro conservan los identificadores `sabela` e `iago`, de los que dependen las partidas guardadas y los retratos.
 - En los diálogos la cámara encuadra siempre a quien habla: también en el río, en lo alto de la torre y en las cuestas (San Vicente). Si alguien se pone en medio, busca otro ángulo; a Uxío se le ve la cara; los rótulos con el nombre se esconden mientras se habla.
 - La Xacia gesticula también dentro del agua, y si llega volando encima de un vecino da un paso atrás.
 - Cinemáticas: los vecinos que cuidan el río ya no salen metidos en el muro del Malecón, la concha y la placa de Nuno van en las manos (`cMans`) y la valla ya no tapa a Anxo al final.
@@ -351,7 +355,7 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 ### Diciembre de 2026 · La historia, reescrita
 
 - Hay un misterio, quién rompió la concha, y una respuesta que cambia a la Xacia. El Secaño nace de esa grieta y bebe lo que nadie recuerda.
-- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Sofía, hermana de Uxío y nieta de Teresa, toca la gaita y guarda la canción de las cinco aceñas; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Teresa, Uxío, Pablo O Ferroviario y Ramiro guardan los fragmentos; el del Hierro se lo dejaron a Pablo sus compañeros de los talleres. Doña Herminia reconoce en una gota la voz de su madre, que cantaba el nombre de la quinta aceña.
+- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Sofía, hermana de Uxío y nieta de Rosa, toca la gaita y guarda la canción de las cinco aceñas; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Rosa, Uxío, Pablo O Ferroviario y Pedro guardan los fragmentos; el del Hierro se lo dejaron a Pablo sus compañeros de los talleres. Doña Herminia reconoce en una gota la voz de su madre, que cantaba el nombre de la quinta aceña.
 - Los descubrimientos dan pistas del misterio. Las escamas son de la propia Xacia y las losas llevan el texto del pacto.
 - El Cuaderno separa, en cada capítulo terminado, historia documentada, leyenda popular, naturaleza e invención.
 - No cambian las mecánicas ni el orden de los pasos: las partidas guardadas siguen donde estaban.

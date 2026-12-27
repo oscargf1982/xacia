@@ -7,7 +7,7 @@
    ========================================================== */
 const ELENCO = {
   sabela: {
-    nome: 'Dona Teresiña', dito: 'O río fala baixiño, pero fala.',
+    nome: 'Dona Rosiña', dito: 'O río fala baixiño, pero fala.',
     corpo: { scale: 0.94, fat: 1.12 }, look: { female: 1, old: 1, smile: 1 },
     cores: { skin: '#e6b592', hair: '#8d8580', shirt: '#3f7f6a', pants: '#6a2f3f', shoe: '#3a2a20', sleeve: false },
     retrato: { skin: '#e6b592', skinD: '#c48f6e', hair: '#8d8580', shirt: '#3f7f6a', collar: '#f1ece0', hat: '#d9b566', hatBand: '#6a2f3f', smile: true, bg: '#1f4a4a', bg2: '#4f8a8b' },
@@ -49,7 +49,7 @@ const ELENCO = {
     retrato: { skin: '#eec3a2', skinD: '#cf9a78', hair: '#a8482c', hairStyle: 'curly', shirt: '#b8437a', collar: '#f4e6ec', glasses: '#1fa6a0', fat: true, smile: true, bg: '#4a2440', bg2: '#a0608a' },
   },
   ramiro: {
-    nome: 'Ramiro', dito: 'De noite varro as follas. De día volven caer.',
+    nome: 'Pedro', dito: 'De noite varro as follas. De día volven caer.',
     corpo: { scale: 1.09, fat: 0.86 }, look: { smile: 1, old: 1 },
     cores: { skin: '#7a4b31', hair: '#9a9a96', shirt: '#2f5a3c', pants: '#2a3a30', shoe: '#1d1d1d', sleeve: false },
     retrato: { skin: '#7a4b31', skinD: '#5a3522', hair: '#9a9a96', shirt: '#2f5a3c', stripe: '#d8dcc8', beret: '#1f3a2a', brow: '#9a9a96', smile: true, bg: '#2a2a40', bg2: '#5a5a86' },
