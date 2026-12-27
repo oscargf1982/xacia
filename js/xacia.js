@@ -256,7 +256,7 @@ function xaOndaFin(p) {
    No aire, coa COLA mantida, lánzase cara abaixo e colle velocidade; ao soltala, remonta.
    Soltar mentres brilla (a tempo) lévaa máis arriba de onde empezou, e cada acerto seguido sobe máis que o anterior.
    Fóra de tempo volve case á altura de antes. Se non solta, remonta soa antes de tocar o chan; sobre auga fonda, mergúllase. */
-const PIC = { alto: 7, man: 0.22, vy: -31, brilla: 0.45, dura: 0.6, curva: 0.32, gana: 6, mais: 3, teito: 160 };      // metros, segundos e metros por segundo
+const PIC = { alto: 7, man: 0.22, vy: -31, brilla: 0.45, dura: 0.6, curva: 0.32, gana: 6, mais: 3, teito: 160, metros: 5 };      // metros, segundos e metros por segundo
 const picAlto = p => p.y - xaFloor(p.x, p.z, p.y + 0.6);
 const picPode = p => XA.st === 'air' && !RET.senOnda && picAlto(p) > PIC.alto;
 const picBrilla = () => { const Q = XA.pic; return !!Q && !Q.sobe && Q.t >= PIC.brilla && Q.t < PIC.brilla + PIC.dura - 0.05 * Math.min(5, XA.ritmo || 0); };      // canto mellor vai, menos marxe

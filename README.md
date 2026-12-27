@@ -139,6 +139,10 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Metros de altura
+
+- A partir de cinco picados seguidos a tiempo, arriba a la derecha en el móvil (abajo en el ordenador) salen el contador y los metros sobre el suelo o el río. Se quitan al fallar o al posarse. Se ajusta con `PIC.metros`. Prueba: `metros.js`.
+
 ### Diciembre de 2026 · Picado y remontada
 
 - En el aire, mantener COLA (o E) lanza a la Xacia en picado; al soltar, remonta. El toque corto sigue siendo el impulso de siempre.
