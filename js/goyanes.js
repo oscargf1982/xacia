@@ -2,14 +2,9 @@
 /* ==========================================================
    A lenda da Xacia do Cabe · Praza do Doutor Goyanes (cabeza leste da
    Ponte Vella), segundo as fotos:
-   - norte (de oeste a leste): hotel de galerías brancas e azuis
-     (esquina co Malecón), estanco «TABACOS» e bar da praza
-   - sur (a praza peonil): á dereita da saída da ponte, na esquina
-     coa Rúa das Hortas, a clínica auditiva; no medio da praza, fronte
-     ao bar da praza, a Oficina do Peregrino
-   - leste: a casa crema con balcón, a farmacia do edificio azul
-     (centro.js) e, xa na Rúa do Doutor Casares, o edificio gris do centro auditivo
-   - praza peonil con bolardos, bancos de pedra e arboriñas
+   - norte: o bar da praza; o hostal, a casa do estanco e as da banda sur están
+     en js/goyanespraza.js
+   - leste: a casa crema con balcón e a farmacia do edificio azul (centro.js)
    - cámara na Rúa do Comercio: multa (estrela) que se paga no Concello
    ========================================================== */
 function goyanesLandmarks() {
@@ -19,29 +14,11 @@ function goyanesLandmarks() {
   { const dx = -69 - -74, dz = 118 - 179, L = Math.hypot(dx, dz); LM.goy2 = makeFrame(-74, 179, Math.atan2(-dz / L, dx / L)); }
   // marco 3: Rúa das Hortas (x cara ao sur); beira oeste en z > 0
   { const dx = -122 - -108, dz = 220 - 179, L = Math.hypot(dx, dz); LM.goy3 = makeFrame(-108, 179, Math.atan2(-dz / L, dx / L)); }
-  const zones = [frameRectPoly(LM.goy1, -13.2, -22, 11.2, -4.6)];
+  const zones = [frameRectPoly(LM.goy1, 0.3, -21.5, 8.2, -5.6)];
   for (const P of zones) { reserve(P); (G.noTrees = G.noTrees || []).push(P); }
   G.namedZones.push({ n: 'Praza do Doutor Goyanes', p: frameRectPoly(LM.goy1, -12, -4.6, 18, 16) });
   G.namedZones.push({ n: 'Oficina do Peregrino', p: [[-98, 201], [-84, 188], [-79, 194], [-92, 206]] });
-  G.namedZones.push({ n: ROTULOS.barPraza, p: frameRectPoly(LM.goy1, 5, -18, 11.2, -4.6) });
-}
-function blueGalleryTex(cols) {
-  const c = cnv(512, 128), x = c.getContext('2d');
-  x.fillStyle = '#f6f6f2'; x.fillRect(0, 0, 512, 128);
-  const g = x.createLinearGradient(0, 6, 0, 92); g.addColorStop(0, '#7d93a4'); g.addColorStop(1, '#33414c'); x.fillStyle = g; x.fillRect(6, 6, 500, 84);
-  x.fillStyle = '#f6f6f2'; for (let i = 0; i <= cols; i++) x.fillRect(6 + i * 500 / cols - 3, 6, 6, 84);
-  x.fillStyle = '#2f5fb8'; x.fillRect(0, 0, 512, 6); x.fillRect(0, 88, 512, 7); for (let i = 0; i <= cols; i++) x.fillRect(6 + i * 500 / cols - 1.5, 6, 3, 84);
-  x.fillStyle = 'rgba(255,255,255,.2)'; for (let i = 0; i < cols; i++) x.fillRect(14 + i * 500 / cols, 10, 8, 76);
-  x.fillStyle = '#f6f6f2'; x.fillRect(0, 95, 512, 33); x.fillStyle = '#2f5fb8'; x.fillRect(0, 122, 512, 6);
-  return toTex(c);
-}
-// galería (caixa): a cara principal mira cara a +z local (front=4) ou −z (front=5)
-function goyGallery(g, w, h, d, x, y, z, ry, opts = {}) {
-  const t = opts.blue ? blueGalleryTex(opts.cols || Math.max(3, Math.round(w / 0.85))) : galleryTex(opts.cols || Math.max(3, Math.round(w / 0.9)), 2);
-  const front = nightMat(std({ map: t, emissiveMap: t, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.35 }), 0, 0.25);
-  const side = std({ map: opts.blue ? blueGalleryTex(2) : galleryTex(1, 2), roughness: 0.35 }), top = std({ color: 0xf6f6f2 });
-  const mats = [side, side, top, top, side, side]; mats[opts.back ? 5 : 4] = front;
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats); m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.castShadow = true; g.add(m); return m;
+  G.namedZones.push({ n: ROTULOS.barPraza, p: frameRectPoly(LM.goy1, 0.3, -18, 8.4, -4.6) });
 }
 function goyBuild(LB, g, b, side, y0) { const P = arCanvas(b.s1 - b.s0, b.H); b.paint(P); b.front = arTex(P); arBuild(LB, g, b, side, y0); }
 function goyTables(LB, pts, y0) { for (const [tx, tz] of pts) { const t = new THREE.CylinderGeometry(0.33, 0.33, 0.05, 10); xform(t, tx, y0 + 0.75, tz); LB.metal.add(t); const l = new THREE.CylinderGeometry(0.04, 0.04, 0.75, 6); xform(l, tx, y0 + 0.37, tz); LB.metal.add(l); for (const s of [-1, 1]) { const ch = boxGeo(0.42, 0.8, 0.42); xform(ch, tx + s * 0.62, y0 + 0.4, tz); LB.vcol.add(colorize(ch, '#6b4a2e')); } } }
@@ -52,42 +29,13 @@ function buildGoyanes(B, scene) {
   // ================= beira norte =================
   inFrame(B, scene, F1.ox, F1.oz, F1.rot, (LB, g) => {
     const y0 = terrainH(F1.ox, F1.oz - 12);
-    // --- hotel de galerías brancas e azuis (esquina co Malecón) ---
-    { const s0 = -12.8, s1 = -0.3, W = s1 - s0, H = 16.6, D = 15, cx = (s0 + s1) / 2;
-      goyBuild(LB, g, { s0, s1, H, D, fl: FL, wall: '#efe6cf', roof: 'none', paint(P) {
-        P.rect(0, 0, P.W, P.H, '#f0e7d0'); P.noise(700, 0.05); P.stains(0.4);
-        P.rect(0, 0, P.W, 4.0, '#e8dfc6'); P.shop(0.4, 3.6, 3.2, '#2a2d31'); P.shop(4.3, 3.6, 3.2, '#2a2d31'); P.door(8.5, 1.4, 2.8, '#2a2d31', { frame: '#cfc6ae' }); P.shop(10.2, 2.0, 3.2, '#2a2d31');
-      } }, -1, y0);
-      for (let f = 0; f < 4; f++) goyGallery(g, W - 0.6, 2.7, 0.75, cx, y0 + 4.3 + f * 3, -FL + 0.37, 0, { blue: true, cols: 12 });
-      const att = boxGeo(W, 1.2, D); xform(att, cx, y0 + H + 0.6, -FL - D / 2); LB.vcol.add(colorize(att, '#efe6cf'));
-      const rf = hipRoof(W, D, 2.6, 4, 0.5); xform(rf, cx, y0 + H + 1.2, -FL - D / 2); LB.tile.add(rf);
-      // fachada cara ao Malecón (oeste) con galerías
-      const side = arCanvas(D, H); side.rect(0, 0, D, H, '#f0e7d0'); side.noise(500, 0.04); side.rect(0, 0, D, 4.0, '#e8dfc6'); side.shop(0.5, 4.5, 3.2, '#2a2d31'); side.door(6, 1.3, 2.7, '#2a2d31');
-      const st = arTex(side), sm = new THREE.Mesh(new THREE.PlaneGeometry(D, H), nightMat(std({ map: st.t, emissiveMap: st.e, emissive: 0xffffff, emissiveIntensity: 0 }), 0, 1));
-      sm.position.set(s0 - 0.02, y0 + H / 2, -FL - D / 2); sm.rotation.y = -Math.PI / 2; g.add(sm);
-      for (let f = 0; f < 4; f++) goyGallery(g, D - 4, 2.7, 0.7, s0 - 0.35, y0 + 4.3 + f * 3, -FL - D / 2 - 1.2, -Math.PI / 2, { blue: true, cols: 12 });
-      // rótulo vertical «HOSTAL» na esquina leste
-      const vs = cnv(96, 512), vx = vs.getContext('2d'); vx.fillStyle = '#f4f4f0'; vx.fillRect(0, 0, 96, 512); vx.strokeStyle = '#2f5fb8'; vx.lineWidth = 6; vx.strokeRect(3, 3, 90, 506);
-      vx.fillStyle = '#2f5fb8'; vx.font = '900 70px "Big Shoulders Display", sans-serif'; vx.textAlign = 'center'; 'HOSTAL'.split('').forEach((ch, i) => vx.fillText(ch, 48, 78 + i * 80));
-      const vt = toTex(vs, false), sign = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 3.2), nightMat(std({ map: vt, emissiveMap: vt, emissive: 0xffffff, emissiveIntensity: 0, side: THREE.DoubleSide }), 0.05, 0.9));
-      sign.position.set(s1 - 0.3, y0 + 9.5, -FL + 0.55); sign.rotation.y = Math.PI / 2; g.add(sign);
-    }
-    // --- estanco «TABACOS» (casa crema de tres plantas) ---
-    goyBuild(LB, g, { s0: -0.3, s1: 4.6, H: 10.6, D: 13, fl: FL, wall: '#efe2c4', roof: 'tile', paint(P) {
-      P.rect(0, 0, P.W, P.H, '#efe2c4'); P.noise(); P.stains(0.7); P.rect(0, 0, P.W, 0.9, '#b9ae98');
-      P.shop(0.3, 2.6, 3.1, '#5a3a24'); P.door(3.3, 1.2, 2.6, '#5a3a24', { panels: true });
-      P.sign(0.2, 3.15, 3.0, 0.55, 'TABACOS', '#efe2c4', '#c8262e', { glow: '#ff5a3a' });
-      for (let f = 0; f < 2; f++) for (const u of [0.8, 3.1]) P.win(u, 4.4 + f * 3, 1.1, 1.9, { blind: 0.4 });
-    }, balconies: [{ u: 0.5, w: 4, y: 4.15, d: 0.5 }] }, -1, y0);
-    { const tb = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.55, 0.55), nightMat(std({ map: textTex('T', { w: 128, h: 128, bg: '#7a1f2a', fg: '#f2c21b', size: 100 }), emissive: 0xffffff, emissiveMap: textTex('T', { w: 128, h: 128, bg: '#000', fg: '#f2c21b', size: 100 }) }), 0.1, 1));
-      tb.position.set(4.1, y0 + 3.0, -FL + 0.35); g.add(tb); }
     // --- bar da praza: cantería con pilastras, balcón de balaústres e toldo negro ---
-    { const s0 = 4.6, s1 = 11.0, W = s1 - s0, cx = (s0 + s1) / 2;
+    { const s0 = 0.1, s1 = 8.4, W = s1 - s0, cx = (s0 + s1) / 2;
       goyBuild(LB, g, { s0, s1, H: 10.4, D: 14, fl: FL, wall: '#c9b896', roof: 'tile', paint(P) {
         P.rect(0, 0, P.W, P.H, '#d8cbb0'); P.ashlar(0, 0, P.W, P.H, [196, 182, 152], true); P.noise(600, 0.05);
         for (const u of [0, P.W - 0.6]) P.pilaster(u, 0.6, '#cdbd9c');
         P.shop(0.7, P.W - 1.4, 3.4, '#1d1d1f', { glow: '#ffd9a0' }); P.rect(0.7, 3.5, P.W - 1.4, 0.3, '#cdbd9c');
-        for (const u of [1.0, 3.6]) { P.win(u, 4.6, 1.5, 2.2, { frame: '#efe8d6', blind: 0.2 }); P.win(u, 7.6, 1.4, 1.8, { frame: '#efe8d6', blind: 0.5 }); }
+        for (const u of [1, 3.4, 5.8]) { P.win(u, 4.6, 1.5, 2.2, { frame: '#efe8d6', blind: 0.2 }); P.win(u, 7.6, 1.4, 1.8, { frame: '#efe8d6', blind: 0.5 }); }
       } }, -1, y0);
       // balcón de balaústres de pedra
       const bal = boxGeo(W - 0.6, 0.2, 0.9); xform(bal, cx, y0 + 4.3, -FL + 0.45); LB.stone.add(bal);
@@ -110,18 +58,4 @@ function buildGoyanes(B, scene) {
       const sg = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.2), std({ map: (() => { const c = cnv(180, 240), x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, 180, 240); x.fillStyle = '#d4202b'; x.beginPath(); x.arc(90, 70, 58, 0, 7); x.fill(); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(90, 70, 44, 0, 7); x.fill(); x.fillStyle = '#1b1b1d'; x.fillRect(58, 58, 64, 26); x.font = '800 20px Barlow'; x.textAlign = 'center'; x.fillText('ZONA PEONIL', 90, 160); x.font = '600 17px Barlow'; x.fillText('Control por cámara', 90, 186); x.fillText('Multa: 40 €', 90, 210); return toTex(c, false); })(), side: THREE.DoubleSide }));
       sg.position.set(-3.5, y0 + 2.6, 3.45); sg.rotation.y = -Math.PI / 2; g.add(sg); }
   });
-  // ================= beira sur: a praza peonil =================
-  inFrame(B, scene, F1.ox, F1.oz, F1.rot, (LB, g) => {
-    const y0 = terrainH(F1.ox, F1.oz + 9);
-    // a Oficina do Peregrino é a casa de pedra do Catastro, coa fachada de centro.js; o chan vai tamén alí
-    // --- mobiliario: bolardos, bancos de pedra e arboriñas ---
-    for (let x = -3; x <= 15; x += 1.8) { const bo = new THREE.CylinderGeometry(0.09, 0.11, 0.85, 8); xform(bo, x, y0 + 0.42, 4.4); LB.metalDark.add(bo); addCircCol(x, 4.4, 0.14, 1, 'bolardo'); }
-    for (const [x, z, r] of [[1.5, 9.4, 0], [7.2, 6.6, 0], [13, 12, 0.5], [-2.2, 12, 1.57]]) { const bn = boxGeo(2.2, 0.48, 0.6, [2, 1]); xform(bn, x, y0 + 0.24, z, r); LB.stone.add(bn); addOBBLocal(x, z, 1.1, 0.3, r); }
-    for (const [x, z] of [[-2, 7.5], [4.5, 7.2], [11, 7.5], [14, 9.5]]) {
-      const tr = new THREE.CylinderGeometry(0.07, 0.1, 2.4, 6); xform(tr, x, y0 + 1.2, z); LB.wood.add(tr);
-      const cr = new THREE.IcosahedronGeometry(1.1, 0); xform(cr, x, y0 + 2.9, z); LB.vcol.add(colorize(cr, '#4f7a3a'));
-      const grate = boxGeo(1.0, 0.03, 1.0); xform(grate, x, y0 + 0.08, z); LB.metalDark.add(grate);
-    }
-  });
 }
-function addOBBLocal(x, z, hx, hz, r) { addBoxCol(x - hx, z - hz, x + hx, z + hz, 0.5, 'banco'); }

@@ -58,7 +58,7 @@ function buildPonteVella(B, b) {
   // farois negros de fuste alto, por parellas en cada pía e nas dúas entradas
   for (const c of [26.9, ...VELLA_PIAS.map(q => q[0]), 4.2, -8, -20.2, -26.6].filter(c => c !== 24.9)) for (const k of [-1, 1]) { const pia = VELLA_PIAS.some(q => q[0] === c), z = c, x = k * (W / 2 + (pia ? 0.25 : -0.28)), y = pia ? Math.max(dk(c - 1.6), dk(c + 1.6)) + 1.26 : dk(c) + 1.1; vellaFarol(B, luz, x, y, z); pushLamp({ x, y: y + 4.35, z }); }
   // na herba, a carón da ponte, os postes de volutas cos dous focos que a alumean
-  for (const [x, z] of [[-12.5, 27], [13, -15.5]]) { const [X, Z] = fpt(x, z); vellaFoco(B, x, terrainH(X, Z), z, x > 0 ? 1 : -1); addCircCol(x, z, 0.24, 5, 'poste', terrainH(X, Z) - 0.2); }
+  for (const [x, z] of [[-8.6, 19.5], [13, -15.5]]) { const [X, Z] = fpt(x, z); vellaFoco(B, x, terrainH(X, Z), z, x > 0 ? 1 : -1); addCircCol(x, z, 0.24, 5, 'poste', terrainH(X, Z) - 0.2); }
 }
 function vellaFoco(B, x, y, z, lado) {
   const pon = (q, u, v, m = B.metalDark) => { q.translate(x, y + v, z + u); m.add(q); }, cil = (a, b, h, v) => pon(new THREE.CylinderGeometry(a, b, h, 10), 0, v);
