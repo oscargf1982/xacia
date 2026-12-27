@@ -3,7 +3,7 @@
    A lenda da Xacia do Cabe · Prazoleta de Correos, ao final de Roberto Baamonde
    e da Rúa do Conde: pérgolas de cores, bancos corridos, a estatua de bronce
    sentada á mesa, Correos, o bloque rosa e a rotonda pequena de diante do parque.
-   Segundo fotos; rótulos inventados e estatua sen o retrato de ninguén.
+   Segundo fotos; rótulos inventados. A estatua de Manuel María está en js/estatua.js.
    Marco F: x cara ás casas dende a Rúa do Cardeal, z ao longo dela cara aos Escolapios.
    ========================================================== */
 const CORREOS = {
@@ -24,7 +24,7 @@ function buildCorreos(B, scene) {
   const M = { cal: new Batch(std({ map: obraRecebo(), color: new THREE.Color(1.2, 1.19, 1.16), vertexColors: true, roughness: 0.95 })), fies: new Batch(sanpFiestras(), { cast: false }), pedra: new Batch(std({ map: prGranito(), vertexColors: true, roughness: 0.95 })), lanza: new Batch(std({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 })),
     ladrillo: new Batch(std({ map: TEX.cobble, normalMap: TEX.cobbleN, color: 0x93867a, roughness: 0.95, ...of(-4) }), { cast: false }), adoquin: new Batch(std({ map: TEX.cobble, normalMap: TEX.cobbleN, color: 0xb4b2ac, roughness: 0.95, ...of(-5) }), { cast: false }), herba: new Batch(std({ map: TEX.grass, color: 0xa9bf86, roughness: 1, ...of(-5) }), { cast: false }), lousa: new Batch(std({ map: MAT.sidewalk.map, normalMap: MAT.sidewalk.normalMap, color: MAT.sidewalk.color, roughness: 0.9, ...of(-4) }), { cast: false }), pinta: new Batch(std({ vertexColors: true, roughness: 0.9, ...of(-6) }), { cast: false }) };
   const A = Object.assign({}, B, M), en = (x, z, fn) => rixido(A, scene, F, x, z, fn);
-  corrChan(M, F, W); for (const p of C.pergolas) en(p[0], p[1], L => corrPergola(L, F, ...p)); en(1.6, 1, L => corrEstatua(L, F)); corrMuros(en, F);
+  corrChan(M, F, W); for (const p of C.pergolas) en(p[0], p[1], L => corrPergola(L, F, ...p)); en(1.6, 1, (L, g) => { estatuaManuelMaria(L, F, 1.6, 1); estatuaPlaca(L, F, g, 2.62, 0.05, Math.PI); }); corrMuros(en, F);
   rixido(A, scene, W, -174, 566, (L, g) => corrOficina(L, g)); rixido(A, scene, W, -201, 569, (L, g) => corrRosa(L, g)); corrRotonda(A, scene, M, W);
   for (const [x, z, ry] of [[-207.6, 536.5, -0.56], [-203.6, 520.2, -0.56]]) rixido(A, scene, { ...makeFrame(x, z, ry) }, 0, 0, L => { const c = (sx, sy, sz, a, b, d, col) => L.vcol.add(colorize(obraCaixa(sx, sy, sz, a, b, d), col)); c(0.17, 7.8, 0.17, 0, 4, 0, '#8b8a84'); c(1.9, 0.07, 0.09, 0.8, 7.7, 0, '#8b8a84'); c(0.8, 0.07, 0.3, 1.5, 7.64, 0, '#9a9992'); const l = new THREE.PlaneGeometry(0.7, 0.24); l.rotateX(Math.PI / 2); l.translate(1.5, 7.6, 0); L.white.add(l); pushLamp({ x: 1.5, y: 7.4, z: 0 }); addCircCol(0, 0, 0.18, 8, 'farola'); });
   for (const [x, z, s] of [[-189.2, 577, 1], [-187.6, 584, 1.1]]) arbore('bidueiro', x, terrainH(x, z), z, s * 1.25, x, new THREE.Color(0.5, 0.42, 0.08), s * 1.5);
@@ -47,18 +47,6 @@ function corrPergola(L, F, x, z, l, h, ry, cor) {
   for (const s of [-1, 1]) { c(l + 0.06, 0.26, 0.12, 0, h, s * (m - 0.05)); c(0.12, 0.26, l - 0.1, s * (m - 0.05), h, 0, 0.92); }
   const n = Math.round(l / 0.27); for (let k = 1; k < n; k++) c(0.2, 0.035, l - 0.2, -m + k * l / n, h + 0.03, 0, 0.62 + cenHash(k, l * 10, 3) * 0.25, 0.6);
   addTeito([[-m, -m], [m, -m], [m, m], [-m, m]].map(([a, d]) => [x + a * Math.cos(ry) + d * Math.sin(ry), z - a * Math.sin(ry) + d * Math.cos(ry)]), h - 0.1, h + 0.3, F.pt(x, z));
-}
-/* bronce: figura sentada á mesa, cos brazos apoiados, e un tallo baleiro enfronte. A cara queda lisa a propósito */
-function corrEstatua(L, F) {
-  const X = 1.6, Z = 1, y0 = 0.16, br = ['#6d7468', '#5a6158', '#7b867a'], p = (g, k = 0) => { g.translate(X, y0, Z); L.vcol.add(colorize(g, br[k])); }, t = (a, b, r0, r1, k = 0, n = 9) => { const A = new THREE.Vector3(...a), D = new THREE.Vector3(...b).sub(A), g = new THREE.CylinderGeometry(r1, r0, D.length(), n); g.translate(0, D.length() / 2, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), D.clone().normalize()))); g.translate(A.x, A.y, A.z); p(g, k); }, e = (r, x, y, z, s = [1, 1, 1], k = 0) => { const g = new THREE.SphereGeometry(r, 14, 10); g.scale(...s); g.translate(x, y, z); p(g, k); };
-  // mesa redonda cuberta cun pano que cae en pregas
-  { const g = new THREE.CylinderGeometry(0.46, 0.5, 0.74, 36, 5, true), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const a = Math.atan2(q.getZ(i), q.getX(i)), b = (0.37 - q.getY(i)) / 0.74, f = 1 + b * 0.09 * Math.sin(a * 9) + b * 0.05 * Math.sin(a * 5 + 1); q.setX(i, q.getX(i) * f); q.setZ(i, q.getZ(i) * f); } g.computeVertexNormals(); g.translate(0, 0.37, 0); p(g, 2); const m = new THREE.CylinderGeometry(0.47, 0.46, 0.04, 28); m.translate(0, 0.75, 0); p(m, 2); }
-  for (const [z, k] of [[1.02, 0], [-1.25, 1]]) { const g = boxGeo(0.44, 0.05, 0.4); g.translate(0, 0.45, z); p(g, 1); for (const a of [-1, 1]) for (const d of [-1, 1]) t([a * 0.2, 0, z + d * 0.18], [a * 0.18, 0.44, z + d * 0.16], 0.016, 0.016, 1, 6); for (const a of [-1, 1]) t([a * 0.19, 0.17, z - 0.17], [a * 0.19, 0.17, z + 0.17], 0.01, 0.01, 1, 5); }
-  // corpo: pernas, chaqueta, brazos sobre a mesa e cabeza un pouco baixa
-  for (const s of [-1, 1]) { t([s * 0.1, 0.53, 1], [s * 0.12, 0.52, 0.58], 0.095, 0.075); t([s * 0.12, 0.52, 0.58], [s * 0.13, 0.08, 0.62], 0.07, 0.055); e(0.075, s * 0.12, 0.52, 0.58); { const g = boxGeo(0.1, 0.08, 0.25); g.translate(s * 0.13, 0.04, 0.54); p(g, 1); } t([s * 0.21, 1.02, 0.95], [s * 0.27, 0.82, 0.68], 0.07, 0.06); e(0.062, s * 0.27, 0.82, 0.68); t([s * 0.27, 0.82, 0.68], [s * 0.1, 0.81, 0.36], 0.058, 0.04); e(0.05, s * 0.08, 0.81, 0.31, [1, 0.55, 1.4]); e(0.09, s * 0.2, 1.05, 0.95); }
-  { const g = new THREE.CylinderGeometry(0.2, 0.23, 0.6, 16, 3); g.scale(1, 1, 0.68); g.rotateX(-0.12); g.translate(0, 0.79, 0.98); p(g); } e(0.21, 0, 1.06, 0.94, [1, 0.42, 0.66]); { const g = new THREE.CylinderGeometry(0.26, 0.29, 0.2, 16); g.scale(1, 1, 0.76); g.translate(0, 0.54, 1); p(g, 1); }
-  t([0, 1.1, 0.93], [0, 1.24, 0.9], 0.062, 0.055); e(0.115, 0, 1.33, 0.88, [0.88, 1.16, 1]); e(0.118, 0, 1.36, 0.905, [0.92, 1.04, 0.96], 1); e(0.02, 0, 1.32, 0.765, [0.8, 1.4, 1]); { const g = boxGeo(0.24, 0.015, 0.17); g.rotateY(0.1); g.translate(0, 0.785, 0.2); p(g, 1); }
-  addCircCol0(...F.pt(X, Z), 0.55, 1, 'estatua'); addCircCol0(...F.pt(X, Z + 1), 0.35, 1.7, 'estatua'); addCircCol0(...F.pt(X, Z - 1.25), 0.3, 0.6, 'estatua');
 }
 /* bancos corridos: bloques de granito con asento de madeira e caixóns de madeira nas xuntas */
 function corrMuros(en, F) {
