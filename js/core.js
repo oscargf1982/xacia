@@ -115,7 +115,9 @@ function isUrban(x, z) { return inPoly(x, z, URBAN) || z < -720 && inPoly(x, z, 
 for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.x, m.z); if (!r.urban) r.sw = 0; }
 
 /* Pontes: rúas marcadas como ponte en OSM que cruzan o Cabe */
-const BRIDGES = [], VELLA_ALTO = 3.4;   // frecha do taboleiro da Ponte Vella (m)
+const BRIDGES = [], VELLA_ALTO = 3.8, VELLA_CRISTA = 7;   // frecha do taboleiro da Ponte Vella (m) e onde está o máis alto: cara á banda da praza, coma na de verdade
+/* altura do taboleiro a z metros do centro da ponte: un lombo suave que baixa máis longo cara a Santa Clara */
+const vellaLombo = (half, z) => VELLA_ALTO * Math.max(0, 1 - Math.pow(Math.abs(z - VELLA_CRISTA) / (half - 0.5 + (z > VELLA_CRISTA ? -VELLA_CRISTA : VELLA_CRISTA)), 1.8));
 (function () {
   for (const r of ROADS) {
     if (!r.br) continue;
@@ -230,7 +232,7 @@ function bridgeAt(x, z) {
 function bridgeDeck(b, x, z) {
   const u = bridgeLocal(b, x, z)[0] / (b.half - 0.5);
   const base = Math.max(0, lerp(b.y0 || 0, b.y1 || 0, clamp(u * 0.5 + 0.5, 0, 1)));
-  if (b.type === 'vella') return base + 0.05 + VELLA_ALTO * Math.max(0, 1 - u * u);
+  if (b.type === 'vella') return base + 0.05 + vellaLombo(b.half, bridgeLocal(b, x, z)[0]);
   if (b.type === 'parque') return base + 0.12 + PARQUE_ALTO * Math.max(0, 1 - u * u);
   if (b.type === 'wood') return base + 0.12 + 0.9 * Math.max(0, 1 - u * u);
   return base + 0.06;

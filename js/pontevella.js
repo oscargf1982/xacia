@@ -1,49 +1,77 @@
 'use strict';
 /* ==========================================================
    A lenda da Xacia do Cabe · Ponte Vella, saída cara a Santa Clara e barcas
-   Ponte de cantería dourada con catro ollos abertos desiguais, tallamares ata
-   o pretil e farois negros por parellas; de noite, luz cálida na pedra.
+   A ponte segue as fotos de Oscar: catro arcos desiguais que medran cara á banda
+   da praza (o maior pisa xa a herba), dovelas longas, contrafortes que soben ata
+   o pretil, tallamares en cuña co remate en costa e con brión, pedra entre gris e
+   ocre, liques brancos no pretil e farois negros altos por parellas en cada pía.
    Na saída, rúa de adoquín, taberna con parra, casas con galerías brancas e o
    convento de Santa Clara co seu adro, cruceiro e magnolio.
-   VELLA_ALTO (core.js) é a frecha do taboleiro. Os ollos: VELLA_VANS.
+   A altura do taboleiro é vellaLombo() (core.js).
    ========================================================== */
-/* ollos polos que se pasa nadando: [distancia ao centro, luz], iguais a cada banda (tamén os usa xacia.js) */
-const VELLA_OLLOS = [[5.1, 8.4], [14.2, 6.4]], VELLA_CEGOS = [[20.2, 3.4]], VELLA_AUGA = -1.35;
+/* arcos: [centro ao longo da ponte, luz], de Santa Clara cara á praza. Os tres grandes pásanse nadando (tamén os usa xacia.js) */
+const VELLA_VANS = [[-17.3, 4.6], [-8, 7.6], [4.2, 10], [18, 10.4]], VELLA_AUGA = -1.35;
+/* pías: [centro, medio ancho, canto sae o tallamar] */
+const VELLA_PIAS = [[-13.4, 1.6, 1.7], [-2.5, 1.7, 2], [11, 1.8, 2.2], [24.9, 1.6, 0]];
 function vellaLotes(B) {
-  return Object.assign({}, B, { vellaPedra: new Batch(cantariaMat(new THREE.Color(0.72, 0.62, 0.47), [new THREE.Color(1, 0.46, 0), 0.17], true)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
+  return Object.assign({}, B, { vellaPedra: new Batch(cantariaMat(new THREE.Color(0.66, 0.59, 0.485), [new THREE.Color(1, 0.46, 0), 0.17], true)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
 }
-function VELLA_VANS() { return VELLA_OLLOS; }
-const vellaDeck = (half, z) => VELLA_ALTO * Math.max(0, 1 - (z / (half - 0.5)) ** 2);
 function buildPonteVella(B, b) {
-  const half = b.half, W = b.hw * 2, len = half * 2 + 2, dk = z => vellaDeck(half, z), FONDO = -7.2, SPR = VELLA_AUGA, h = (i, k) => cenHash(i * 3.7, 170, k);
+  const half = b.half, W = b.hw * 2, len = half * 2 + 2, dk = z => vellaLombo(half, z), FONDO = -7.2, SPR = VELLA_AUGA, h = (i, k) => cenHash(i * 3.7, 170, k);
   const pedra = B.vellaPedra, luz = B.vellaLuz;   // lotes de vellaLotes()
-  const fre = (c, l) => Math.min(l / 2, dk(c) - 0.72 - SPR), vans = [-1, 1].flatMap(s => VELLA_OLLOS.map(([c, l]) => [c * s, l]));
-  // corpo da ponte cos ollos abertos
-  const s = new THREE.Shape(), N = 36; s.moveTo(-len / 2, FONDO); s.lineTo(-len / 2, 0.02); for (let i = 1; i < N; i++) { const z = -len / 2 + len * i / N; s.lineTo(z, dk(z) - 0.06); } s.lineTo(len / 2, 0.02); s.lineTo(len / 2, FONDO);
-  for (const [c, l] of vans) { const r = l / 2, p = new THREE.Path(); p.moveTo(c - r, FONDO + 0.1); p.lineTo(c - r, SPR); p.absellipse(c, SPR, r, fre(c, l), Math.PI, 0, true); p.lineTo(c + r, FONDO + 0.1); p.lineTo(c - r, FONDO + 0.1); s.holes.push(p); }
-  const g = new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: false, curveSegments: 18 }), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+  const fre = (c, l) => Math.min(l / 2, dk(c) - 0.6 - SPR);      // da liña da auga á clave
+  // corpo da ponte cos ollos abertos (o debuxo vai en x = -z). Os ocos van ao revés ca o contorno: se non, a bóveda queda sen debuxar
+  const s = new THREE.Shape(), N = 40; s.moveTo(-len / 2, FONDO); for (let i = 0; i <= N; i++) { const x = -len / 2 + len * i / N; s.lineTo(x, dk(-x) - 0.06 + (i % N ? 0 : 0.08)); } s.lineTo(len / 2, FONDO);
+  for (const [z, l] of VELLA_VANS) { const c = -z, r = l / 2, p = new THREE.Path(); p.moveTo(c + r, FONDO + 0.1); p.lineTo(c + r, SPR); p.absellipse(c, SPR, r, fre(z, l), 0, Math.PI, false); p.lineTo(c - r, FONDO + 0.1); s.holes.push(p); }
+  const g = new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: false, curveSegments: 20 }), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
   for (let i = 0; i < p.count; i++) if (Math.abs(n.getZ(i)) > 0.5) u.setXY(i, p.getX(i) / 4, p.getY(i) / 4); else u.setXY(i, p.getZ(i) / 4, (Math.abs(n.getY(i)) > Math.abs(n.getX(i)) ? p.getX(i) : p.getY(i)) / 4);
   g.rotateY(Math.PI / 2); g.translate(-W / 2, 0, 0); pedra.add(g);
   let sem = 400;      // cada bloco é un perpiaño distinto
-  const bloco = (w, a, d, x, y, z, rx = 0, cis = 0) => { const q = cantariaPeza(boxGeo(w, a, d), w, a, d, sem++); if (rx) q.rotateX(rx); if (cis) { const t = q.attributes.position; for (let i = 0; i < t.count; i++) t.setY(i, t.getY(i) + t.getZ(i) * cis); } q.translate(x, y, z); pedra.add(q); };
-  // dovelas: unha a unha, arredor de cada ollo, e ollos cegados dos extremos
-  for (const [c, l, cego] of [...vans, ...[-1, 1].flatMap(k => VELLA_CEGOS.map(([c, l]) => [c * k, l, 1]))]) { const r = l / 2, f = Math.max(0.5, fre(c, l)), nd = Math.max(9, Math.round(Math.PI * r / 0.52)) | 1;
-    for (const k of [-1, 1]) { for (let i = 0; i < nd; i++) { const a = Math.PI * (i + 0.5) / nd, e = 0.62, y = SPR + Math.sin(a) * (f + e / 2), z = -c - Math.cos(a) * (r + e / 2); bloco(0.2, e, Math.PI * (r + e) / nd - 0.02, k * (W / 2 + 0.03 + h(i, c) * 0.03), y, z, Math.atan2(-Math.cos(a) / r, Math.sin(a) / f)); }
-      if (cego) { const q = new THREE.CircleGeometry(r, 14, 0, Math.PI); q.scale(1, f / r, 1); q.rotateY(k * Math.PI / 2); q.translate(k * (W / 2 + 0.015), SPR, -c); B.vcol.add(colorize(q, '#4a4136')); } } }
-  // tallamares: rematan en punta e soben ata o pretil
-  const pias = [0, 10.15, -10.15, 17.95, -17.95];
-  for (const c of pias) { const an = c === 0 ? 1 : 0.85, top = dk(c) + (Math.abs(c) < 11 ? 1.02 : -0.3); for (const k of [-1, 1]) { const q = new THREE.Shape([[-1.25 * an, 0], [1.25 * an, 0], [1.05 * an, 1.1], [0, 2.3 * an], [-1.05 * an, 1.1]].map(v => new THREE.Vector2(...v))), e = new THREE.ExtrudeGeometry(q, { depth: top - FONDO, bevelEnabled: false }), v = e.attributes.uv, m = e.attributes.normal, o = e.attributes.position;
-      for (let i = 0; i < v.count; i++) if (Math.abs(m.getZ(i)) < 0.5) v.setXY(i, (o.getX(i) + o.getY(i)) / 4, o.getZ(i) / 4); else v.setXY(i, o.getX(i) / 4, o.getY(i) / 4);
-      e.rotateX(-Math.PI / 2); e.rotateY(k > 0 ? Math.PI / 2 * -1 : Math.PI / 2); e.translate(k * (W / 2 - 0.05), FONDO, -c); pedra.add(e); addCircCol(k * (W / 2 + 0.75), -c, 0.95 * an, top - 0.9 + 8, 'pía', -8); } }
-  // pretís: perpiaños que seguen o lombo, algo desiguais, e lousa por riba
-  const np = Math.round(len / 1.35); for (const k of [-1, 1]) { for (let i = 0; i < np; i++) { const z0 = -len / 2 + len * i / np, z1 = z0 + len / np, zc = (z0 + z1) / 2, a = (dk(z1) - dk(z0)) / (z1 - z0), y = (dk(z0) + dk(z1)) / 2, w = 0.5 + h(i, k) * 0.06; bloco(w, 0.62, len / np, k * (W / 2 - 0.28), y + 0.08, zc, 0, a); bloco(w + 0.14, 0.16, len / np - 0.03, k * (W / 2 - 0.28), y + 1.03 + h(i, k + 5) * 0.03, zc, 0, a); }
-    for (let i = 0; i <= np; i++) { const z0 = Math.max(-len / 2, -len / 2 + len * (i - 0.5) / np), z1 = Math.min(len / 2, -len / 2 + len * (i + 0.5) / np), a = (dk(z1) - dk(z0)) / (z1 - z0); bloco(0.5 + h(i, k + 9) * 0.06, 0.6, z1 - z0, k * (W / 2 - 0.28), (dk(z0) + dk(z1)) / 2 + 0.68, (z0 + z1) / 2, 0, a); }      // segunda fiada, a xunta corrida
-    const nc = 8; for (let i = 0; i < nc; i++) { const z0 = -half + 2 * half * i / nc, z1 = z0 + 2 * half / nc; addBoxCol(k > 0 ? W / 2 - 0.6 : -W / 2 - 0.1, z0, k > 0 ? W / 2 + 0.1 : -W / 2 + 0.6, z1, Math.max(2.7, Math.max(dk(z0), dk(z1), i === 3 || i === 4 ? VELLA_ALTO : 0) + 1.2) + 5, 'rail', -5); } }
-  // herbas e hedras nas xuntas
-  for (let i = 0; i < 46; i++) { const k = i % 2 ? 1 : -1, c = pias[i % 5] + (h(i, 1) - 0.5) * 5, y = -0.6 + h(i, 2) * (dk(c) + 0.9), q = new THREE.IcosahedronGeometry(0.16 + h(i, 3) * 0.26, 0); q.scale(0.5, 0.9, 1.2); q.translate(k * (W / 2 + 0.1 + (Math.abs(c - pias[i % 5]) < 1 ? 1.3 : 0)), y, -c); if (!vans.some(([a, l]) => Math.abs(c - a) < l / 2 + 0.3 && y < SPR + fre(a, l) + 0.5)) B.vcol.add(colorize(q, ['#5d7a34', '#7c8f3c', '#4c6a2e', '#8a8a44'][i % 4])); }
-  // farois negros por parellas sobre as pías
-  for (const c of [0, 10.15, -10.15, 22, -22]) for (const k of [-1, 1]) { const x = k * (W / 2 - (Math.abs(c) < 11 ? -0.35 : 0.28)), y = dk(c) + 1.05, z = -c, pon = (q, v, m = B.metalDark) => { q.translate(x, y + v, z); m.add(q); };
-    pon(new THREE.CylinderGeometry(0.13, 0.17, 0.5, 8), 0.25); pon(new THREE.CylinderGeometry(0.045, 0.07, 3.1, 8), 1.9); pon(new THREE.CylinderGeometry(0.1, 0.06, 0.14, 8), 3.45); pon(new THREE.CylinderGeometry(0.2, 0.12, 0.48, 6), 3.76, luz); pon(new THREE.ConeGeometry(0.27, 0.26, 6), 4.12); pon(new THREE.SphereGeometry(0.05, 6, 5), 4.28); pushLamp({ x, y: y + 3.8, z }); }
+  const bloco = (w, a, d, x, y, z, cis = 0) => { const q = cantariaPeza(boxGeo(w, a, d), w, a, d, sem++); if (cis) { const t = q.attributes.position; for (let i = 0; i < t.count; i++) t.setY(i, t.getY(i) + t.getZ(i) * cis); } q.translate(x, y, z); pedra.add(q); };
+  // dovelas: cuñas longas, unha a unha, da liña do arco cara a fóra
+  for (const [c, l] of VELLA_VANS) { const r = l / 2, f = fre(c, l), e = l > 6 ? 0.86 : 0.6, nd = Math.round(Math.PI * (r + f) / 2 / 0.46) | 1, P = []; 
+    for (let i = 0, a = 0; i <= nd; i++) { const t = Math.PI * i / nd; a = t; const nx = Math.cos(a) / r, ny = Math.sin(a) / f, m = Math.hypot(nx, ny); P.push([c + Math.cos(a) * r, SPR + Math.sin(a) * f, nx / m, ny / m]); }
+    for (const k of [-1, 1]) for (let i = 0; i < nd; i++) { const A = P[i], D = P[i + 1], an = Math.hypot(A[0] - D[0], A[1] - D[1]), eo = e * (0.92 + h(i, c + k) * 0.16), sae = 0.07 + h(i, c + k * 3) * 0.05, q = cantariaPeza(boxGeo(1, 1, 1), 0.2, eo, an, sem++), v = q.attributes.position;
+      for (let j = 0; j < v.count; j++) { const X = v.getX(j), o = v.getY(j) > 0 ? eo : -0.015, Q = v.getZ(j) > 0 ? A : D, R_ = v.getZ(j) > 0 ? D : A, j0 = 0.012; v.setXYZ(j, k * (W / 2 - 0.1) + (X > 0 === k > 0 ? k * (0.1 + sae) : 0), Q[1] + Q[3] * o + (R_[1] - Q[1]) * j0 / an, Q[0] + Q[2] * o + (R_[0] - Q[0]) * j0 / an); }
+      pedra.add(q); } }
+  // contrafortes ata o pretil e, diante, o tallamar en cuña co remate en costa
+  const cuna = (k, c, x0, bw, sae, ya, yb) => { const V = [[0, FONDO, -bw], [sae, FONDO, -0.16], [sae, FONDO, 0.16], [0, FONDO, bw], [0, ya, -bw], [sae, yb, -0.16], [sae, yb, 0.16], [0, ya, bw]], o = [], uv = [], cara = (a, b2, c2, d, U) => { for (const i of [a, b2, c2, a, c2, d]) { const q = V[i]; o.push(k * (x0 + q[0]), q[1], c + k * q[2]); uv.push(...U(q)); } }, le = Math.hypot(sae, bw - 0.16) / sae;
+    cara(0, 4, 5, 1, q => [(c + q[0] * le) / 4, q[1] / 4]); cara(2, 6, 7, 3, q => [(c + 1 - q[0] * le) / 4, q[1] / 4]); cara(1, 5, 6, 2, q => [q[2] / 4 + 0.3, q[1] / 4]); cara(5, 4, 7, 6, q => [q[2] / 4, q[0] / 4]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(o.length ? Array.from({ length: o.length / 3 }, (_, i) => i) : []); g.computeVertexNormals(); pedra.add(g); };
+  for (const [c, a, sae] of VELLA_PIAS) { const top = Math.max(dk(c - a), dk(c + a)) + 1.12, B0 = 0.85, alto = top + 1.05; for (const k of [-1, 1]) {
+      const y = [FONDO, top], q = boxGeo(B0 + 0.55, top - FONDO, a * 2, [4, 4]), v = q.attributes.uv, d = h(c, k); for (let i = 0; i < v.count; i++) v.setXY(i, v.getX(i) + d, v.getY(i) + FONDO / 4); q.translate(k * (W / 2 + B0 - (B0 + 0.55) / 2), (top + FONDO) / 2, c); pedra.add(q);
+      for (let i = 0; i < 3; i++) bloco(B0 + 0.7, 0.18, a * 2 / 3 + 0.03, k * (W / 2 + B0 - (B0 + 0.55) / 2), top + 0.07 + h(i, c + k) * 0.03, c + (i - 1) * (a * 2 / 3 + 0.02));      // lousas do remate
+      // esquinas de perpiaños grandes, a paus e testas
+      for (const e of [-1, 1]) for (let yy = -1.6, i = 0; yy < top - 0.3; i++) { const al = Math.min(top - yy, 0.4 + h(i, c + e) * 0.16), L = i % 2, dz = L ? 0.95 + h(i, 4) * 0.2 : 0.5, dx = L ? 0.45 : 0.8; bloco(dx, al - 0.012, dz, k * (W / 2 + B0 + 0.03 - dx / 2 + h(i, 6) * 0.03), yy + al / 2, c + e * (a + 0.03 - dz / 2 + h(i, 7) * 0.03)); yy += al; }
+      if (sae) cuna(k, c, W / 2 + B0 - 0.02, a * 0.72, sae, -1.05 + alto * 0.57, -1.05 + alto * 0.36);
+      addCircCol(k * (W / 2 + 0.6), c, a * 0.85, top - 1.9 + 8, 'pía', -8); if (sae) addCircCol(k * (W / 2 + B0 + sae * 0.5), c, 0.7, -1.05 + alto * 0.5 + 8, 'pía', -8); } }
+  // pretís: dúas fiadas de perpiaños que seguen o lombo, algo desiguais, e lousa por riba
+  const np = Math.round(len / 1.15); for (const k of [-1, 1]) { const x = k * (W / 2 - 0.28); for (let i = 0; i < np; i++) { const z0 = -len / 2 + len * i / np, z1 = z0 + len / np, zc = (z0 + z1) / 2, a = (dk(z1) - dk(z0)) / (z1 - z0), y = (dk(z0) + dk(z1)) / 2, w = 0.5 + h(i, k) * 0.07; bloco(w, 0.62, len / np, x, y + 0.08, zc, a); bloco(w + 0.12, 0.16, len / np - 0.02, x, y + 1.03 + h(i, k + 5) * 0.04, zc, a); }
+    for (let i = 0; i <= np; i++) { const z0 = Math.max(-len / 2, -len / 2 + len * (i - 0.5) / np), z1 = Math.min(len / 2, -len / 2 + len * (i + 0.5) / np), a = (dk(z1) - dk(z0)) / (z1 - z0); bloco(0.5 + h(i, k + 9) * 0.07, 0.6, z1 - z0, x, (dk(z0) + dk(z1)) / 2 + 0.68, (z0 + z1) / 2, a); }      // segunda fiada, a xunta corrida
+    const nc = 8; for (let i = 0; i < nc; i++) { const z0 = -half + 2 * half * i / nc, z1 = z0 + 2 * half / nc, m = Math.max(...[0, 0.25, 0.5, 0.75, 1].map(f => dk(lerp(z0, z1, f)))); addBoxCol(k > 0 ? W / 2 - 0.6 : -W / 2 - 0.1, z0, k > 0 ? W / 2 + 0.1 : -W / 2 + 0.6, z1, Math.max(2.7, m + 1.2) + 5, 'rail', -5); } }
+  // herbas e fentos nas xuntas, sobre todo nas esquinas das pías e por riba dos arcos
+  for (let i = 0; i < 64; i++) { const k = i % 2 ? 1 : -1, P = VELLA_PIAS[i % 4], pia = h(i, 1) < 0.6, e = h(i, 8) < 0.5 ? -1 : 1, c = pia ? P[0] + e * (P[1] + 0.04) : P[0] + e * (P[1] + 0.3 + h(i, 5) * 3), y = -0.7 + h(i, 2) * (dk(c) + 1.2); if (!pia && VELLA_VANS.some(([a, l]) => Math.abs(c - a) < l / 2 + 0.3 && y < SPR + fre(a, l) + 0.5)) continue;
+    for (let j = 0; j < 3; j++) { const q = new THREE.IcosahedronGeometry(0.09 + h(i, 3 + j) * 0.16, 0); q.scale(0.6, 0.8 + h(i, 20 + j), 1); q.translate(k * (W / 2 + 0.08 + (pia ? 0.5 * h(i, 9) : 0)), y - j * 0.13, c + (h(i, 12 + j) - 0.5) * 0.4); B.vcol.add(colorize(q, ['#5d7a34', '#7c8f3c', '#4c6a2e', '#8a9a44'][(i + j) % 4])); } }
+  // brión e fentos no remate dos tallamares, e matas que tapan o arco pequeno, que cae na herba
+  VELLA_PIAS.forEach(([c, a, sae], n) => { if (!sae) return; const al = Math.max(dk(c - a), dk(c + a)) + 2.17; for (const k of [-1, 1]) for (let i = 0; i < 9; i++) { const f = h(i, n + 30 * k), m = (h(i, n + 50 * k) - 0.5) * 1.5 * a * 0.72 * (1 - f * 0.85), r = 0.1 + h(i, n + 70 * k) * 0.13, q = new THREE.IcosahedronGeometry(r, 0); q.scale(1.5, 0.55, 1.5); q.translate(k * (W / 2 + 0.85 + f * sae), -1.05 + al * lerp(0.57, 0.36, f) + 0.02, c + m); B.vcol.add(colorize(q, ['#6f7f2a', '#8d9434', '#5b6d26'][i % 3])); } });
+  { const co = new THREE.Color().setHSL(0.24, 0.45, 0.3).convertSRGBToLinear(); for (const k of [-1, 1]) for (const [a, e] of [[-18.6, 0.7], [-16.4, 0.55]]) { const [X, Z] = fpt(k * (W / 2 + 0.7), a); arbore('mata', X, terrainH(X, Z) + e * 0.4, Z, e, a, co, e * 0.9); } }
+  // farois negros de fuste alto, por parellas en cada pía e nas dúas entradas
+  for (const c of [26.9, ...VELLA_PIAS.map(q => q[0]), 4.2, -8, -20.2, -26.6].filter(c => c !== 24.9)) for (const k of [-1, 1]) { const pia = VELLA_PIAS.some(q => q[0] === c), z = c, x = k * (W / 2 + (pia ? 0.25 : -0.28)), y = pia ? Math.max(dk(c - 1.6), dk(c + 1.6)) + 1.26 : dk(c) + 1.1; vellaFarol(B, luz, x, y, z); pushLamp({ x, y: y + 4.35, z }); }
+  // na herba, a carón da ponte, os postes de volutas cos dous focos que a alumean
+  for (const [x, z] of [[-12.5, 27], [13, -15.5]]) { const [X, Z] = fpt(x, z); vellaFoco(B, x, terrainH(X, Z), z, x > 0 ? 1 : -1); addCircCol(x, z, 0.24, 5, 'poste', terrainH(X, Z) - 0.2); }
+}
+function vellaFoco(B, x, y, z, lado) {
+  const pon = (q, u, v, m = B.metalDark) => { q.translate(x, y + v, z + u); m.add(q); }, cil = (a, b, h, v) => pon(new THREE.CylinderGeometry(a, b, h, 10), 0, v);
+  pon(boxGeo(0.7, 0.14, 0.7), 0, 0.03, B.concrete); cil(0.17, 0.23, 0.35, 0.27); cil(0.12, 0.16, 0.6, 0.74); cil(0.17, 0.17, 0.08, 1.07); cil(0.07, 0.11, 2.9, 2.5); cil(0.12, 0.12, 0.07, 2); cil(0.12, 0.08, 0.2, 3.95); cil(0.05, 0.05, 0.5, 4.2);
+  for (const s of [-1, 1]) { for (const [r, u, v] of [[0.27, 0.36, 3.72], [0.17, 0.72, 3.68], [0.1, 0.36, 3.72]]) { const t = new THREE.TorusGeometry(r, 0.022, 5, 14); t.rotateY(Math.PI / 2); pon(t, s * u, v); } pon(boxGeo(0.05, 0.05, 0.95), s * 0.5, 4.02);
+    const f = boxGeo(0.16, 0.62, 0.42); f.rotateZ(lado * 0.12); pon(f, s * 0.86, 4.4); }
+}
+/* farol das fotos: pé torneado, fuste fino con aneis e lanterna de seis vidros con coroa */
+function vellaFarol(B, luz, x, y, z) {
+  const pon = (q, v, m = B.metalDark) => { q.translate(x, y + v, z); m.add(q); }, cil = (a, b, h, v, n = 8, m) => pon(new THREE.CylinderGeometry(a, b, h, n), v, m);
+  cil(0.15, 0.19, 0.22, 0.11); cil(0.09, 0.14, 0.5, 0.47); cil(0.12, 0.12, 0.06, 0.74); cil(0.045, 0.075, 2.9, 2.2); cil(0.09, 0.09, 0.05, 2.55); cil(0.11, 0.05, 0.2, 3.74); cil(0.17, 0.17, 0.04, 3.86, 6);
+  cil(0.23, 0.14, 0.52, 4.14, 6, luz); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, g = boxGeo(0.025, 0.54, 0.025); g.rotateX(0.17); g.translate(0, 0, 0.19); g.rotateY(a); pon(g, 4.14); }
+  cil(0.27, 0.27, 0.05, 4.42, 6); cil(0.08, 0.25, 0.22, 4.55, 6); cil(0.09, 0.06, 0.1, 4.7, 6); pon(new THREE.SphereGeometry(0.045, 6, 5), 4.79);
 }
 
 /* ---------- barcas: botes de remos e unha lancha vermella, río abaixo da ponte ---------- */
