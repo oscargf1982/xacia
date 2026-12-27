@@ -21,7 +21,7 @@ function graniteBench(scene, x, z, ry) {
 function* buildCardealDetails(B, scene) {
   const P = LM.cardeal; if (!P.len) return;
   const side = -1;
-  centroCardeal(B, scene); yield 'centroCardeal'; centroFarois(B, scene); yield 'centroFarois'; centroEspana(B, scene); yield 'centroEspana'; centroOutrasRuas(B, scene); yield 'centroOutrasRuas'; buildCarude(B, scene); yield 'buildCarude'; buildSantaClara(B, scene); yield 'buildSantaClara'; yield* buildRegoa(B, scene); yield 'buildRegoa'; buildDavina(B, scene); yield 'buildDavina'; buildSagrado(B, scene); yield 'buildSagrado'; buildGasolineira(B, scene); yield 'buildGasolineira'; buildIes(B, scene); yield 'buildIes'; buildEstacionBus(B, scene); yield 'buildEstacionBus'; buildSanPedro(B, scene); yield 'buildSanPedro'; buildCaneiro(B, scene); yield 'buildCaneiro'; yield* buildXoanRamon(B, scene); yield 'buildXoanRamon'; yield* buildMuralla(B, scene); yield 'buildMuralla'; buildGaibor(B, scene); yield 'buildGaibor'; buildCampo(B, scene); yield 'buildCampo'; buildBarcas(scene); yield 'buildBarcas'; buildBidueiros(scene); yield 'buildBidueiros'; buildCorreos(B, scene); yield 'buildCorreos'; buildGoyanesPraza(B, scene); yield 'buildGoyanesPraza'; buildLiceo(B, scene); yield 'buildLiceo';   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
+  centroCardeal(B, scene); yield 'centroCardeal'; centroFarois(B, scene); yield 'centroFarois'; centroEspana(B, scene); yield 'centroEspana'; centroOutrasRuas(B, scene); yield 'centroOutrasRuas'; buildCarude(B, scene); yield 'buildCarude'; buildSantaClara(B, scene); yield 'buildSantaClara'; yield* buildRegoa(B, scene); yield 'buildRegoa'; buildDavina(B, scene); yield 'buildDavina'; buildSagrado(B, scene); yield 'buildSagrado'; buildGasolineira(B, scene); yield 'buildGasolineira'; buildIes(B, scene); yield 'buildIes'; buildEstacionBus(B, scene); yield 'buildEstacionBus'; buildSanPedro(B, scene); yield 'buildSanPedro'; buildCaneiro(B, scene); yield 'buildCaneiro'; yield* buildXoanRamon(B, scene); yield 'buildXoanRamon'; yield* buildMuralla(B, scene); yield 'buildMuralla'; buildGaibor(B, scene); yield 'buildGaibor'; buildCampo(B, scene); yield 'buildCampo'; buildBarcas(scene); yield 'buildBarcas'; buildBidueiros(scene); yield 'buildBidueiros'; buildCorreos(B, scene); yield 'buildCorreos'; buildGoyanesPraza(B, scene); yield 'buildGoyanesPraza'; buildLiceo(B, scene); yield 'buildLiceo'; buildHogar(B, scene); yield 'buildHogar'; buildMalecon(B, scene); yield 'buildMalecon';   // magnolios, bancos con xardineira, bolardos e farois (centro.js)
   const binM = new THREE.MeshStandardMaterial({ color: 0x3a3c3e, roughness: 0.55, metalness: 0.4 });
   for (const s of [5, 6.2, 7.4]) { const p = P.at(s), x = p.x - p.uz * side * 3.1, z = p.z + p.ux * side * 3.1, b = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.3, 1.1, 12), binM); b.position.set(x, terrainH(x, z) + 0.55, z); b.castShadow = true; scene.add(b); addCircCol(x, z, 0.32, 1.1, 'colector'); }
   // pancarta de lado a lado da rúa
@@ -63,10 +63,9 @@ function buildKiosk(scene, x, z, ry) {
   // caseta de lixo de madeira, coma na foto
   g.add(boxM(1.3, 1.8, 1.1, new THREE.MeshStandardMaterial({ color: 0xcfc2a2, roughness: 0.85 }), -W / 2 - 1.6, 0.9, 0));
   scene.add(g);
-  const c = Math.abs(Math.sin(ry)) > 0.5, hw = (c ? D : W) / 2 + 0.1, hd = (c ? W : D) / 2 + 0.1;
-  addBoxCol(x - hw, z - hd, x + hw, z + hd, H + 0.7, 'quiosco');
+  addOBB(x, z, W / 2 + 0.1, D / 2 + 0.1, ry, 5 + H + 0.7, 'quiosco');
   const lx = -W / 2 - 1.6, cx2 = x + lx * Math.cos(ry), cz2 = z - lx * Math.sin(ry);
-  addBoxCol(cx2 - 0.65, cz2 - 0.65, cx2 + 0.65, cz2 + 0.65, 1.8, 'caseta');
+  addOBB(cx2, cz2, 0.65, 0.55, ry, 6.8, 'caseta');
   G.quioscoMalecon = { x, z };
 }
 function maleconAt(s, off) { const M = LM.malecon, p = M.path.at(s), sd = M.side; return { x: p.x - p.uz * sd * off, z: p.z + p.ux * sd * off, ux: p.ux, uz: p.uz, nx: -p.uz * sd, nz: p.ux * sd }; }
@@ -80,8 +79,8 @@ function buildMaleconDetails(B, scene) {
     if (prev) { const Lg = Math.hypot(p.x - prev.x, p.z - prev.z), yaw = Math.atan2(p.x - prev.x, p.z - prev.z); const w = boxGeo(0.5, 0.65, Lg + 0.1, [3, 3]); xform(w, (p.x + prev.x) / 2, terrainH(p.x, p.z) + 0.33, (p.z + prev.z) / 2, yaw); B.stone.add(w); addCircCol((p.x + prev.x) / 2, (p.z + prev.z) / 2, 0.3, 0.65, 'peitoril'); }
     prev = p;
   }
-  // quiosco ao comezo do paseo, de costas ao río
-  { const s = 9, d = (edge + Math.max(edge + 2.5, maleconBank(s) - 0.5)) / 2, p = maleconAt(s, d); buildKiosk(scene, p.x, p.z, Math.atan2(-p.nx, -p.nz)); }
+  // quiosco Anchoas, no treito arborado do paseo e de costas ao río (js/malecon.js)
+  { const [x, z] = MALE.P(MALE.quiosco, 12.4), [a, b] = MALE.P(MALE.quiosco, 0); buildKiosk(scene, x, z, Math.atan2(a - x, b - z)); }
   // bancos de granito ao longo do peitoril
   for (let s = 20; s < L - 4; s += 9) { const d = Math.max(edge + 2.5, maleconBank(s) - 0.5) - 1.1, p = maleconAt(s, d); graniteBench(scene, p.x, p.z, Math.atan2(-p.nx, -p.nz)); }
   // plataneiros e farolas negras

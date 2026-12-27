@@ -8,9 +8,9 @@ const ROTULOS = {
   restaurante: 'Restaurante O REMUÍÑO Café', banco: 'BANCO DO VAL', perruqueriaRizos: 'PERRUQUERÍA Rizos', ximnasio: 'XIMNASIO FORZA', concesionario: 'Lóstrego',
   cine: 'CINE SOLPOR', cafeArenal: 'BRASA', loteria: 'LOTARÍA O TREVO', hostal: 'HOSTAL A LONTRA', cafeteria: 'CAFETERÍA A LONTRA', hotel: 'HOTEL BRÉTEMA',
   optica: ['OLLOS', 'DO CABE'], libraria: 'MIL FOLLAS', herboristaria: 'A Macela', fotografo: 'Foto Orballo', banco44: 'BANCO RIBEIRO',
-  barPraza: 'Bar O Peirao', pulperia: 'O POLBO', quiosco: 'A TROITA', barFluvial: 'A RA VERDE', gasolineira: 'LUBRICÁN', tendaGas: 'LUSCO E FUSCO',
+  barPraza: 'Bar O Peirao', pulperia: 'O POLBO', quiosco: 'ANCHOAS', barFluvial: 'A RA VERDE', gasolineira: 'LUBRICÁN', tendaGas: 'LUSCO E FUSCO',
   ruaSanPedro: ['BITS E BOLBORETAS', 'O CESTO DE VIMBIO', 'ACADEMIA LÚA CHEA', 'TINTURARÍA A ESCUMA'], emprego: 'OFICINA DE EMPREGO', portal1: ['XESTORÍA O PUNTO', 'AUTOESCOLA A CURVA'], caneiro: ['TALLER'], prazaCorreos: ['PAPELARÍA O PREGO', 'SEGUROS A CUNCA', 'A MALLA AZUL'],
-  goyanes: { clinica: 'BO OÍDO', optica: 'A PUPILA', cafe: 'CAFETERÍA' },
+  hotelMalecon: 'BRÉTEMA', goyanes: { clinica: 'BO OÍDO', optica: 'A PUPILA', cafe: 'CAFETERÍA' },
 };
 /* Bares da Rúa do Cardeal, por orde de aparición */
 const BAR_NAMES = ['Bar O Trasno', 'Taberna A Curuxa', 'Mesón da Brétema', 'Bar Os Vagalumes', 'Tapería Lúa Chea', 'Viños O Acivro', 'O Cunco de Barro', 'Café Lareira', 'Pulpería O Tentáculo', 'A Xerra Rota', 'Bar O Batán', 'Furancho do Raposo'];
