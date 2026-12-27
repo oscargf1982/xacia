@@ -5,7 +5,7 @@
    mesa redonda cuberta cun pano, co libro aberto entre as mans e un tallo baleiro diante.
    Marco propio: orixe no centro da mesa, a figura en +z mirando cara a -z. Metros.
    ========================================================== */
-const _estG = (d, s) => Math.exp(-(d * d) / (2 * s * s));
+const _manuelG = (d, s) => Math.exp(-(d * d) / (2 * s * s));
 const _estS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /* bronce vello: escuro nos altos, verdello onde escorre a auga. v: 0 escuro … 1 verde */
 function _estPatina(g, verde) {
@@ -46,50 +46,50 @@ function _estTubo(pts, nu, nv, eng = 0, sem = 0) {
 const EST_PERFIL = [[-0.11, 0.05, 0.078, 0.034], [-0.09, 0.0635, 0.087, 0.05], [-0.06, 0.0715, 0.088, 0.068], [-0.03, 0.0755, 0.0855, 0.086], [0, 0.0785, 0.0865, 0.1], [0.03, 0.0805, 0.0905, 0.106], [0.06, 0.0785, 0.087, 0.102], [0.085, 0.0685, 0.073, 0.09], [0.108, 0.0465, 0.046, 0.0615]];
 function _estPerfil(y, k) { const P = EST_PERFIL, n = P.length; let i = 0; while (i < n - 2 && y > P[i + 1][0]) i++; const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n - 1, i + 2)], t = (y - b[0]) / (c[0] - b[0]), h = c[0] - b[0], m = (c[k] - a[k]) / (c[0] - a[0]) * h, q = (d[k] - b[k]) / (d[0] - b[0]) * h, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * b[k] + (t3 - 2 * t2 + t) * m + (3 * t2 - 2 * t3) * c[k] + (t3 - t2) * q; }
 function _estCabeza() {
-  const g2 = (x, y, x0, y0, sx, sy) => _estG(x - x0, sx) * _estG(y - y0, sy), baixa = Q === 'low', nu = baixa ? 76 : 108, nv = baixa ? 62 : 88, cap = 6, Y = [], tinta = [], y0 = -0.11, y1 = 0.108;
+  const g2 = (x, y, x0, y0, sx, sy) => _manuelG(x - x0, sx) * _manuelG(y - y0, sy), baixa = Q === 'low', nu = baixa ? 76 : 108, nv = baixa ? 62 : 88, cap = 6, Y = [], tinta = [], y0 = -0.11, y1 = 0.108;
   // filas: as dúas tapas en arco e, entre elas, máis xuntas na cara
   { const m = nv - 2 * cap; for (let i = 0; i < cap; i++) { const a = i / cap * Math.PI / 2; Y.push([y0 - 0.017 * Math.cos(a), Math.sin(a)]); }
-    const D = [0]; for (let i = 1; i <= 400; i++) { const y = lerp(y0, y1, (i - 0.5) / 400); D.push(D[i - 1] + 1 + 1.7 * _estG(y + 0.028, 0.045)); } let k = 0; for (let i = 0; i <= m; i++) { const t = i / m * D[400]; while (k < 399 && D[k + 1] < t) k++; Y.push([lerp(y0, y1, clamp((k + (t - D[k]) / (D[k + 1] - D[k])) / 400, 0, 1)), 1]); }
+    const D = [0]; for (let i = 1; i <= 400; i++) { const y = lerp(y0, y1, (i - 0.5) / 400); D.push(D[i - 1] + 1 + 1.7 * _manuelG(y + 0.028, 0.045)); } let k = 0; for (let i = 0; i <= m; i++) { const t = i / m * D[400]; while (k < 399 && D[k + 1] < t) k++; Y.push([lerp(y0, y1, clamp((k + (t - D[k]) / (D[k + 1] - D[k])) / 400, 0, 1)), 1]); }
     for (let i = 1; i <= cap; i++) { const a = Math.PI / 4 * (1 + i / cap); Y.push([y1 + 0.019 * (Math.sin(a) - Math.SQRT1_2) / (1 - Math.SQRT1_2), Math.cos(a) * Math.SQRT2]); } }
   const g = _estMalla(nu, nv, (u, v) => {
     let A = u * Math.PI * 2 - Math.PI; A -= 0.58 * Math.sin(A); const [y, pecha] = Y[Math.round(v * nv)], yc = clamp(y, y0, y1), s = Math.sin(A), c = Math.cos(A), pot = (q, e) => Math.sign(q) * Math.pow(Math.abs(q), e);
     let x = pot(s, 0.92) * _estPerfil(yc, 1) * pecha, z = pot(c, c > 0 ? 0.84 : 0.95) * _estPerfil(yc, c > 0 ? 2 : 3) * pecha + 0; const X = Math.abs(x), fr = _estS(0.08, 0.5, c) * _estS(0, 0.6, pecha); let d = 0, n = 0, o = 0;
     // cello engurrado e cellas mestas
     const yc1 = 0.0235 + 0.07 * (X - 0.02) * (X < 0.04 ? 1 : 0) + (X >= 0.04 ? 0.0014 - 0.14 * (X - 0.04) : 0), ce = _estS(0.004, 0.013, X) * _estS(0.062, 0.05, X);
-    d += 0.0068 * _estG(y - yc1, 0.0072) * ce + (0.0022 + 0.0009 * Math.sin(x * 1500 + y * 900)) * _estG(y - yc1, 0.0038) * ce; d += 0.004 * g2(x, y, 0, 0.026, 0.012, 0.008);
-    { const q = 0.0016 * _estG(X - 0.0062 - (y - 0.022) * 0.12, 0.0016) * _estG(y - 0.025, 0.007); d -= q; o += q * 130; }
-    for (const [h, a] of [[0.046, 0.0009], [0.057, 0.0007]]) { const q = _estG(y - h - 0.0025 * Math.cos(x * 60), 0.0016) * _estS(0.052, 0.03, X); d -= a * q; o += 0.12 * q; }
+    d += 0.0068 * _manuelG(y - yc1, 0.0072) * ce + (0.0022 + 0.0009 * Math.sin(x * 1500 + y * 900)) * _manuelG(y - yc1, 0.0038) * ce; d += 0.004 * g2(x, y, 0, 0.026, 0.012, 0.008);
+    { const q = 0.0016 * _manuelG(X - 0.0062 - (y - 0.022) * 0.12, 0.0016) * _manuelG(y - 0.025, 0.007); d -= q; o += q * 130; }
+    for (const [h, a] of [[0.046, 0.0009], [0.057, 0.0007]]) { const q = _manuelG(y - h - 0.0025 * Math.cos(x * 60), 0.0016) * _estS(0.052, 0.03, X); d -= a * q; o += 0.12 * q; }
     // ollos fundos, mirando cara ao libro: pálpebra de riba caída, raia, bolsa
     const ex = X - 0.0325, eye = _estS(0.0185, 0.012, Math.abs(ex)), ab = 1 - (ex / 0.0175) ** 2, rai = -0.0045 - 0.0035 * Math.max(0, ab) + 0.0025;
     d -= 0.0155 * g2(X, y, 0.0315, 0.0035, 0.0155, 0.0105) + 0.006 * g2(X, y, 0.0165, 0.004, 0.0055, 0.009); o += 0.34 * g2(X, y, 0.0315, 0.0105, 0.016, 0.0045) + 0.25 * g2(X, y, 0.0165, 0.003, 0.006, 0.007);
-    d += 0.0112 * _estG(ex, 0.0118) * _estG(y + 0.0005, 0.0078);
-    { const q = _estG(y - rai, 0.0013) * eye, r = _estG(y - 0.0088 + ex * ex * 9, 0.0015) * eye; d -= 0.0032 * q + 0.0016 * r; o += 0.75 * q + 0.3 * r; d += 0.0016 * _estG(y - rai - 0.003, 0.0016) * eye + 0.0018 * _estG(y - rai + 0.0034, 0.0018) * eye; }
-    d += 0.0032 * g2(X, y, 0.033, -0.0155, 0.013, 0.0045); { const q = _estG(y + 0.0215 + (X - 0.03) * 0.22 - 0.0035 * _estS(0.028, 0.016, X), 0.0021) * _estS(0.012, 0.02, X) * _estS(0.052, 0.04, X); d -= 0.0024 * q; o += 0.3 * q; }
+    d += 0.0112 * _manuelG(ex, 0.0118) * _manuelG(y + 0.0005, 0.0078);
+    { const q = _manuelG(y - rai, 0.0013) * eye, r = _manuelG(y - 0.0088 + ex * ex * 9, 0.0015) * eye; d -= 0.0032 * q + 0.0016 * r; o += 0.75 * q + 0.3 * r; d += 0.0016 * _manuelG(y - rai - 0.003, 0.0016) * eye + 0.0018 * _manuelG(y - rai + 0.0034, 0.0018) * eye; }
+    d += 0.0032 * g2(X, y, 0.033, -0.0155, 0.013, 0.0045); { const q = _manuelG(y + 0.0215 + (X - 0.03) * 0.22 - 0.0035 * _estS(0.028, 0.016, X), 0.0021) * _estS(0.012, 0.02, X) * _estS(0.052, 0.04, X); d -= 0.0024 * q; o += 0.3 * q; }
     // nariz forte e dereito
     const nb = _estS(0.018, -0.034, y), an = lerp(0.0068, 0.0102, nb), alto = lerp(0.0085, 0.0275, nb) * _estS(0.03, 0.012, y) * _estS(-0.0535, -0.0425, y);
     d += alto * Math.exp(-Math.pow(X / (an * 1.3), 2.15)); d += 0.0045 * g2(x, y, 0, -0.0375, 0.0085, 0.0075);
     d += 0.0115 * g2(X, y, 0.0145, -0.0415, 0.0058, 0.0062); { const q = g2(X, y, 0.0228, -0.0405, 0.0026, 0.0075), r = g2(X, y, 0.0082, -0.0495, 0.0045, 0.0024); d -= 0.0028 * q + 0.003 * r; o += 0.45 * q + 0.7 * r; }
     // meixelas cheas e engurra do nariz á barba
-    d += 0.0072 * g2(X, y, 0.045, -0.031, 0.014, 0.0145); { const lx = 0.0235 + clamp((-0.036 - y) / 0.032, 0, 1) * 0.0185, q = _estG(X - lx, 0.0026) * _estS(-0.032, -0.04, y) * _estS(-0.07, -0.058, y); d -= 0.0032 * q; o += 0.4 * q; }
+    d += 0.0072 * g2(X, y, 0.045, -0.031, 0.014, 0.0145); { const lx = 0.0235 + clamp((-0.036 - y) / 0.032, 0, 1) * 0.0185, q = _manuelG(X - lx, 0.0026) * _estS(-0.032, -0.04, y) * _estS(-0.07, -0.058, y); d -= 0.0032 * q; o += 0.4 * q; }
     // bigote mesto, que cae aos lados sobre a boca
-    const pe = Math.sin(X * 700 + y * 520) * 0.5 + Math.sin(X * 1130 - y * 260 + 1) * 0.5, yb = -0.0625 - X * X * 5.5, bi = _estG(y - yb, 0.0076 + 0.0012 * _estG(X - 0.016, 0.01)) * _estS(0.047, 0.036, X);
-    d += (0.0118 + 0.0011 * pe) * bi - 0.0022 * _estG(x, 0.0022) * bi; o += bi * 0.12 * (0.5 - 0.5 * pe);
+    const pe = Math.sin(X * 700 + y * 520) * 0.5 + Math.sin(X * 1130 - y * 260 + 1) * 0.5, yb = -0.0625 - X * X * 5.5, bi = _manuelG(y - yb, 0.0076 + 0.0012 * _manuelG(X - 0.016, 0.01)) * _estS(0.047, 0.036, X);
+    d += (0.0118 + 0.0011 * pe) * bi - 0.0022 * _manuelG(x, 0.0022) * bi; o += bi * 0.12 * (0.5 - 0.5 * pe);
     // boca e beizo de baixo
-    { const q = _estG(y + 0.0772 + X * X * 1.2, 0.0018) * _estS(0.028, 0.018, X); d -= 0.0032 * q; o += 0.7 * q; d += 0.005 * _estG(y + 0.0835 + X * X * 1.5, 0.0036) * _estG(x, 0.0145); const r = g2(x, y, 0, -0.0925, 0.015, 0.0034); d -= 0.003 * r; o += 0.25 * r; }
+    { const q = _manuelG(y + 0.0772 + X * X * 1.2, 0.0018) * _estS(0.028, 0.018, X); d -= 0.0032 * q; o += 0.7 * q; d += 0.005 * _manuelG(y + 0.0835 + X * X * 1.5, 0.0036) * _manuelG(x, 0.0145); const r = g2(x, y, 0, -0.0925, 0.015, 0.0034); d -= 0.003 * r; o += 0.25 * r; }
     o *= fr;
     // barba curta e pechada, das patillas ao queixo
     const tr = Math.atan2(x, Math.max(0.02, z + 0.03)), lb = lerp(-0.068, 0.03, _estS(0.87, 0.18, c)), ba = Math.max(_estS(lb + 0.012, lb - 0.018, y) * _estS(0.034, 0.043, X) * _estS(-0.32, -0.12, c), _estS(-0.0885, -0.0965, y) * _estS(0, 0.3, c)) * pecha, p2 = (Math.sin(tr * 47 + y * 150) * 0.55 + Math.sin(tr * 71 - y * 230 + 2) * 0.45) * _estS(-0.1, 0.55, c);
     const nb2 = ba * (0.0062 + 0.001 * p2 * _estS(-0.112, -0.1, y)); o += ba * 0.14 * (0.5 - 0.5 * p2); d += 0.0065 * g2(x, y, 0, -0.108, 0.026, 0.013);
     // pelo curto peiteado cara atrás: lingua no medio e entradas fondas
     const xl = Math.abs(x - 0.004), li = c > 0 ? 0.0765 + 0.0215 * _estS(0.008, 0.05, xl) - 0.118 * _estS(0.62, 0.22, c) : lerp(-0.02, -0.092, _estS(-0.1, -0.5, c)), pl = _estS(li - lerp(0.018, 0.0025, _estS(0.55, 0.9, c)), li + lerp(0.018, 0.006, _estS(0.55, 0.9, c)), y), lon = Math.atan2(x, 0.115 - Math.abs(y - 0.05) * 0.4) , fi = Math.sin(lon * 74 + z * 22) * 0.5 + Math.sin(lon * 131 - z * 31 + 1) * 0.5;
-    n += Math.max(nb2, pl * (0.0048 + 0.0007 * fi)); o += pl * 0.13 * (0.5 - 0.5 * fi) + 0.16 * _estG(y - li, 0.003) * (c > 0 ? 1 : 0.4);
-    tinta.push(clamp((1 - o * 1.35) * (1 + fr * (0.3 * _estG(X - 0.03, 0.02) * _estG(y - yc1, 0.004) + 0.32 * _estG(x, 0.006) * nb * _estS(-0.05, -0.04, y) + 0.22 * g2(X, y, 0.045, -0.026, 0.012, 0.01) + 0.16 * g2(x, y, 0, 0.055, 0.04, 0.018)) + 0.24 * bi * (0.5 + 0.5 * pe) + 0.2 * ba * fr * (0.5 + 0.5 * p2) + 0.2 * pl * (0.5 + 0.5 * fi)), 0.12, 1.6));
+    n += Math.max(nb2, pl * (0.0048 + 0.0007 * fi)); o += pl * 0.13 * (0.5 - 0.5 * fi) + 0.16 * _manuelG(y - li, 0.003) * (c > 0 ? 1 : 0.4);
+    tinta.push(clamp((1 - o * 1.35) * (1 + fr * (0.3 * _manuelG(X - 0.03, 0.02) * _manuelG(y - yc1, 0.004) + 0.32 * _manuelG(x, 0.006) * nb * _estS(-0.05, -0.04, y) + 0.22 * g2(X, y, 0.045, -0.026, 0.012, 0.01) + 0.16 * g2(x, y, 0, 0.055, 0.04, 0.018)) + 0.24 * bi * (0.5 + 0.5 * pe) + 0.2 * ba * fr * (0.5 + 0.5 * p2) + 0.2 * pl * (0.5 + 0.5 * fi)), 0.12, 1.6));
     const an2 = y > 0.05 ? (y < y1 ? (y - 0.05) / (y1 - 0.05) * Math.PI / 4 : Math.acos(clamp(pecha * Math.SQRT1_2, 0, 1))) : y < y0 ? -Math.acos(clamp(pecha, 0, 1)) : 0, cr = Math.cos(an2); return [x + s * n * cr, y + n * Math.sin(an2), z + c * n * cr + d * fr];
   }, true, true);
   g.userData.tinta = tinta; g.userData.claro = 1.3; g.userData.fondo = 1; const L = [g];
   // orellas: rebordo, oco e lóbulo
   for (const l of [-1, 1]) {
-    const o = _estMalla(18, 8, (u, v) => { const A = u * Math.PI * 2, r = v, oy = Math.sin(A), oz = Math.cos(A), an = 0.0185 * (1 + 0.22 * oy), al = 0.0325; return [l * (0.012 * _estS(1.0, 0.86, r) * (0.75 + 0.25 * oz * -1) - 0.0085 * _estS(0.74, 0.35, r) * _estS(-0.75, -0.3, oy * r) + 0.003 * _estG(r - 0.45, 0.09) * (oy > -0.2 ? 1 : 0)), oy * al * r, oz * an * r]; }, true, true);
+    const o = _estMalla(18, 8, (u, v) => { const A = u * Math.PI * 2, r = v, oy = Math.sin(A), oz = Math.cos(A), an = 0.0185 * (1 + 0.22 * oy), al = 0.0325; return [l * (0.012 * _estS(1.0, 0.86, r) * (0.75 + 0.25 * oz * -1) - 0.0085 * _estS(0.74, 0.35, r) * _estS(-0.75, -0.3, oy * r) + 0.003 * _manuelG(r - 0.45, 0.09) * (oy > -0.2 ? 1 : 0)), oy * al * r, oz * an * r]; }, true, true);
     if (l < 0) { const I = o.index.array; for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } }
     o.rotateX(-0.12); o.rotateY(l * -0.32); o.translate(l * 0.084, -0.012, -0.012); o.userData.claro = 1.05; o.userData.fondo = 0.0035; L.push(o);
   }

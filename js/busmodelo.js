@@ -189,6 +189,4 @@ function updatePostes() {
   const me = G.player.ped; let b = null, bd = 26; for (const p of BUSP.L) { const d = Math.hypot(p.x - me.x, p.z - me.z); if (d < bd) { bd = d; b = p; } }
   if (b && b.k !== BUSP.k) { const m = BUSP.placa.material; if (m.map) m.map.dispose(); m.map = busCartel(b); m.needsUpdate = true; BUSP.placa.position.set(b.x, b.y, b.z); BUSP.placa.rotation.y = b.yaw; BUSP.k = b.k; }
   BUSP.placa.visible = !!b;
-  if (b && bd < 3.5) { if (BUSP.aviso !== b.k && !G.dialog && !ESC.on && !CINE.on) { BUSP.aviso = b.k; const T = b.H.find(h => h >= G.hour * 60), n = BUS_PARADAS[b.k][0]; toast(LANG === 'es' ? `Parada ${n} · ${T ? 'próximo bus a las ' + busHora(T) : 'hoy ya no hay más buses'}` : `Parada ${n} · ${T ? 'próximo bus ás ' + busHora(T) : 'hoxe xa non hai máis buses'}`, 4); } }
-  else if (!b || bd > 12) BUSP.aviso = null;
 }

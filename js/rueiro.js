@@ -68,11 +68,13 @@ function rueiroVedado() {
 }
 const _ruq = [];
 /* nin colisores (farolas, árbores, muros), nin calzada, nin outra casa, nin o río */
+/* as plantas das casas, para saber se un sitio cae dentro dunha: fanse para colocar cousas e sóltanse ao acabar */
+function ruCasas() { RUEIRO.casas = new Grid(24); for (const b of OSM.bldgs) if (b.p && b.p.length > 2) { const q = polyBox(b.p); RUEIRO.casas.insert(b, q.x0, q.z0, q.x1, q.z1); } }
 function ruLibre(x, z, r) {
   if (inRoad(x, z, r * 0.6) && nearRoad(x, z, q => q.type === 'car').d < 40 && inRoad(x, z, r * 0.6).type === 'car') return false; if (riverDist(x, z) < RIVER_HW + 1 || bridgeAt(x, z)) return false;
   G.colGrid.query(x, z, r + 0.6, _ruq); const y = terrainH(x, z);
   for (const o of _ruq) { if (o.off || o.tag === 'edif' || o.base > y + 2) continue; const d = o.k === 'c' ? Math.hypot(x - o.x, z - o.z) - o.r : o.k === 'b' ? Math.hypot(Math.max(o.x0 - x, 0, x - o.x1), Math.max(o.z0 - z, 0, z - o.z1)) : (() => { const [a, b] = obbLocal(o, x, z); return Math.hypot(Math.max(Math.abs(a) - o.hx, 0), Math.max(Math.abs(b) - o.hz, 0)); })(); if (d < r) return false; }
-  for (const b of RUEIRO.casas.get(x, z) || []) if (inPoly(x, z, b.p)) return false;
+  for (const b of RUEIRO.casas && RUEIRO.casas.get(x, z) || []) if (inPoly(x, z, b.p)) return false;
   return true;
 }
 /* metros libres dende a parede ata a calzada (ou ata o medio dunha rúa peonil), como moito 12 */
@@ -123,7 +125,7 @@ function ruBandeirola(L, A, q, u, icona, V) {
 /* ---------- reparto ---------- */
 function* buildRueiro(B, scene) {
   const L = new Batch(MAT.vertexCol), at = rueiroAtlas(), A = new Batch(nightMat(std({ map: at, emissiveMap: at, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.6 }), 0, 0.42), { cast: false }), n = RUEIRO.n = { bancos: 0, xardineiras: 0, papeleiras: 0, mesas: 0, parasoles: 0, lousas: 0, bandeirolas: 0, carteis: 0, placas: 0 };
-  RUEIRO.casas = new Grid(24); for (const b of OSM.bldgs) if (b.p && b.p.length > 2) { const q = polyBox(b.p); RUEIRO.casas.insert(b, q.x0, q.z0, q.x1, q.z1); }
+  ruCasas();
   const vedado = rueiroVedado(), V = (q, x, z) => typeof relW === 'function' ? relW(q.cx, q.cz) - relW(x, z) : 0; yield 'rueiro';
   // diante das tendas e dos bares
   let k = 0;

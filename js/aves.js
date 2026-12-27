@@ -9,12 +9,17 @@
    ========================================================== */
 const AVES = { on: false, VE: 300 };
 const _aCor = new THREE.Color();
+/* punto do contorno en t (0-1), con curva suave entre medidas: [y, z, medio ancho, medio alto] */
+function avAnel(P, t) {
+  const n = P.length - 1, k = clamp(Math.floor(t * n), 0, n - 1), f = t * n - k, at = (i, c) => { const q = P[clamp(i, 0, n)]; return q[c] ?? q[2]; };
+  return [0, 1, 2, 3].map(c => { const a = at(k - 1, c), b = at(k, c), d = at(k + 1, c), e = at(k + 2, c), v = b + 0.5 * f * (d - a + f * (2 * a - 5 * b + 4 * d - e + f * (3 * (b - d) + e - a))); return c < 2 ? v : Math.max(v, Math.min(b, d) * 0.9); });
+}
 /* tubo no plano YZ: P = [[y, z, medio ancho, medio alto]...], cor(t, a) con a = 0 no lombo e π na barriga; x: desvío lateral */
 function avTubo(P, cor, seg = 8, x = 0, sub = 3) {
-  const cu = new THREE.CatmullRomCurve3(P.map(p => new THREE.Vector3(0, p[0], p[1]))), n = (P.length - 1) * sub, V = [], N = [], C = [], I = [], c = new THREE.Vector3(), t = new THREE.Vector3();
+  const n = (P.length - 1) * sub, V = [], N = [], C = [], I = [], t = new THREE.Vector3();
   for (let i = 0; i <= n; i++) {
-    const u = i / n, k = Math.min(P.length - 2, Math.floor(u * (P.length - 1))), f = u * (P.length - 1) - k, rx = lerp(P[k][2], P[k + 1][2], f), ry = lerp(P[k][3] ?? P[k][2], P[k + 1][3] ?? P[k + 1][2], f); cu.getPoint(u, c); cu.getTangent(u, t);
-    for (let j = 0; j <= seg; j++) { const a = j / seg * Math.PI * 2, s = Math.sin(a), q = Math.cos(a), ny = t.z, nz = -t.y; V.push(x + s * rx, c.y + ny * q * ry, c.z + nz * q * ry); const l = Math.hypot(s / rx, q / ry); N.push(s / rx / l, ny * q / ry / l, nz * q / ry / l); _aCor.set(cor(u, a > Math.PI ? Math.PI * 2 - a : a)); C.push(_aCor.r, _aCor.g, _aCor.b); if (i && j) { const o = i * (seg + 1) + j, w = o - seg - 1; I.push(w - 1, w, o - 1, w, o, o - 1); } }
+    const u = i / n, [cy, cz, rx, ry] = avAnel(P, u), q0 = avAnel(P, Math.max(0, u - 0.01)), q1 = avAnel(P, Math.min(1, u + 0.01)); t.set(0, q1[0] - q0[0], q1[1] - q0[1]).normalize();
+    for (let j = 0; j <= seg; j++) { const a = j / seg * Math.PI * 2, s = Math.sin(a), q = Math.cos(a), ny = t.z, nz = -t.y; V.push(x + s * rx, cy + ny * q * ry, cz + nz * q * ry); const l = Math.hypot(s / rx, q / ry); N.push(s / rx / l, ny * q / ry / l, nz * q / ry / l); _aCor.set(cor(u, a > Math.PI ? Math.PI * 2 - a : a)); C.push(_aCor.r, _aCor.g, _aCor.b); if (i && j) { const o = i * (seg + 1) + j, w = o - seg - 1; I.push(w - 1, w, o - 1, w, o, o - 1); } }
   }
   const g = new THREE.BufferGeometry(); for (const [k, a, m] of [['position', V, 3], ['normal', N, 3], ['color', C, 3], ['uv', new Array(V.length / 3 * 2).fill(0), 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, m)); g.setIndex(I); return g;
 }
@@ -40,7 +45,7 @@ function garzaXeo(p, fino) {
   for (const s of [-1, 1]) pon(avTubo([[...v(0.0, 0.02), 0.007, 0.01], [...v(-0.07, 0.012), 0.006, 0.006], [...v(-0.2, -0.05), 0.001, 0.001]], () => '#14161b', 4, s * 0.012, 2));
   { const [a, b] = v(0.045, 0.006); for (const g of avOllo(a, b, 0.022, 0.0085, '#e8c22a')) pon(g); }
   // á pregada: vai pegada ao corpo; aberta: longa, redonda na punta e escura polo bordo de atrás
-  const anel = t => { const k = Math.min(4, Math.floor(t * 5)), f = t * 5 - k; return B[k].map((q, i) => lerp(q, B[k + 1][i], f)); };
+  const anel = t => avAnel(B, t);
   for (const s of [-1, 1]) pon(avAla(s, fino ? 9 : 6, fino ? 4 : 3, (t, w) => {
     if (p !== 1) { const q = anel(0.86 - t * 0.83), a = 0.12 + w * (1.75 - t * 0.6), e = 1.07; return [Math.sin(a) * q[2] * e + 0.004, q[0] + Math.cos(a) * q[3] * e + 0.004, q[1]]; }
     const ch = 0.33 * (1 - 0.3 * t * t) * Math.sqrt(Math.max(0.04, 1 - Math.max(0, t - 0.72) ** 2 * 11)), fr = 0.13 + 0.09 * Math.sin(Math.min(1, t * 1.7) * Math.PI / 1.4) - 0.2 * t * t; return [0.05 + t * 0.86, 0.6 + 0.03 * Math.sin(w * 2.6) - 0.02 * w, fr - w * ch - (w === 1 && t > 0.2 ? 0.018 * (Math.round(t * 9) % 2) : 0)];
@@ -58,7 +63,7 @@ function martinoXeo(p, fino) {
   pon(avTubo(P, (u, a) => { if (u > 0.6 && u < 0.72) return a > 2.3 ? '#f4efe2' : a > 1.25 && a < 1.9 ? '#f6f2e8' : a < 1.25 ? '#1583b0' : '#e0782a'; if (u >= 0.72) return a > 2.5 ? '#f4efe2' : a > 1.5 ? '#d9702a' : Math.sin(u * 90) * Math.cos(a * 9) > 0.3 ? '#5cc6de' : '#1673a6'; return a > 1.45 && u > 0.18 ? '#e8822e' : a < 0.55 ? '#2fd0ea' : '#167fae'; }, S, 0, sub));
   const [h, z] = p ? [0.092, 0.105] : [0.206, 0.066]; pon(avTubo([[h, z, 0.013, 0.014], [h - 0.002, z + 0.045, 0.009, 0.01], [h - 0.006, z + 0.115, 0.0015, 0.0015]], (u, a) => a > 2 ? '#5a3a2c' : '#16181c', 6, 0, 2));
   for (const g of avOllo(h + 0.012, z - 0.012, 0.031, 0.0085, '#1a1410')) pon(g);
-  const anel = t => { const n = P.length - 1, k = Math.min(n - 1, Math.floor(t * n)), f = t * n - k; return P[k].map((q, i) => lerp(q, P[k + 1][i], f)); };
+  const anel = t => avAnel(P, t);
   for (const s of [-1, 1]) pon(avAla(s, fino ? 6 : 4, 3, (t, w) => {
     if (!p) { const q = anel(0.55 - t * 0.47), a = 0.3 + w * (1.55 - t * 0.7); return [Math.sin(a) * q[2] * 1.1, q[0] + Math.cos(a) * q[3] * 0.94, q[1] - Math.cos(a) * q[3] * 0.5]; }
     const fr = 0.055 + 0.02 * Math.sin(t * 2.4) - 0.06 * t * t - (p === 2 ? t * 0.13 : 0), ch = 0.1 * Math.sqrt(Math.max(0.05, 1 - t * t * 0.9)); return [0.03 + t * (p === 2 ? 0.075 : 0.18), 0.112, fr - w * ch];
@@ -68,7 +73,7 @@ function martinoXeo(p, fino) {
 }
 /* as tres posturas nunha soa xeometría: position (pousada), aV (voando) e aB (picando) */
 function avXeo(fn, fino) {
-  const xeo = p => mergeGeos(fn(p, fino).map(q => q[0])), g = xeo(0), v = xeo(1), b = xeo(2), z = []; for (const [q, t] of fn(0, fino)) for (let i = 0; i < q.attributes.position.count; i++) z.push(t);
+  const xeo = p => mergeGeos(fn(p, fino).map(q => q[0])), g = xeo(0), v = xeo(1), b = xeo(2), z = []; for (const [q, t] of fn(0, fino)) for (let i = 0; i < q.attributes.position.count; i++) z.push(typeof t === 'function' ? t(q.attributes.position.getY(i)) : t);
   g.setAttribute('aV', v.attributes.position); g.setAttribute('aVn', v.attributes.normal); g.setAttribute('aB', b.attributes.position); g.setAttribute('aPeza', new THREE.Float32BufferAttribute(z, 1)); g.deleteAttribute('uv'); return g;
 }
 /* aPose = (ángulo das ás, voando 0-1, picando 0-1, paso das patas) */
@@ -86,7 +91,8 @@ if (aPeza > .5 && aPeza < 1.5) objectNormal.x -= sign(position.x) * sin(aPose.x)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
 transformed = mix(mix(transformed, aB, aPose.z), aV, aPose.y);
 if (aPeza > .5 && aPeza < 1.5) { float s = abs(transformed.x), g = sign(transformed.x), a = aPose.x * aPose.y; transformed.y += s * sin(a) - s * s * .35 * cos(a) * aPose.y * aPose.x; transformed.x = g * s * cos(a * .85); }
-if (aPeza > 1.5) { float f = aPose.w * (aPeza > 2.5 ? -1. : 1.), k = max(0., .5 - transformed.y) * 2. * (1. - aPose.y); transformed.z += sin(f) * .1 * k * step(.001, abs(aPose.w)); transformed.y += max(0., cos(f)) * .07 * k * step(.001, abs(aPose.w)); }`);
+if (aPeza > 3.999) transformed.y += sin(aPose.w - position.z * 5.) * aPose.x * (.62 - position.z) * (.62 - position.z);      // a lontra ondea da cabeza ao rabo
+else if (aPeza > 1.5) { float f = aPose.w * (aPeza > 2.999 ? -1. : 1.), q = fract(aPeza), k = (q > .01 ? q : max(0., .5 - transformed.y) * 2.) * (1. - aPose.y); transformed.z += sin(f) * .1 * k * step(.001, abs(aPose.w)); transformed.y += max(0., cos(f)) * .07 * k * step(.001, abs(aPose.w)); }`);
     });
   }
   pon(i, a, s) { const o = this.o; o.position.set(a.x, a.y, a.z); o.rotation.set(a.rx || 0, a.yaw, a.rz || 0); o.scale.setScalar(s); o.updateMatrix(); this.m.setMatrixAt(i, o.matrix); this.pose.array.set([a.ang || 0, a.voo || 0, a.pico || 0, a.paso || 0], i * 4); }
@@ -106,6 +112,7 @@ function avAlto(s, min, sobre) { let a = 0, n = 0; for (let d = -8; d <= 8; d +=
 function avSitios() {
   const rnd = mulberry32(8123), G_ = [], M = [], fin = RIO.cum[RIO.cum.length - 1], libre = (x, z, r) => !bridgeAt(x, z) && !BRIDGES.some(b => Math.hypot(x - b.x, z - b.z) < b.half * 0.6 + r) && !G.colGrid.query(x, z, r, []).some(o => !o.off && o.base < 1.5 && (o.k === 'b' ? x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r : Math.hypot(x - o.x, z - o.z) < (o.k === 'c' ? o.r : Math.hypot(o.hx, o.hz)) + r)) && Math.hypot(x - G.jetty.x, z - G.jetty.z) > 18 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => cuberto(x + a, z + b) || xaDentro(x + a, z + b, 0.2));      // nin baixo pasarelas nin embarcadoiros
   for (let s = 8; s < fin - 8; s += 11) {
+    if (AVES.H[Math.round(s / AV_PASO)] > -9) { rnd(); rnd(); continue; }      // tan preto dunha ponte non collerían altura a tempo
     const l = rnd() < 0.5 ? 1 : -1, q = rioPunto(s + rnd() * 6), p = d => [q.x - q.tz * l * (q.w - d), q.z + q.tx * l * (q.w - d)]; if (q.x < MAP.minX + 25 || q.x > MAP.maxX - 25 || q.z < MAP.minZ + 25 || q.z > MAP.maxZ - 25 || (q.z > 52 && q.z < 170 && Math.abs(q.x + 140) < 60)) continue;      // o treito da escena dos farois queda limpo
    
     const xuntos = L => L.length && s - L[L.length - 1].s < 26;

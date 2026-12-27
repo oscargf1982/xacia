@@ -519,18 +519,21 @@ function pedThink(p, dt, world) {
   }
   switch (p.state) {
     case 'walk': {
-      if (p.par && parVai(p, dt)) break;
+      if (p.par && parVai(p, dt)) break; if (p.rumbo) poboChega(p); if (p.parado > G.t) { poboParado(p, dt); break; }
       if (!p.edge) { const n = nearestNode(p.x, p.z); p.from = n; p.edge = pick(n.edges); p.side = R() < 0.5 ? -1 : 1; }
       const A = p.from, Bn = p.edge.to, dx = Bn.x - A.x, dz = Bn.z - A.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
       const off = pedOffset(p.edge.road) + (p.lane || 0);
       const rx = -uz * p.side, rz = ux * p.side;
       const tx = Bn.x + rx * off, tz = Bn.z + rz * off;
-      if (Math.hypot(tx - p.x, tz - p.z) < 1.2) { const opts = Bn.edges.filter(e => e.to !== A && e.road.type !== 'track' && (e.road.urban || e.road.type === 'path')); p.from = Bn; p.edge = opts.length ? pick(opts) : pick(Bn.edges); if (R() < 0.3) p.side *= -1; }
+      if (Math.hypot(tx - p.x, tz - p.z) < 1.2) { const opts = Bn.edges.filter(e => e.to !== A && e.road.type !== 'track' && (e.road.urban || e.road.type === 'path')); p.from = Bn; p.edge = opts.length ? poboEscolle(p, opts) : pick(Bn.edges); if (R() < 0.3) p.side *= -1; }
       steerPed(p, tx, tz, p.walkSpeed || 1.35, dt);
       break;
     }
+    case 'estampa': estPensa(p, dt); return;      // js/estampas.js
+    case 'paseo': if (p.parado > G.t) poboParado(p, dt); else poboPasea(p, dt); break;      // polo Malecón (js/pobo.js)
     case 'wander': {
-      if (!p.target || p.timer > 0) { p.timer -= dt; p.walk = lerp(p.walk, 0, dt * 5); p.speed = 0; if (p.timer <= 0) { p.target = randomAreaPoint(p.area); if (p.area === 'park') for (let k = 0; k < 8 && LAGOA.corta(p.x, p.z, ...p.target); k++) p.target = randomAreaPoint(p.area); } break; }
+      if (p.parado > G.t) { poboParado(p, dt); break; }
+      if (!p.target || p.timer > 0) { p.timer -= dt; p.walk = lerp(p.walk, 0, dt * 5); p.speed = 0; if (p.timer <= 0) { p.target = poboPunto(p.area); if (p.area === 'park') for (let k = 0; k < 8 && LAGOA.corta(p.x, p.z, ...p.target); k++) p.target = randomAreaPoint(p.area); } break; }
       if (Math.hypot(p.target[0] - p.x, p.target[1] - p.z) < 1) { p.target = null; p.timer = RR(2, 9); break; }
       steerPed(p, p.target[0], p.target[1], p.walkSpeed || 1.25, dt);
       break;
@@ -642,12 +645,14 @@ function aiDrive(v, dt, world) {
   // obstáculos diante
   const fx = Math.sin(v.yaw), fz = Math.cos(v.yaw), range = 5 + Math.max(0, sp) * 1.6;
   let block = 99;
-  const check = (ox, oz, w) => { const rx = ox - v.x, rz = oz - v.z, al = rx * fx + rz * fz; if (al < 0.5 || al > range) return; const lat = Math.abs(rx * fz - rz * fx); if (lat < w) block = Math.min(block, al); };
-  if (ai.ignore > 0) ai.ignore -= dt; else {
-    for (const o of world.vehicles) if (o !== v) { check(o.x, o.z, 1.7 + o.t.W / 2); if (o === BUS.v) for (const k of [-3, 3]) check(o.x + Math.sin(o.yaw) * k, o.z + Math.cos(o.yaw) * k, 1.7 + o.t.W / 2); }
-    for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat') check(p.x, p.z, 1.3);
-    check(G.player.ped.x, G.player.ped.z, 1.4);
-  }
+  let porEla = false;
+  const check = (ox, oz, w, ela) => { const rx = ox - v.x, rz = oz - v.z, al = rx * fx + rz * fz; if (al < 0.5 || al > range) return; const lat = Math.abs(rx * fz - rz * fx); if (lat < w && al < block) { block = al; porEla = !!ela; } };
+  const cego = ai.ignore > 0; if (cego) ai.ignore -= dt;
+  // aos que están parados pola Xacia non se lles pasa por riba, nin aínda perdendo a paciencia
+  for (const o of world.vehicles) if (o !== v && (!cego || vehPorEla(o))) { const ela = vehPorEla(o); check(o.x, o.z, 1.7 + o.t.W / 2, ela); if (o === BUS.v) for (const k of [-3, 3]) check(o.x + Math.sin(o.yaw) * k, o.z + Math.cos(o.yaw) * k, 1.7 + o.t.W / 2, ela); }
+  if (!cego) for (const p of world.crowd.peds) if (p.visible && p.state !== 'seat' && p !== G.player.ped) check(p.x, p.z, 1.3);
+  if (vehEstorba(v)) check(G.player.ped.x, G.player.ped.z, 1.4, true);
+  if (porEla) v.xaPara = G.t;
   if (block < 99) target = Math.min(target, Math.max(0, (block - v.t.L / 2 - 2.5) * 0.9));
   const dv = target - sp;
   if (dv > 0) { inp.throttle = clamp(dv * 0.35, 0, 0.85); inp.brake = 0; }

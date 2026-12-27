@@ -118,6 +118,10 @@ for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.
 const BRIDGES = [], VELLA_ALTO = 3.8, VELLA_CRISTA = 7;   // frecha do taboleiro da Ponte Vella (m) e onde está o máis alto: cara á banda da praza, coma na de verdade
 /* altura do taboleiro a z metros do centro da ponte: un lombo suave que baixa máis longo cara a Santa Clara */
 const vellaLombo = (half, z) => VELLA_ALTO * Math.max(0, 1 - Math.pow(Math.abs(z - VELLA_CRISTA) / (half - 0.5 + (z > VELLA_CRISTA ? -VELLA_CRISTA : VELLA_CRISTA)), 1.8));
+/* beirarrúa da Ponte Vella: só na banda norte, de `dende` metros do eixe ata o pretil; e os apartadoiros enriba de cada pía, nas dúas bandas */
+const VELLA_BEIRA = { dende: 2, alto: 0.14 }, VELLA_NICHOS = [[-13.4, 1.6], [-2.5, 1.7], [11, 1.8], [24.9, 1.6]];
+const vellaBeira = (half, z) => VELLA_BEIRA.alto * clamp((half - 0.6 - Math.abs(z)) / 1.6, 0, 1);      // nas entradas baixa ata a rúa
+const vellaNicho = z => VELLA_NICHOS.some(([c, a]) => Math.abs(z - c) < a - 0.3);
 (function () {
   for (const r of ROADS) {
     if (!r.br) continue;
@@ -232,14 +236,16 @@ function bridgeAt(x, z) {
 function bridgeDeck(b, x, z) {
   const u = bridgeLocal(b, x, z)[0] / (b.half - 0.5);
   const base = Math.max(0, lerp(b.y0 || 0, b.y1 || 0, clamp(u * 0.5 + 0.5, 0, 1)));
-  if (b.type === 'vella') return base + 0.05 + vellaLombo(b.half, bridgeLocal(b, x, z)[0]);
+  if (b.type === 'vella') { const [s, q] = bridgeLocal(b, x, z); return base + 0.05 + vellaLombo(b.half, s) + (-q > VELLA_BEIRA.dende || q > b.hw - 0.7 && vellaNicho(s) ? vellaBeira(b.half, s) : 0); }
   if (b.type === 'parque') return base + 0.12 + PARQUE_ALTO * Math.max(0, 1 - u * u);
   if (b.type === 'wood') return base + 0.12 + 0.9 * Math.max(0, 1 - u * u);
   return base + 0.06;
 }
+/* os apartadoiros da Ponte Vella saen un metro do taboleiro */
+function nichoAt(x, z) { const b = LM.vella; if (!b || Math.abs(x - b.x) > 30 || Math.abs(z - b.z) > 14) return null; const [s, q] = bridgeLocal(b, x, z); return Math.abs(q) >= b.hw && Math.abs(q) < b.hw + 0.6 && vellaNicho(s) ? b : null; }
 /* altura do chan para físicas (inclúe pontes e beirarrúas) */
 function groundH(x, z) {
-  const b = bridgeAt(x, z);
+  const b = bridgeAt(x, z) || nichoAt(x, z);
   if (b) return bridgeDeck(b, x, z);
   return terrainH(x, z) + (onSidewalk(x, z) || 0);
 }

@@ -113,6 +113,24 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · De paseo encima del bus
+
+- Los coches y el bus ya no atraviesan a la Xacia: si topan con ella se paran en seco, nadie sale herido, y los que vienen detrás esperan. Ella tampoco los atraviesa.
+- La Xacia puede posarse en el bus (y en los coches) y viajar encima. Basta con saltar contra el costado o caer sobre el techo. En el bus no se cae andando; para bajar hay que saltar.
+- Con ella encima, el bus no desaparece ni termina: al llegar a la última parada enlaza con el recorrido contrario. Si hay un diálogo o una escena, espera.
+- Se quita el aviso de arriba con la hora del próximo bus. El horario sigue en el cartel de cada parada.
+- El código está en `js/vehiculos.js`; los enlaces entre recorridos, en `BUS_SEGUE` (`js/bus.js`).
+
+### Diciembre de 2026 · La villa tiene vida propia
+
+- **Un pueblo con horario** (`js/pobo.js`). Por la mañana se va al colegio y a la compra, a mediodía se llenan las terrazas, por la tarde se pasea por el Malecón y de noche quedan cuatro. Con lluvia sale menos gente.
+- **Los vecinos ven a la Xacia.** La saludan, se giran o comentan algo en un globo pequeño. Antes del final nadie dice quién es.
+- **Escenas en sitios fijos** (`js/estampas.js`): partida de cartas en el parque, pesca en el Malecón, pandereta en la Praza de España y quien riega las jardineras.
+- **Días especiales.** Uno de cada tres días hay mercado en el Campo da Compañía por la mañana, y otro, fiesta en el Campo de San Antonio al caer la tarde.
+- **Detalles que se mueven** (`js/lar.js`): ropa tendida, humo en las chimeneas, persianas que suben y bajan y ventanas que se encienden a distintas horas.
+- **Sonidos de cada sitio** (`js/sons.js`): campanas del Colexio dando la hora, terrazas, niños, mercado, avisos de la estación y pandereta.
+- La gente que está lejos o a la espalda se mueve por turnos, y nada aparece ni desaparece a la vista.
+
 ### Diciembre de 2026 · Aceras enteras de lejos y menos tirones
 
 - **Aceras.** Los suelos que pasan por debajo de una acera (aparcamientos, losas de plaza, césped) se dibujaban por encima de ella a partir de cierta distancia, y la acera parecía construirse al acercarse. Ahora todo suelo que entra en un lote se recorta por el borde de las aceras (`firmeSenBeira`, en `js/firme.js`), también los que se añadan más adelante.
@@ -126,7 +144,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 - Las manos de vecinos y paseantes tienen muñeca, cuatro dedos que se cierran y pulgar (js/mans.js). El brazo va a buscar lo que coge en lugar de quedarse en el aire.
 - Piedra y orilla: la torre del castillo y A Ponte Vella comparten la cantería de `js/cantaria.js` (sillares desiguales, esquinas gastadas, musgo junto al agua). La orilla del Cabe lleva tierra húmeda, cantos, piedras (`rioOrela` en js/rio.js) y juncos (`plantarOrela` en js/arbores.js); en el móvil hay menos.
-- A Ponte Vella sigue las fotos del puente real (js/pontevella.js): cuatro arcos desiguales (`VELLA_VANS`), pilares hasta el pretil (`VELLA_PIAS`), tajamares con musgo y farolas por parejas. La altura del tablero es `vellaLombo` (js/core.js).
+- A Ponte Vella sigue las fotos del puente real (js/pontevella.js): cuatro arcos desiguales (`VELLA_VANS`), pilares hasta el pretil (`VELLA_PIAS`), tajamares con musgo y farolas por parejas en los apartaderos. El suelo (`vellaChan`) es de piedras pequeñas atravesadas, con acera solo en el lado norte; `VELLA_BEIRA` y `VELLA_NICHOS` (js/core.js) dan su altura al andar. La altura del tablero es `vellaLombo` (js/core.js).
 - Breixo toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Ramiro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Teresa y Pablo juntan las manos.
 - También en las cinemáticas (la placa de Nuno, la luz que Pablo le da a Herminia) y con los farolillos del final.
 - Para añadir otro objeto: `garra` en js/traxes.js para lo que alguien lleva siempre, o `p.garra` para un momento (`garraDous` si es con las dos manos).
