@@ -155,7 +155,7 @@ function* buildRoadsOSM(B) {
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       const c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) (green ? B.gravel : B.paving).add(c);   // os sendeiros paran na beirarrúa
     } else if (r.type === 'track') {
-      const g = ribbon(r.pts, r.w, { step: 3, vScale: 5, yFn: yF, yOff: 0.04 }); B.gravel.add(g);
+      const g = ribbon(r.pts, r.w, { step: 3, vScale: 5, yFn: yF, yOff: 0.04 }), c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) B.gravel.add(c);
     }
   }
   yield* firmeBeirarruas(B);
@@ -218,7 +218,9 @@ function buildAreasOSM(B, scene) {
         fillPoly(P, B.cobble, { step: 4, yOff: 0.06, uv: 4, menos: coche }); reserve(P, a.n || null); break;
       }
       case 'parking': {
-        if (!a.adro) fillPoly(P, B.asphalt, { step: 4, yOff: 0.05, uv: 12, menos: q => firmePreto(FIRME.calzada, q) }); reserve(P);
+        // nas que van en ringleira pola rúa case todo cae na calzada: a franxa que sobra detrás da beirarrúa é beirarrúa tamén
+        let sobra = 0; fillPoly(P, { add: g => { sobra += firmeSuperficie(g); } }, { step: 4, menos: rua }); const tira = sobra < polyArea(P) * 0.4;
+        if (!a.adro) fillPoly(P, tira ? B.paving : B.asphalt, { step: 4, yOff: tira ? 0.07 : 0.05, uv: tira ? 4 : 12, menos: rua }); reserve(P);
         // prazas: filas ao longo do eixo longo
         const r = minRect(P), c = Math.cos(r.ang), s = Math.sin(r.ang);
         if (r.w > 12 && r.d > 10) {
@@ -227,7 +229,7 @@ function buildAreasOSM(B, scene) {
             const v = -r.d / 2 + 3 + j * 5.5, x = r.cx + u * c - v * s, z = r.cz + u * s + v * c;
             if (!inPoly(x, z, P) || inRoad(x, z, 0.5)) continue;
             if (R() < 0.6 && !a.adro) G.parking.push({ x, z, yaw: -r.ang + (j % 2 ? Math.PI : 0) });
-            if (a.adro) continue; // a raia de cada praza, só ata onde chega o asfalto
+            if (a.adro || tira) continue; // a raia de cada praza, só ata onde chega o asfalto
             const lx = x + 1.3 * c, lz = z + 1.3 * s, raia = firmeOrde(firmeTramo([lx + s * 2.4, lz - c * 2.4], [lx - s * 2.4, lz + c * 2.4], -0.05, 0.05)), V = firmeCortes(P).map(t => { let q = raia; for (let i = 0; i < 3 && q; i++) q = firmeParte(q, t.P[i], t.P[(i + 1) % 3])[0]; return q; }).filter(Boolean).flatMap(q => firmeResta(q, rua(q)));
             if (V.length) lin.add(firmeXeo(V, ([px, pz]) => [px, terrainH(px, pz) + 0.07, pz, 0, 0]));
           }

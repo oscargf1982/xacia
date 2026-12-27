@@ -62,3 +62,30 @@ function vistaTexturas() {
   return [...T];
 }
 function* sobeTexturas(L) { for (const t of L) { renderer.initTexture(t); yield 'textura'; } }
+
+/* ---------- o que se prepara antes de que faga falta ----------
+   Facer un corpo ou subir unha textura grande leva uns milisegundos: se se deixa para cando xa se está a ver, o xogo dá un tirón. */
+/* os patróns de roupa de toda a xente da vila: antes facíanse na rúa, cando alguén se achegaba por primeira vez */
+function* patronsXente(C) { for (const p of C.peds) if (!p.npc && p !== G.player.ped) { const n = Object.keys(FIG.xeo).length; patronDe(p); if (Object.keys(FIG.xeo).length > n) yield 'patrón de roupa'; } }
+/* as texturas das zonas ás que aínda non se chegou, coa esfera que as contén: van subindo de unha en unha ao achegarse.
+   No iPhone non: alí ábrense e pechan por distancia (js/memoria.js) */
+const CHEGA = { L: [], t: 0, R: 700 };   // ata onde se distinguen as casas dende o fondo dunha rúa
+function* chegaLista() {
+  if (MEM.on) return; const T = new Map(), e = new THREE.Sphere(); let n = 0; scene.updateMatrixWorld();
+  const L = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && o.frustumCulled && o.geometry.attributes.position) L.push(o); });
+  for (const o of L) {
+    if (++n % 300 === 0) yield 'texturas da vila'; const S = new Set(); for (const m of [].concat(o.material)) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image && t.version > 0 && !t.isRenderTargetTexture && !texturaSubida(t)) S.add(t); }
+    if (!S.size) continue; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); e.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); if (!(e.radius < 400)) continue;
+    for (const t of S) { let l = T.get(t); if (!l) T.set(t, l = []); l.push([e.center.x, e.center.z, e.radius]); }
+  }
+  CHEGA.L = [...T];
+}
+const texturaSubida = t => renderer.properties.get(t).__version !== undefined;
+/* a máis próxima primeiro; en cada quenda, unha grande ou varias pequenas. Coa partida parada ou nunha conversa, máis á présa */
+function chegaTexturas(dt, parado) {
+  if (!CHEGA.L.length || (CHEGA.t -= dt) > 0) return; CHEGA.t = parado ? 0.03 : 0.08;
+  const c = camera.position, P = []; CHEGA.L = CHEGA.L.filter(([t]) => !texturaSubida(t));
+  for (const [t, E] of CHEGA.L) { let d = CHEGA.R; for (const [x, z, r] of E) d = Math.min(d, Math.hypot(x - c.x, z - c.z) - r); if (d < CHEGA.R) P.push([d, t]); }
+  P.sort((a, b) => a[0] - b[0]); let queda = 300000;
+  for (const [, t] of P) { const px = (t.image.width || 256) * (t.image.height || 256); if (px > queda && queda < 300000) break; renderer.initTexture(t); queda -= px; }
+}
