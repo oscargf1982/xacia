@@ -69,7 +69,7 @@ const CASTELAN = {
   'EU': 'YO', 'Centrar en min': 'Centrar en mí', 'Pechar': 'Cerrar', 'auga': 'agua',
   'Xira o móbil en horizontal para xogar': 'Gira el móvil en horizontal para jugar', 'Por onde queres saír da auga?': '¿Por dónde quieres salir del agua?',
   'Mando conectado': 'Mando conectado', 'Cámara: preto': 'Cámara: cerca', 'Cámara: media': 'Cámara: media', 'Cámara: lonxe': 'Cámara: lejos',
-  'Destino marcado no GPS': 'Destino marcado en el GPS', 'Chegaches ao destino': 'Has llegado al destino', 'Ai! Coidado co tráfico': '¡Ay! Cuidado con el tráfico',
+  'Destino marcado no GPS': 'Destino marcado en el GPS', 'Chegaches ao destino': 'Has llegado al destino',
   'Chegando ao destino': 'Llegando al destino', 'Xira á dereita': 'Gira a la derecha', 'Xira á esquerda': 'Gira a la izquierda', 'Dá a volta': 'Da la vuelta', 'Segue recto': 'Sigue recto',
   'Nada con W A S D; o rato xira a cámara': 'Nada con W A S D; el ratón gira la cámara', 'Nada coa panca; arrastra o dedo para xirar a cámara': 'Nada con la palanca; arrastra el dedo para girar la cámara',
   'Mantén E para mergullarte': 'Mantén E para sumergirte', 'Mantén COLA para mergullarte': 'Mantén COLA para sumergirte',
