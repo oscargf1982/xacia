@@ -32,19 +32,19 @@ function texLaxas(N = 9, ton = [6, -2, -16], escuras = 0.09) {
 }
 
 function* castelo(B, scene, Q) {
-  const vila = _rng, T = HILL.top, C = LM.castle; _rng = mulberry32(1104);
+  const vila = _rng, T = HILL.top, C = LM.castle; _rng = mulberry32(1104); PBR.obra = true;
   LM.mosteiro = frameAt(0, 0, ...C.pt(-90.6, -151), C.rot - 1.2222); const M = LM.mosteiro;
   const chan = off => ({ polygonOffset: true, polygonOffsetFactor: off, polygonOffsetUnits: off });
   const adoquin = new Batch(std({ ...texLaxas(11, [10, 0, -18], 0.12), color: 0xb9ae9c, roughness: 0.95, ...chan(-2) }), { cast: false });
   const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false }); yield 'castelo';
   const seca = new Batch(std({ map: TEX.grass, color: new THREE.Color(2.1, 1.15, 0.75), roughness: 1, ...chan(-2) }), { cast: false });
-  const cal = new Batch(std({ color: 0xcbb698, roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin, torre: new Batch(cantariaMat(new THREE.Color(0.75, 0.57, 0.34), [0xffbc66, 0.26])) });
+  const cal = new Batch(pbrMat(std({ color: 0xcbb698, roughness: 0.95 }), 'cal', [3.2, 3])), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin, torre: new Batch(pbrMat(cantariaMat(new THREE.Color(0.75, 0.57, 0.34), [0xffbc66, 0.26]), 'granito', [CANT_LADO, CANT_LADO])) }), tella = pbrTella(B2);
   casteloChan(B2, T, C, M); yield 'castelo';
   rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T, B2.torre.mat)); yield 'castelo';
   rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); }); yield 'castelo';
   casteloPazo(B2, scene, C); yield 'castelo';
   casteloMuralla(B2, scene, T, C); inFrame(B2, scene, M.ox, M.oz, M.rot, (LB, g) => casteloXardin(LB, g, T)); yield 'castelo';
-  for (const b of [ouro, laxa, seca, cal, adoquin, B2.torre]) b.build(scene);
+  for (const b of [ouro, laxa, seca, cal, adoquin, B2.torre, tella]) if (b) b.build(scene); PBR.obra = false;
   { const [x, z] = C.pt(...CASTELO.torre); G.torre = { x, z, top: T + CASTELO.th }; } yield 'castelo';
   casteloMonte(B, T, C, M);
   _rng = vila; for (let i = CASTELO.azar(Q); i > 0; i--) R();
@@ -72,7 +72,7 @@ function casteloTorre(B, scene, T, pm) {
       for (const s of [-1, 1]) { x.fillStyle = '#17130e'; archPath(x, P, w / 2 + s * 0.68, 17.6, 1.1, 3); x.fill(); ex.fillStyle = 'rgba(255,190,120,.6)'; archPath(ex, P, w / 2 + s * 0.68, 17.6, 1.1, 3); ex.fill(); } shield(x, P, w / 2, 21.05, 0.7, '#8d7650'); }
     if (k === 3) { van(w * 0.35, 24, 0.9, 2); x.fillStyle = '#2b1c12'; archPath(x, P, w * 0.7, 5.6, 1.3, 2.7); x.fill(); }
   }, [1, w / 2, w - 1], 0);
-  const m = [0, 1, 2, 3].map(k => cantariaAlzado(elevMat(cara(k), 0.95), w, th, LISOS[k], k * 1.37)); pm.userData.cor = pm.color.toArray(); G.torreMats = [...m, pm];
+  const m = [0, 1, 2, 3].map(k => pbrMat(cantariaAlzado(elevMat(cara(k), 0.95), w, th, LISOS[k], k * 1.37), 'granito', [w, th])); pm.userData.cor = pm.color.toArray(); G.torreMats = [...m, pm];
   const muro = elevBox(scene, w, th, w, { pz: m[0], px: m[1], nx: m[2], nz: m[3] }, tx, T, tz, 0, pm); muro.material[2] = pm;      // a terraza, de lousas
   pano(w + 0.5, 9, w + 0.5, tx, -3.7, tz);
   // canzorros, antepeito e ameas
@@ -128,7 +128,7 @@ function casteloMosteiro(B, scene, T) {
   for (let k = 0; k <= 5; k++) for (const z of [-11.9, -26.1]) { const c = new THREE.CylinderGeometry(0.28, 0.32, 4, 8); xform(c, 11.5 + k * 2.6, T + 2, z); B.stone.add(c); }
 }
 /* pedra con fiestras para os lados que as fotos non amosan */
-function matPedraVans() { const m = std({ map: TEX.colegio.map, normalMap: TEX.colegio.normal, color: 0xdcc08c, roughness: 0.88, envMapIntensity: 0.35, emissiveMap: TEX.colegio.map, emissive: 0xffb45c, emissiveIntensity: 0 }); return nightMat(m, 0, 0.22); }
+function matPedraVans() { const m = std({ map: TEX.colegio.map, normalMap: TEX.colegio.normal, color: 0xdcc08c, roughness: 0.88, envMapIntensity: 0.35, emissiveMap: TEX.colegio.map, emissive: 0xffb45c, emissiveIntensity: 0 }); return pbrMat(nightMat(m, 0, 0.22), 'granito', [4, 4], { vidro: true }); }
 
 /* ---------- igrexa: portada renacentista, costado encalado con contrafortes, cruceiro, ábsida e campanario ---------- */
 function casteloIgrexa(B, scene, T) {
@@ -149,7 +149,7 @@ function casteloIgrexa(B, scene, T) {
   const costado = (L, vans, portas) => elevMat(alzadoIluminado(L, hi, 22, (x, P, ex) => { x.fillStyle = '#b9a585'; x.fillRect(0, 0, P.W, P.H); noiseFill(x, P.W, P.H, 0, 14); blotches(x, P.W, P.H, 40, 10, 60, '#7d6a4c', 0.03, 0.1);
     ashlar(x, P, 0, 0, L, 1, OURO, 0.4); cxImposta(x, P, L, hi - 0.5, 0.5);
     for (const [u, y, a, h] of vans) { x.fillStyle = CREMA; archPath(x, P, u, y - 0.25, a + 0.6, h + 0.55); x.fill(); fillArch(x, ex, P, u, y, a, h, true); x.fillStyle = CREMA; x.fillRect(P.X(u) - P.S(0.07), P.Y(y + h - 0.3), P.S(0.14), P.S(h - 0.3)); }
-    for (const [u, a, h] of portas) { x.fillStyle = CREMA; archPath(x, P, u, 0, a + 0.7, h + 0.4); x.fill(); x.fillStyle = '#7a2a20'; archPath(x, P, u, 0, a, h); x.fill(); } }, [2, L / 2, L - 2]), 0.95);
+    for (const [u, a, h] of portas) { x.fillStyle = CREMA; archPath(x, P, u, 0, a + 0.7, h + 0.4); x.fill(); x.fillStyle = '#7a2a20'; archPath(x, P, u, 0, a, h); x.fill(); } }, [2, L / 2, L - 2]), 0.95, 'cal');
   const zn = -24.6, zt = -38.5, xt = 55.2;
   elevBox(scene, w, hi, -zn, { pz: elevMat(fronte, 0.95), px: costado(-zn, [[3.6, 9.5, 1.3, 2.6], [10, 9.5, 1.3, 2.6], [16.3, 9.5, 1.3, 2.6], [3.4, 5, 0.7, 1]], [[10, 1.8, 3.2]]) }, cx, T, zn / 2, 0, MAT.ouro);
   elevBox(scene, xt - xi, hi, zn - zt, { px: costado(zn - zt, [[7, 7, 1.7, 6.4]], [[3, 1.5, 2.8]]), pz: costado(xt - xi, [], []), nz: costado(xt - xi, [[2.4, 7, 1.3, 4]], []) }, (xi + xt) / 2, T, (zn + zt) / 2, 0, MAT.ouro);

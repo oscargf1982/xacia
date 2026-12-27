@@ -28,7 +28,7 @@ function detectQuality() {
 function appMode() { return typeof APP !== 'undefined' && (APP.standalone || APP.mobil); }   // móbil ou app instalada
 function boot() {
   Q = $('optQuality').value = (() => { try { return localStorage.getItem(QUALITY_KEY) || detectQuality(); } catch (e) { return detectQuality(); } })();
-  memArranque(); if (MEM.nivel) Q = $('optQuality').value = 'low';
+  memArranque(); if (MEM.nivel) Q = $('optQuality').value = 'low'; $('optPbr').value = pbrOn() ? 'si' : 'non';
   if (MEM.ios) MAPS = 0.8;
   MEM.tope = [{ low: 240, med: 300, high: 420 }[Q], 120, 70][MEM.nivel] * 1048576;     // só en Android (js/memoria.js)
   QS = MEM.ios && Q === 'low' && !MEM.nivel ? { ...QUALITY.low, pr: 1.25 } : QUALITY[Q];

@@ -53,7 +53,7 @@ function escAlzado(W, fn) {
 /* ---------- a á ---------- */
 function escolapiosLado(B, scene, C) {
   const E = ESCOLAPIOS, { x: X, ancho: A, longo: L, base, cornixa, andar } = E, H = COLEXIO.H, z0 = COLEXIO.z0, z1 = z0 + L, luz = p => R() < p ? RR(0.5, 0.85) : 0;
-  const pedra = std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.9, envMapIntensity: 0.35 }); pedra.color.setRGB(1.62, 1.5, 1.27); const B2 = Object.assign({}, B, { granito: new Batch(pedra) });
+  const pedra = std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.9, envMapIntensity: 0.35 }); pedra.color.setRGB(1.62, 1.5, 1.27); pbrMat(pedra, 'granito', [3, 3]); const B2 = Object.assign({}, B, { granito: new Batch(pedra) });
   // toda a peza segue o terreo da esquina da praza: a parede baixa ata o chan do aparcadoiro
   rixido(B2, scene, C, X, z0, (LB, grp) => {
     const pon = (bat, w, h, d, x, y, z, ry = 0) => { const g = boxGeo(w, h, d, [3, 3]); xform(g, x, y, z, ry); LB[bat].add(g); }, cara = (W, x, z, ry, fn) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H + base), escAlzado(W, fn)); m.position.set(x, (H - base) / 2, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; grp.add(m); };
