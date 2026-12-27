@@ -142,7 +142,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - Las cinemáticas en sepia ya no llevan muñecos sencillos: lavanderas, canteros, herrero y aprendiz, molineros, bailadores y vecinas de otro tiempo tienen el mismo detalle que los vecinos, con ropa de época y manos que agarran la herramienta.
 - Cada una tiene más cosas que ver: lavaderos, cestos y sábanas al clareo; aceñas con su rueda y una muiñada en la orilla; andamios, grúa y bloques a medio labrar ante los Escolapios; la fragua con su fuelle; y el hombre de la capa con su farol en A Ponte Vella. Estos decorados y personas son inventados.
 - En esas escenas se esconde la villa de hoy (bloques, rótulos, farolas y coches) y aparecen casas antiguas, también inventadas.
-- El sepia es ahora una fotografía antigua de verdad: sin colores, con grano, rayas finas y bordes gastados. Solo el oro de la concha y el fuego conservan su color, como en las fotos pintadas a mano. No hay destellos, y con «menos movimiento» el grano se queda quieto.
+- El sepia es ahora una fotografía antigua de verdad: con los colores envejecidos, grano, rayas finas y bordes gastados. El oro de la concha y el fuego conservan su color, como en las fotos pintadas a mano. La cantidad de color es `SEPIA.cor`, en `js/sepia.js` (0 es solo sepia). No hay destellos, y con «menos movimiento» el grano se queda quieto.
 - El desenfoque de las cinemáticas en ordenador ya no emborrona los brazos y la ropa de quien está enfocado.
 
 ### Diciembre de 2026 · Encargos de los vecinos y retos
