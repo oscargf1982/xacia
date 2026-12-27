@@ -10,14 +10,26 @@
 const PASO = {
   x: 593.8, z: 260.8, u: [-0.3613, 0.9324], n: [-0.9324, -0.3613],     // u: ao longo da vía, cara ao sur; n: a través, cara a Calvo Sotelo
   brazos: [[-9.9, -2.9, 1, 8.2], [9.4, 2.9, -1, 8.2]],                 // mastro [s, d], cara a onde abre o brazo (±1 en s) e o seu longo
-  luces: [[-13.6, -7.2], [11.8, 5.2], [-4.6, 5.4]],                    // sinais de dúas luces redondas
+  luces: [[-13.6, -7.2], [11.8, 5.2], [-5.3, 5.4]],                    // sinais de dúas luces redondas
   aviso: 300, baixa: 4.5,                                              // metros aos que avisa o tren; segundos que tarda o brazo
   illa: [573.5, 256.8],                                                // farolas altas entre Calvo Sotelo, Baamonde e A Florida
-  caseta: [[583.5, 249.3], [590.7, 252.6], [593.3, 246.7], [586.1, 243.4]],      // a parede de atrás, paralela á vía
+  caseta: [[-8.9, 9.7], [-8.9, 2.65], [-14.2, 2.65], [-14.2, 9.7]],     // [s, d] das esquinas; a parede de atrás vai paralela á vía e preto dela
+  curva: [[582.55, 246.9], [582.95, 248.6], [583.75, 250.2], [584.75, 251.4], [585.9, 252.4], [587.3, 253.4], [588.8, 254.3], [590.4, 255], [592.2, 255.4], [594.6, 255.51]],      // bordo da beirarrúa diante da caseta
   pecha: false, k: 0, son: 0, pe: null, s: 0,
 };
 PASO.pt = (s, d) => [PASO.x + PASO.u[0] * s + PASO.n[0] * d, PASO.z + PASO.u[1] * s + PASO.n[1] * d];
 PASO.loc = (x, z) => [(x - PASO.x) * PASO.u[0] + (z - PASO.z) * PASO.u[1], (x - PASO.x) * PASO.n[0] + (z - PASO.z) * PASO.n[1]];
+PASO.caseta = PASO.caseta.map(([s, d]) => PASO.pt(s, d));
+/* liña paralela á curva da beirarrúa: m metros cara á caseta (negativo: cara á calzada); m pode ser unha función do punto (0 a 1) */
+function pasoCurva(m) {
+  const C = PASO.curva, n = C.length - 1;
+  return C.map((p, i) => { const a = C[Math.max(0, i - 1)], b = C[Math.min(n, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = typeof m === 'function' ? m(i / n) : m; return [p[0] + (b[1] - a[1]) / L * k, p[1] - (b[0] - a[0]) / L * k]; });
+}
+/* a esquina de Calvo Sotelo con Benito Vicetto (firme.js): diante da caseta a beirarrúa vai en curva, sen pico. O asfalto métese un pouco nas dúas rúas para tapar a liña branca do bordo */
+function pasoEsquina() {
+  const C = PASO.curva, f = PASO.pt(-8.8, 2.2);
+  return { asfalto: [...C, [594.2, 256.5], [580.8, 262.1], [583, 258.5], [581.4, 247]], beira: [...C, f, PASO.pt(-8.8, 9.8), [586.6, 247.9], [585, 245.6], [582.4, 245.8]], senPaso: [579.2, 255.8] };
+}
 
 /* ---------- a vía e as rúas ---------- */
 const viaCruza = r => !r || (r.type === 'car' || r.type === 'ped') && !r.bridge;
@@ -129,7 +141,7 @@ PASO.via = (() => { const T = TRAIN_PATH, C = [0]; for (let i = 1; i < T.length;
 
 function pasoVarandas(scene, V) {
   const c = cnv(128, 128), x = c.getContext('2d'); x.fillStyle = '#5a4038'; x.fillRect(0, 6, 128, 8); x.fillRect(0, 108, 128, 8); for (let i = 0; i < 8; i++) x.fillRect(i * 16 + 5, 6, 6, 122); const t = toTex(c), L = new Batch(std({ map: t, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.8 }), { cast: false });
-  for (const [a, b, d] of [[-52, -13.5, -3.3], [-52, -8.2, 3.9], [8.2, 46, -3.3], [15.2, 46, 3.9]]) { const n = Math.round((b - a) / 2.2), p = (b - a) / n;
+  for (const [a, b, d] of [[-52, -13.5, -3.3], [-52, -15, 3.9], [8.2, 46, -3.3], [15.2, 46, 3.9]]) { const n = Math.round((b - a) / 2.2), p = (b - a) / n;
     for (let i = 0; i <= n; i++) { const s = a + i * p, q = PASO.via(s, d), y = groundH(q.x, q.z); V.add(colorize(xform(boxGeo(0.06, 1.12, 0.06), q.x, y + 0.56, q.z, q.ry), PASO_COR.ferro)); if (i === n) break;
       const r = PASO.via(s + p, d), l = Math.hypot(r.x - q.x, r.z - q.z), ang = Math.atan2(-(r.z - q.z), r.x - q.x), g = new THREE.PlaneGeometry(l, 1), u = g.attributes.uv; for (let k = 0; k < 4; k++) u.setX(k, u.getX(k) * l / 1.1); L.add(xform(g, (q.x + r.x) / 2, y + 0.55, (q.z + r.z) / 2, ang)); addOBB((q.x + r.x) / 2, (q.z + r.z) / 2, l / 2, 0.05, ang, 1.1, 'valado'); } }
   L.build(scene);
@@ -147,7 +159,7 @@ function pasoCatenaria(B, scene, V) {
 }
 /* caseta do gardabarreira: dous andares, esquinas e marcos de pedra, beiril verde */
 function pasoCaseta(B, scene) {
-  const [a, b, c, d] = PASO.caseta, y = terrainH(589, 248.7), K = obraCara(a, b, y), W = K.L, F = Math.hypot(c[0] - b[0], c[1] - b[1]), M = emblemaLotes(), H = 4.45, R = 6.4, cor = '#cdbd8e', pe = PASO_COR.pedra, v = 0.65, T4 = [3, 3];
+  const [a, b, c, d] = PASO.caseta, y = terrainH(592.3, 247.8), K = obraCara(a, b, y), W = K.L, F = Math.hypot(c[0] - b[0], c[1] - b[1]), M = emblemaLotes(), H = 4.45, R = 6.2, cor = '#cdbd8e', pe = PASO_COR.pedra, v = 0.65, T4 = [3, 3];
   const cx = (sx, sy, sz, x, h, z, k, t) => K.pon(t ? M.cal : B.vcol, obraCaixa(sx, sy, sz, x, h, z, t), k), p3 = (x, h, z) => { const q = new THREE.Vector3(x, h, z).applyMatrix4(K.M); return [q.x, q.y, q.z]; };
   cx(W, H + 0.8, F, W / 2, H / 2 - 0.4, -F / 2, cor, T4); cx(W + 0.12, 0.9, F + 0.12, W / 2, 0.1, -F / 2, pe); cx(W + 0.08, 0.2, F + 0.08, W / 2, 2.85, -F / 2, pe);
   for (const x of [0.12, W - 0.12]) { const g = new THREE.ExtrudeGeometry(new THREE.Shape([[0, H], [F, H], [F / 2, R - 0.12]].map(q => new THREE.Vector2(...q))), { depth: 0.24, bevelEnabled: false }); g.rotateY(Math.PI / 2); g.translate(x - 0.12, 0, 0); K.pon(M.cal, g, cor); }
@@ -169,6 +181,7 @@ function pasoCaseta(B, scene) {
   cx(0.5, 0.8, 0.5, W * 0.3, R + 0.05, -F / 2 - 0.5, '#a08a70');
   for (const k in M) M[k].build(scene); maleCol(PASO.caseta, H + 0.6);
 }
+const pasoPretoCaseta = (x, z) => { const [s, d] = PASO.loc(x, z); return s > -15.3 && d < 10.8; };
 /* casa sen rematar ao norte da caseta (cemento e ladrillo á vista, tellado a catro augas), alpendre de ladrillo e o muro da horta */
 function pasoVecina(B, scene) {
   const h = mulberry32(2260), M = emblemaLotes(), cem = '#85827a', mar = '#c9c0ae', c = cnv(128, 128), x = c.getContext('2d'); x.fillStyle = '#b9ab98'; x.fillRect(0, 0, 128, 128);
@@ -192,14 +205,21 @@ function pasoVecina(B, scene) {
   Q.forEach((a, i) => { const K = obraCara(a, Q[(i + 1) % 4], yq); caixa(K, M.tixolo, K.L, 3, 0.2, K.L / 2, 1, -0.1, '#e6dcd2', T1); if (i === 3) caixa(K, B.vcol, 2.4, 2.1, 0.1, K.L / 2, 1.05, 0.02, '#4e3a2f'); });
   emblemaTeito(M.tella, [[0, 1, 2], [0, 2, 3]].map(t => t.map(i => [Q[i][0], yq + (i < 2 ? 2.35 : 3), Q[i][1]])), '#8a6a56'); maleCol(Q, 2.6);
   // muro: lousas de pedra de pé e, enriba, bloque rosado
-  const W = [[583.2, 235], [584, 238.6], [584.9, 241.6], [585.8, 243.8]];
+  const W = [[583.2, 235], [584.1, 238.8], [585, 242.6], [585.6, 245.6], [586.5, 247.6], [588.3, 247.9]];
   for (let i = 1; i < W.length; i++) { const a = W[i - 1], b = W[i], y = Math.min(groundH(...a), groundH(...b)), K = obraCara(a, b, y), L = K.L; caixa(K, M.pedra, L, 1.75, 0.2, L / 2, 0.42, -0.16, '#e4d8c8', T3);
     for (let u = 0, k = 0; u < L - 0.1; k++) { const w = Math.min(0.42 + h() * 0.3, L - u); caixa(K, M.pedra, w - 0.05, 1.4 + h() * 0.1, 0.14, u + w / 2, 0.55, -0.08, ['#d0b9a2', '#bfa994', '#dcc8b2', '#c7b09a'][Math.floor(h() * 4)], T3); u += w; }
     caixa(K, M.cal, L + 0.04, 0.78, 0.22, L / 2, 1.62, -0.14, '#b7958a', T3); caixa(K, M.cal, L + 0.06, 0.07, 0.3, L / 2, 2.03, -0.14, '#a5867b', T3); emblemaFreo(K, 0, -0.14, L, -0.14, 2.1, 'muro'); }
   // horta medrada detrás do muro, e matas arredor da caseta
   const cr = new THREE.Color(), mata = (a, b, e, al) => { cr.setHSL(0.2 + h() * 0.09, 0.4, 0.12 + h() * 0.08).convertSRGBToLinear(); arbore('mata', a, terrainH(a, b), b, e, h() * 6, cr, al); };
-  for (let a = 585; a < 595; a += 1.15) for (let b = 235.6; b < 244; b += 1.15) { const u = a + h() * 0.7, v = b + h() * 0.7; if (h() < 0.3 || inPoly(u, v, Q) || u < 584.6 + (v - 235) * 0.27 || Math.hypot(...[u - 589.2, v - 248.7]) < 5.6 || Math.abs(PASO.loc(u, v)[1]) < 4.4) continue; const e = 0.7 + h() * 0.75; mata(u, v, e, e * (0.9 + h() * 0.5)); }
-  const [p, q] = PASO.caseta, K = obraCara(p, q, 0); for (let u = -1.6; u < K.L + 0.6; u += 0.55) for (const z of [0.9, 1.5, 2.1]) { const o = new THREE.Vector3(u + h() * 0.3, 0, z + h() * 0.3).applyMatrix4(K.M); if (Math.abs(u - K.L / 2) < 1 || onSidewalk(o.x, o.z) || inRoad(o.x, o.z, 0.3) || Math.abs(PASO.loc(o.x, o.z)[1]) < 3) continue; mata(o.x, o.z, 0.42 + h() * 0.2, 0.4 + h() * 0.2); }
+  for (let a = 585; a < 595; a += 1.15) for (let b = 235.6; b < 248; b += 1.15) { const u = a + h() * 0.7, v = b + h() * 0.7; if (h() < 0.3 || inPoly(u, v, Q) || u < 584.6 + (v - 235) * 0.27 || pasoPretoCaseta(u, v) || v > 243 && u < 586.6 + (v - 243) * 0.3 || Math.abs(PASO.loc(u, v)[1]) < 4.4) continue; const e = 0.7 + h() * 0.75; mata(u, v, e, e * (0.9 + h() * 0.5)); }
+  // canteiro entre a beirarrúa e a calzada: segue a curva, con bordo de granito
+  { const bordo = pasoCurva(0.4), dentro = pasoCurva(t => 1.3 + 1.1 * Math.sin(Math.PI * clamp(t, 0.1, 0.95))), P = [...bordo.slice(1, -1), ...dentro.slice(1, -1).reverse()], y = 0.16;
+    B.vcol.add(colorize(firmeXeo(firmeTri(P), ([a, b]) => [a, terrainH(a, b) + y + 0.1, b, a, b]), '#6b5c45'));
+    P.forEach((a, i) => { const b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); B.vcol.add(colorize(xform(boxGeo(L + 0.1, 0.24, 0.14), (a[0] + b[0]) / 2, terrainH(...a) + y + 0.06, (a[1] + b[1]) / 2, Math.atan2(-(b[1] - a[1]), b[0] - a[0])), '#aaa69b')); });
+    for (let a = 582; a < 595; a += 0.5) for (let b = 247; b < 256; b += 0.5) { const u = a + h() * 0.35, v = b + h() * 0.35, e = 0.48 + h() * 0.24; if (!inPoly(u, v, P) || P.some((q, i) => { const w = P[(i + 1) % P.length], lx = w[0] - q[0], lz = w[1] - q[1], t = clamp(((u - q[0]) * lx + (v - q[1]) * lz) / (lx * lx + lz * lz), 0, 1); return Math.hypot(u - q[0] - lx * t, v - q[1] - lz * t) < 0.36; })) continue; mata(u, v, e, e); } }
+  // raia amarela pintada a carón do bordo
+  { const Q = [[580.75, 233.5], [582.1, 243.6], ...PASO.curva.slice(0, -1)], L = new Batch(std({ color: 0xc99a3a, roughness: 0.8, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), { cast: false }), beiraDe = (p, k) => { const i = Q.indexOf(p), a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [p[0] - (b[1] - a[1]) / l * k, p[1] + (b[0] - a[0]) / l * k]; };
+    for (let i = 2; i < Q.length; i++) L.add(firmeXeo([firmeOrde([beiraDe(Q[i - 1], 0.2), beiraDe(Q[i], 0.2), beiraDe(Q[i], 0.32), beiraDe(Q[i - 1], 0.32)])], ([a, b]) => [a, surfY(a, b) + 0.09, b, 0, 0])); L.build(scene); }
   for (const k in M) M[k].build(scene);
 }
 /* isleta: matas e un feixe de nove farolas altas que se abren coma un surtidor */
