@@ -57,12 +57,13 @@ function camLibre(ax, ay, az, bx, by, bz, aire) {
   G.colGrid.query((ax + bx) / 2, (az + bz) / 2, L / 2 + 0.5, _cqi);
   let m = 0;   // só estorba o que é grande de verdade: farolas, troncos e varandas non moven a cámara
   for (const o of _cqi) { if (o.off || o.tag === 'edif' || o.tag === 'rail' || XA_MONUM.has(o.tag)) continue; if (o.k === 'c' ? o.r < 0.7 : o.k === 'o' ? Math.min(o.hx, o.hz) < 0.25 : Math.min(o.x1 - o.x0, o.z1 - o.z0) < 0.5) continue; _cqi[m++] = o; }
+  // enriba dun vehículo pásase a rentes dos beirís: só conta o corpo da casa (inPoly), non o que sobresae
   _cqi.length = m; camTeitos(ax, az, bx, bz); const bus = BUS.v && BUS.v.root.visible && Math.hypot(BUS.v.x - ax, BUS.v.z - az) < L + 6 ? BUS.v : null;
   for (let i = 1; i <= n; i++) {
     const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
     for (const b of _cbi) {
       const q = b._bb; if (x < q.x0 - 0.35 || x > q.x1 + 0.35 || z < q.z0 - 0.35 || z > q.z1 + 0.35 || y < (b.y0 || 0) - 1) continue;
-      if (b.hm ? y < xaHM(b, x, z) + 0.15 : y < b._top + (b.rise || 0) + 0.2 && inPoly(x, z, b.poly) && y < b._top + xaRoofH(b, x, z) + 0.2 && !xaTapado(x, z, b._top)) return Math.max(0, L * (i - 1) / n - 0.3);
+      if (b.hm ? y < xaHM(b, x, z) + 0.15 && !(XA.monta && !inPoly(x, z, b.poly)) : y < b._top + (b.rise || 0) + 0.2 && inPoly(x, z, b.poly) && y < b._top + xaRoofH(b, x, z) + 0.2 && !xaTapado(x, z, b._top)) return Math.max(0, L * (i - 1) / n - 0.3);
       if (aire && !b.hm && y < b._top && camFachada(b.poly, x, z).d < Math.min(aire, L * t * 0.2)) return Math.max(0, L * (i - 1) / n - 0.3);
     }
     for (const o of _cqi) {
