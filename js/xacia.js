@@ -50,10 +50,10 @@ function xaAlturasReais(monum) {
   G.scene.updateMatrixWorld(true);
   G.scene.traverse(o => {
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o === G.groundMesh) return;   // o chan xa leva o relevo sumado: no monte taparía os tellados
-    const geo = o.geometry, pos = geo.attributes && geo.attributes.position; if (!pos || o.material.isShaderMaterial) return;
+    const geo = o.geometry, te = geo.userData.tellas, pos = te ? new THREE.BufferAttribute(te, 3) : geo.attributes && geo.attributes.position; delete geo.userData.tellas; if (!pos || o.material.isShaderMaterial) return;
     if (!geo.boundingBox) geo.computeBoundingBox(); box.copy(geo.boundingBox).applyMatrix4(o.matrixWorld);
     const C = L.filter(b => !(box.max.x < b.hx0 || box.min.x > b.hx1 || box.max.z < b.hz0 || box.min.z > b.hz1)); if (!C.length) return;
-    const idx = geo.index, n = idx ? idx.count : pos.count;
+    const idx = te ? null : geo.index, n = idx ? idx.count : pos.count;
     for (let i = 0; i + 2 < n; i += 3) {
       for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(pos, idx ? idx.getX(i + k) : i + k).applyMatrix4(o.matrixWorld);
       const [a, b1, c] = v, x0 = Math.min(a.x, b1.x, c.x), x1 = Math.max(a.x, b1.x, c.x), z0 = Math.min(a.z, b1.z, c.z), z1 = Math.max(a.z, b1.z, c.z);

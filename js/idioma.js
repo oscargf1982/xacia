@@ -83,6 +83,8 @@ const CASTELAN = {
   'A XACIA DO CABE': 'LA XACIA DEL CABE', 'CAPÍTULO {0} DE {1}': 'CAPÍTULO {0} DE {1}', 'CAPÍTULO SUPERADO': 'CAPÍTULO SUPERADO',
   'Fin · o río segue a correr': 'Fin · el río sigue corriendo', 'Podes seguir cabalgando ondas por Monforte canto queiras.': 'Puedes seguir cabalgando olas por Monforte cuanto quieras.',
 
+  'O teléfono quedou sen memoria gráfica. A partida está gardada e o xogo volve abrirse máis lixeiro.': 'El teléfono se ha quedado sin memoria gráfica. La partida está guardada y el juego vuelve a abrirse más ligero.',
+  'Volver abrir': 'Volver a abrir',
   'Perdeuse o contexto WebGL (memoria gráfica esgotada?). Proba calidade Baixa e recarga.': 'Se ha perdido el contexto WebGL (¿memoria gráfica agotada?). Prueba la calidad Baja y recarga.',
 
   /* ---- lugares (as rúas e os topónimos quedan co seu nome oficial, en galego) ---- */

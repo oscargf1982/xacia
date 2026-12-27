@@ -30,6 +30,7 @@ function boot() {
   Q = $('optQuality').value = (() => { try { return localStorage.getItem(QUALITY_KEY) || detectQuality(); } catch (e) { return detectQuality(); } })();
   memArranque(); if (MEM.nivel) Q = $('optQuality').value = 'low';
   if (MEM.ios) MAPS = 0.8;
+  MEM.tope = [{ low: 240, med: 300, high: 420 }[Q], 120, 70][MEM.nivel] * 1048576;     // só en Android (js/memoria.js)
   QS = MEM.ios && Q === 'low' && !MEM.nivel ? { ...QUALITY.low, pr: 1.25 } : QUALITY[Q];
   renderer = new THREE.WebGLRenderer({ antialias: Q !== 'low', powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, QS.pr, appMode() ? 1.25 : 9));
@@ -119,7 +120,7 @@ function watchScreen() {
   if (window.ResizeObserver) new ResizeObserver(later).observe($('view'));
   // se Android retira a memoria gráfica (ao cambiar de app), recuperar en vez de quedar en negro
   renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); });
-  renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
+  renderer.domElement.addEventListener('webglcontextrestored', () => { if (!MEM.perdida) location.reload(); });
   later();
 }
 
@@ -772,11 +773,12 @@ let lastT = 0, fpsAcc = 0, fpsN = 0;
 const _cc = [];
 function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); if (CINE.on) cineDespois(); relevoEnd(); }
 function loop(now) {
+  if (MEM.perdida || renderer.getContext().isContextLost()) return;     // sen tarxeta gráfica non hai nada que debuxar: vaise volver abrir (js/memoria.js)
   requestAnimationFrame(loop);
   let dt = Math.min(0.05, (now - lastT) / 1000); G.real = Math.min(0.25, (now - lastT) / 1000); lastT = now;
   memPasa(dt); const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
-  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.on) rioQuenta(0.016); chegaTexturas(real, true); draw(); return; }
+  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.ios) rioQuenta(0.016); chegaTexturas(real, true); draw(); return; }
   if (dt > 0) {
     readInput();
     simulate(dt, false);
