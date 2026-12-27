@@ -172,14 +172,14 @@ if (vFondo.y < -.7) {
 }
 
 /* ---------- pedras, herbas e peixes ---------- */
-function rioInst(scene, geo, mat, L, sombra) {      // por treitos, para non debuxar o que non se ve
+function rioInst(scene, geo, mat, L, sombra, ata = 170) {      // por treitos, para non debuxar o que non se ve
   const T = 130, m = new Map(), o = new THREE.Object3D(), c = new THREE.Color(); if (!geo.boundingSphere) geo.computeBoundingSphere(); const r0 = geo.boundingSphere.radius + geo.boundingSphere.center.length();
   for (const q of L) { const k = Math.floor(q.x / T) + ',' + Math.floor(q.z / T); if (!m.has(k)) m.set(k, []); m.get(k).push(q); }
   for (const l of m.values()) {
     const g = geo.clone(), im = new THREE.InstancedMesh(g, mat, l.length); let cx = 0, cz = 0; for (const q of l) { cx += q.x / l.length; cz += q.z / l.length; }
     let r = 0; l.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(q.rx || 0, q.ry || 0, 0); o.scale.set(q.sx, q.sy, q.sz || q.sx); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setHSL(...q.cor)); r = Math.max(r, Math.hypot(q.x - cx, q.z - cz) + r0 * Math.max(q.sx, q.sy)); });
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, -3, cz), r + 3); im.receiveShadow = true; im.castShadow = !!sombra; scene.add(im);
-    (RIO.trozos = RIO.trozos || []).push({ m: im, x: cx, z: cz, r });
+    (RIO.trozos = RIO.trozos || []).push({ m: im, x: cx, z: cz, r, ata });
   }
 }
 function penedoXeo(det) {      // pedra rodada: lisa, sen facetas
@@ -201,13 +201,13 @@ function fitaXeo(nf) {      // fitas de herba, escuras no pé e claras na punta
 }
 /* a orela: grupos de pedras medio saídas da auga e coios soltos na terra da beira. Só o debuxo, sen colisión: son baixas */
 function rioOrela(scene, Q) {
-  const az = mulberry32(6607), f = Q === 'high' ? 1 : Q === 'med' ? 0.6 : 0.3, L = [];
+  const az = mulberry32(6607), f = appMode() ? 0.35 : Q === 'high' ? 1 : Q === 'med' ? 0.6 : 0.3, L = [];
   orelaPercorre(1.1, (x0, z0, tx, tz, s, i) => {
     const m = 0.5 + 0.5 * Math.sin(i * 0.37 + s * 2) * Math.cos(i * 0.113 + s * 5), n = az() < f ? (m > 0.72 ? 3 : m > 0.4 ? 1 : az() < 0.3 ? 1 : 0) : 0;
     for (let k = 0; k < n; k++) { const e = az(), t = 0.09 + 0.42 * e * e * e * (0.5 + m), d = (az() - 0.5) * 2.2, u = (az() - 0.5) * 1.6, x = x0 - tz * s * d + tx * u, z = z0 + tx * s * d + tz * u, y = rioFondo(x, z); if (y < -1.6 || y > -0.42 || !orelaCeibe(x, z)) continue;
       L.push({ x, y: y + t * 0.1, z, ry: az() * 6.3, rx: (az() - 0.5) * 0.5, sx: t, sy: t * (0.45 + az() * 0.35), sz: t * (0.7 + az() * 0.5), cor: [0.09 + az() * 0.05, 0.08 + az() * 0.1, 0.11 + az() * 0.13] }); }
   });
-  rioInst(scene, penedoXeo(Q === 'high' ? 2 : 1), RIO.pedra, L, false);
+  rioInst(scene, penedoXeo(Q === 'high' && !appMode() ? 2 : 1), RIO.pedra, L, false, appMode() ? 60 : 150);      // no móbil, menos e só as de preto
 }
 /* vai polas dúas beiras cada `paso` metros e chama coa liña da auga: (x, z, dirección do río, lado, número) */
 function orelaPercorre(paso, fn) {
@@ -336,7 +336,7 @@ function updateRio(dt) {
   const U = RIO.U, me = G.player.ped, F = RIO.peixes; U.uT.value = G.t % 3600; U.uNoite.value = G.night; U.uChuvia.value = TEMPO.chu;
   { const c = U.uRibLuz.value, d = 1 - G.night; c.copy(sun.color).multiplyScalar(sun.intensity * 0.36).add(_rc.copy(hemi.color).multiplyScalar(hemi.intensity * (0.35 + 0.35 * d))); }      // a luz que lles dá ás ribeiras reflectidas
   const molla = G.started && (XA.st === 'dive' ? me.y > -2.2 : XA.st === 'ground' && XA.agua); U.uXac.value.set(me.x, me.z, lerp(U.uXac.value.z, molla ? 0.35 + Math.min(1, (me.speed || 0) / 8) * 0.9 : 0, Math.min(1, dt * 4)), 0);
-  if (RIO.trozos) for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - camera.position.x, t.z - camera.position.z) - t.r < (CAM.baixo ? 70 : 170);
+  if (RIO.trozos) for (const t of RIO.trozos) t.m.visible = Math.hypot(t.x - camera.position.x, t.z - camera.position.z) - t.r < (CAM.baixo ? Math.min(70, t.ata) : t.ata);
   if (!F) return;
   const preto = Math.abs(riverDist(me.x, me.z)) < 90; F.im.visible = preto; if (!preto || !(dt > 0)) return;
   const s0 = rioS(me.x, me.z), o = F.o, amb = Math.min(1, dt * 2.2);

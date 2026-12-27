@@ -227,7 +227,7 @@ function arbEspecie(sitio, x, z) { let h = cenHash(x, z, 77); for (const [k, p] 
 const FLOR_PRADO = [['prado', 0.95, 0.95, 0.9], ['prado', 0.95, 0.7, 0.06], ['prado', 0.85, 0.05, 0.03], ['prado2', 0.36, 0.16, 0.75], ['prado2', 0.85, 0.2, 0.5], ['prado', 0.6, 0.35, 0.85]];
 /* xunqueiras: manchas mestas co pé na auga, máis altas polo medio, e lirios amarelos nas puntas */
 function plantarOrela() {
-  const az = mulberry32(8831), rr = (a, b) => a + (b - a) * az(), c = new THREE.Color(), k = Q === 'low' ? 0.3 : Q === 'med' ? 0.6 : 1;
+  const az = mulberry32(8831), rr = (a, b) => a + (b - a) * az(), c = new THREE.Color(), k = Q === 'low' || appMode() ? 0.35 : Q === 'med' ? 0.6 : 1;
   orelaPercorre(1, (x0, z0, tx, tz, s, i) => {
     const m = 0.6 * Math.sin(i * 0.117 + s) + 0.6 * Math.sin(i * 0.041 + s * 3) + 0.25 * Math.sin(i * 0.53); if (m < 0.42) return;
     if (z0 > 64 && z0 < 86 && x0 > -127 && x0 < -108) return;      // aí póñense os veciños nunha escena: que se vexan

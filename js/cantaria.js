@@ -53,9 +53,10 @@ function cantariaPeza(g, w, h, d, sem) {
   return g;
 }
 /* o que leva por riba toda a cantería: pátina en manchas grandes, escorregaduras e, na ponte, a faixa mollada e o brión ao pé da auga */
+const cantListas = () => `#define LISTAS(p) ${appMode() ? '.5' : 'texture2D(uTrama, p).b'}\n`;      // no móbil, unha lectura menos por punto
 const CANT_GLSL = `
 float cantK = 1.;
-{ float a = texture2D(uTrama, vCan.xz * .043 + vCan.y * vec2(.031, .052)).b, b = texture2D(uTrama, vCan.zx * .19 + vCan.y * vec2(.13, .21)).b, l = texture2D(uTrama, vec2((vCan.x + vCan.z) * .23, vCan.y * .021)).b;
+{ float a = texture2D(uTrama, vCan.xz * .043 + vCan.y * vec2(.031, .052)).b, b = texture2D(uTrama, vCan.zx * .19 + vCan.y * vec2(.13, .21)).b, l = LISTAS(vec2((vCan.x + vCan.z) * .23, vCan.y * .021));
   cantK = (.66 + .5 * a + .2 * b) * (1. - .34 * smoothstep(.52, .8, l));
   diffuseColor.rgb *= cantK * mix(vec3(1.05, 1., .92), vec3(.95, 1., 1.06), smoothstep(.35, .65, a));
   #ifdef CANT_RIO
@@ -66,10 +67,10 @@ float cantK = 1.;
 }`;
 function cantariaMat(cor, noite, rio) {
   cantariaTex(); rioTexturas();
-  const m = nightMat(std({ map: TEX.cantaria, normalMap: TEX.cantariaN, color: cor, roughness: 0.92, envMapIntensity: 0.35, emissive: noite[0], emissiveMap: TEX.cantaria, emissiveIntensity: 0 }), 0, noite[1]);
+  const m = nightMat(std({ map: TEX.cantaria, normalMap: appMode() ? null : TEX.cantariaN, color: cor, roughness: 0.92, envMapIntensity: 0.35, emissive: noite[0], emissiveMap: TEX.cantaria, emissiveIntensity: 0 }), 0, noite[1]);
   return parcheMaterial(m, rio ? 'cantrio' : 'cant', sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCan;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCan = position;');
-    sh.fragmentShader = (rio ? '#define CANT_RIO\n' : '') + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCan; uniform sampler2D uTrama;')
+    sh.fragmentShader = cantListas() + (rio ? '#define CANT_RIO\n' : '') + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCan; uniform sampler2D uTrama;')
       .replace('#include <color_fragment>', '#include <color_fragment>' + CANT_GLSL.replace('AUGA', XA_AUGA.toFixed(3)))
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= cantK;');
   });
@@ -80,12 +81,12 @@ function cantariaAlzado(m, ancho, alto, lisos, desfase) {
   cantariaTex(); rioTexturas(); m.normalMap = TEX.cantariaN; const L = [0, 1, 2, 3].map(i => new THREE.Vector4(...(lisos[i] || [-9, -9, -9, -9]))), T = new THREE.Vector4(ancho, alto, desfase, 0);
   return parcheMaterial(m, 'cantalz', sh => {
     Object.assign(sh.uniforms, { uCant: { value: TEX.cantaria }, uCanT: { value: T }, uLisos: { value: L } });
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCant, uTrama; uniform vec4 uCanT, uLisos[4];')
+    sh.fragmentShader = cantListas() + sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCant, uTrama; uniform vec4 uCanT, uLisos[4];')
       .replace('#include <map_fragment>', `#include <map_fragment>
 vec2 cP = vUv * uCanT.xy, cU = (cP + vec2(uCanT.z, 0.)) / ${CANT_LADO.toFixed(1)}; float cLiso = 0., cK = 1.;
 for (int i = 0; i < 4; i++) { vec2 d = step(uLisos[i].xy, cP) * step(cP, uLisos[i].zw); cLiso = max(cLiso, d.x * d.y); }
 vec3 cD = texture2D(uCant, cU).rgb; cD *= cD / vec3(${CANT_MEDIA});
-{ vec2 q = cP + uCanT.z * 7.; float a = texture2D(uTrama, q * .037).b, b = texture2D(uTrama, q.yx * .17).b, l = texture2D(uTrama, vec2(q.x * .21, q.y * .017)).b; cD *= (.68 + .48 * a + .18 * b) * (1. - .36 * smoothstep(.5, .8, l) * smoothstep(.15, .9, vUv.y)); }
+{ vec2 q = cP + uCanT.z * 7.; float a = texture2D(uTrama, q * .037).b, l = texture2D(uTrama, vec2(q.x * .21, q.y * .017)).b, b = LISTAS(q.yx * .17); cD *= (.68 + .48 * a + .18 * b) * (1. - .36 * smoothstep(.5, .8, l) * smoothstep(.15, .9, vUv.y)); }
 cD = mix(cD, vec3(1.), cLiso); diffuseColor.rgb *= cD;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= cD;')
       .replace('#include <normal_fragment_maps>', `
