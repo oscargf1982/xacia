@@ -19,7 +19,7 @@ function goyanesLandmarks() {
   { const dx = -69 - -74, dz = 118 - 179, L = Math.hypot(dx, dz); LM.goy2 = makeFrame(-74, 179, Math.atan2(-dz / L, dx / L)); }
   // marco 3: Rúa das Hortas (x cara ao sur); beira oeste en z > 0
   { const dx = -122 - -108, dz = 220 - 179, L = Math.hypot(dx, dz); LM.goy3 = makeFrame(-108, 179, Math.atan2(-dz / L, dx / L)); }
-  const zones = [frameRectPoly(LM.goy1, -13.2, -22, 11.2, -4.6), frameRectPoly(LM.goy2, -4, 4.6, 20, 20), frameRectPoly(LM.goy1, -15, 4.6, 12, 22)];
+  const zones = [frameRectPoly(LM.goy1, -13.2, -22, 11.2, -4.6)];
   for (const P of zones) { reserve(P); (G.noTrees = G.noTrees || []).push(P); }
   G.namedZones.push({ n: 'Praza do Doutor Goyanes', p: frameRectPoly(LM.goy1, -12, -4.6, 18, 16) });
   G.namedZones.push({ n: 'Oficina do Peregrino', p: [[-98, 201], [-84, 188], [-79, 194], [-92, 206]] });
@@ -104,13 +104,6 @@ function buildGoyanes(B, scene) {
   inFrame(B, scene, F2.ox, F2.oz, F2.rot, (LB, g) => {
     const y0 = terrainH(...F2.pt(2, 9));
     // a casa crema da esquina e o edificio azul da farmacia son do Catastro (centro.js)
-    // --- edificio gris de cinco plantas co centro auditivo (Rúa do Doutor Casares) ---
-    goyBuild(LB, g, { s0: 8, s1: 20, H: 16.0, D: 13, fl: FL, wall: '#c9c9c4', roof: 'flat', paint(P) {
-      P.rect(0, 0, P.W, P.H, '#cfcfca'); P.noise(900, 0.06); P.stains(0.8); P.rect(0, 0, P.W, 3.9, '#e9e7e0');
-      P.shop(0.4, 5.6, 3.3, '#2a2d31', { glow: '#e8f2ff' }); P.sign(0.4, 3.35, 5.6, 0.45, 'CENTRO AUDITIVO', '#e9e7e0', '#2a2d31');
-      P.door(6.6, 1.3, 2.7, '#3a3d42'); P.shutter(8.4, 3.2, 3.0, '#9aa0a6');
-      for (let f = 0; f < 4; f++) for (const u of [0.8, 3.8, 6.8, 9.6]) P.win(u, 4.5 + f * 2.9, 1.6, 1.6, { frame: '#e9e7e0', blind: RR(0.3, 0.9) });
-    } }, 1, y0);
     // cámara de control na entrada da Rúa do Comercio
     { const pole = new THREE.CylinderGeometry(0.07, 0.08, 4.2, 8); xform(pole, -3.5, y0 + 2.1, 3.6); LB.metalDark.add(pole); addCircCol(-3.5, 3.6, 0.15, 4, 'poste');
       const cam = boxGeo(0.25, 0.22, 0.6); xform(cam, -3.2, y0 + 4.1, 3.2); LB.vcol.add(colorize(cam, '#e8e8e4'));
@@ -120,19 +113,6 @@ function buildGoyanes(B, scene) {
   // ================= beira sur: a praza peonil =================
   inFrame(B, scene, F1.ox, F1.oz, F1.rot, (LB, g) => {
     const y0 = terrainH(F1.ox, F1.oz + 9);
-    // --- CLÍNICA AUDITIVA: á dereita da saída da Ponte Vella, na esquina coa Rúa das Hortas ---
-    { const s0 = -14, s1 = -4, W = s1 - s0, H = 14.6, D = 10;
-      goyBuild(LB, g, { s0, s1, H, D, fl: FL, wall: '#ecebe6', roof: 'flat', paint(P) {
-        P.rect(0, 0, P.W, P.H, '#f2f1ec'); P.ashlar(0, 0, P.W, 3.9, [170, 168, 160], true); P.noise(500, 0.04);
-        P.sign(0.6, 2.7, 6.2, 0.6, 'CLÍNICA AUDITIVA', '#d4202b', '#ffffff', { glow: '#ff9a9a' });
-        P.shop(0.8, 5.8, 2.4, '#d8d6d0', { glow: '#f4f6ff' }); P.door(7.6, 1.3, 2.6, '#3a3d42');
-        for (let f = 0; f < 3; f++) for (const u of [0.8, 4.0, 7.2]) P.win(u, 4.4 + f * 3.1, 1.3, 1.9, { frame: '#f6f6f2', blind: RR(0, 0.5) });
-      }, balconies: [0, 1, 2].map(f => ({ u: 0.5, w: 4.2, y: 4.2 + f * 3.1, d: 0.55 })) }, 1, y0);
-      // fachada oeste, cara á Rúa das Hortas e á ponte, co rótulo
-      const side = arCanvas(D, H); side.rect(0, 0, D, H, '#f2f1ec'); side.ashlar(0, 0, D, 3.9, [170, 168, 160], true); side.sign(0.5, 2.6, D - 1, 0.6, 'CLÍNICA AUDITIVA', '#d4202b', '#ffffff', { glow: '#ff9a9a' }); side.shop(0.8, D - 1.6, 2.4, '#d8d6d0'); for (let f = 0; f < 3; f++) for (const u of [1.0, 4.4, 7.6]) side.win(u, 4.4 + f * 3.1, 1.6, 1.6, { frame: '#f6f6f2', blind: 0.3 });
-      const st = arTex(side), sm = new THREE.Mesh(new THREE.PlaneGeometry(D, H), nightMat(std({ map: st.t, emissiveMap: st.e, emissive: 0xffffff, emissiveIntensity: 0 }), 0, 1));
-      sm.position.set(s0 - 0.02, y0 + H / 2, FL + D / 2); sm.rotation.y = -Math.PI / 2; g.add(sm);
-    }
     // a Oficina do Peregrino é a casa de pedra do Catastro, coa fachada de centro.js; o chan vai tamén alí
     // --- mobiliario: bolardos, bancos de pedra e arboriñas ---
     for (let x = -3; x <= 15; x += 1.8) { const bo = new THREE.CylinderGeometry(0.09, 0.11, 0.85, 8); xform(bo, x, y0 + 0.42, 4.4); LB.metalDark.add(bo); addCircCol(x, 4.4, 0.14, 1, 'bolardo'); }
