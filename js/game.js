@@ -833,7 +833,7 @@ function simulate(dt, menu) {
   const todos = menu || CINE.on; XENTE.cadro++;
   for (let i = 0; i < peds.length; i++) { const p = peds[i]; if (p === pl.ped) continue; p.pasa = todos ? dt : xenteQuenda(p, i, dt); if (p.pasa) pedThink(p, p.pasa, world); }
   if (!menu) {
-    updatePobo(dt); updateEstampas(dt); updateConcello(dt); updateAbeledos(dt);
+    updatePobo(dt); updateEstampas(dt); updateConcello(dt);
     if (G.cine) updateViaxe(dt); else if (CINE.on) XA.t += dt; else xaciaFoot(dt);
   }
   // á Xacia debúxaa sempre o seu modelo 3D: o peón do xogador só leva a posición e nunca se ve

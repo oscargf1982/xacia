@@ -119,7 +119,7 @@ function* buildWorld(scene, Q) {
   buildPulperia(B, scene); yield 'pulpería';
   buildPrazaEdificios(B, scene); yield 'praza';
   if (typeof buildConcello === 'function') { yield* buildConcello(B, scene); yield 'concello'; }
-  if (typeof buildAbeledos === 'function') buildAbeledos(B, scene); yield 'abeledos';
+  for (let i = ABEL.azar(Q); i > 0; i--) R(); buildAbeledos(B, scene); yield 'abeledos';   // js/zonas.js
   buildGoyanes(B, scene); yield 'goyanes';
   for (let i = 0; i < 21484; i++) R();   // o mesmo cos dous edificios que a praza do Doutor Goyanes tiña de máis
   if (typeof buildCEIP === 'function') buildCEIP(B, scene); yield 'ceip';

@@ -25,6 +25,7 @@ const CASAS = {
     { p: [-200, 145], r: 150, f: ['soar', 'encalada', 'cachote', 'encalada'], c: ['#d2c39b', '#cfcabd', '#b8574a', '#c9b48a'] },                                 // Ponte Vella e Santa Clara
     { p: [90, -75], r: 150, f: ['soar', 'moderna', 'encalada', 'bloque'], c: ['#9c4a38', '#d2c7ae', '#bdb6a6', '#c8ae86'] },                                    // Daviña Rey
     { p: [60, 120], r: 190, f: ['cachote', 'encalada', 'soar', 'cachote'], c: ['#cbc4b2', '#bfa77c', '#b99a80', '#a8a08c'] },                                   // muralla, Gaibor e A Régoa
+    { p: [-470, 45], r: 420, en: (x, z) => enAbeledos(x, z), f: ['encalada', 'cachote', 'encalada', 'soar', 'sesenta'], c: ['#d0ccc2', '#c9bda6', '#bfa98a', '#c2baa9', '#c79a80'] },      // Abeledos
   ],
   mat: null, ferro: null, leve: false,      // leve (móbil): sen os remates pequenos e con menos pezas nas paredes que non dan á rúa
 };
@@ -168,7 +169,7 @@ function casaDeseno(b, cx, cz, H, use, chan) {
   if (use === 3) return Object.assign(D, { fam: 'nave', muro: h(4) < 0.7 ? 'chapa' : 'bloque', cor: de(['#8f979c', '#b9b6ab', '#7f8f86', '#8a9db0', '#a9a08e', '#c4c2b8', '#9c5f50'], 5), ww: 4.2, corn: 0.12, acento: de([3, 5, 4, 1, 2], 6) });
   if (use === 2) return Object.assign(D, { fam: 'alpendre', muro: h(4) < 0.6 ? 'cachote' : 'bloque', cor: h(4) < 0.6 ? '#94897a' : '#a39f94', ww: 3.4, corn: 0.1, acento: de([0, 6, 1], 6) });
   // familia: polas fachadas con foto que haxa preto, sempre que cadre co ano e coa altura; se non, polo ano
-  let R0 = null, best = 0; for (const r of CASAS.refs) { const k = 1 - Math.hypot(cx - r.p[0], cz - r.p[1]) / r.r; if (k > best) { best = k; R0 = r; } }
+  let R0 = null, best = 0; for (const r of CASAS.refs) { if (r.en && !r.en(cx, cz)) continue; const k = 1 - Math.hypot(cx - r.p[0], cz - r.p[1]) / r.r; if (k > best) { best = k; R0 = r; } }
   const porAno = ano < 1925 ? ['soar', 'cachote', 'encalada', 'encalada'] : ano < 1955 ? ['encalada', 'eclectica', 'soar', 'encalada'] : ano < 1978 ? ['sesenta', 'sesenta', 'ladrillo', 'encalada', 'bloque'] : ano < 2002 ? ['bloque', 'ladrillo', 'bloque', 'sesenta'] : ['moderna', 'bloque', 'moderna'];
   const val = { soar: n <= 4 && ano < 1985, cachote: n <= 2 && ano < 1960, encalada: n <= 3, eclectica: n >= 1 && n <= 5 && ano < 1975, sesenta: ano > 1950, ladrillo: n >= 2 && ano > 1955, bloque: n >= 2 && ano > 1950, moderna: ano > 1990 };
   let fam = null; if (R0 && h(7) < 0.35 + best) for (let k = 0; k < 3 && !fam; k++) { const f = de(R0.f, 8 + k); if (val[f]) fam = f; } else R0 = R0 && h(7) < 0.8 ? R0 : null;
@@ -259,10 +260,18 @@ function casasCompacta(mallas) {
 
 /* medianeira: o que tapa a casa do lado vai nun só pano; o que asoma, en pezas de cemento */
 function casaMedianeira(X, D, L, H, yb, ate) {
-  const { y0 } = X, cor = D.muro === 'pedra' || D.muro === 'cachote' ? D.cor : '#a7a296', m = CASAS.uv[D.muro + '.cego.0'] && D.fam !== 'ladrillo' && D.fam !== 'moderna' ? D.muro + '.cego.0' : 'cal.cego.0';
+  const { y0 } = X, cor = D.med ? D.med[1] : D.muro === 'pedra' || D.muro === 'cachote' ? D.cor : '#a7a296', m = D.med ? D.med[0] + '.cego.0' : CASAS.uv[D.muro + '.cego.0'] && D.fam !== 'ladrillo' && D.fam !== 'moderna' ? D.muro + '.cego.0' : 'cal.cego.0';
   const corte = clamp(ate, yb, y0 + H); if (corte > yb) X.pano(m, 0, 0, L, 0, yb, corte, cor); if (corte >= y0 + H - 0.05) return;
   const nb = CASAS.leve ? 1 : Math.max(1, Math.round(L / 4)), nf = CASAS.leve ? 1 : Math.max(1, Math.round((y0 + H - corte) / 3.4));
   for (let k = 0; k < nb; k++) for (let f = 0; f < nf; f++) X.pano(m, L * k / nb, 0, L * (k + 1) / nb, 0, corte + (y0 + H - corte) * f / nf, corte + (y0 + H - corte) * (f + 1) / nf, cor);
+}
+
+/* corredor: balcón de madeira cuberto polo beirado, con piares, varanda de táboas e viga por riba */
+function casaCorredor(X, D, L, y, fh) {
+  const c = D.madeira, q = 0.95, a = 0.1, b = L - 0.1, n = Math.max(1, Math.round((b - a) / 2.1)), t = y + fh, T = (u0, u1, y0, y1, q0, q1) => { X.pano('liso', u0, q1, u1, q1, y0, y1, c, [0.1, 0.1, 2.9, 0.1 + Math.min(2.8, y1 - y0)]); if (!CASAS.leve) X.pano('liso', u1, q0, u0, q0, y0, y1, c, [0.1, 0.1, 2.9, 0.1 + Math.min(2.8, y1 - y0)]); };
+  X.caixa(a, b, y - 0.3, y + 0.04, q, c); X.caixa(a - 0.08, b + 0.08, t - 0.2, t - 0.02, q + 0.12, c);
+  for (let k = 0; k <= n; k++) { const u = lerp(a, b - 0.13, k / n); X.caixa(u, u + 0.13, y, t - 0.18, q, c, 'liso', q - 0.13); X.pano('liso', u + 0.13, q - 0.13, u, q - 0.13, y, t - 0.18, c); }
+  for (const h of [0.2, 0.5, 0.82]) { T(a, b, y + h, y + h + 0.17, q - 0.08, q - 0.03); for (const u of [a, b]) { X.pano('liso', u, 0, u, q, y + h, y + h + 0.17, c); X.pano('liso', u, q, u, 0, y + h, y + h + 0.17, c); } }
 }
 
 /* unha parede enteira. o: { fronte, portas: [{t, n}], tenda, poi, vello, yb } ; devolve onde van as placas de número */
@@ -292,12 +301,15 @@ function casaParede(X, D, L, H, o) {
       c = fronte ? (s < (moi ? 0.36 : 0.16) && sp > 2.4 ? mb + gar : s < 0.86 ? mb + (moi && CASAS.uv[mb + '.fiestra'] ? '.fiestra' : '.reixa') : cego(mb)) : s < 0.5 ? mb + '.reixa' : cego(mb); if (c.endsWith('garaxe')) ac = [4, 5, 0, 1][Math.floor(D.h(51) * 4)]; luz = acesa(k, 0); }
     X.pano(c, k * sp, 0, (k + 1) * sp, 0, y0, y0 + ytop, cor, rec(B, 0, vtop), luz, ac);
     if (p && p.n && !tenda) placas.push([(k + 0.5) * sp, p.n]);
+    if (D.zocalo && fronte && !p && !tenda && !c.endsWith('garaxe') && !c.endsWith('portalon')) X.pano('liso', k * sp, 0.03, (k + 1) * sp, 0.03, y0 - 0.4, y0 + 0.92, D.zocalo);
   }
   if (H > B && !n) { const nf = D.fam === 'nave' ? Math.max(1, Math.round((H - B) / 3.2)) : 1; for (let k = 0; k < nb; k++) for (let f = 0; f < nf; f++) X.pano(D.muro + '.cego.0', k * sp, 0, (k + 1) * sp, 0, y0 + B + (H - B) * f / nf, y0 + B + (H - B) * (f + 1) / nf, D.cor, rec(CASAS.U, 0, clamp((H - B) / nf, 0.3, CASAS.U))); }
   // ---- andares ----
   const fh = n ? (H - g) / n : 0, rel = fronte && L > 2.2 && !nave, m2 = D.segunda || D.cor;
   const sacado = k => D.patr === 'todos' ? false : D.patr === 'alterna' ? (k + D.variante) % 2 === 0 : D.patr === 'centro' ? k === (nb >> 1) : nb > 1 && (k === 0 || k === nb - 1);
+  const voo = rel && D.voo || 0, voa = q => { X.ax += X.ox * q; X.az += X.oz * q; };   // andares que saen sobre a rúa (js/zonas.js)
   for (let f = 0; f < n; f++) {
+    if (voo && f === (D.soAlto ? n - 1 : 0)) { voa(voo); const y = y0 + g + f * fh, cc = D.muro + '.cego.0'; for (const [u, a, b] of [[0, -voo, 0], [L, 0, -voo]]) X.pano(cc, u, a, u, b, y, y0 + H, D.cor, [0, 0, voo, CASAS.U]); X.chan('liso', 0, L, -voo, 0, y, -1, D.mar); }
     const y = y0 + g + f * fh, t0 = nave ? 'cego' : D.pisos[f]; let corr = null;   // corr: balcón corrido aberto
     if (rel && t0 === 'galeria' && !estreita) {   // galería de lado a lado
       const c = 'galeria.' + (D.galeria || (D.h(52) < 0.22 ? 3 : 0)), q = 0.6; for (let k = 0; k < nb; k++) X.pano(c, 0.1 + k * (L - 0.2) / nb, q, 0.1 + (k + 1) * (L - 0.2) / nb, q, y, y + fh - 0.12, D.cor, rec(CASAS.U), acesa(k, f + 1), D.acento);
@@ -312,6 +324,7 @@ function casaParede(X, D, L, H, o) {
       else if (S === 'terraza' || S === 'balconada') { const w = sp - 0.24, q = S === 'terraza' ? 0.85 : 0.95; t = S === 'terraza' && CASAS.uv[D.muro + '.terraza.0'] ? 'terraza' : CASAS.uv[D.muro + '.balcon.0'] && D.fam !== 'moderna' ? 'balcon' : t0;
         X.caixa(c - w / 2, c + w / 2, y - 0.14, y + 0.04, q, D.mar); if (S === 'terraza' && D.h(53) < 0.55) { const cc = D.banda ? D.mar : cor; X.caixa(c - w / 2, c + w / 2, y + 0.04, y + 0.92, q, cc, D.banda ? 'liso' : D.muro + '.cego.0'); } else X.varanda(c - w / 2 + 0.04, c + w / 2 - 0.04, y + 0.04, q - 0.05, D.rail); if (S === 'balconada') v = 1; }
       else if (S === 'balcon') { t = 'moldura'; X.caixa(c - 0.95, c + 0.95, y + 0.18, y + 0.32, 0.6, D.mar); X.varanda(c - 0.9, c + 0.9, y + 0.32, 0.55, D.rail); }
+      else if (t0 === 'corredor') { t = 'balcon'; v = D.variante; }
       else if (t0 === 'corrido') { t = 'balcon'; v = D.variante; corr = corr || [0.15, L - 0.15]; }
       else if ((t0 === 'balcon' || t0 === 'arco') && rel) { const w = Math.min(1.9, sp - 0.15), pq = t0 === 'arco' || D.h(54) < 0.3 ? 0.22 : 0.62; if (pq > 0.3) { X.caixa(c - w / 2, c + w / 2, y - 0.1, y + 0.05, pq, D.mar); if (!CASAS.leve) for (const s of [c - w / 2 + 0.2, c + w / 2 - 0.34]) X.caixa(s, s + 0.14, y - 0.34, y - 0.1, pq * 0.6, D.mar); } X.varanda(c - w / 2 + 0.04, c + w / 2 - 0.04, y + 0.05, pq - 0.04, D.rail); v = D.variante; }
       else if (t0 === 'galeria') t = 'fiestra';
@@ -323,6 +336,7 @@ function casaParede(X, D, L, H, o) {
       if (sp > 1.9 && (per && per < 1 && !S || t === 'fiestra' && !corr && t0 !== 'galeria') && h(k, 100 + f) < (fronte ? 0.035 : CASAS.leve ? 0.035 : 0.06)) larTendal(X, c, y + 0.66 * e, Math.min(1.7, sp - 0.3), h(k, 120 + f));
     }
     if (corr) { X.caixa(corr[0], corr[1], y - 0.12, y + 0.05, 0.78, D.mar); if (!CASAS.leve) for (let u = 0.35; u < L - 0.4; u += Math.max(1.1, sp / 2)) X.caixa(u, u + 0.15, y - 0.36, y - 0.12, 0.5, D.mar); X.varanda(corr[0] + 0.04, corr[1] - 0.04, y + 0.05, 0.73, D.rail); }
+    if (rel && t0 === 'corredor') casaCorredor(X, D, L, y, fh);
     if (rel && D.banda && f) X.caixa(0, L, y - 0.14, y + 0.1, 0.04, D.mar);
   }
   // ---- remates ----
@@ -336,5 +350,6 @@ function casaParede(X, D, L, H, o) {
           const P = [A0[0], y0 + 2.5, A0[1], B0[0], y0 + 2.5, B0[1], C0[0], y0 + 2.94, C0[1], D0[0], y0 + 2.94, D0[1]]; X.catro(P, X.ox * k, ny, X.oz * k, q, r, D.cor, 0, o.acTenda); const V = [P[9], P[10], P[11], P[6], P[7], P[8], P[3], P[4], P[5], P[0], P[1], P[2]]; X.catro(V, -X.ox * k, -ny, -X.oz * k, q, r, D.cor, 0, o.acTenda); X.pano(t, u, 1.15, w, 1.15, y0 + 2.28, y0 + 2.5, D.cor, [0, 0, w - u, 0.25], 0, o.acTenda); } }
     }
   }
+  if (voo && n) voa(-voo);
   return placas;
 }

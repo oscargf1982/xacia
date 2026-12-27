@@ -373,6 +373,7 @@ function* buildOSMBuildings(B, F) {
   let n0 = 0; yield 'centro'; for (const b of OSM.bldgs) {
     if (++n0 % 25 === 0) yield 'casas'; azar(b); const P = b.p; if (P.length < 3) continue;
     const [cx, cz] = polyCentroid(P);
+    if (b.cat && enAbeledos(cx, cz)) _rng = ABEL.dado;   // estas casas non estaban: tiran doutro dado para non cambiar as demais
     if (OSM_SKIP.has(b.n)) continue;
     if (Math.hypot(cx - HILL.x, cz - HILL.z) < HILL.r0 + 3) continue;
     if (b.cat) {
@@ -439,6 +440,7 @@ function* buildOSMBuildings(B, F) {
       if (doors.size) doorI = -1;
       else if (doorI >= 0) doors.set(doorI, [{ t: 0.5, n: parcelNum }]);
     } else if (doorI >= 0) doors.set(doorI, [{ t: 0.5, n: null }]);
+    if (D && b.cat && enAbeledos(cx, cz)) { shopMode = null; abelCasa(D, cx, cz); }
     for (let i = 0; i < P.length; i++) {
       let a = P[i], c = P[(i + 1) % P.length]; if (A2 > 0) { const t = a; a = c; c = t; } // percorrido horario: a cara frontal (esquerda) mira cara a fóra
       const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
