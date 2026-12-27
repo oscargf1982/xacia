@@ -58,7 +58,7 @@ function* ergueVila() {
   rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza'; yield* larConstrue(scene); yield 'fiestras';
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
-  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); yield* patronsXente(world.crowd); initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
+  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); yield* patronsXente(world.crowd); initVida(scene); yield 'animais'; initSegredos(scene); initEncargos(scene); initRetos(scene); initActividades(); yield 'encargos'; initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
   buildMinimapBase(); yield 'minimapa';
   setupInput(); G.vilaLista = true; anxoLoad();
 }
@@ -336,7 +336,7 @@ function setupInput() {
     if (G.mapOpen) { if (['Escape', 'KeyM'].includes(e.code)) { toggleMap(false); e.preventDefault(); } else if (e.code === 'KeyY') quickTravel(); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') { togglePause(true); e.preventDefault(); return; }
     if (G.dialog) { if (['Space', 'Enter'].includes(e.code)) { dialogAdvance(); e.preventDefault(); } return; }
-    if (e.code === 'Enter' && epiPreme()) { e.preventDefault(); return; }
+    if (e.code === 'Enter' && accionPreme()) { e.preventDefault(); return; }
     if (e.code === 'KeyC') cycleCam();
     if (e.code === 'KeyM') toggleMap();
     if (e.code === 'KeyY') quickTravel();
@@ -414,7 +414,7 @@ function readInput() {
     if (b[10] && b[10].pressed) IN.run = true;
     if (dz(ax[2]) || dz(ax[3])) { if (FOTO.on) { FOTO.yaw -= dz(ax[2]) * 0.04; FOTO.pit = clamp(FOTO.pit + dz(ax[3]) * 0.03, -0.6, 1.35); } else camXira(dz(ax[2]) * 0.05, dz(ax[3]) * 0.03); }
     const press = (i, fn) => { const p = b[i] && b[i].pressed; if (p && !IN['gp' + i]) fn(); IN['gp' + i] = p; };
-    press(9, () => togglePause()); press(5, cycleCam); press(8, () => { if (!ESC.on && !G.dialog) toggleMap(); }); press(1, () => { if (ESC.on) escPreme('mando'); else if (G.dialog) dialogAdvance(); else if (!epiPreme()) pechaFoto(); }); press(0, () => { if (ESC.on) escPreme('mando'); else if (G.dialog) dialogAdvance(); });
+    press(9, () => togglePause()); press(5, cycleCam); press(8, () => { if (!ESC.on && !G.dialog) toggleMap(); }); press(1, () => { if (ESC.on) escPreme('mando'); else if (G.dialog) dialogAdvance(); else if (!accionPreme()) pechaFoto(); }); press(0, () => { if (ESC.on) escPreme('mando'); else if (G.dialog) dialogAdvance(); });
     if (!IN.gp0 && !IN.gp1) escSolta('mando');
   }
   // nos diálogos e na viaxe non se move; o botón que pechou o diálogo ten que soltarse antes de volver valer (se non, a Xacia saltaba soa)
@@ -519,6 +519,7 @@ function drawMinimap() {
     if (shape === 'sq') { x.fillRect(-6, -6, 12, 12); x.strokeRect(-6, -6, 12, 12); } else { x.beginPath(); x.arc(0, 0, 6.5, 0, 7); x.fill(); x.stroke(); }
     x.restore();
   };
+  for (const [a, b, cor, f] of actMarcas()) if (RET.on || Math.hypot(a - me.x, b - me.z) < 125) blip(a, b, cor, f);
   if (G.curTarget) blip(G.curTarget.x, G.curTarget.z, '#ff4d4d');
   if (G.waypoint) blip(G.waypoint.x, G.waypoint.z, '#ff4d4d');
   // xogador
@@ -601,6 +602,7 @@ function drawFullMap() {
   if (s / dpr < 2.2) for (const L of G.mapLabels || []) { const [a, b] = mapW2S(L[1], L[2]); x.lineWidth = 3 * dpr; x.strokeStyle = 'rgba(15,18,15,.7)'; x.strokeText(trad(L[0]), a, b); x.fillText(trad(L[0]), a, b); }
   else for (const z of G.namedZones || []) { if (!z.n || z.p.length < 3) continue; const [cx, cz] = polyCentroid(z.p), [a, b] = mapW2S(cx, cz); if (a < 0 || b < 0 || a > c.width || b > c.height) continue; x.font = `700 ${Math.round(13 * dpr)}px "Barlow Condensed", sans-serif`; x.lineWidth = 3 * dpr; x.strokeStyle = 'rgba(15,18,15,.8)'; x.strokeText(trad(z.n).toUpperCase(), a, b); x.fillStyle = '#ffd98a'; x.fillText(trad(z.n).toUpperCase(), a, b); }
   x.textAlign = 'left';
+  for (const [q, w, cor, f] of actMarcas()) { const [a, b] = mapW2S(q, w), r = 6.5 * dpr; x.fillStyle = cor; x.strokeStyle = '#111'; x.lineWidth = 2 * dpr; x.beginPath(); if (f) x.rect(a - r, b - r, r * 2, r * 2); else x.arc(a, b, r, 0, 7); x.fill(); x.stroke(); }
   if (G.curTarget) { const [a, b] = mapW2S(G.curTarget.x, G.curTarget.z); x.fillStyle = '#ffd54a'; x.strokeStyle = '#111'; x.lineWidth = 2 * dpr; x.beginPath(); x.arc(a, b, 8 * dpr, 0, 7); x.fill(); x.stroke(); }
   if (G.waypoint) { const [a, b] = mapW2S(G.waypoint.x, G.waypoint.z); x.fillStyle = '#ff4d4d'; x.strokeStyle = '#111'; x.lineWidth = 2 * dpr; x.beginPath(); x.arc(a, b, 8 * dpr, 0, 7); x.fill(); x.stroke(); }
   const me = G.player.ped, [px, py] = mapW2S(me.x, me.z), yaw = me.yaw;
@@ -747,7 +749,7 @@ function togglePause(force) {
   G.paused = force !== undefined ? force : !G.paused; menuVista(''); if (G.paused) gardaSitio(true);
   $('menu').hidden = !G.paused; $('btnPlay').hidden = $('btnNew').hidden = true; $('btnResume').hidden = $('btnReset').hidden = $('btnFoto').hidden = $('btnCaderno').hidden = false;
   if (G.paused && document.exitPointerLock) document.exitPointerLock();
-  updateMenuStats();
+  updateMenuStats(); actMenu();
 }
 
 /* ==========================================================
@@ -780,7 +782,7 @@ function loop(now) {
     simulate(dt, false);
     updateCamera(dt);
     updateSky(dt, G.player.ped); rioAtmosfera(dt);
-    updatePersonaxes(dt); updateXaciaMission(dt); updateEpilogo(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
+    updatePersonaxes(dt); updateXaciaMission(dt); updateEpilogo(dt); updateActividades(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
   }
   else if (FOTO.on) updateFoto(real);
   G.sfx.update(dt); updateSons(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);

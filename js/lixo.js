@@ -93,7 +93,7 @@ function lixoLimpa(g, p, rest) {   // xa non conta como pendente (sae de X.items
   for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283, r = 1 + Math.random() * 1.8, s = u.fondo ? 0.5 : 1; world.smoke.emit(g.position.x + Math.sin(a) * r, u.fondo ? u.y + 0.4 : XA_AUGA + 0.2, g.position.z + Math.cos(a) * r, Math.sin(a) * 1.6 * s, 1.6 + Math.random() * 2 * s, Math.cos(a) * 1.6 * s, u.fondo ? 0.13 : 0.3, 1, 0xbdf4ff, 0.8); }
 }
 function updateLixo(dt) {
-  if (LIXO.burb && LIXO.burb.visible) { const X = XA.mission, S = X && X.def.steps[X.s]; if (!S || !S.manchas || CINE.on) LIXO.burb.visible = false; }
+  if (LIXO.burb && LIXO.burb.visible) { const X = XA.mission, S = X && X.def.steps[X.s]; if ((!S || !S.manchas) && !(ENC.E && encPaso().fondo) || CINE.on) LIXO.burb.visible = false; }
   for (let i = LIXO.fan.length - 1; i >= 0; i--) {
     const f = LIXO.fan[i], u = f.userData, k = Math.min(1, (u.t += dt) / 1.3), v = Math.min(1, u.t / 0.7);
     u.mancha.material.opacity = 1 - _suave(k); if (u.turbia) u.turbia.material.opacity = 0.75 * (1 - _suave(k)); else u.mancha.scale.setScalar(1 + k * 0.35);
