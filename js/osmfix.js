@@ -68,3 +68,5 @@ for (const r of OSM.roads) if (r.n === 'Praza do Campo de San Antonio') r.sen = 
 { const G2 = OSM.roads.filter(r => r.n === 'Glorieta Pablo Iglesias'), sur = G2.find(r => r.p[0][0] === 727.3 && r.p[1][0] === 766.7), norte = G2.find(r => r.p[1][0] === 738.5);
   if (sur) Object.assign(sur, { p: [sur.p[0], [735.4, -607.3], [758.5, -600.7], sur.p[1]], w: 4.8, glorieta: 1 });
   if (norte) Object.assign(norte, { p: [norte.p[0], [761.4, -610.3], [738.7, -618.2], norte.p[2]], w: 6, glorieta: 1 }); }
+/* Rotonda pequena de Roberto Baamonde co Cardeal, diante do parque: sen farolas no medio (a illa constrúea js/correos.js) */
+for (const r of OSM.roads) if (!r.n && r.k === 'car' && r.p.every(([x, z]) => Math.hypot(x + 196.3, z - 531) < 9)) r.glorieta = 1;
