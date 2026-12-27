@@ -66,7 +66,7 @@ function buildPonteVella(B, b) {
   // farois negros de fuste alto: un en cada apartadoiro, de pé no chan e arrimado ao pretil de fóra
   for (const [c] of VELLA_PIAS) for (const k of [-1, 1]) { const x = k * (W / 2 + 0.12), y = dk(c) + 0.19; vellaFarol(B, luz, x, y, c); addCircCol(x, c, 0.14, 4, 'farol', y - 0.3); pushLamp({ x, y: y + 4.35, z: c }); }
   // na herba, a carón da ponte, os postes de volutas cos dous focos que a alumean
-  for (const [x, z] of [[-12.5, 27], [13, -15.5]]) { const [X, Z] = fpt(x, z); vellaFoco(B, x, terrainH(X, Z), z, x > 0 ? 1 : -1); addCircCol(x, z, 0.24, 5, 'poste', terrainH(X, Z) - 0.2); }
+  for (const [x, z] of [[-8.6, 19.5], [13, -15.5]]) { const [X, Z] = fpt(x, z); vellaFoco(B, x, terrainH(X, Z), z, x > 0 ? 1 : -1); addCircCol(x, z, 0.24, 5, 'poste', terrainH(X, Z) - 0.2); }
 }
 /* ---------- o chan, segundo as fotos: calzada de laxes pequenas e longas atravesadas, gastadas e con herba nas xuntas; beirarrúa de lousas
    de granito co seu bordo, só pola banda norte; e o mesmo enlousado nos apartadoiros. Todo nunha textura: a calzada ocupa dende u = 0 ata uCal ---------- */

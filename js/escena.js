@@ -28,19 +28,19 @@ const ESC_CAP = [
     v: [
       ['h', 'O Parque dos Condes, de 1995, ocupa unha antiga horta de frades. A muiñeira é un baile tradicional galego, ligado polo nome aos muíños.', 'El Parque dos Condes, de 1995, ocupa una antigua huerta de frailes. La muiñeira es un baile tradicional gallego, ligado por el nombre a los molinos.'],
       ['n', 'A auga que corre leva osíxeno. Sen el, moitos peixes e insectos do río non poden vivir.', 'El agua que corre lleva oxígeno. Sin él, muchos peces e insectos del río no pueden vivir.'],
-      ['i', 'Breixo, Uxío e a proba da carreira.', 'Breixo, Uxío y la prueba de la carrera.']] },
+      ['i', 'Sofía, Uxío e a proba da carreira.', 'Sofía, Uxío y la prueba de la carrera.']] },
   { npc: 'nuno', r: ['Nunha placa de Nuno aparecía ela, durmida baixo a ponte. Media vila sabíao e calou. Noutra, un ferreiro tiña o anaco do Ferro.', 'En una placa de Nuno aparecía ella, dormida bajo el puente. Media villa lo sabía y calló. En otra, un herrero tenía el fragmento del Hierro.'],
     v: [
       ['h', 'Un treito do Cabe vai entre muros de formigón. Nos últimos anos plantouse de novo vexetación de ribeira.', 'Un tramo del Cabe va entre muros de hormigón. En los últimos años se ha vuelto a plantar vegetación de ribera.'],
       ['h', 'Na vila vella viviu unha importante comunidade xudía, dedicada ao comercio de sedas e panos e á prataría.', 'En la villa vieja vivió una importante comunidad judía, dedicada al comercio de sedas y paños y a la platería.'],
       ['n', 'Ameneiros, salgueiros e freixos suxeitan a beira coas raíces, refrescan a auga coa sombra e dan abeiro aos animais.', 'Alisos, sauces y fresnos sujetan la orilla con las raíces, refrescan el agua con la sombra y dan refugio a los animales.'],
       ['i', 'Nuno, o seu avó e as súas placas.', 'Nuno, su abuelo y sus placas.']] },
-  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Brais contoulle unha lenda dun libro da parroquia de Vilar de Ortelle, sen saber que era a dela. Dona Herminia cobroulle o anaco do Ferro cunha historia: a verdadeira.', 'Brais le contó una leyenda de un libro de la parroquia de Vilar de Ortelle, sin saber que era la suya. Doña Herminia le cobró el fragmento del Hierro con una historia: la verdadera.'],
+  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Brais contoulle unha lenda dun libro da parroquia de Vilar de Ortelle, sen saber que era a dela. Dona Herminia recoñeceu nunha pinga a voz da súa nai, co nome da quinta acea. O anaco do Ferro gardábao Pablo dende que marcharon os talleres, e deullo ao saber de onde viña.', 'Brais le contó una leyenda de un libro de la parroquia de Vilar de Ortelle, sin saber que era la suya. Doña Herminia reconoció en una gota la voz de su madre, con el nombre de la quinta aceña. El fragmento del Hierro lo guardaba Pablo desde que se fueron los talleres, y se lo dio al saber de dónde venía.'],
     v: [
       ['h', 'O tren uniu Monforte coa Meseta en 1883, e en 1885 a vila recibiu o título de cidade. Tivo talleres, que logo marcharon a León.', 'El tren unió Monforte con la Meseta en 1883, y en 1885 la villa recibió el título de ciudad. Tuvo talleres, que luego se fueron a León.'],
       ['h', 'En 1316 xa había na vila unha rúa dos Ferreiros. Ao Cabe chamáronlle Chalibe, e a súa auga tiña sona para temperar espadas.', 'En 1316 ya había en la villa una calle de los Herreros. Al Cabe lo llamaron Chalibe, y su agua tenía fama para templar espadas.'],
       ['l', 'O home que casou cunha xacia recolleuno Ramón Castro, cura da parroquia de Vilar de Ortelle, nun libro de 1929. A coroa de lume é outra lenda, a dun abade de San Vicente e un conde.', 'El hombre que se casó con una xacia lo recogió Ramón Castro, cura de la parroquia de Vilar de Ortelle, en un libro de 1929. La corona de fuego es otra leyenda, la de un abad de San Vicente y un conde.'],
-      ['i', 'Que a nosa Xacia sexa filla dese conto.', 'Que nuestra Xacia sea hija de ese cuento.']] },
+      ['i', 'Que a nosa Xacia sexa filla dese conto, e que Pablo e os seus compañeiros gardasen o anaco.', 'Que nuestra Xacia sea hija de ese cuento, y que Pablo y sus compañeros guardaran el fragmento.']] },
   { d: 0, anaco: ['Anaco da Pedra', 3], r: ['No alto do Colexio agardaba o anaco da Pedra, e con el a verdade: a cuncha rachouna ela. O home que lle berrara recolleu os anacos e repartiunos.', 'En lo alto del Colegio esperaba el fragmento de la Piedra, y con él la verdad: la concha la rompió ella. El hombre que le había gritado recogió los fragmentos y los repartió.'],
     v: [
       ['h', 'O cardeal Rodrigo de Castro fundou o Colexio, que se empezou en 1593. En 1913 vendeuse un cadro de Hugo van der Goes para poder rematar as obras.', 'El cardenal Rodrigo de Castro fundó el Colegio, que se empezó en 1593. En 1913 se vendió un cuadro de Hugo van der Goes para poder terminar las obras.'],
@@ -175,7 +175,7 @@ function escCamara(dt) {
 }
 
 /* ---------- cada fotograma: escenas, caras, xestos e voces ---------- */
-const ESC_TOM = { 'O Secaño': 0.45, 'Anxo O dos Contos': 0.78, 'A Xacia': 1.25, sabela: 1.12, breixo: 1, iago: 1.06, nuno: 0.8, brais: 0.74, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
+const ESC_TOM = { 'O Secaño': 0.45, 'Anxo O dos Contos': 0.78, 'A Xacia': 1.25, sabela: 1.12, breixo: 1.2, iago: 1.06, nuno: 0.8, brais: 0.74, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
 function updateEscena(dt) {
   escMantenPaso(dt);
   const W = ESC.espera; if (W && (W.t -= dt) <= 0) { ESC.espera = null; W.f(); }
