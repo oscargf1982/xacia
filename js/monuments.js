@@ -12,9 +12,10 @@ function elevTex(wm, hm, ppm, draw, opts = {}) {
   if (ex) { ex.fillStyle = '#000'; ex.fillRect(0, 0, W, H); }
   const P = { W, H, ppm, X: m => m * ppm, Y: m => H - m * ppm, S: m => m * ppm };
   draw(x, P, ex);
-  const out = { map: toTex(c, false) };
+  const out = { map: toTex(c, false), metros: [wm, hm] };
   if (ex) out.emissive = toTex(e, false);
-  if (opts.normal) out.normal = normalFrom(c, opts.normal);
+  if (opts.normal && PBR.obra && pbrOn()) { const m = cnv(Math.max(8, W >> 1), Math.max(8, H >> 1)), y = m.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(c, 0, 0, m.width, m.height); out.normal = normalFrom(m, opts.normal * 0.75); }      // o detalle miúdo pono js/pbr.js
+  else if (opts.normal) out.normal = normalFrom(c, opts.normal);
   return out;
 }
 /* sillería de granito: fiadas regulares con variación de ton e meteorización */
@@ -63,10 +64,10 @@ function elevBox(scene, w, h, d, faces, x, y, z, ry = 0, sideMat) {
   const mats = [faces.px || side, faces.nx || side, MAT.flatRoof, side, faces.pz || side, faces.nz || side];
   const m = new THREE.Mesh(g, mats); m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; scene.add(m); return m;
 }
-function elevMat(t, nightK = 0.9) {
+function elevMat(t, nightK = 0.9, tipo = 'granito') {
   const m = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal || null, roughness: 0.86, envMapIntensity: 0.35 });
   if (t.emissive) { m.emissiveMap = t.emissive; m.emissive = new THREE.Color(0xffffff); m.emissiveIntensity = 0; nightMat(m, 0, nightK); }
-  return m;
+  return PBR.obra ? pbrMat(m, tipo, t.metros, { vidro: true, patina: true, fondo: 2 }) : m;
 }
 
 /* ==========================================================
