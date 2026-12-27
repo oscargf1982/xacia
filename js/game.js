@@ -59,7 +59,7 @@ function* ergueVila() {
   rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza'; yield* larConstrue(scene); yield 'fiestras';
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
-  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); yield* patronsXente(world.crowd); initVida(scene); yield 'animais'; initSegredos(scene); initEncargos(scene); initRetos(scene); initActividades(); yield 'encargos'; initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
+  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); yield* patronsXente(world.crowd); initVida(scene); initZambullida(scene); yield 'animais'; initSegredos(scene); initEncargos(scene); initRetos(scene); initActividades(); yield 'encargos'; initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
   buildMinimapBase(); yield 'minimapa';
   setupInput(); G.vilaLista = true; anxoLoad();
 }
@@ -713,6 +713,7 @@ G.sfx = (() => {
     else if (k === 'oca') for (let i = 0; i < 2; i++) { tone(470 + i * 60, 0.17, 'sawtooth', 0.05 * a, 330, i * 0.21); tone(1240, 0.13, 'square', 0.01 * a, 860, i * 0.21); }
     else if (k === 'lontra') for (let i = 0; i < 2; i++) tone(2100, 0.12, 'sine', 0.04 * a, 3000, i * 0.18);
     else if (k === 'chif') for (let i = 0; i < 3; i++) tone(5200, 0.09, 'sine', 0.035 * a, 6100, i * 0.15);                   // asubío agudo do martiño
+    else if (k === 'aplauso') for (let i = 0; i < 24; i++) { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + Math.random() * 0.8; s.buffer = noiseBuf; fl.type = 'bandpass'; fl.frequency.value = 1100 + Math.random() * 1100; fl.Q.value = 1.2; g.gain.setValueAtTime(0.13 * a * (0.5 + Math.random() * 0.5), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + 0.06); }
     else if (k === 'aleteo') for (let i = 0; i < 9; i++) { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + i * 0.055 + Math.random() * 0.02; s.buffer = noiseBuf; fl.type = 'bandpass'; fl.frequency.value = 700 + Math.random() * 500; g.gain.setValueAtTime(0.13 * a * (1 - i / 10), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05); s.connect(fl); fl.connect(g); g.connect(api.out); s.start(t, Math.random()); s.stop(t + 0.06); }
   }
   let zonaT = 0; const Z = { verde: 0, urbe: 1 };
@@ -875,7 +876,7 @@ function simulate(dt, menu) {
   if (MAT.water.normalMap) { MAT.water.normalMap.offset.x = G.t * 0.012; MAT.water.normalMap.offset.y = G.t * 0.004; }
   for (const a of G.anims) a(G.t);
   updateRio(dt);
-  updateNatureza(dt); updateChuvia(dt); updateVida(dt); updateFarois(dt); updateFogos(dt); updateSinal(dt); updateLixo(dt); if (!menu) { updateSegredos(dt); updatePostes(); }
+  updateNatureza(dt); updateChuvia(dt); updateVida(dt); updateFarois(dt); updateFogos(dt); updateZambullida(dt); updateSinal(dt); updateLixo(dt); if (!menu) { updateSegredos(dt); updatePostes(); }
 }
 
 boot();

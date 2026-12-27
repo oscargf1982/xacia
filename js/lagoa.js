@@ -111,7 +111,7 @@ function escumaMat() {
   const t = toTex(c, false); t.viva = true; return MAT.escuma = std({ map: t, transparent: true, depthWrite: false, roughness: 0.8 });
 }
 function escumas(scene, L) {   // [x, y, z, raio]
-  const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2); const l = L.map(([x, y, z, r], i) => { const q = g.clone(); q.rotateY(i * 1.3); q.scale(r, 1, r); q.translate(x, y, z); return q; }), m = new THREE.Mesh(mergeGeos(l), escumaMat()); m.geometry.userData.noTess = true; m.renderOrder = 3; scene.add(m);
+  const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2); const l = L.map(([x, y, z, r], i) => { const q = g.clone(); q.rotateY(i * 1.3); q.scale(r, 1, r); q.translate(x, y, z); return q; }), m = new THREE.Mesh(mergeGeos(l), escumaMat()); m.geometry.userData.noTess = true; m.renderOrder = 3; scene.add(m); return m;
 }
 
 /* ---------- a lagoa ---------- */
@@ -302,7 +302,7 @@ function buildGrandFountain(B, scene, cx, cz) {
   // cuncas con abano: os fíos soben abríndose e volven caer
   PRAZA.cuncas.forEach(([u, v, H], i) => {
     const x = cx + u * E, z = cz + v * E, y = AU + 0.24;
-    const c = new THREE.CylinderGeometry(0.3, 0.1, 0.24, 12); c.translate(x, AU + 0.1, z); B.metalDark.add(c);
+    const c = new THREE.CylinderGeometry(0.3, 0.1, 0.24, 12); c.translate(x, AU + 0.1, z); B.metalDark.add(c); for (const [k, h] of [[1, 0.3], [0.9, 0.27]]) { const q = new THREE.CylinderGeometry(0.06, 0.08, h, 6); q.translate(cx + u * E * k, 0.42 + h / 2, cz + v * E * k); B.metalDark.add(q); }      // o pé, que se ve cando a fonte queda baleira
     J.torre(x, z, y, [[0, 0.06, 1], [H * 0.35, 0.16, 0.95], [H * 0.7, 0.29, 0.8], [H * 0.92, 0.4, 0.5], [H, 0.46, 0]], { lados: 9, vel: 1.5, fase: i * 1.3, ru: 2, rv: 0.35 });
     J.torre(x, z, y, [[0, 0.04, 1], [H * 0.5, 0.08, 0.95], [H * 0.95, 0.12, 0.7], [H * 1.1, 0.05, 0]], { lados: 6, vel: 1.8, fase: i * 1.3, ru: 1, rv: 0.3 });
     J.torre(x, z, AU, [[0, 0.78, 0.25], [H * 0.4, 0.68, 0.45], [H * 0.8, 0.5, 0.4], [H, 0.38, 0]], { lados: 11, vel: -0.8, fase: i * 1.3, ru: 3, rv: 0.4 });
@@ -312,9 +312,9 @@ function buildGrandFountain(B, scene, cx, cz) {
   // chorriños de escuma en estrela de cinco puntas arredor das cuncas, e arcos xunto ao borbotón
   for (let i = 0; i < 25; i++) { const a = i / 25 * Math.PI * 2, r = 6.35 + 1.3 * Math.cos(5 * (a + 1.34)), x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r, H = 0.75 + h(i, 30) * 0.25; J.torre(x, z, AU, [[0, 0.09, 1], [H * 0.6, 0.1, 1], [H, 0.04, 0.5]], { lados: 6, vel: 1.2, fase: i, ru: 1, rv: 0.6 }); F.push([x, AU + 0.02, z, 0.4]); }
   for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + 0.1, p = r => [cx + Math.cos(a) * r, AU, cz + Math.sin(a) * r]; J.arco(p(2.5), p(4), 1.35, 0.028, { fase: i * 0.8 }); }
-  const mat = chorroMat('chorroCor'); J.malla(scene, mat); escumas(scene, F);
+  const mat = chorroMat('chorroCor'); const chorros = J.malla(scene, mat), esc = escumas(scene, F);
   const foco = nightMat(std({ color: 0x4a4a44, emissive: 0xffc070, emissiveIntensity: 0 }), 0, 2.4), fg = PRAZA.cuncas.map(([u, v]) => { const q = new THREE.CylinderGeometry(0.2, 0.2, 0.08, 10); q.translate(cx + u * E * 0.9, AU - 0.02, cz + v * E * 0.9); return q; }); scene.add(new THREE.Mesh(mergeGeos(fg), foco));
-  const luz = new THREE.PointLight(0xffa640, 0, 34, 1.6); luz.position.set(cx, 4, cz); scene.add(luz); G.lamps.push({ x: cx, y: 5, z: cz });
+  const luz = new THREE.PointLight(0xffa640, 0, 34, 1.6); luz.position.set(cx, 4, cz); scene.add(luz); G.lamps.push({ x: cx, y: 5, z: cz }); ZAM.fonte = { auga, chorros, escumas: esc }; auga.userData.vivo = chorros.userData.vivo = true;      // a gran zambullida baléiraa (js/zambullida.js)
   // de noite as luces van mudando de cor, amodo
   const cor = new THREE.Color(), branco = mat.color.clone();
   G.anims.push(t => { luz.intensity = G.night * 2; cor.setHSL((t * 0.02) % 1, 0.8, 0.6); mat.emissive.copy(cor); luz.color.copy(cor); foco.emissive.copy(cor); auga.material.emissive.copy(cor); auga.material.emissiveIntensity = G.night * 0.3; mat.color.copy(branco).lerp(cor, Math.min(1, G.night) * 0.75); });

@@ -28,6 +28,9 @@ function updateHabil() {
     const a = XA.axuda ? trad('auga') : s.toLowerCase(), b = XA.axuda && !picBrilla() ? trad('cola') : c.toLowerCase();
     if (a !== IFZ.ts) $('tbHand').querySelector('i').textContent = IFZ.ts = a; if (b !== IFZ.tc) $('tbTail').querySelector('i').textContent = IFZ.tc = b;
   }
+  // dende o quinto picado seguido, os metros que hai ata o chan ou o río (os tellados non contan)
+  const alta = XA.ritmo >= PIC.metros && (XA.st === 'air' || XA.st === 'onda'), mt = alta ? '×' + XA.ritmo + ' ' + Math.max(0, Math.round(p.y - (xaAuga(p.x, p.z, p.y) ? nivelRio(p.x, p.z) : groundH(p.x, p.z)))) + ' m' : '';
+  if (mt !== IFZ.metros) { IFZ.metros = mt; const e = $('metros'), i = mt.indexOf(' '); e.hidden = !alta; if (alta) { e.firstChild.textContent = mt.slice(0, i); e.lastChild.textContent = mt.slice(i + 1); } }
   // a cola descansa un momento e, no aire, non se repite ata pousarse ou coller unha onda
   const brilla = picBrilla(); if (brilla !== IFZ.brilla) { IFZ.brilla = brilla; for (const id of ['hbCola', 'tbTail']) $(id).classList.toggle('brilla', brilla); }
   const gasta = XA.st === 'air' && !XA.pic && !picPode(p) && (+XA.colaGasta || 0) >= (segPremio('lax') ? 2 : 1), cd = Math.round(clamp(1 - (XA.colaCd || 0) / 0.8, 0, 1) * 10) * 10, k = gasta + '/' + cd;

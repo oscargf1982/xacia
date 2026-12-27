@@ -125,7 +125,7 @@ function segMonumentos() {
 }
 const SEG_VISITA = 1.2;   // segundos co pé no sitio: pasar voando ou de camiño non chega
 function segVisita(dt, p) {
-  let near = null, nd = 90; const X = XA.mission, S = X && X.started && X.def.steps[X.s], libre = XA.st === 'ground' && !G.dialog && !G.cine && !ESC.on && !XA.axuda && !EPI.on && !(S && (S.t === 'chase' || S.t === 'boss'));
+  let near = null, nd = 90; const X = XA.mission, S = X && X.started && X.def.steps[X.s], libre = XA.st === 'ground' && !G.dialog && !G.cine && !ESC.on && !XA.axuda && !EPI.on && !ZAM.on && !(S && (S.t === 'chase' || S.t === 'boss'));
   for (const m of SEG.mon) { if (segTen(m.id)) continue; const d = Math.max(0, distPoli(p.x, p.z, m.P) - m.marxe); m.t = libre && d === 0 ? m.t + dt : 0; if (m.t > SEG_VISITA) { segAcha(m.id); return null; } if (d < nd) { nd = d; near = m; } }
   return near && { m: near, d: nd };
 }
@@ -208,7 +208,7 @@ function updateSegredos(dt) {
   const mon = segVisita(dt, p), el = $('preto');
   if (near && segTen(near.id)) near = null;
   // aviso discreto, só despois do convite do final: distancia e, nos tesouros agochados, se quedan por riba ou por baixo
-  const ve = segPistas() && save.xacia.convite && !G.dialog && !ESC.on && !CINE.on && !SEG.cola.length && !RET.on && !ENC.E && (near || mon && mon.d > 0); el.hidden = !ve; if (!ve) return;
+  const ve = segPistas() && save.xacia.convite && !G.dialog && !ESC.on && !CINE.on && !SEG.cola.length && !RET.on && !ENC.E && !ZAM.on && (near || mon && mon.d > 0); el.hidden = !ve; if (!ve) return;
   const dy = near ? near.y - p.y : 0, d = near ? nd : mon.d, t = `${trad(near ? 'Algo brilla preto' : 'Un monumento por descubrir')} · ${Math.max(1, Math.round(d))} m${dy > 3 ? ' ↑' : dy < -2 ? ' ↓' : ''}`; if (el.textContent !== t) el.textContent = t;
   if (near) { SEG.son = (SEG.son || 0) - dt; if (SEG.son < 0) { SEG.son = 0.7 + nd * 0.07; G.sfx.voz('brillo', p, 1 - nd / 40); } }
 }
@@ -221,6 +221,7 @@ function abreCaderno(directo) {
   c.append(escHistoria(e)); const paso = save.xacia ? save.xacia.step : 0, [a, b] = segConta(), pistas = segPistas(); $('cadSub').textContent = pistas ? trad('{0} de {1} descubertos', a, b) : a ? trad('Achados polo camiño: {0}', a) : '';
   { const s = e('section'), l = e('div', 'cad-cuncha'); s.append(e('h3', '', trad('A cuncha do pacto')), l); for (const [n, k] of [['Anaco da Auga', 3], ['Anaco do Ferro', 5], ['Anaco da Pedra', 6]]) l.append(e('span', paso >= k ? 'si' : '', `${paso >= k ? '✓' : '·'} ${trad(n)}`)); c.append(s); }
   if (actLibre()) { encCaderno(e, c); retCaderno(e, c); }
+  zamCaderno(e, c);
   // mentres dura a historia só sae o que xa se atopou: nin ocos, nin pistas, nin cantos faltan
   for (const [k, K] of Object.entries(SEG_CLASES)) {
     const [f, n] = segConta(k); if (!f && !pistas) continue; const s = e('section'), h = e('h3', '', trad(K.n[0])); h.append(e('b', '', pistas ? `${f}/${n}` : f)); s.append(h); const ten = segPremio(k); if (pistas || ten) s.append(e('p', 'cad-premio' + (ten ? ' si' : ''), `${ten ? '✓' : trad('Recompensa:')} ${trad(K.premio[0])}`)); const u = e('ul', k === 'mon' ? 'cad-mon' : '');

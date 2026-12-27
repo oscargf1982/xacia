@@ -114,6 +114,7 @@ function updateCamera(dt) {
     fov = 62 + clamp((sp - XA_RUN) * 0.6, 0, 6); if (XA.monta) dist *= XA.monta.v === BUS.v ? 1.4 : 1.15; if (XA.agua) alto = 1.2;
   }
   if (XA.colaT > 0) fov += 5;
+  if (ZAM.on && ZAM.t < 9 && st === 'ground') { dist = dist * 1.7 + 2; camPitch = lerp(camPitch, 0.06, auto * sua(1.5)); alto = 2.4; }      // que se vexa a auga caer e a xente chegar
   // punto que se mira: segue á Xacia cun chisco de atraso, máis brando en vertical ao andar por chanzos
   const gx = p.x + off.x, gy = p.y + off.y + alto, gz = p.z + off.z;
   if (novo || Math.hypot(gx - CAM.x, gz - CAM.z) > 12) { CAM.x = gx; CAM.y = gy; CAM.z = gz; CAM.ay = CAM.ap = CAM.teito = 0; CAM.alt = null; CAM.d = dist; }

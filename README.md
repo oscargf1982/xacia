@@ -139,6 +139,16 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · La gran zambullida
+
+- Un picado que empieza a más de 100 metros y acaba en la fuente grande del Parque dos Condes la vacía con una explosión de agua y da el logro «La gran zambullida», que queda en el Cuaderno.
+- La gente que anda cerca acude a aplaudir, salen fuegos artificiales y la fuente se llena otra vez poco a poco (unos 30 segundos). Después se puede repetir.
+- Todo está en `js/zambullida.js` (`ZAM`: altura mínima y tiempos). Si la Xacia cae cerca, `zamGuia` la endereza hacia el centro. Los fuegos no pasan de uno cada 1,75 segundos. Prueba: `zambullida.js`.
+
+### Diciembre de 2026 · Metros de altura
+
+- A partir de cinco picados seguidos a tiempo, arriba a la derecha en el móvil (abajo en el ordenador) salen el contador y los metros sobre el suelo o el río. Se quitan al fallar o al posarse. Se ajusta con `PIC.metros`. Prueba: `metros.js`.
+
 ### Diciembre de 2026 · Picado y remontada
 
 - En el aire, mantener COLA (o E) lanza a la Xacia en picado; al soltar, remonta. El toque corto sigue siendo el impulso de siempre.
