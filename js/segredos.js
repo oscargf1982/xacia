@@ -208,7 +208,7 @@ function updateSegredos(dt) {
   const mon = segVisita(dt, p), el = $('preto');
   if (near && segTen(near.id)) near = null;
   // aviso discreto, só despois do convite do final: distancia e, nos tesouros agochados, se quedan por riba ou por baixo
-  const ve = segPistas() && save.xacia.convite && !G.dialog && !ESC.on && !CINE.on && !SEG.cola.length && (near || mon && mon.d > 0); el.hidden = !ve; if (!ve) return;
+  const ve = segPistas() && save.xacia.convite && !G.dialog && !ESC.on && !CINE.on && !SEG.cola.length && !RET.on && !ENC.E && (near || mon && mon.d > 0); el.hidden = !ve; if (!ve) return;
   const dy = near ? near.y - p.y : 0, d = near ? nd : mon.d, t = `${trad(near ? 'Algo brilla preto' : 'Un monumento por descubrir')} · ${Math.max(1, Math.round(d))} m${dy > 3 ? ' ↑' : dy < -2 ? ' ↓' : ''}`; if (el.textContent !== t) el.textContent = t;
   if (near) { SEG.son = (SEG.son || 0) - dt; if (SEG.son < 0) { SEG.son = 0.7 + nd * 0.07; G.sfx.voz('brillo', p, 1 - nd / 40); } }
 }
@@ -220,6 +220,7 @@ function abreCaderno(directo) {
   SEG.abriu = !!directo; if (directo) togglePause(true); const c = $('cadLista'); c.innerHTML = ''; const e = (t, cl, tx) => { const n = document.createElement(t); if (cl) n.className = cl; if (tx) n.textContent = tx; return n; };
   c.append(escHistoria(e)); const paso = save.xacia ? save.xacia.step : 0, [a, b] = segConta(), pistas = segPistas(); $('cadSub').textContent = pistas ? trad('{0} de {1} descubertos', a, b) : a ? trad('Achados polo camiño: {0}', a) : '';
   { const s = e('section'), l = e('div', 'cad-cuncha'); s.append(e('h3', '', trad('A cuncha do pacto')), l); for (const [n, k] of [['Anaco da Auga', 3], ['Anaco do Ferro', 5], ['Anaco da Pedra', 6]]) l.append(e('span', paso >= k ? 'si' : '', `${paso >= k ? '✓' : '·'} ${trad(n)}`)); c.append(s); }
+  if (actLibre()) { encCaderno(e, c); retCaderno(e, c); }
   // mentres dura a historia só sae o que xa se atopou: nin ocos, nin pistas, nin cantos faltan
   for (const [k, K] of Object.entries(SEG_CLASES)) {
     const [f, n] = segConta(k); if (!f && !pistas) continue; const s = e('section'), h = e('h3', '', trad(K.n[0])); h.append(e('b', '', pistas ? `${f}/${n}` : f)); s.append(h); const ten = segPremio(k); if (pistas || ten) s.append(e('p', 'cad-premio' + (ten ? ' si' : ''), `${ten ? '✓' : trad('Recompensa:')} ${trad(K.premio[0])}`)); const u = e('ul', k === 'mon' ? 'cad-mon' : '');
@@ -235,5 +236,5 @@ function pechaCaderno() { $('caderno').hidden = true; if (SEG.abriu) togglePause
 function segMarco(cv) {
   const W = cv.width, H = cv.height, m = Math.round(H * 0.045), c = cnv(W + m * 2, H + m * 2 + Math.round(H * 0.11)), x = c.getContext('2d'); x.fillStyle = '#f3ecd8'; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, m, m);
   x.strokeStyle = '#c89a3c'; x.lineWidth = Math.max(2, H * 0.005); x.strokeRect(m, m, W, H); x.fillStyle = '#14414c'; x.textBaseline = 'middle'; x.font = `800 ${Math.round(H * 0.06)}px "Big Shoulders Display", "Arial Narrow", sans-serif`; x.fillText(trad('A lenda da Xacia do Cabe'), m, H + m * 2 + H * 0.05);
-  x.textAlign = 'right'; x.font = `600 ${Math.round(H * 0.038)}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.fillText(segPremio('mon') ? trad('Cronista de Monforte') : 'Monforte de Lemos', W + m, H + m * 2 + H * 0.05); return c;
+  x.textAlign = 'right'; x.font = `600 ${Math.round(H * 0.038)}px "Barlow Condensed", "Arial Narrow", sans-serif`; x.fillText([segPremio('mon') && trad('Cronista de Monforte'), encTodos() && trad('Veciña de Monforte')].filter(Boolean).join(' · ') || 'Monforte de Lemos', W + m, H + m * 2 + H * 0.05); return c;
 }

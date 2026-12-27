@@ -195,7 +195,7 @@ function updatePersonaxes(dt) {
     n.tag.material.opacity = n.festa ? sstep(7, 5.5, d) : sstep(40, 32, d); n.tag.visible = !G.dialog && d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto
     n.ditoT -= dt; const S = X && X.def.steps[X.s];
-    if (conta && n.ditoT < 0 && !(n.festa && X && S && S.t === 'farol') && !(S && S.npc === n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(n.festa ? EPI_DITO[n.id][0] : ELENCO[n.id].dito)}»`, 4); }
+    if (conta && n.ditoT < 0 && !RET.on && !(n.festa && X && S && S.t === 'farol') && !(S && S.npc === n.id) && !encAgarda(n.id) && Math.hypot(me.x - p.x, me.z - p.z) < 4 && Math.abs(me.y - p.y) < 3) { n.ditoT = 45; toast(`${nomeDe(n.id)}: «${trad(n.festa ? EPI_DITO[n.id][0] : encDito(n.id) || ELENCO[n.id].dito)}»`, 4); }
   }
 }
 
