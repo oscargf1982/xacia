@@ -82,6 +82,7 @@ function panelTexto() {
   if (PANEL.carga) L.push(`${trad('Carga')}: ${n(PANEL.carga / 1000, 1)} s = ${PANEL.fases.filter(f => f[1] >= 100).map(([f, t]) => `${trad(f).replace(/…$/, '')} ${n(t / 1000, 1)}`).join(' + ')}`);
   if (PANEL.carga) { const T = Object.entries(ARR.tempos).sort((a, b) => b[1] - a[1]); L.push(`${trad('Construír')}: ${n(T.reduce((a, t) => a + t[1], 0) / 1000, 1)} s = ${T.slice(0, 9).map(([k, t]) => `${k === 'undefined' ? '?' : k} ${n(t / 1000, 1)}`).join(' + ')}… · ${trad('lecturas de lenzo')}: ${PANEL.lecturas} (${n(PANEL.lerMs / 1000, 1)} s)`); }
   if (PANEL.erro) L.push(`${trad('Último erro')}: ${PANEL.erro}`);
+  L.push(`${trad('Pedra dos monumentos')}: ${trad(pbrOn() ? 'con relevo' : 'sinxela')}`);
   L.push(`v${(document.querySelector('script[src*="game.js"]').src.match(/v=(\d+)/) || [])[1] || '?'} · ${trad('toca para encoller')}`);
   return L.join('\n');
 }

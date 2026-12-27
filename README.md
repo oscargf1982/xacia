@@ -119,7 +119,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Señal de la concha**: `js/sinal.js`. En un paso de `js/xaciahistoria.js`, `forzas` hace que las pingotas acompañen a la Xacia, `senMapa` quita el mapa pequeño y `dest` pone la señal sobre un sitio.
 - **Manchas del capítulo 2**: `js/lixo.js` (`LIXO_SITIOS` dice dónde está cada montón y `LIXO_XOGO` qué lleva).
 - **Anxo O dos Contos**: `js/anxo.js`: arreglos del modelo (`models/anxo.glb`), poses, paseo por el parque (`ANX_PASEO`), conversación (`ANX_CONVERSA`) y frases sueltas (`ANX_DITOS`). Su retrato es `img/anxo-contos.jpg`.
-- **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`.
+- **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`. Las escenas del pasado llevan `sepia` y `epoca` en su plano: `js/sepia.js` es la fotografía antigua (lente, grano, rayas, oro que conserva su color) y `js/epoca.js` los trajes, los oficios, las casas viejas y lo que se esconde de la villa de hoy.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
 - **Encargos de los vecinos**: tabla `ENCARGOS`, al principio de `js/encargos.js`, con los diálogos y los pasos de cada uno en los dos idiomas. Se guardan en `save.encargos` y `save.encargo`.
 - **Retos**: tabla `RETOS`, al principio de `js/retos.js`: recorrido, banderín y segundos de cada medalla. Los mejores tiempos se guardan en `save.retos`. Si se mueve un aro, hay que volver a medir los tiempos.
@@ -137,6 +137,13 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · El pasado, en fotografía antigua
+- Las cinemáticas en sepia ya no llevan muñecos sencillos: lavanderas, canteros, herrero y aprendiz, molineros, bailadores y vecinas de otro tiempo tienen el mismo detalle que los vecinos, con ropa de época y manos que agarran la herramienta.
+- Cada una tiene más cosas que ver: lavaderos, cestos y sábanas al clareo; aceñas con su rueda y una muiñada en la orilla; andamios, grúa y bloques a medio labrar ante los Escolapios; la fragua con su fuelle; y el hombre de la capa con su farol en A Ponte Vella. Estos decorados y personas son inventados.
+- En esas escenas se esconde la villa de hoy (bloques, rótulos, farolas y coches) y aparecen casas antiguas, también inventadas.
+- El sepia es ahora una fotografía antigua de verdad: sin colores, con grano, rayas finas y bordes gastados. Solo el oro de la concha y el fuego conservan su color, como en las fotos pintadas a mano. No hay destellos, y con «menos movimiento» el grano se queda quieto.
+- El desenfoque de las cinemáticas en ordenador ya no emborrona los brazos y la ropa de quien está enfocado.
 
 ### Diciembre de 2026 · Encargos de los vecinos y retos
 
@@ -199,6 +206,7 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 ### Diciembre de 2026 · Manos que agarran
 
 - Las manos de vecinos y paseantes tienen muñeca, cuatro dedos que se cierran y pulgar (js/mans.js). El brazo va a buscar lo que coge en lugar de quedarse en el aire.
+- Materiales de los monumentos (prueba): `js/pbr.js` añade grano, poros, brillo desigual piedra mojada con la lluvia, juntas y sillares con volumen también en sombra, y manchas de humedad y desgaste a los Escolapios, al conjunto de San Vicente do Pino y a A Ponte Vella. Son tres dibujos compartidos (granito, cal y teja, unos 4 MB en total); a cambio, el relieve propio de esas fachadas va a la mitad de tamaño. Se apaga en Opciones («Piedra de los monumentos») o con `?pbr=off`. En el iPhone y en el modo ligero de Android viene apagado.
 - Piedra y orilla: la torre del castillo y A Ponte Vella comparten la cantería de `js/cantaria.js` (sillares desiguales, esquinas gastadas, musgo junto al agua). La orilla del Cabe lleva tierra húmeda, cantos, piedras (`rioOrela` en js/rio.js) y juncos (`plantarOrela` en js/arbores.js); en el móvil hay menos.
 - A Ponte Vella sigue las fotos del puente real (js/pontevella.js): cuatro arcos desiguales (`VELLA_VANS`), pilares hasta el pretil (`VELLA_PIAS`), tajamares con musgo y farolas por parejas en los apartaderos. El suelo (`vellaChan`) es de piedras pequeñas atravesadas, con acera solo en el lado norte; `VELLA_BEIRA` y `VELLA_NICHOS` (js/core.js) dan su altura al andar. La altura del tablero es `vellaLombo` (js/core.js).
 - Sofía toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Ramiro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Teresa y Pablo juntan las manos.

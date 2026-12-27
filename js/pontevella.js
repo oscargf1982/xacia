@@ -15,7 +15,8 @@ const VELLA_VANS = [[-17.3, 4.6], [-8, 7.6], [4.2, 10], [18, 10.4]], VELLA_AUGA 
 /* pías: [centro, medio ancho, canto sae o tallamar] */
 const VELLA_PIAS = [[-13.4, 1.6, 1.7], [-2.5, 1.7, 2], [11, 1.8, 2.2], [24.9, 1.6, 0]];
 function vellaLotes(B) {
-  return Object.assign({}, B, { vellaPedra: new Batch(cantariaMat(new THREE.Color(0.66, 0.59, 0.485), [new THREE.Color(1, 0.46, 0), 0.17], true)), vellaChan: new Batch(vellaChanMat(), { cast: false }), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
+  const pedra = pbrMat(cantariaMat(new THREE.Color(0.66, 0.59, 0.485), [new THREE.Color(1, 0.46, 0), 0.17], true), 'granito', [CANT_LADO, CANT_LADO]); if (pbrOn()) { pedra.normalMap = TEX.cantariaN; pedra.normalScale.set(2.2, 2.2); }      // no móbil, a mesma que xa leva a torre
+  return Object.assign({}, B, { vellaPedra: new Batch(pedra, { solta: true }), vellaChan: new Batch(vellaChanMat(), { cast: false, solta: true }), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2), { solta: true }) });     // soltas: as cinemáticas en sepia recoñecen a ponte polo seu sitio (js/epoca.js)
 }
 function buildPonteVella(B, b) {
   const half = b.half, W = b.hw * 2, len = half * 2 + 2, dk = z => vellaLombo(half, z), FONDO = -7.2, SPR = VELLA_AUGA, h = (i, k) => cenHash(i * 3.7, 170, k);
@@ -85,7 +86,7 @@ function vellaChanMat() {
   const B0 = bordo * px, L0 = C + B0, m = H / 512; for (let i = 0; i < 4 * m; i++) laxe(C, i * 128, B0, 128, rr(0.93, 1.02)); { const cols = [0, 0.52, 1]; for (let j = 0; j < 2; j++) for (let i = 0; i < 4 * m; i++) laxe(L0 + cols[j] * (S - L0), ((i + j * 0.5) * 128) % H, (cols[j + 1] - cols[j]) * (S - L0), 128, rr(0.9, 1.04)); laxe(L0 + 0.52 * (S - L0), 0, 0.48 * (S - L0), 64, 0.97); }
   for (let i = 0; i < 90 * m; i++) { x.fillStyle = az() < 0.5 ? 'rgba(80,74,58,.09)' : 'rgba(228,224,208,.1)'; x.beginPath(); x.arc(C + az() * (S - C), az() * H, rr(6, 34), 0, 7); x.fill(); }
   const im = x.getImageData(0, 0, S, H), D = im.data; for (let i = 0; i < D.length; i += 4) { const g = (az() - 0.5) * 30 + (az() < 0.05 ? -20 : 0); D[i] += g; D[i + 1] += g; D[i + 2] += g; } x.putImageData(im, 0, 0);
-  const map = toTex(c); map.nitida = appMode(); return std({ map, normalMap: appMode() ? null : normalFrom(hc, 1.6), roughness: 0.9, color: 0xe8e4da, envMapIntensity: 0.4 });
+  const map = toTex(c); map.nitida = appMode(); return pbrMat(std({ map, normalMap: appMode() ? null : normalFrom(hc, 1.6), roughness: 0.9, color: 0xe8e4da, envMapIntensity: 0.4 }), 'granito', [S / px, H / px], { forza: 0.8 });
 }
 function vellaChan(lote, half, W, dk) {
   const { px, cal, bordo, lousa } = VELLA_CHAN, u = m => m * px / 1024, larg = appMode() ? 512 / px : 1024 / px, xb = VELLA_BEIRA.dende, xi = W / 2 - 0.5, fin = half - 0.45, be = z => vellaBeira(half, z);

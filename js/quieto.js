@@ -50,6 +50,6 @@ function quietoCopias(E) {
     const base = new THREE.Box3().setFromBufferAttribute(p).getBoundingSphere(new THREE.Sphere()); caixa.makeEmpty();
     for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); e.copy(base).applyMatrix4(m); caixa.expandByPoint(v.copy(e.center).addScalar(e.radius)); caixa.expandByPoint(v.copy(e.center).addScalar(-e.radius)); }
     const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); for (const u of g.groups) q.addGroup(u.start, u.count, u.materialIndex); q.userData = g.userData; q.morphAttributes = g.morphAttributes;
-    q.boundingSphere = caixa.getBoundingSphere(new THREE.Sphere()); q.boundingSphere.radius += 2; o.geometry = q; o.frustumCulled = true;     // dous metros de marxe para o que abanea
+    q.boundingSphere = caixa.getBoundingSphere(new THREE.Sphere()); q.boundingSphere.radius += 2; o.userData.r = o.userData.r || (g.boundingSphere || base).radius; o.geometry = q; o.frustumCulled = true;     // dous metros de marxe para o que abanea
   }
 }

@@ -16,15 +16,15 @@ function matOuro() {
   if (MAT.ouro) return MAT.ouro;
   MAT.ouro = nightMat(std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.86, emissiveMap: TEX.stone, emissive: 0xffbc66, emissiveIntensity: 0, envMapIntensity: 0.35 }), 0, 0.3);
   MAT.ouro.color.setRGB(1.36, 1.05, 0.7);   // a textura de pedra é escura: por riba de 1 iguala o ton dos muros
-  return MAT.ouro;
+  return pbrMat(MAT.ouro, 'granito', [3, 3], { patina: true, fondo: 1.5 });
 }
 /* constrúe con azar propio e deixa a secuencia da vila como estaba */
 function* colexioMarco(B, scene, Q) {
-  const vila = _rng, C = LM.comp; _rng = mulberry32(1593);
+  const vila = _rng, C = LM.comp; _rng = mulberry32(1593); PBR.obra = true;
   const chan = (base, cor, off) => { const m = base.clone(); m.color.setHex(cor); m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = off; return new Batch(m, { cast: false }); };
-  const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), cachote = new Batch(std({ ...texLaxas(12, [-4, -24, -50], 0), roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, cobble, paving, cachote });
+  const ouro = new Batch(matOuro()), cobble = chan(MAT.cobble, 0xa39c90, -2), paving = chan(MAT.paving, 0xbdb6a8, -4), cachote = new Batch(pbrMat(std({ ...texLaxas(12, [-4, -24, -50], 0), roughness: 0.95 }), 'granito', [2.6, 2.6], { fondo: 1.5 })), B2 = Object.assign({}, B, { ouro, cobble, paving, cachote }), tella = pbrTella(B2);
   inFrame(B2, scene, C.ox, C.oz, C.rot, (LB, g) => { colexioEdificio(LB, g); colexioExplanada(LB, g); colexioXardins(LB, g, Q); colexioMuro(LB); });
-  escolapiosLado(B2, scene, C); ouro.build(scene); cobble.build(scene); paving.build(scene); cachote.build(scene);
+  escolapiosLado(B2, scene, C); ouro.build(scene); cobble.build(scene); paving.build(scene); cachote.build(scene); if (tella) tella.build(scene); PBR.obra = false;
   const [sx, sz] = C.pt(COLEXIO.cx, COLEXIO.z0 - 6); G.statue = { x: sx, z: sz };
   // tellado da igrexa, tras o frontón: alí agarda o anaco da Pedra
   const [tx, tz] = C.pt(COLEXIO.cx, COLEXIO.z0 + 6); G.colexioAlto = { x: tx, z: tz };
@@ -76,7 +76,7 @@ function colexioEdificio(B, scene) {
     cxFiestra(x, ex, P, c, 6.4, 1.35, 2.75, 0);
     cxImposta(x, P, W, 9.95, 0.42); cxImposta(x, P, W, H - 0.85, 0.85); x.fillStyle = 'rgba(40,28,12,.28)'; x.fillRect(0, P.Y(0.7), P.S(W), P.S(0.7));
   }, [2, 9, 16, 23, 30, 37, 43]);
-  const lado = std({ map: TEX.colegio.map, normalMap: TEX.colegio.normal, color: 0xe6cc98, roughness: 0.86, envMapIntensity: 0.35, emissiveMap: TEX.colegio.map, emissive: 0xffb45c, emissiveIntensity: 0 }); nightMat(lado, 0, 0.3);
+  const lado = std({ map: TEX.colegio.map, normalMap: TEX.colegio.normal, color: 0xe6cc98, roughness: 0.86, envMapIntensity: 0.35, emissiveMap: TEX.colegio.map, emissive: 0xffb45c, emissiveIntensity: 0 }); pbrMat(nightMat(lado, 0, 0.3), 'granito', [4, 4], { vidro: true });
   for (const s of [-1, 1]) { // s = −1: ala de x menor
     const X = t => s < 0 ? xa + t : xb - t, wx = X(W / 2);
     elevBox(scene, W, H, prof, { nz: elevMat(ala(s > 0), 0.95) }, wx, 0, z0 + prof / 2, 0, lado);

@@ -538,17 +538,18 @@ class Batch {
 
 /* ---------- migas ----------
    Cada edificio con ficheiro propio fai os seus lotes, e algúns quedan nunhas poucas caras do mesmo material ca os do lado: mil edificios, mil debuxos.
-   Os que non pasan de MIGA vértices agardan aquí e únense por material ao rematar a vila, en zonas de ~640 m ou, se levan debuxo, de ~320, para que non se abra antes de tempo. As transparentes non, que dependen da orde. */
+   Os que non pasan de MIGA vértices agardan aquí e únense por material ao rematar a vila, en zonas de ~640 m ou, se levan debuxo, de ~320, para que non se abra antes de tempo. As transparentes non, que dependen da orde.
+   userData.r: canto medía a peza máis grande antes de unilas; as cinemáticas en sepia (js/epoca.js) agochan polo tamaño. */
 const MIGA = 4000;
 const migas = {
   L: new Map(), fin: false,
   mete(lote, g, n, onde) {
     const m = lote.mat; if (this.fin || n > MIGA || onde === 'big' || Array.isArray(m) || !m || m.transparent) return false;
-    const T = m.map ? 1 : 2, [x, z] = onde.split(',').map(v => Math.floor(v / T)), k = [m.uuid, lote.cast, lote.recv, !!g.attributes.color, x, z].join(); let q = this.L.get(k);
-    if (!q) this.L.set(k, q = { m, cast: lote.cast, recv: lote.recv, l: [] }); q.l.push(g); return true;
+    const T = m.map ? 1 : 2, [x, z] = onde.split(',').map(v => Math.floor(v / T)), r = g.boundingSphere.radius, k = [m.uuid, r > 3, lote.cast, lote.recv, !!g.attributes.color, x, z].join(); let q = this.L.get(k);
+    if (!q) this.L.set(k, q = { m, cast: lote.cast, recv: lote.recv, r: 0, l: [] }); q.l.push(g); q.r = Math.max(q.r, r); return true;
   },
   /* antes de medir o relevo, os charcos e onde nace a herba */
-  *remata(scene) { this.fin = true; let i = 0; for (const [k, q] of this.L) { this.L.delete(k); loteMalla(scene, q.l.length > 1 ? mergeGeos(q.l) : q.l[0], q.m, q.cast, q.recv); if (++i % 20 === 0) yield 'migas'; } },
+  *remata(scene) { this.fin = true; let i = 0; for (const [k, q] of this.L) { this.L.delete(k); loteMalla(scene, q.l.length > 1 ? mergeGeos(q.l) : q.l[0], q.m, q.cast, q.recv).userData.r = q.r; if (++i % 20 === 0) yield 'migas'; } },
 };
 function loteMalla(scene, g, mat, cast, recv) { const m = new THREE.Mesh(g, mat); memXeometria(g, mat); m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m; }
 
