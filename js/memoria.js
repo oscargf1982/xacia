@@ -109,10 +109,11 @@ function memPecha(q) { if (q.img && q.img.close) { q.img.close(); q.img = null; 
    O debuxo enteiro ábrese ao achegarse a cámara e vólvese pechar cando queda moi lonxe */
 const MEM_PRETO = 100, MEM_LONXE = 420;
 /* en Android a miniatura e a compresión fanas varios fíos á parte: no do xogo alongaban a carga varios segundos */
-const MEM_FIO = `onmessage = async e => {
-  const { n, i, l } = e.data; try {
-    const c = new OffscreenCanvas(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0);
-    const m = new OffscreenCanvas(l, l), x = m.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, l, l); i.close();
+const MEM_FIO = `${normalPinta}
+onmessage = async e => {
+  let { n, i, l, normal } = e.data; try {
+    const c = new OffscreenCanvas(i.width, i.height); c.getContext('2d', normal ? { willReadFrequently: true } : undefined).drawImage(i, 0, 0); if (normal) { normalPinta(c, normal); i.close(); i = c; }
+    const m = new OffscreenCanvas(l, l), x = m.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, l, l); if (i.close) i.close();
     const mini = x.getImageData(0, 0, l, l), a = mini.data; let opaco = true; for (let k = 3; k < a.length; k += 4) if (a[k] < 255) { opaco = false; break; }
     postMessage({ n, mini, b: await c.convertToBlob({ type: opaco ? 'image/jpeg' : 'image/png', quality: 0.9 }) });
   } catch (_) { postMessage({ n }); } }`;
@@ -124,10 +125,12 @@ function memFioDe() {
     w.onerror = () => { for (const f of memFios.pend.values()) f({}); memFios.pend.clear(); }; return w; });
   return memFios.L[0];
 }
+/* as normais dun lenzo deste tamaño pódense deixar para o fío? Só na carga e se o lenzo vai pasar por alí enteiro (véxase memRepasa) */
+function memNormalFio(px) { return MEM.android && !MEM.nivel && !MEM.lista && px > 96 * 96 && !!window.Worker && !!window.OffscreenCanvas; }
 function memGardaFio(q, l) {
   q.gardando = true; q.px = q.c.width * q.c.height;
-  MEM.gardando.push(createImageBitmap(q.c).then(i => new Promise(ok => { const w = memFioDe(), n = ++memFios.n; memFios.pend.set(n, ok); w.postMessage({ n, i, l }, [i]); })).catch(() => ({})).then(({ b, mini }) => {
-    q.gardando = false; if (b) { q.blob = b; q.mini = mini; MEM.lenzos.set(mini, q); memDurme(q); q.c.width = q.c.height = 0; }     // se non se puido, queda o lenzo, como no ordenador
+  MEM.gardando.push(createImageBitmap(q.c).then(i => new Promise(ok => { const w = memFioDe(), n = ++memFios.n; memFios.pend.set(n, ok); w.postMessage({ n, i, l, normal: q.c.normal }, [i]); })).catch(() => ({})).then(({ b, mini }) => {
+    q.gardando = false; if (b) { q.blob = b; q.mini = mini; MEM.lenzos.set(mini, q); memDurme(q); q.c.width = q.c.height = 0; } else if (q.c.normal) { normalPinta(q.c, q.c.normal); for (const t of q.T) t.needsUpdate = true; }     // se non se puido, queda o lenzo, como no ordenador
   }));
 }
 function memGarda(q) {

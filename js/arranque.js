@@ -5,13 +5,13 @@
    na pantalla de carga (js/voo.js) a Xacia siga obedecendo ao dedo. A orde é sempre a mesma.
    Ademais, os programas da tarxeta gráfica pídense todos dunha vez, para que o teléfono os prepare á par e non un tras outro.
    ========================================================== */
-const ARR = { longos: [], n: 0, pasos: { low: 1632, med: 1652, high: 1686 } };   // pasos: cantos treitos leva a vila, para a barra
+const ARR = { longos: [], tempos: {}, n: 0, pasos: { low: 1632, med: 1652, high: 1686 } };   // pasos: cantos treitos leva a vila, para a barra
 const respira = (() => { const c = new MessageChannel(), cola = []; c.port1.onmessage = () => cola.shift()(); return () => new Promise(ok => { cola.push(ok); c.port2.postMessage(0); }); })();
 /* percorre un xerador en anacos duns 12 ms; `nota` recibe canto vai andado. Os treitos longos apúntanse, por se hai que partilos máis */
 async function anacos(xer, nota) {
   let t = performance.now(), a = t;
   for (;;) {
-    const { done, value } = xer.next(), b = performance.now(); memRepasa(); ARR.n++; if (b - a > 40) ARR.longos.push([String(value), Math.round(b - a)]); a = b;
+    const { done, value } = xer.next(), b = performance.now(); memRepasa(); ARR.n++; ARR.tempos[value] = (ARR.tempos[value] || 0) + b - a; if (b - a > 40) ARR.longos.push([String(value), Math.round(b - a)]); a = b;
     if (done) return value;
     if (b - t > 12) { if (nota) nota(); if (MEM.ios && b - (MEM.alento || 0) > 700) { await new Promise(ok => setTimeout(ok, 150)); MEM.alento = performance.now(); } else await respira();     // no iPhone, un respiro de cando en vez para que o navegador recolla o lixo
       t = a = performance.now(); }

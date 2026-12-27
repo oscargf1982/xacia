@@ -636,9 +636,14 @@ function blotches(ctx, w, h, n, rMin, rMax, color, aMin = 0.03, aMax = 0.1) {
 }
 /* mapa de normais a partir dun canvas de alturas */
 function normalFrom(hc, strength = 2) {
-  const w = hc.width, h = hc.height, src = hc.getContext('2d').getImageData(0, 0, w, h).data;
-  const out = cnv(w, h), octx = out.getContext('2d'), img = octx.createImageData(w, h), d = img.data;
-  const k = strength / 255;
+  const w = hc.width, h = hc.height, fio = typeof memNormalFio === 'function' && memNormalFio(w * h), out = cnv(w, h);
+  out.getContext('2d').drawImage(hc, 0, 0); if (fio) out.normal = strength; else normalPinta(out, strength);     // en Android faino o fío que despois garda o debuxo (js/memoria.js)
+  return toTex(out, true, false);
+}
+/* troca as alturas dun lenzo polas súas normais. Úsase tamén, tal cal, dentro do fío de js/memoria.js: que non dependa de nada de fóra */
+function normalPinta(c, strength) {
+  const w = c.width, h = c.height, x2 = c.getContext('2d', { willReadFrequently: true }), src = x2.getImageData(0, 0, w, h).data;
+  const img = x2.createImageData(w, h), d = img.data, k = strength / 255;
   for (let y = 0; y < h; y++) {
     const fila = y * w, riba = (y ? y - 1 : h - 1) * w, baixo = (y < h - 1 ? y + 1 : 0) * w;
     for (let x = 0; x < w; x++) {
@@ -647,8 +652,7 @@ function normalFrom(hc, strength = 2) {
       d[i] = 127.5 - dx * l; d[i + 1] = 127.5 + dy * l; d[i + 2] = 127.5 + l; d[i + 3] = 255;
     }
   }
-  octx.putImageData(img, 0, 0);
-  return toTex(out, true, false);
+  x2.putImageData(img, 0, 0);
 }
 
 function* makeTextures(quality) {
