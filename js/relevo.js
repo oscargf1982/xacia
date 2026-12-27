@@ -258,7 +258,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   const sp = new THREE.Sphere();
   THREE.Frustum.prototype.intersectsObject = function (o) {
     const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere();
-    sp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
+    sp.copy(g.boundingSphere); if (!o.quieto) sp.applyMatrix4(o.matrixWorld);     // js/quieto.js: xa está no seu sitio
     if (RELEVO.on && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
     // os obxectos pequenos deixan de debuxarse cando xa só ocupan uns 10 píxeles no móbil (aforra moitas chamadas de debuxo)
     // nada máis aló da néboa (QS.lonxe metros, segundo a calidade): o que queda tan lonxe xa non se distingue
