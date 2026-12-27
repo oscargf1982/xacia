@@ -53,7 +53,7 @@ function cantariaPeza(g, w, h, d, sem) {
   return g;
 }
 /* o que leva por riba toda a cantería: pátina en manchas grandes, escorregaduras e, na ponte, a faixa mollada e o brión ao pé da auga */
-const cantListas = () => `#define LISTAS(p) ${appMode() ? '.5' : 'texture2D(uTrama, p).b'}\n`;      // no móbil, unha lectura menos por punto
+const cantListas = () => `${appMode() ? '#define CANT_LIXEIRO\n' : ''}#define LISTAS(p) ${appMode() ? '.5' : 'texture2D(uTrama, p).b'}\n`;      // no móbil, unha lectura menos por punto
 const CANT_GLSL = `
 float cantK = 1.;
 { float a = texture2D(uTrama, vCan.xz * .043 + vCan.y * vec2(.031, .052)).b, b = texture2D(uTrama, vCan.zx * .19 + vCan.y * vec2(.13, .21)).b, l = LISTAS(vec2((vCan.x + vCan.z) * .23, vCan.y * .021));
@@ -64,7 +64,11 @@ float cantK = 1.;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.052, .078, .02) * (.7 + 1.1 * b), br * .72);
   // cara ao pretil a pedra vai escura e con liques brancos; nas costas dos tallamares, brión vivo
   vec3 v = vellaLombo(vCan.xz); float t = vCan.y - v.x; vec2 w = vec2(v.y + abs(v.z), vCan.y);
+  #ifdef CANT_LIXEIRO
+  float c = b * .8 + .1;
+  #else
   float c = texture2D(uTrama, w * vec2(.21, .27)).b * .55 + LISTAS(w.yx * vec2(1.13, .97) + .3) * .45;
+  #endif
   diffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.12)) * mix(vec3(1.), vec3(.47, .47, .46), smoothstep(-1.1, .5, t) * (.45 + .55 * a));
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .42, .375), smoothstep(-.8, .9, t) * smoothstep(.5, .6, c) * .6);
   float m = smoothstep(.35, .6, vCanN) * smoothstep(5.5, 5.8, abs(v.z)) * smoothstep(-.4, -.9, t);
