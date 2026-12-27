@@ -89,7 +89,7 @@ function xaMissions() {
       steps: [
         { t: 'talk', npc: 'breixo', label: trad('Fala con {0}', nomeDe('breixo')),
           chega: { zona: () => LM.parkPoly, lines: [X('Así que este é o Parque dos Condes. Din que isto foi horta de frades antes ca parque.', 'riso')] }, lines: [
-          breixo('Agarda, que acabo a volta... Xa. Esta muiñeira tocábase na acea do meu bisavó, o pai da avoa Teresiña, mentres moía. De aí lle vén o nome: do muíño.', 'riso'),
+          breixo('Agarda, que acabo a volta... Xa. Esta muiñeira tocábase na acea do meu bisavó, o pai da avoa Rosiña, mentres moía. De aí lle vén o nome: do muíño.', 'riso'),
           X('Moi bonita. Busco un rapaz en bicicleta, neto de lavandeira.'),
           breixo('Ese é meu irmán. Leva o teu anaco na mochila. O Secaño bebe todo o que queda quedo, así que el non para: pedalea dende onte. A auga que non corre, morre.', 'serio'),
           breixo('E só llo dará a quen o alcance. É a proba que deixaron as lavandeiras: o Secaño arrástrase, pero correr non sabe.'),
@@ -135,7 +135,7 @@ function xaMissions() {
           X('E os fillos?', 'pena'),
           brais('Diso xa ninguén se lembra. Oe, estás ben? Pingas máis ca antes.', 'sorpresa'),
           X('É auga. Que é o que brilla alá, nos tellados?', 'serio'),
-          brais('Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Herminia, a do quiosco: coñece as voces de toda a vila.')] },
+          brais('Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Teresiña, a do quiosco: coñece as voces de toda a vila.')] },
         { t: 'items', label: 'Colle as pingas de lembranza dos tellados', n: 3, color: 0x6fdcff, pts: () => { const t = xhNPC('brais'); return xhRoofs(t.x - 30, t.z, 3, 130); } },
         { t: 'talk', npc: 'herminia', label: trad('Lévalle as pingas a {0}', nomeDe('herminia')), lines: [
           herminia('Aquí vendo xornais, pero as novas de verdade cóntanmas. A ver esas pingas... Agarda. Esta canta.', 'riso'),
@@ -192,7 +192,7 @@ function xaMissions() {
 
     { name: 'A noite dos farois', hour: 19,
       intro: [N('Ao día seguinte, a nova correu de porta en porta: o Secaño marchou, e o río baixa san.'),
-        X('Dona Teresiña mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
+        X('Dona Rosiña mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.', 'sorpresa')],
       steps: [
         { t: 'talk', npc: 'sabela', label: 'Sobe a San Vicente', lines: [sabela('Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.', 'riso'), X('Todos estes viñeron polo río?', 'sorpresa'),
           sabela('Polo río e por ti. Son farois de luz e de lembranza: nin papel, nin arame, nin nada que quede no río. En canto caia a noite, soltámolos xuntos.'),
@@ -205,7 +205,7 @@ function xaMissions() {
           brais('No meu, o conto do libro da parroquia de Vilar de Ortelle, que xa ten final. O tren saíu hai unha hora. Que vaia.', 'riso'),
           iago('O meu vai subir máis rápido ca ningún! E sen dar voltas.', 'riso'),
           ramiro('E no meu vai un perdón que chega con douscentos anos de retraso.', 'pena'),
-          X('Chegou, Ramiro. E eu rachei o que era de todos, así que quedamos en paz.', 'riso'),
+          X('Chegou, Pedro. E eu rachei o que era de todos, así que quedamos en paz.', 'riso'),
           nuno('Quietos, dous segundos... Esta placa si que se vai ensinar.', 'riso'),
           sabela('Falta o teu, filla da xacia.'),
           X('Iso berráronmo dúas veces. As dúas, para botarme.', 'pena'),

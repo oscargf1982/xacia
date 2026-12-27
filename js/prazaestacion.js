@@ -2,7 +2,7 @@
 /* ==========================================================
    A lenda da Xacia do Cabe · Glorieta Pablo Iglesias, na Praza da Estación:
    a fonte de aceiro corten na súa illa (escultura aos ferroviarios, xardineiras
-   e busto), o quiosco de Dona Herminia na beirarrúa de enfronte e os catro
+   e busto), o quiosco de Dona Teresiña na beirarrúa de enfronte e os catro
    edificios que a pechan. Segundo fotos; os rótulos son inventados.
    Marco GLORIETA: u ao longo da illa cara á estación, v cara ao sur; (0, 0) é o centro da fonte.
    ========================================================== */
@@ -204,7 +204,7 @@ function prazaBeirarrua(B, centro) {
     for (const s of [-1, 1]) { const a = u + s * 0.68; c(0.44, 0.04, 0.44, a, 0.62, v); c(0.04, 0.45, 0.44, a + s * 0.21, 0.88, v); for (const q of [-0.19, 0.19]) for (const r of [-0.19, 0.19]) c(0.03, 0.46, 0.03, a + q, 0.39, v + r); } } });
 }
 
-/* ---------- quiosco de Dona Herminia: caseta escura, tellado de catro augas e expositores de revistas abertos aos lados ---------- */
+/* ---------- quiosco de Dona Teresiña: caseta escura, tellado de catro augas e expositores de revistas abertos aos lados ---------- */
 function prRevistas() {
   const k = 64, c = cnv(12 * k, 5 * 88), x = c.getContext('2d'); x.fillStyle = '#e9e7e0'; x.fillRect(0, 0, c.width, c.height); const T = ['#b8433f', '#3f6fa8', '#d9b040', '#4f8f63', '#8a5a94', '#d98a94', '#e8e0cc', '#2f4660', '#d0703a', '#7fb0c0'], t = () => T[(R() * T.length) | 0];
   for (let i = 0; i < 12; i++) for (let j = 0; j < 5; j++) { const a = i * k + 4, b = j * 88 + 5, w = k - 8, h = 77; x.fillStyle = t(); x.fillRect(a, b, w, h); x.fillStyle = t(); x.beginPath(); if (R() < 0.5) x.arc(a + w * RR(0.35, 0.65), b + h * RR(0.5, 0.7), RR(12, 21), 0, 7); else x.rect(a + 6, b + 24, w - 12, RR(22, 42)); x.fill(); x.fillStyle = 'rgba(255,255,255,.88)'; x.fillRect(a + 4, b + 5, w - 8 - R() * 12, 11); x.fillStyle = 'rgba(30,30,34,.6)'; for (let q = 0; q < 3; q++) x.fillRect(a + 5, b + h - 7 - q * 6, w * RR(0.3, 0.8), 2.5); }

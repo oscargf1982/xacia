@@ -7,7 +7,7 @@
    ========================================================== */
 const ELENCO = {
   sabela: {
-    nome: 'Dona Teresiña', dito: 'O río fala baixiño, pero fala.',
+    nome: 'Dona Rosiña', dito: 'O río fala baixiño, pero fala.',
     corpo: { scale: 0.94, fat: 1.12 }, look: { female: 1, old: 1, smile: 1 },
     cores: { skin: '#e6b592', hair: '#8d8580', shirt: '#3f7f6a', pants: '#6a2f3f', shoe: '#3a2a20', sleeve: false },
     retrato: { skin: '#e6b592', skinD: '#c48f6e', hair: '#8d8580', shirt: '#3f7f6a', collar: '#f1ece0', hat: '#d9b566', hatBand: '#6a2f3f', smile: true, bg: '#1f4a4a', bg2: '#4f8a8b' },
@@ -25,7 +25,7 @@ const ELENCO = {
     retrato: { skin: '#b97a52', skinD: '#935d3c', hair: '#1a1512', shirt: '#1f9fb0', stripe: '#f2f2f2', helmet: '#e8622a', smile: true, bg: '#1d3a4a', bg2: '#3f8aa6' },
   },
   nuno: {
-    nome: 'Nuno o Retratista', dito: 'Unha foto é un río que se está quedo. Por iso hai que mirala amodo.',
+    nome: 'David o Retratista', dito: 'Unha foto é un río que se está quedo. Por iso hai que mirala amodo.',
     corpo: { scale: 1.0, fat: 1.28 }, look: { moustache: '#2e221a', brow: 1.2 },
     cores: { skin: '#e9bb95', hair: '#2e221a', shirt: '#9c8258', pants: '#4b4f3a', shoe: '#5a3a22', sleeve: false },
     retrato: { skin: '#e9bb95', skinD: '#c8936c', hair: '#2e221a', shirt: '#9c8258', lapel: '#7d6641', fat: true, glasses: '#2a2a2a', moustache: '#2e221a', flat: '#6a4a34', bg: '#2a2f3a', bg2: '#66738a' },
@@ -43,13 +43,13 @@ const ELENCO = {
     retrato: { skin: '#dba17c', skinD: '#b87f5c', hair: '#e6e2da', shirt: '#2c4a78', collar: '#b8322e', beard: '#e6e2da', brow: '#e6e2da', cap: '#1c1e24', hatBand: '#b8322e', smile: true, bg: '#3a2a22', bg2: '#8a6a50' },
   },
   herminia: {
-    nome: 'Dona Herminia', dito: 'Xornal, caramelos ou conversa? A conversa págase con outra.',
+    nome: 'Dona Teresiña', dito: 'Xornal, caramelos ou conversa? A conversa págase con outra.',
     corpo: { scale: 0.91, fat: 1.24 }, look: { female: 1, smile: 1 },
     cores: { skin: '#eec3a2', hair: '#a8482c', shirt: '#b8437a', pants: '#2f3550', shoe: '#2f3550', sleeve: false },
     retrato: { skin: '#eec3a2', skinD: '#cf9a78', hair: '#a8482c', hairStyle: 'curly', shirt: '#b8437a', collar: '#f4e6ec', glasses: '#1fa6a0', fat: true, smile: true, bg: '#4a2440', bg2: '#a0608a' },
   },
   ramiro: {
-    nome: 'Ramiro', dito: 'De noite varro as follas. De día volven caer.',
+    nome: 'Pedro', dito: 'De noite varro as follas. De día volven caer.',
     corpo: { scale: 1.09, fat: 0.86 }, look: { smile: 1, old: 1 },
     cores: { skin: '#7a4b31', hair: '#9a9a96', shirt: '#2f5a3c', pants: '#2a3a30', shoe: '#1d1d1d', sleeve: false },
     retrato: { skin: '#7a4b31', skinD: '#5a3522', hair: '#9a9a96', shirt: '#2f5a3c', stripe: '#d8dcc8', beret: '#1f3a2a', brow: '#9a9a96', smile: true, bg: '#2a2a40', bg2: '#5a5a86' },

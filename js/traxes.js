@@ -19,7 +19,7 @@ const GORRO = {
   viseira(B, H, mat, cor, y, r, l, cae, ancho = 1.15) { B.rella(mat, B.n(22, 10), 5, (u, v) => { const a = (u - 0.5) * 2 * ancho, k = Math.cos((u - 0.5) * 3.1416) ** 0.7, q = v < 0.5 ? v * 2 : (1 - v) * 2, R = r + l * k * q, z = Math.cos(a) * R * 1.1; return [...H.pon(Math.sin(a) * R, y - cae * q * k * l * 10 * 0.1 - Math.abs(Math.sin(a)) * 0.004 + (v < 0.5 ? 0.003 : -0.002), z - 0.006), H.T1, cor, v < 0.5 ? 1 : 0.6]; }); },
 };
 const TRAXES = {
-  /* ---- Dona Teresiña: neta de lavandeiras. Sombreiro de palla, blusa, toquilla, saia longa e mandil ---- */
+  /* ---- Dona Rosiña: neta de lavandeiras. Sombreiro de palla, blusa, toquilla, saia longa e mandil ---- */
   sabela: {
     cores: { iris: '#5f7a4a', saia: '#6a2f3f', mandil: '#efe6d2', toca: '#d8c39a' }, repouso: [-0.3, 0.4, 0.8, -0.34, -0.42, 0.8],
     garra: tr => { const y = 1.04, z = tr(0, y, 0)[2] + 0.045; return [{ p: [0.0, y + 0.008, z + 0.034], d: [1, -0.12, 0.05], n: [0, 0, -1], cobado: [-1, -0.7, -0.35], man: 'collida' }, { p: [0.005, y, z], d: [-1, -0.12, 0.05], n: [0, 0, -1], cobado: [1, -0.7, -0.35], man: 'collida' }]; },
@@ -74,7 +74,7 @@ const TRAXES = {
       for (const s of [-1, 1]) B.tubo('tea', [[s * 0.1505, 0.6, 0.006, 0.0025, 0.03], [s * 0.147, 0.3, -0.004, 0.0025, 0.022]].map(q => q), (x, y) => pesoPerna(s, y), 'raia', { seg: 6, sub: 5, tapa: 0 });
     },
   },
-  /* ---- Nuno o Retratista: pucha, lentes redondas, bigote, chaleco, gravata de lazo e chaqueta ---- */
+  /* ---- David o Retratista: pucha, lentes redondas, bigote, chaleco, gravata de lazo e chaqueta ---- */
   nuno: {
     cores: { iris: '#6a4a2a', camisa: '#f0e8d6', pucha: '#6a4a34', chaleco: '#7a3b2c' }, repouso: [-0.05, 0, 0.3, -0.22, -0.42, 1.5],
     garra: tr => [null, { p: tr(0.42, 1.155, 0.082), d: [-0.55, 0.5, 0.8], n: [-0.62, -0.5, -0.6], r: 0.011, cobado: [0.6, -1, -0.4], man: 'correa' }],      // colle a correa da carteira
@@ -126,7 +126,7 @@ const TRAXES = {
       B.xeo('lis', xform(new THREE.CylinderGeometry(0.019, 0.019, 0.006, 20), ...H.pon(0, 0.094, 0.133), 0, 1.45), H.T1, '#d9b45a'); B.xeo('lis', xform(new THREE.TorusGeometry(0.0105, 0.0026, 6, 16), ...H.pon(0, 0.094, 0.137), 0, -0.1), H.T1, '#8a6420'); for (const s of [-1, 1]) B.bola('lis', ...H.pon(s * 0.103, 0.056, 0.068), 0.006, 0.006, 0.006, H.T1, '#d9b45a', { seg: 8 });
     },
   },
-  /* ---- Dona Herminia: quiosqueira. Rizos con moño, lentes turquesa, chaqueta de punto e saia de lunares ---- */
+  /* ---- Dona Teresiña: quiosqueira. Rizos con moño, lentes turquesa, chaqueta de punto e saia de lunares ---- */
   herminia: {
     cores: { iris: '#4a7a5a', blusa: '#f6e9ee', toca: '#ead9b4' }, repouso: [-0.16, 0.12, 1.35, -0.3, -0.42, 1.1],
     // o xornal do día, enrolado e collido coas dúas mans
@@ -145,7 +145,7 @@ const TRAXES = {
       B.tubo('lis', [[-0.06, 0.175, -0.01, 0.0045, 0.0045], [0.1, 0.12, -0.05, 0.0045, 0.0045]].map(q => [...H.pon(q[0], q[1], q[2]), q[3], q[4]]), H.T1, '#e8a22a', { seg: 6, sub: 1, tapa: 3 }); B.bola('lis', ...H.pon(-0.064, 0.176, -0.009), 0.006, 0.006, 0.006, H.T1, '#d86a7a', { seg: 8 });
     },
   },
-  /* ---- Ramiro: varredor de noite. Boina, bufanda, chaquetón con banda reflectora e luvas ---- */
+  /* ---- Pedro: varredor de noite. Boina, bufanda, chaquetón con banda reflectora e luvas ---- */
   ramiro: {
     cores: { iris: '#2f1c12', bufanda: '#b07a2e', xersei: '#c9bfa6' }, repouso: [-0.1, 0.06, 0.3, -0.72, 0.12, 0.75],
     // vasoira de xesta, collida polo pau

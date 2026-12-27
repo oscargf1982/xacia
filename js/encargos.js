@@ -45,7 +45,7 @@ const ENCARGOS = [
     fin: ['O domingo tocamos baixo a ponte. O eco xa ten ensaiado.', 'El domingo tocamos bajo el puente. El eco ya ha ensayado.'] },
 
   { id: 'iago', n: ['Empanada quente', 'Empanada caliente'],
-    di: [['iago', 'A avoa fixo empanada para media vila! Eu levo a da outra beira do río e ti a desta: Ramiro, Nuno e ela mesma, que quedou sen probala.', '¡La abuela ha hecho empanada para media villa! Yo llevo la de la otra orilla del río y tú la de esta: Ramiro, Nuno y ella misma, que se ha quedado sin probarla.', 'riso'],
+    di: [['iago', 'A avoa fixo empanada para media vila! Eu levo a da outra beira do río e ti a desta: Pedro, David e ela mesma, que quedou sen probala.', '¡La abuela ha hecho empanada para media villa! Yo llevo la de la otra orilla del río y tú la de esta: Pedro, David y ella misma, que se ha quedado sin probarla.', 'riso'],
       [EU, 'E a que vén tanta présa?', '¿Y a qué viene tanta prisa?'], ['iago', 'É que fría non é empanada: é un castigo. Dálle, que xa está fumegando menos!', 'Es que fría no es empanada: es un castigo. ¡Dale, que ya echa menos humo!', 'sorpresa']],
     pasos: [
       { t: 'quente', s: 240, l: ['Reparte a empanada antes de que arrefríe', 'Reparte la empanada antes de que se enfríe'], outra: [['iago', 'Arrefriou? Toma outra. A avoa conta sempre co que se perde polo camiño.', '¿Se ha enfriado? Toma otra. La abuela cuenta siempre con lo que se pierde por el camino.', 'riso']], casas: [
@@ -98,7 +98,7 @@ const ENCARGOS = [
     fin: ['As placas xa brillan. Por onde as tocan os nenos, máis.', 'Las placas ya brillan. Por donde las tocan los niños, más.'] },
 
   { id: 'ramiro', n: ['Cinco ameneiros', 'Cinco alisos'],
-    di: [['ramiro', 'Di Nuno que á beira lle faltan ameneiros, e ten razón. Teño cinco, criados en latas de tomate.', 'Dice Nuno que a la orilla le faltan alisos, y tiene razón. Tengo cinco, criados en latas de tomate.'],
+    di: [['ramiro', 'Di David que á beira lle faltan ameneiros, e ten razón. Teño cinco, criados en latas de tomate.', 'Dice David que a la orilla le faltan alisos, y tiene razón. Tengo cinco, criados en latas de tomate.'],
       [EU, 'E para que me queres a min?', '¿Y para qué me quieres a mí?'], ['ramiro', 'Para plantalos onde diga o río. Eu sei de follas. De raíces molladas sabes ti.', 'Para plantarlos donde diga el río. Yo sé de hojas. De raíces mojadas sabes tú.', 'riso']],
     pasos: [
       { t: 'sitios', arbores: 1, l: ['Planta os cinco ameneiros', 'Planta los cinco alisos'], b: ['Plantar', 'Plantar'], r: 3.5, pts: [0, 1, 2, 3, 4].map(i => ({ p: () => ENC.beira[i], n: ['na beira do Cabe', 'en la orilla del Cabe'] })) },

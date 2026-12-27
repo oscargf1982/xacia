@@ -42,7 +42,7 @@ const CASTELAN = {
   'A calidade cámbiase ao cargar o xogo de novo. A partida queda gardada.': 'La calidad cambia al cargar el juego de nuevo. La partida queda guardada.', 'Aplicar agora': 'Aplicar ahora',
   'Epílogo': 'Epílogo', 'A noite dos farois': 'La noche de los farolillos', 'Sobe a San Vicente': 'Sube a San Vicente', 'Agarda a que caia a noite': 'Espera a que caiga la noche', 'Que caia a noite': 'Que caiga la noche', 'Solta o teu farol': 'Suelta tu farolillo', 'Soltar o farol': 'Soltar el farolillo', 'Volver ver a noite dos farois': 'Volver a ver la noche de los farolillos',
   'Ao día seguinte, a nova correu de porta en porta: o Secaño marchou, e o río baixa san.': 'Al día siguiente, la noticia corrió de puerta en puerta: el Secaño se ha ido, y el río baja sano.',
-  'Dona Teresiña mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.': 'Doña Teresa me mandó recado: al caer la noche, todos a San Vicente. Nunca me habían invitado a una fiesta.',
+  'Dona Rosiña mandoume recado: ao caer a noite, todos a San Vicente. Nunca me convidaran a unha festa.': 'Doña Rosa me mandó recado: al caer la noche, todos a San Vicente. Nunca me habían invitado a una fiesta.',
   'Chegaches! Mira canta xente. Hoxe ninguén quixo quedar na casa.': '¡Has llegado! Mira cuánta gente. Hoy nadie quiso quedarse en casa.', 'Todos estes viñeron polo río?': '¿Todos estos han venido por el río?',
   'Polo río e por ti. Son farois de luz e de lembranza: nin papel, nin arame, nin nada que quede no río. En canto caia a noite, soltámolos xuntos.': 'Por el río y por ti. Son farolillos de luz y de recuerdo: ni papel, ni alambre, ni nada que quede en el río. En cuanto caiga la noche, los soltamos juntos.',
   'Podes seguir cabalgando ondas por Monforte canto queiras. Os farois volverán cada noite.': 'Puedes seguir cabalgando olas por Monforte cuanto quieras. Los farolillos volverán cada noche.',
@@ -62,7 +62,7 @@ const CASTELAN = {
   'Historia, personaxes e música orixinais. Anxo O dos Contos é un personaxe inventado, en homenaxe a quen leva os contos de vila en vila. Cidade recreada a escala reducida.':
     'Historia, personajes y música originales. Anxo O dos Contos es un personaje inventado, en homenaje a quienes llevan los cuentos de pueblo en pueblo. Ciudad recreada a escala reducida.',
 
-  'Impulso da cola; no río, mergullarse (mantén para baixar)': 'Impulso de la cola; en el río, sumergirse (mantén para bajar)', 'Cola: impulso; no río, mergullarse': 'Cola: impulso; en el río, sumergirse',
+  'Impulso da cola (mantén no aire: picado; solta: remontas); no río, mergullarse': 'Impulso de la cola (mantén en el aire: picado; suelta: remontas); en el río, sumergirse', 'Cola: impulso (mantén no aire: picado; solta: remontas); no río, mergullarse': 'Cola: impulso (mantén en el aire: picado; suelta: remontas); en el río, sumergirse',
   'Xiro da cámara': 'Giro de la cámara', 'Amodo': 'Lento', 'Rápido': 'Rápido', 'Son': 'Sonido', 'Baixo': 'Bajo', 'Sen son': 'Sin sonido',
   /* ---- modo foto ---- */
   'Modo foto': 'Modo foto', 'Gardar foto': 'Guardar foto', 'Saír': 'Salir', 'Foto gardada nas descargas': 'Foto guardada en las descargas', 'Non se puido gardar a foto': 'No se ha podido guardar la foto',
@@ -84,6 +84,9 @@ const CASTELAN = {
   'Solta na crista e volve premer: encadea ondas': 'Suelta en la cresta y vuelve a pulsar: encadena olas',
   'No aire, preme Espazo outra vez e mantén: unha onda lévate': 'En el aire, pulsa Espacio otra vez y mantén: una ola te lleva', 'No aire, preme AUGA outra vez e mantén: unha onda lévate': 'En el aire, pulsa AGUA otra vez y mantén: una ola te lleva',
   'E no aire: impulso da cola. Sen dirección, vai cara arriba': 'E en el aire: impulso de la cola. Sin dirección, va hacia arriba', 'COLA no aire: impulso. Sen dirección, vai cara arriba': 'COLA en el aire: impulso. Sin dirección, va hacia arriba',
+  'Desde o alto, mantén E no aire: picado': 'Desde lo alto, mantén E en el aire: picado', 'Desde o alto, mantén COLA no aire: picado': 'Desde lo alto, mantén COLA en el aire: picado',
+  'Solta E cando brille e subirás máis ca antes': 'Suelta E cuando brille y subirás más que antes', 'Solta COLA cando brille e subirás máis ca antes': 'Suelta COLA cuando brille y subirás más que antes',
+  'Picado': 'Picado', 'Solta!': '¡Suelta!',
   'Mantén Espazo ao caer e planearás': 'Mantén Espacio al caer y planearás', 'Mantén AUGA ao caer e planearás': 'Mantén AGUA al caer y planearás', 'Quitar axuda ✕': 'Quitar ayuda ✕',
   'A Xacia do Cabe · modo libre: percorre a vila ao teu xeito': 'La Xacia del Cabe · modo libre: recorre la villa a tu manera',
   'A XACIA DO CABE': 'LA XACIA DEL CABE', 'CAPÍTULO {0} DE {1}': 'CAPÍTULO {0} DE {1}', 'CAPÍTULO SUPERADO': 'CAPÍTULO SUPERADO',
@@ -110,7 +113,7 @@ const CASTELAN = {
   'Muíño de Acea de Covas': 'Molino de Acea de Covas', 'Muíño de Acea da Pena': 'Molino de Acea da Pena', 'Aparcadoiro da Estación': 'Aparcamiento de la Estación', 'Área Recreativa do Río Cabe': 'Área Recreativa del Río Cabe', 'Parque da Gardería': 'Parque de la Guardería', 'Parque do Hospital': 'Parque del Hospital', 'Instalacións Deportivas Álex Blanco Regalado': 'Instalaciones Deportivas Álex Blanco Regalado',
 
   /* ---- personaxes ---- */
-  'A Xacia': 'La Xacia', 'O Secaño': 'El Secaño', 'Dona Teresiña': 'Doña Teresa', 'Sofía a Gaiteira': 'Sofía la Gaitera', 'Nuno o Retratista': 'Nuno el Retratista', 'Brais o Recolledor': 'Brais el Recolector', 'Pablo O Ferroviario': 'Pablo O Ferroviario', 'Anxo O dos Contos': 'Anxo O dos Contos', 'Dona Herminia': 'Doña Herminia',
+  'A Xacia': 'La Xacia', 'O Secaño': 'El Secaño', 'Dona Rosiña': 'Doña Rosa', 'Sofía a Gaiteira': 'Sofía la Gaitera', 'David o Retratista': 'David el Retratista', 'Brais o Recolledor': 'Brais el Recolector', 'Pablo O Ferroviario': 'Pablo O Ferroviario', 'Anxo O dos Contos': 'Anxo O dos Contos', 'Dona Teresiña': 'Doña Teresiña',
   'O río fala baixiño, pero fala.': 'El río habla bajito, pero habla.', 'Unha muiñeira sen río soa a zapato mollado.': 'Una muiñeira sin río suena a zapato mojado.', 'Non podo parar! É longo de explicar!': '¡No puedo parar! ¡Es largo de explicar!',
   'Unha foto é un río que se está quedo. Por iso hai que mirala amodo.': 'Una foto es un río que se está quieto. Por eso hay que mirarla despacio.', 'Un conto que non se conta dúas veces xa vai camiño de perderse.': 'Un cuento que no se cuenta dos veces ya va camino de perderse.',
   'As vías lembran todos os trens que pasaron.': 'Las vías recuerdan todos los trenes que han pasado.', 'Xornal, caramelos ou conversa? A conversa págase con outra.': '¿Periódico, caramelos o conversación? La conversación se paga con otra.', 'De noite varro as follas. De día volven caer.': 'De noche barro las hojas. De día vuelven a caer.',
@@ -123,7 +126,7 @@ const CASTELAN = {
   'Iso vai no recado: que o lembres ti, alá arriba.': 'Eso va en el recado: que lo recuerdes tú, allá arriba.',
   'Unha onda ata cada ollo, un toque coa cuncha e o nome da acea. Cinco veces. Vamos.': 'Una ola hasta cada ojo, un toque con la concha y el nombre de la aceña. Cinco veces. Vamos.',
   'E ti dorme, anda. Que nesta familia diso sabemos.': 'Y tú duerme, anda. Que en esta familia de eso sabemos.',
-  'Chegou, Ramiro. E eu rachei o que era de todos, así que quedamos en paz.': 'Ha llegado, Ramiro. Y yo rompí lo que era de todos, así que estamos en paz.',
+  'Chegou, Pedro. E eu rachei o que era de todos, así que quedamos en paz.': 'Ha llegado, Pedro. Y yo rompí lo que era de todos, así que estamos en paz.',
   'A cuncha rachada': 'La concha rota',
   'Douscentos anos durmindo na poza da Ponte Vella, e espértame a sede. A unha xacia! No medio dun río!': 'Doscientos años durmiendo en la poza de la Ponte Vella, y me despierta la sed. ¡A una xacia! ¡En medio de un río!',
   'Contan que cando os lemavos vivían no castro de San Vicente fixeron un pacto co Cabe: a xente coidaba a auga, e a auga coidaba o val. Selárono cunha cuncha de ouro.': 'Cuentan que cuando los lemavos vivían en el castro de San Vicente hicieron un pacto con el Cabe: la gente cuidaba el agua, y el agua cuidaba el valle. Lo sellaron con una concha de oro.',
@@ -163,7 +166,7 @@ const CASTELAN = {
   'Ao Parque dos Condes, entón. Teño que atopar unha gaiteira. Non debe de ser difícil: unha gaita non sabe agocharse.': 'Al Parque dos Condes, entonces. Tengo que encontrar a una gaitera. No debe de ser difícil: una gaita no sabe esconderse.',
   'Así que este é o Parque dos Condes. Din que isto foi horta de frades antes ca parque.': 'Así que este es el Parque dos Condes. Dicen que esto fue huerta de frailes antes que parque.',
   'Fala con {0}': 'Habla con {0}',
-  'Agarda, que acabo a volta... Xa. Esta muiñeira tocábase na acea do meu bisavó, o pai da avoa Teresiña, mentres moía. De aí lle vén o nome: do muíño.': 'Espera, que acabo la vuelta... Ya. Esta muiñeira se tocaba en la aceña de mi bisabuelo, el padre de la abuela Teresa, mientras molía. De ahí le viene el nombre: del molino.',
+  'Agarda, que acabo a volta... Xa. Esta muiñeira tocábase na acea do meu bisavó, o pai da avoa Rosiña, mentres moía. De aí lle vén o nome: do muíño.': 'Espera, que acabo la vuelta... Ya. Esta muiñeira se tocaba en la aceña de mi bisabuelo, el padre de la abuela Rosa, mientras molía. De ahí le viene el nombre: del molino.',
   'Moi bonita. Busco un rapaz en bicicleta, neto de lavandeira.': 'Muy bonita. Busco a un chico en bicicleta, nieto de lavandera.',
   'Ese é meu irmán. Leva o teu anaco na mochila. O Secaño bebe todo o que queda quedo, así que el non para: pedalea dende onte. A auga que non corre, morre.': 'Ese es mi hermano. Lleva tu fragmento en la mochila. El Secaño se bebe todo lo que se está quieto, así que él no para: lleva pedaleando desde ayer. El agua que no corre, muere.',
   'E só llo dará a quen o alcance. É a proba que deixaron as lavandeiras: o Secaño arrástrase, pero correr non sabe.': 'Y solo se lo dará a quien lo alcance. Es la prueba que dejaron las lavanderas: el Secaño se arrastra, pero correr no sabe.',
@@ -205,7 +208,7 @@ const CASTELAN = {
   'E os fillos?': '¿Y los hijos?',
   'Diso xa ninguén se lembra. Oe, estás ben? Pingas máis ca antes.': 'De eso ya nadie se acuerda. Oye, ¿estás bien? Chorreas más que antes.',
   'É auga. Que é o que brilla alá, nos tellados?': 'Es agua. ¿Qué es lo que brilla allá, en los tejados?',
-  'Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Herminia, a do quiosco: coñece as voces de toda a vila.': 'Tres gotas azules. Y si pones la oreja, hablan. Lo mío no son los tejados, pero si las coges, llévaselas a Herminia, la del quiosco: conoce las voces de toda la villa.',
+  'Tres pingas azuis. E se poñes a orella, falan. O meu non son os tellados, pero se as colles, lévallas a Teresiña, a do quiosco: coñece as voces de toda a vila.': 'Tres gotas azules. Y si pones la oreja, hablan. Lo mío no son los tejados, pero si las coges, llévaselas a Teresiña, la del quiosco: conoce las voces de toda la villa.',
   'Lévalle as pingas a {0}': 'Llévale las gotas a {0}',
   'Aquí vendo xornais, pero as novas de verdade cóntanmas. A ver esas pingas... Agarda. Esta canta.': 'Aquí vendo periódicos, pero las noticias de verdad me las cuentan. A ver esas gotas... Espera. Esta canta.',
   '«...e a de Covas, a derradeira». Esa voz é a da miña nai! Cantaba esa muiñeira todas as mañás, mentres abría o quiosco.': '«...y la de Covas, la última». ¡Esa voz es la de mi madre! Cantaba esa muiñeira todas las mañanas, mientras abría el quiosco.',

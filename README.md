@@ -23,6 +23,7 @@ y abrir `http://localhost:8000/`. Abrir `index.html` con doble clic no sirve: el
 | Ola: en el aire, pulsar y mantener; soltar para salir lanzada | Espacio | botón AUGA |
 | Planear | mantener Espacio al caer | mantener AUGA al caer |
 | Golpe de cola: impulso hacia arriba y hacia donde vayas | E | botón COLA |
+| Picado: en el aire, mantener; soltar para remontar (mientras brilla, sube más) | E | botón COLA |
 | Bucear · subir | E mantenida · Espacio | COLA mantenida · AUGA |
 | Girar la cámara | ratón | arrastrar el dedo |
 | Distancia de la cámara | C o rueda | botón de cámara |
@@ -88,7 +89,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Rúa de San Pedro, del 1 al 10**: `js/sanpedro.js`: bloque de ladrillo, bloque de los balcones, casa amarilla, bolardos, semáforos y flechas (`SANPEDRO`). Comercios inventados: `ROTULOS.ruaSanPedro`, `portal1` y `emprego`.
 - **Rúa do Caneiro**: `js/caneiro.js` (`CANEIRO`): casa de la hiedra, casas blancas de enfrente, caseta y aparcamiento, casa naranja, entrada del Club Fluvial con la alambrada de las pulseras de tela, barandilla del canal, naves y muros. El eje de la calle se corrige en `js/osmfix.js`. Taller inventado: `ROTULOS.caneiro`.
 - **Rúa dos Abeledos**: `js/zonas.js`: `ABEL_CASAS` dice cómo es cada casa con foto (galería, balcón de madera, saledizo, colores) y `ABEL_PORTAL` dónde está; las demás salen de `js/casas.js`. `buildAbeledos` pone marcas, árboles, farolas, aparcamiento y el muro del 14. El eje y el ancho de la calle están al final de `js/osmfix.js`. Las tiradas de azar de `ABEL.azar` son las que gastaban las antiguas ruinas: no quitarlas.
-- **Glorieta de la estación**: `js/prazaestacion.js` (`GLORIETA`, coordenadas `(u, v)` desde el centro de la fuente): fuente, isleta, quiosco de Dona Herminia (`G.quiosco`) y los cuatro edificios que la rodean. Los dos carriles se corrigen en `js/osmfix.js`. Hotel, hostal y cafetería inventados (`ROTULOS`).
+- **Glorieta de la estación**: `js/prazaestacion.js` (`GLORIETA`, coordenadas `(u, v)` desde el centro de la fuente): fuente, isleta, quiosco de Dona Teresiña (`G.quiosco`) y los cuatro edificios que la rodean. Los dos carriles se corrigen en `js/osmfix.js`. Hotel, hostal y cafetería inventados (`ROTULOS`).
 - **Ancho de las calles**: `js/anchos.js` corrige el plano con el hueco real entre fachadas. `EIXOS` centra las calles que iban pegadas a un lado (los cruces no se mueven) y `ANCHOS` da medio ancho de calzada y distancia a la fachada; lo que pierde la calzada lo gana la acera. Es una tabla ya calculada: al cargar no se mide nada. `r.hw0` y `r.sw0` conservan los anchos de antes para no cambiar el azar de la villa.
 - **Paso a nivel de A Florida**: `js/pasonivel.js` (`PASO`: centro, sentido de la vía, barreras, isleta y caseta; `PASO_CASAS`: aspecto de los edificios del cruce, por su centro). `updatePaso` baja las barreras cuando el tren está a menos de 300 m y las sube cuando pasa la cola; `pasoFreo` detiene a coches y bus y `pasoPeon` a los peatones.
 - **Tren**: `js/tren.js` dibuja los tres coches (`trenCoche`) y los apoya uno a uno en la vía (`trenDobra`); el recorrido está en la clase `Train` de `js/actors.js`. El nombre de la compañía es inventado. Cerca del paso a nivel (`pasoPreto`) los trenes pasan más a menudo.
@@ -105,7 +106,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Casas sin foto**: `js/casas.js`. Cada casa se monta con piezas (una por ventana y planta) de una sola lámina que se tiñe con el color de la casa. `casaDeseno` elige familia (cantería, mampostería, encalada, ecléctica, años sesenta, ladrillo, bloque, moderna, nave, alpendre) según el año del Catastro, la altura y las fachadas con foto cercanas (`CASAS.refs`: centro, radio, familias y colores). `casaParede` pone balcones, galerías y cornisas en las paredes que dan a la calle. No gasta tiradas de `R()`; las que gastaban las láminas antiguas se siguen gastando en `buildOSMBuildings` para que no cambie el resto de la villa. En móvil (`CASAS.leve`) se quitan los remates pequeños.
 - **Título**: `index.html` (etiqueta `title`, `apple-mobile-web-app-title` y los dos `wordmark`) y `manifest.json` (en castellano, `js/idioma.js` y `manifest.es.json`).
 - **Icono**: `img/app/icona.svg` y sus copias en PNG.
-- **Movimiento de la Xacia**: `js/xacia.js`. **Modelo, poses y animaciones**: `js/xaciamodel.js`, con el modelo `models/xacia.glb`: un solo cuerpo y esqueleto, con las piezas `Terra` (falda, mallas y botas) y `Auga` (cola de pez) que se alternan. El pelo, las trenzas y la falda se mueven solos (`XAM_SOLTO`: fuerza, freno y peso de cada hueso) y los ojos parpadean (`xamPisca`). El modelo se genera con los guiones de `modelo-xacia/` de la carpeta del proyecto; la anatomía de partida es la malla de MakeHuman (dominio público, CC0) y el resto es propio.
+- **Movimiento de la Xacia**: `js/xacia.js`. El picado y la remontada se ajustan en `PIC` (altura mínima, momento del brillo, metros que gana cada acierto y techo) y el tope de la ola en `ONDA_TEITO`. **Modelo, poses y animaciones**: `js/xaciamodel.js`, con el modelo `models/xacia.glb`: un solo cuerpo y esqueleto, con las piezas `Terra` (falda, mallas y botas) y `Auga` (cola de pez) que se alternan. El pelo, las trenzas y la falda se mueven solos (`XAM_SOLTO`: fuerza, freno y peso de cada hueso) y los ojos parpadean (`xamPisca`). El modelo se genera con los guiones de `modelo-xacia/` de la carpeta del proyecto; la anatomía de partida es la malla de MakeHuman (dominio público, CC0) y el resto es propio.
 - **Pantalla de carga**: `js/voo.js`. La Xacia vuela sobre el Cabe y se guía con el dedo, el ratón o las flechas. Se dibuja aparte del juego (en un «worker» si el navegador lo permite) para que no se pare mientras se levanta la villa. Las frases están en `VOO_FRASES`, con `lenda` o `real` y los dos idiomas. La figura es `img/xacia-voa.webp`, hecha con el modelo del juego: si cambia el modelo, hay que volver a generarla.
 - **Música de la carga y del menú**: `js/sintonia.js` y `son/sintonia.mp3` (440 KB). Es la pieza `poza` de `js/musica.js` ya grabada, porque durante la carga no se puede tocar en directo sin tirones. Empieza al abrir si el navegador lo permite; si no, con el primer toque. Respeta el volumen de Opciones y se retira al pulsar Jugar. Si cambia esa pieza, hay que volver a grabarla y subir el `?v=` de su dirección.
 - **Arranque a trozos**: `js/arranque.js` y `arrinca()` en `js/game.js`. Las funciones que construyen la villa son generadores (`function*`) y ceden el paso con `yield`. El orden no puede cambiar: el azar `R()` depende de él. Quien llame a una de esas funciones tiene que usar `yield*`.
@@ -137,6 +138,25 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Diciembre de 2026 · Picado y remontada
+
+- En el aire, mantener COLA (o E) lanza a la Xacia en picado; al soltar, remonta. El toque corto sigue siendo el impulso de siempre.
+- Soltar mientras brilla el botón la sube más de donde empezó. Cada acierto seguido gana más altura (6, 9, 12, 15 y 18 metros), hasta unos 160 metros sobre el suelo.
+- Fuera de tiempo recupera casi toda la altura, y si no se suelta remonta sola antes de tocar el suelo. Sobre el río, se zambulle.
+- La ola sola sigue subiendo hasta unos 24 metros, pero más arriba ya no la hace bajar de golpe: la mantiene casi a la misma altura.
+- En los retos de saltos no hay picado, igual que no hay olas. Un consejo lo explica la primera vez que se vuela alto. Prueba: `picado.js`.
+
+### Diciembre de 2026 · Los focos de los Escolapios
+
+- De noche, el resplandor de los focos en la explanada nace al pie de la fachada y se apaga poco a poco. Antes salía como una mancha naranja lisa, de borde recto, rojo y amarillo.
+- Un lienzo que se use solo como luz (`emissiveMap`) necesita fondo negro: el material lee el color y no la transparencia.
+
+### Diciembre de 2026 · Nombres nuevos de cuatro vecinos
+
+- El barrendero se llama Pedro (antes Ramiro) y la abuela de Uxío y Sofía, Dona Rosiña (en castellano, Doña Rosa; antes Dona Teresiña y Doña Teresa).
+- La quiosquera se llama Dona Teresiña (en castellano, Doña Teresiña; antes Herminia) y el fotógrafo, David (antes Nuno). Ojo: hasta la versión 93 «Teresiña» era la abuela.
+- Por dentro conservan los identificadores `ramiro`, `sabela`, `herminia` y `nuno`, de los que dependen las partidas guardadas y los retratos.
 
 ### Diciembre de 2026 · El pasado, en fotografía antigua
 - Las cinemáticas en sepia ya no llevan muñecos sencillos: lavanderas, canteros, herrero y aprendiz, molineros, bailadores y vecinas de otro tiempo tienen el mismo detalle que los vecinos, con ropa de época y manos que agarran la herramienta.
@@ -209,17 +229,17 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 - Materiales de los monumentos (prueba): `js/pbr.js` añade grano, poros, brillo desigual piedra mojada con la lluvia, juntas y sillares con volumen también en sombra, y manchas de humedad y desgaste a los Escolapios, al conjunto de San Vicente do Pino y a A Ponte Vella. Son tres dibujos compartidos (granito, cal y teja, unos 4 MB en total); a cambio, el relieve propio de esas fachadas va a la mitad de tamaño. Se apaga en Opciones («Piedra de los monumentos») o con `?pbr=off`. En el iPhone y en el modo ligero de Android viene apagado.
 - Piedra y orilla: la torre del castillo y A Ponte Vella comparten la cantería de `js/cantaria.js` (sillares desiguales, esquinas gastadas, musgo junto al agua). La orilla del Cabe lleva tierra húmeda, cantos, piedras (`rioOrela` en js/rio.js) y juncos (`plantarOrela` en js/arbores.js); en el móvil hay menos.
 - A Ponte Vella sigue las fotos del puente real (js/pontevella.js): cuatro arcos desiguales (`VELLA_VANS`), pilares hasta el pretil (`VELLA_PIAS`), tajamares con musgo y farolas por parejas en los apartaderos. El suelo (`vellaChan`) es de piedras pequeñas atravesadas, con acera solo en el lado norte; `VELLA_BEIRA` y `VELLA_NICHOS` (js/core.js) dan su altura al andar. La altura del tablero es `vellaLombo` (js/core.js).
-- Sofía toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Ramiro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Teresa y Pablo juntan las manos.
-- También en las cinemáticas (la placa de Nuno, la luz que Pablo le da a la Xacia) y con los farolillos del final.
+- Sofía toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Pedro lleva la escoba y se gira con ella, Doña Teresiña sujeta el periódico, Brais las correas de la mochila y David la de la cartera. Doña Rosa y Pablo juntan las manos.
+- También en las cinemáticas (la placa de David, la luz que Pablo le da a la Xacia) y con los farolillos del final.
 - Para añadir otro objeto: `garra` en js/traxes.js para lo que alguien lleva siempre, o `p.garra` para un momento (`garraDous` si es con las dos manos).
 - Al retomar una partida guardada en el final, los vecinos ya tienen su farolillo.
 
 ### Diciembre de 2026 · La historia, jugada de principio a fin
 
-- Nombres nuevos: Dona Teresiña (en castellano, Doña Teresa) y Uxío Foguete. Por dentro conservan los identificadores `sabela` e `iago`, de los que dependen las partidas guardadas y los retratos.
+- Nombres nuevos: Dona Rosiña (en castellano, Doña Rosa) y Uxío Foguete. Por dentro conservan los identificadores `sabela` e `iago`, de los que dependen las partidas guardadas y los retratos.
 - En los diálogos la cámara encuadra siempre a quien habla: también en el río, en lo alto de la torre y en las cuestas (San Vicente). Si alguien se pone en medio, busca otro ángulo; a Uxío se le ve la cara; los rótulos con el nombre se esconden mientras se habla.
 - La Xacia gesticula también dentro del agua, y si llega volando encima de un vecino da un paso atrás.
-- Cinemáticas: los vecinos que cuidan el río ya no salen metidos en el muro del Malecón, la concha y la placa de Nuno van en las manos (`cMans`) y la valla ya no tapa a Anxo al final.
+- Cinemáticas: los vecinos que cuidan el río ya no salen metidos en el muro del Malecón, la concha y la placa de David van en las manos (`cMans`) y la valla ya no tapa a Anxo al final.
 
 ### Diciembre de 2026 · Cámara bajo las marquesinas
 
@@ -234,7 +254,7 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 
 ### Diciembre de 2026 · Glorieta de la estación
 
-- El quiosco de Dona Herminia, en su sitio real: la acera de enfrente de la fuente. Caseta oscura con tejado a cuatro aguas y expositores de revistas abiertos a los lados.
+- El quiosco de Dona Teresiña, en su sitio real: la acera de enfrente de la fuente. Caseta oscura con tejado a cuatro aguas y expositores de revistas abiertos a los lados.
 - Fuente de acero corten alargada, con surtidores y chorros a los dos lados, y su isleta con la escultura, las jardineras y el busto (cabeza genérica).
 - Edificios de alrededor y farolas según las fotos de Oscar; donde no coinciden, manda la de 2023.
 
@@ -333,7 +353,7 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 
 - Capítulos 1 y 4: cinco pingotas siguen a la Xacia y cada aro enciende una. No se gastan nunca ni limitan el vuelo. Si se llega a la torre antes de tiempo, el juego avisa de las que faltan y dónde está el siguiente aro.
 - En esos dos capítulos no sale el mapa pequeño: la pingota que toca se pone al costado de la Xacia por donde queda el siguiente aro, y una gotita en el borde izquierdo o derecho avisa si ese aro queda fuera de la vista. El mapa grande y el viaje rápido siguen disponibles.
-- Con las cinco encendidas suben al cielo y dibujan la concha sobre el destino: la torre en el 1 y Nuno en el 4. Se ve de día, de noche y con niebla, no parpadea y se desvanece al acercarse.
+- Con las cinco encendidas suben al cielo y dibujan la concha sobre el destino: la torre en el 1 y David en el 4. Se ve de día, de noche y con niebla, no parpadea y se desvanece al acercarse.
 - Capítulo 1: los cinco aros van ahora antes de la torre, que es el destino.
 - Capítulo 2: seis montones de basura (latas, botellas, bolsas y una zapatilla) repartidos por unos 260 m de río: dos flotan en manchas de suciedad y cuatro están en el fondo, así que hay que bucear. Encima suben burbujas y el agua va turbia. Es basura de la historia, inventada: no describe el estado real del río.
 - Quien narra se llama siempre Anxo O dos Contos. En el parque da vueltas a la fuente grande, con su nombre encima, timbre y luces de noche.
@@ -351,7 +371,7 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 ### Diciembre de 2026 · La historia, reescrita
 
 - Hay un misterio, quién rompió la concha, y una respuesta que cambia a la Xacia. El Secaño nace de esa grieta y bebe lo que nadie recuerda.
-- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Sofía, hermana de Uxío y nieta de Teresa, toca la gaita y guarda la canción de las cinco aceñas; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Teresa, Uxío, Pablo O Ferroviario y Ramiro guardan los fragmentos; el del Hierro se lo dejaron a Pablo sus compañeros de los talleres. Doña Herminia reconoce en una gota la voz de su madre, que cantaba el nombre de la quinta aceña.
+- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Sofía, hermana de Uxío y nieta de Rosa, toca la gaita y guarda la canción de las cinco aceñas; David guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Rosa, Uxío, Pablo O Ferroviario y Pedro guardan los fragmentos; el del Hierro se lo dejaron a Pablo sus compañeros de los talleres. Doña Teresiña reconoce en una gota la voz de su madre, que cantaba el nombre de la quinta aceña.
 - Los descubrimientos dan pistas del misterio. Las escamas son de la propia Xacia y las losas llevan el texto del pacto.
 - El Cuaderno separa, en cada capítulo terminado, historia documentada, leyenda popular, naturaleza e invención.
 - No cambian las mecánicas ni el orden de los pasos: las partidas guardadas siguen donde estaban.

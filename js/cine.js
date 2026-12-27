@@ -147,7 +147,7 @@ function cineFotoPaso(dt) {
   if (CINE.fotoTipo === 'auga') { const x = c.getContext('2d'), w = c.width, h = c.height, f = 6, a = _paso(0, 0.5, k) * w * 0.035; for (let y = 0; y < h; y += f) { const o = Math.sin(y * 0.035 + CINE.fotoT * 7) * a + Math.sin(y * 0.09 - CINE.fotoT * 5) * a * 0.4; x.drawImage(CINE.fonte, 0, y, w, f, o - w * 0.02, y, w * 1.04, f); } }
 }
 function cineFotoFora() { const c = $('cineFoto'); if (c) { c.hidden = true; c.style.opacity = 0; } }
-/* textura co que se vería dende un plano; sepia para as placas de Nuno */
+/* textura co que se vería dende un plano; sepia para as placas de David */
 function cineLamina(cam, o = {}) {
   const w = o.w || 768, h = o.h || 432, c = cnv(w, h), x = c.getContext('2d'), v = renderer.domElement; const vai = ESC.on, sv = SEPIA.v, so = SEPIA.o; escPon(cam); if (o.antes) o.antes(); sepiaPon(o.sepia ? 1 : 0, o.sepia); draw(); sepiaPon(sv, so); const r = Math.min(v.width / w, v.height / h), sw = w * r, sh = h * r; x.drawImage(v, (v.width - sw) / 2, (v.height - sh) / 2, sw, sh, 0, 0, w, h); ESC.on = vai;
   if (o.acuarela) { const im = x.getImageData(0, 0, w, h), d = im.data; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) { const y = Math.round(d[i + k] / 26) * 26; d[i + k] = Math.min(255, y * 0.8 + [62, 54, 40][k]); } x.putImageData(im, 0, 0); }

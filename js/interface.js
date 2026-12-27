@@ -19,17 +19,18 @@ function habilSalto(p) {
   if (XA.st === 'air') return XA.glide || RET.senOnda ? 'Planear' : 'Onda';
   return 'Saltar';
 }
-function habilCola(p) { return XA.st === 'ground' && XA.agua && rioFondo(p.x, p.z) <= nivelRio(p.x, p.z) - 1.3 ? 'Mergullar' : XA.st === 'dive' ? 'Impulso' : 'Cola'; }
+function habilCola(p) { return XA.st === 'ground' && XA.agua && rioFondo(p.x, p.z) <= nivelRio(p.x, p.z) - 1.3 ? 'Mergullar' : XA.st === 'dive' ? 'Impulso' : picBrilla() ? 'Solta!' : XA.pic || picPode(p) ? 'Picado' : 'Cola'; }
 function updateHabil() {
-  const p = G.player.ped, s = trad(habilSalto(p)) + (XA.cadea > 1 && (XA.st === 'air' || XA.st === 'onda') ? ' ×' + XA.cadea : ''), c = trad(habilCola(p));
+  const p = G.player.ped, s = trad(habilSalto(p)) + (XA.cadea > 1 && (XA.st === 'air' || XA.st === 'onda') ? ' ×' + XA.cadea : ''), c = trad(habilCola(p)) + (XA.ritmo > 1 && (XA.st === 'air' || XA.st === 'onda') ? ' ×' + XA.ritmo : '');
   if (s !== IFZ.salto) { IFZ.salto = s; $('hbSalto').lastChild.textContent = s; }
   if (c !== IFZ.cola) { IFZ.cola = c; $('hbCola').lastChild.textContent = c; }
   if (isTouch) {      // mentres dura a axuda, os botóns levan o nome co que ela os chama
-    const a = XA.axuda ? trad('auga') : s.toLowerCase(), b = XA.axuda ? trad('cola') : c.toLowerCase();
+    const a = XA.axuda ? trad('auga') : s.toLowerCase(), b = XA.axuda && !picBrilla() ? trad('cola') : c.toLowerCase();
     if (a !== IFZ.ts) $('tbHand').querySelector('i').textContent = IFZ.ts = a; if (b !== IFZ.tc) $('tbTail').querySelector('i').textContent = IFZ.tc = b;
   }
   // a cola descansa un momento e, no aire, non se repite ata pousarse ou coller unha onda
-  const gasta = XA.st === 'air' && (+XA.colaGasta || 0) >= (segPremio('lax') ? 2 : 1), cd = Math.round(clamp(1 - (XA.colaCd || 0) / 0.8, 0, 1) * 10) * 10, k = gasta + '/' + cd;
+  const brilla = picBrilla(); if (brilla !== IFZ.brilla) { IFZ.brilla = brilla; for (const id of ['hbCola', 'tbTail']) $(id).classList.toggle('brilla', brilla); }
+  const gasta = XA.st === 'air' && !XA.pic && !picPode(p) && (+XA.colaGasta || 0) >= (segPremio('lax') ? 2 : 1), cd = Math.round(clamp(1 - (XA.colaCd || 0) / 0.8, 0, 1) * 10) * 10, k = gasta + '/' + cd;
   if (k !== IFZ.k) { IFZ.k = k; for (const id of ['hbCola', 'tbTail']) $(id).classList.toggle('gasta', gasta || cd < 100); $('hbCola').style.setProperty('--c', (gasta ? 0 : cd) + '%'); }
 }
 /* ---------- gardar o lugar exacto ---------- */
