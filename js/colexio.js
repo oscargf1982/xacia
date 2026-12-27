@@ -32,8 +32,8 @@ function* colexioMarco(B, scene, Q) {
 }
 
 /* alzado pintado que de noite se ilumina coa súa propia pedra, coma cos focos do chan */
-function alzadoIluminado(w, h, ppm, draw, foco) {
-  const t = elevTex(w, h, ppm, draw, { emissive: true, normal: 1.5 }), base = t.map.image, luces = t.emissive.image;
+function alzadoIluminado(w, h, ppm, draw, foco, normal = 1.5) {
+  const t = elevTex(w, h, ppm, draw, { emissive: true, normal }), base = t.map.image, luces = t.emissive.image;
   const c = cnv(base.width, base.height), x = c.getContext('2d'); x.drawImage(base, 0, 0);
   x.globalCompositeOperation = 'multiply'; const g = x.createLinearGradient(0, c.height, 0, 0); g.addColorStop(0, '#ffca78'); g.addColorStop(0.35, '#eaac5c'); g.addColorStop(1, '#a87a3a'); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height);
   // charcos de luz dos focos ao pé da parede
