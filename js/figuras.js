@@ -57,10 +57,8 @@ function traxeDe(p) {
   const g = p.scale < 0.8 ? 'neno' : p.old ? p.female ? 'avoa' : 'avo' : p.female ? 'muller' : 'home', L = PASEANTES[g], A = g === 'neno' ? L : L.filter(q => !!q.curta === !!p.col.sleeve && !!q.deporte === !!p.corre), T = A[(p.idx * 7 + (p.idx >> 2)) % A.length];
   return [T, g + L.indexOf(T)];
 }
-function facerPaseante(p, C) {
-  const [T, k] = traxeDe(p);
-  const X = FIG.xeo[k] || (FIG.xeo[k] = facerCorpo(T, Q === 'low' ? 0.42 : 0.56)); return p.fig = new Figura(p, C, X, figCores(p));
-}
+function patronDe(p) { const [T, k] = traxeDe(p); return FIG.xeo[k] || (FIG.xeo[k] = facerCorpo(T, Q === 'low' ? 0.42 : 0.56)); }   // na carga quedan feitos todos (js/arranque.js)
+function facerPaseante(p, C) { return p.fig = new Figura(p, C, patronDe(p), figCores(p)); }
 /* os oito veciños: despois da pose e antes de Crowd.flush */
 function updateFiguras() {
   if (typeof NPCS === 'undefined' || !NPCS.length) return;

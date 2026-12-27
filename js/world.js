@@ -16,16 +16,17 @@ function nightMat(mat, base, k) { G.nightMats.push({ mat, base, k }); return mat
 function std(o) { return new THREE.MeshStandardMaterial(o); }
 
 function makeMaterials(Q) {
+  // polygonOffset dos chans: canto máis alto vai un, máis negativo. Ao revés, de lonxe vese o de abaixo e de preto o de arriba
   MAT.road = std({ map: TEX.road, normalMap: TEX.asphaltN, roughness: 0.9, metalness: 0 });
   MAT.asphRoad = std({ map: TEX.asphaltPlain, normalMap: TEX.asphaltN, roughness: 0.9 });
-  MAT.paving = std({ map: TEX.sidewalk, normalMap: TEX.sidewalkN, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  MAT.paving = std({ map: TEX.sidewalk, normalMap: TEX.sidewalkN, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   MAT.curb = std({ color: 0x9a968d, roughness: 0.8 });
   MAT.asphalt = std({ map: TEX.asphaltPlain, normalMap: TEX.asphaltN, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   MAT.sidewalk = std({ map: TEX.sidewalk, normalMap: TEX.sidewalkN, roughness: 0.85 });
   MAT.cobble = std({ map: TEX.cobble, normalMap: TEX.cobbleN, roughness: 0.75, normalScale: new THREE.Vector2(1.2, 1.2) });
   MAT.grass = std({ map: TEX.grass, normalMap: TEX.grassN, roughness: 1, vertexColors: true });
   MAT.parkGrass = std({ map: TEX.grass, normalMap: TEX.grassN, roughness: 1, color: 0xb8e09a, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  MAT.gravel = std({ map: TEX.gravel, roughness: 1, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  MAT.gravel = std({ map: TEX.gravel, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -1.5 });
   MAT.stone = std({ map: TEX.stone, normalMap: TEX.stoneN, roughness: 0.88 });
   MAT.tile = std({ map: TEX.tile, normalMap: TEX.tileN, roughness: 0.8 });
   MAT.slate = std({ map: TEX.slate, roughness: 0.55, metalness: 0.15 });

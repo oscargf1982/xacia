@@ -111,6 +111,11 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Aceras enteras de lejos y menos tirones
+
+- **Aceras.** Los suelos que pasan por debajo de una acera (aparcamientos, losas de plaza, césped) se dibujaban por encima de ella a partir de cierta distancia, y la acera parecía construirse al acercarse. Ahora todo suelo que entra en un lote se recorta por el borde de las aceras (`firmeSenBeira`, en `js/firme.js`), también los que se añadan más adelante.
+- **Tirones.** La ropa y los cuerpos de los paseantes se preparan durante la carga, no cuando alguien se acerca por primera vez. Las fachadas a las que aún no se ha llegado se van preparando poco a poco, de la más cercana a la más lejana (en iPhone no, por la memoria). La gente que queda lejos o a la espalda se actualiza por turnos.
+
 ### Diciembre de 2026 · Manos que agarran
 
 - Las manos de vecinos y paseantes tienen muñeca, cuatro dedos que se cierran y pulgar (js/mans.js). El brazo va a buscar lo que coge en lugar de quedarse en el aire.
