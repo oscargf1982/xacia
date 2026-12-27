@@ -9,7 +9,7 @@
    ========================================================== */
 const CASTELO = { torre: [-112, -160], tw: 12.7, th: 30, W: 37, H: 14.5, xi: 37, xf: 49.5, hi: 16.5,
   // o trazado de sempre gastaba estes números ao azar: gástanse igual para que o resto da vila non cambie
-  azar: q => q === 'low' ? 12952 : 12985 };
+  azar: q => q === 'low' ? 12952 : 12985, azarTorre: 12104 };
 const OCRE = [172, 143, 100], CREMA = '#cdb994';
 
 /* constrúe unha peza que non se dobra co relevo: toda ela sobe o mesmo ca o punto (px,pz) do marco */
@@ -38,45 +38,59 @@ function* castelo(B, scene, Q) {
   const adoquin = new Batch(std({ ...texLaxas(11, [10, 0, -18], 0.12), color: 0xb9ae9c, roughness: 0.95, ...chan(-2) }), { cast: false });
   const ouro = new Batch(matOuro()), laxa = new Batch(std({ ...texLaxas(), color: 0xc9c0b2, roughness: 0.9, ...chan(-3) }), { cast: false }); yield 'castelo';
   const seca = new Batch(std({ map: TEX.grass, color: new THREE.Color(2.1, 1.15, 0.75), roughness: 1, ...chan(-2) }), { cast: false });
-  const cal = new Batch(std({ color: 0xcbb698, roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin });
+  const cal = new Batch(std({ color: 0xcbb698, roughness: 0.95 })), B2 = Object.assign({}, B, { ouro, laxa, seca, cal, adoquin, torre: new Batch(cantariaMat(new THREE.Color(0.75, 0.57, 0.34), [0xffbc66, 0.26])) });
   casteloChan(B2, T, C, M); yield 'castelo';
-  rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T)); yield 'castelo';
+  rixido(B2, scene, C, ...CASTELO.torre, (LB, g) => casteloTorre(LB, g, T, B2.torre.mat)); yield 'castelo';
   rixido(B2, scene, M, 25, -4, (LB, g) => { casteloMosteiro(LB, g, T); casteloIgrexa(LB, g, T); }); yield 'castelo';
   casteloPazo(B2, scene, C); yield 'castelo';
   casteloMuralla(B2, scene, T, C); inFrame(B2, scene, M.ox, M.oz, M.rot, (LB, g) => casteloXardin(LB, g, T)); yield 'castelo';
-  for (const b of [ouro, laxa, seca, cal, adoquin]) b.build(scene);
+  for (const b of [ouro, laxa, seca, cal, adoquin, B2.torre]) b.build(scene);
   { const [x, z] = C.pt(...CASTELO.torre); G.torre = { x, z, top: T + CASTELO.th }; } yield 'castelo';
   casteloMonte(B, T, C, M);
   _rng = vila; for (let i = CASTELO.azar(Q); i > 0; i--) R();
 }
 
 /* ---------- a homenaxe: prisma liso de sillería, adarve voado sobre canzorros e ameas anchas ---------- */
-function casteloTorre(B, scene, T) {
+function casteloTorre(B, scene, T, pm) {
   const [tx, tz] = CASTELO.torre, w = CASTELO.tw, th = CASTELO.th, h2 = w / 2;
-  const pon = (sx, sy, sz, x, y, z, ry = 0, rz = 0) => { const g = boxGeo(sx, sy, sz, [4, 4]); xform(g, x, T + y, z, ry, 0, rz); B.ouro.add(g); };
+  const pedra = B.torre; let sem = 1;
+  const pano = (sx, sy, sz, x, y, z, ry = 0) => { const g = boxGeo(sx, sy, sz, [CANT_LADO, CANT_LADO]); xform(g, x, T + y, z, ry); pedra.add(g); };      // muro corrido
+  const pon = (sx, sy, sz, x, y, z, ry = 0) => { const g = cantariaPeza(boxGeo(sx, sy, sz), sx, sy, sz, sem++); xform(g, x, T + y, z, ry); pedra.add(g); };      // un perpiaño
+  const vila = _rng; _rng = mulberry32(2203);
+  const LISOS = [[[w / 2 - 0.42, 8.1, w / 2 + 0.42, 10.4], [w / 2 + 1.6, 15.6, w / 2 + 3.35, 17]], [[w * 0.62 - 0.75, 22.1, w * 0.62 + 0.75, 24.9], [w * 0.3 - 0.42, 11.6, w * 0.3 + 0.42, 13.9]], [[w / 2 - 1.95, 16.9, w / 2 + 1.95, 22.2]], [[w * 0.35 - 0.75, 23.6, w * 0.35 + 0.75, 26.4], [w * 0.7 - 1.1, 5.6, w * 0.7 + 1.1, 9.1]]];
   const cara = k => alzadoIluminado(w, th, 24, (x, P, ex) => {
-    ashlar(x, P, 0, 0, w, th, OCRE, 0.5, { moss: true });
-    // faixas de pátina e liques laranxas, máis cara ás ameas
+    x.fillStyle = `rgb(${OCRE})`; x.fillRect(0, 0, P.W, P.H);
+    // faixas de pátina e liques laranxas, máis cara ás ameas; o pé, escuro da humidade
     for (let i = 0; i < 26; i++) { const u = R() * w, b = th - R() * R() * 14, l = RR(3, 11), g = x.createLinearGradient(0, P.Y(b), 0, P.Y(b - l)); g.addColorStop(0, 'rgba(66,44,24,.22)'); g.addColorStop(1, 'rgba(66,44,24,0)'); x.fillStyle = g; x.fillRect(P.X(u), P.Y(b), P.S(RR(0.3, 1.6)), P.S(l)); }
-    blotches(x, P.W, P.H, 70, 4, 22, '#a8682a', 0.05, 0.16);
-    const van = (u, y, a, b) => { x.fillStyle = 'rgba(240,215,170,.35)'; x.fillRect(P.X(u - a / 2 - 0.2), P.Y(y + b + 0.2), P.S(a + 0.4), P.S(b + 0.4)); x.fillStyle = '#17130e'; x.fillRect(P.X(u - a / 2), P.Y(y + b), P.S(a), P.S(b)); };
-    if (k === 0) { van(w / 2, 8.5, 0.22, 1.5); x.fillStyle = CREMA; x.fillRect(P.X(w / 2 + 1.6), P.Y(17), P.S(1.7), P.S(1.4)); shield(x, P, w / 2 + 2.05, 16.35, 0.75, '#8d7650'); shield(x, P, w / 2 + 2.9, 16.35, 0.75, '#8d7650'); }
+    blotches(x, P.W, P.H, 70, 4, 22, '#a8682a', 0.05, 0.16); { const g = x.createLinearGradient(0, P.Y(0), 0, P.Y(4)); g.addColorStop(0, 'rgba(46,48,24,.5)'); g.addColorStop(1, 'rgba(46,48,24,0)'); x.fillStyle = g; x.fillRect(0, P.Y(4), P.W, P.S(4)); }
+    // cadro de pedra labrada arredor de cada van, coas súas xuntas
+    for (const [a, b, c, d] of LISOS[k]) { x.fillStyle = CREMA; x.fillRect(P.X(a), P.Y(d), P.S(c - a), P.S(d - b)); x.fillStyle = 'rgba(70,50,28,.4)'; for (let v = b + 0.45; v < d - 0.2; v += 0.45) x.fillRect(P.X(a), P.Y(v), P.S(c - a), 1); }
+    const van = (u, y, a, b) => { x.fillStyle = 'rgba(60,42,24,.55)'; x.fillRect(P.X(u - a / 2 - 0.09), P.Y(y + b + 0.09), P.S(a + 0.18), P.S(b + 0.18)); x.fillStyle = '#17130e'; x.fillRect(P.X(u - a / 2), P.Y(y + b), P.S(a), P.S(b)); };
+    if (k === 0) { van(w / 2, 8.5, 0.22, 1.5); shield(x, P, w / 2 + 2.05, 16.35, 0.75, '#8d7650'); shield(x, P, w / 2 + 2.9, 16.35, 0.75, '#8d7650'); }
     if (k === 1) { van(w * 0.62, 22.5, 0.9, 2); van(w * 0.3, 12, 0.22, 1.5); }
     if (k === 2) { // Ventá da Raíña: dobre vano con parteluz
-      x.fillStyle = CREMA; archPath(x, P, w / 2, 17.2, 3.4, 4.6); x.fill(); for (const s of [-1, 1]) { x.fillStyle = '#17130e'; archPath(x, P, w / 2 + s * 0.68, 17.6, 1.1, 3); x.fill(); ex.fillStyle = 'rgba(255,190,120,.6)'; archPath(ex, P, w / 2 + s * 0.68, 17.6, 1.1, 3); ex.fill(); } shield(x, P, w / 2, 21.05, 0.7, '#8d7650'); }
-    if (k === 3) { van(w * 0.35, 24, 0.9, 2); x.fillStyle = CREMA; archPath(x, P, w * 0.7, 5.6, 1.9, 3.2); x.fill(); x.fillStyle = '#2b1c12'; archPath(x, P, w * 0.7, 5.6, 1.3, 2.7); x.fill(); }
-  }, [1, w / 2, w - 1]);
-  const m = [0, 1, 2, 3].map(k => elevMat(cara(k), 0.95)); G.torreMats = m;
-  elevBox(scene, w, th, w, { pz: m[0], px: m[1], nx: m[2], nz: m[3] }, tx, T, tz, 0, MAT.ouro);
-  pon(w + 0.5, 9, w + 0.5, tx, -3.7, tz);
+      for (const s of [-1, 1]) { x.fillStyle = '#17130e'; archPath(x, P, w / 2 + s * 0.68, 17.6, 1.1, 3); x.fill(); ex.fillStyle = 'rgba(255,190,120,.6)'; archPath(ex, P, w / 2 + s * 0.68, 17.6, 1.1, 3); ex.fill(); } shield(x, P, w / 2, 21.05, 0.7, '#8d7650'); }
+    if (k === 3) { van(w * 0.35, 24, 0.9, 2); x.fillStyle = '#2b1c12'; archPath(x, P, w * 0.7, 5.6, 1.3, 2.7); x.fill(); }
+  }, [1, w / 2, w - 1], 0);
+  const m = [0, 1, 2, 3].map(k => cantariaAlzado(elevMat(cara(k), 0.95), w, th, LISOS[k], k * 1.37)); pm.userData.cor = pm.color.toArray(); G.torreMats = [...m, pm];
+  const muro = elevBox(scene, w, th, w, { pz: m[0], px: m[1], nx: m[2], nz: m[3] }, tx, T, tz, 0, pm); muro.material[2] = pm;      // a terraza, de lousas
+  pano(w + 0.5, 9, w + 0.5, tx, -3.7, tz);
   // canzorros, antepeito e ameas
-  const v = h2 + 0.75, L = 2 * v;
-  for (let f = 0; f < 4; f++) { const a = f * Math.PI / 2, s = Math.sin(a), c = Math.cos(a), en = (u, n) => [tx + u * c + n * s, tz - u * s + n * c];
-    for (let k = 0; k <= 12; k++) { const u = -h2 + 0.3 + k * (w - 0.6) / 12; for (const [y, n, q] of [[th - 1, 0.2, 0.45], [th - 0.6, 0.4, 0.8]]) { const [x, z] = en(u, h2 + n); pon(0.46, 0.42, q, x, y, z, a); } }
-    { const [x, z] = en(0, v - 0.35); pon(L, 1.6, 0.75, x, th + 0.35, z, a); }
-    for (let k = 0; k < 5; k++) { const [x, z] = en(-v + 0.95 + k * (L - 1.9) / 4, v - 0.35); pon(1.75, 1.5, 0.75, x, th + 1.85, z, a); } }
+  const v = h2 + 0.75, L = 2 * v, az = mulberry32(88), DE = [0, 1, 3, 2];      // DE: que alzado cae en cada lado
+  for (let f = 0; f < 4; f++) { const a = f * Math.PI / 2, s = Math.sin(a), c = Math.cos(a), en = (u, n) => [tx + u * c + n * s, tz - u * s + n * c], poe = (sx, sy, sz, u, y, n) => { const [x, z] = en(u, n); pon(sx, sy, sz, x, y, z, a); };
+    for (let k = 0; k <= 12; k++) { const u = -h2 + 0.3 + k * (w - 0.6) / 12; for (const [y, n, q] of [[th - 1, 0.2, 0.45], [th - 0.6, 0.4, 0.8]]) poe(0.44 + az() * 0.05, 0.4, q + az() * 0.05, u, y, h2 + n); }
+    { const [x, z] = en(0, v - 0.35); pano(L, 1.6, 0.75, x, th + 0.35, z, a); }
+    // cada amea: tres fiadas de perpiaños e unha albardilla que voa un pouco
+    for (let k = 0; k < 5; k++) { const u = -v + 0.95 + k * (L - 1.9) / 4; for (let j = 0; j < 3; j++) { const q = j % 2 ? 0.62 + az() * 0.2 : 1.05 + az() * 0.2, g = 0.75 + az() * 0.04; poe(q, 0.46, g, u - 0.875 + q / 2, th + 1.33 + j * 0.46, v - 0.35); poe(1.75 - q, 0.46, 0.75 + az() * 0.04, u + 0.875 - (1.75 - q) / 2, th + 1.33 + j * 0.46, v - 0.35); } poe(1.87, 0.14, 0.89, u, th + 2.55, v - 0.35);
+      if (k < 4) poe((L - 1.9) / 4 - 1.89, 0.1, 0.85, u + (L - 1.9) / 8, th + 1.17, v - 0.35); }
+    // esquinas de perpiaños grandes, alternando o lado longo, e molduras dos vans
+    if (f % 2 === 0) for (const e of [-1, 1]) for (let y = 0.4, j = 0; y < th - 1.5; j++) { const q = 0.46 + az() * 0.16, l = j % 2, sx = l ? 1.15 + az() * 0.25 : 0.62 + az() * 0.1, sz = l ? 0.62 + az() * 0.1 : 1.15 + az() * 0.25, o = 0.03 + az() * 0.03; poe(sx, q, sz, e * (h2 + o - sx / 2), y + q / 2, h2 + o - sz / 2); y += q; }
+    for (const [x0, y0, x1, y1] of LISOS[DE[f]]) { const o = h2 + 0.03, X = (x0 + x1) / 2 - h2, A = x1 - x0; poe(A + 0.36, 0.16, 0.24, X, y1 + 0.08, o); poe(A + 0.3, 0.14, 0.26, X, y0 - 0.07, o); if (y1 - y0 > 2) for (const e of [-1, 1]) for (let y = y0, n = Math.round((y1 - y0) / 0.6), i = 0; i < n; i++) poe(0.16, (y1 - y0) / n, 0.16 + az() * 0.03, X + e * (A / 2 + 0.05), y + (i + 0.5) * (y1 - y0) / n, o); } }
+  // trapela de táboas da terraza
+  { const g = boxGeo(1.3, 0.1, 1.3), q = boxGeo(1.6, 0.06, 1.6); xform(g, tx - 3.6, T + th + 0.06, tz - 3.6); B.wood.add(g); cantariaPeza(q, 1.6, 0.06, 1.6, 5); xform(q, tx - 3.6, T + th + 0.02, tz - 3.6); pedra.add(q); }
   // escaleira de fóra ata a porta alta, na cara norte
-  for (let k = 0; k < 14; k++) pon(0.62, 0.4 * (k + 1) + 3, 1.7, tx + h2 - 0.2 - k * 0.62, (0.4 * (k + 1) - 3) / 2, tz - h2 - 1.05);
+  for (let k = 0; k < 14; k++) pano(0.62, 0.4 * (k + 1) + 3, 1.7, tx + h2 - 0.2 - k * 0.62, (0.4 * (k + 1) - 3) / 2, tz - h2 - 1.05);
+  _rng = vila; for (let i = CASTELO.azarTorre; i > 0; i--) R();
   addBoxCol(tx - 3, tz - h2 - 1.9, tx + h2, tz - h2, 9, 'muralla', T - 5);
   addBoxCol(tx - h2, tz - h2, tx + h2, tz + h2, th + 7, 'torre', T - 5);
 }

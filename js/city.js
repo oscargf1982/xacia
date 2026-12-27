@@ -143,15 +143,15 @@ function* buildRoadsOSM(B) {
       const { queda, quitado } = firmeRecorta(g, FIRME.calzada, q => q && q !== r && q.type === 'car' && q.cls !== 'service' && !(r.bridge || q.bridge));
       if (queda) markedB.add(queda); if (quitado) plainB.add(quitado);
     } else if (r.type === 'ped') {
-      const w = r.bridge && r.bridge.type === 'vella' ? r.bridge.hw * 2 - 1.25 : r.w;
-      // na Ponte Vella vai polo eixo: o trazado do mapa desvíase 1 m no medio, a beira saía do taboleiro e o adoquín colgaba ata o leito, tapando os ollos
-      const vella = r.bridge && r.bridge.type === 'vella';
-      const g = ribbon(vella ? [r.pts[0], r.pts[r.pts.length - 1]] : r.pts, w, { step: 0.75, vScale: 6, yFn: vella ? (x, z) => bridgeDeck(r.bridge, x, z) : yF, yOff: 0.055 });
+      if (r.bridge && r.bridge.type === 'vella') continue;      // o empedrado e a beirarrúa da Ponte Vella están en pontevella.js
+      const w = r.w;
+      const g = ribbon(r.pts, w, { step: 0.75, vScale: 6, yFn: yF, yOff: 0.055 });
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       const c = r.bridge ? g : firmeRecorta(g, FIRME.calzada, q => !q || q.type === 'car').queda; if (c) B.cobble.add(c);
     } else if (r.type === 'path') {
       const m = roadPoint(r, r.len / 2), green = AREAS.some(a => (a.t === 'park' || a.t === 'grass' || a.t === 'wood') && inPoly(m.x, m.z, a.p)) || !r.urban;
       const g = ribbon(r.pts, r.w, { step: 2, vScale: 4, yFn: yF, yOff: green ? 0.05 : 0.07 });
+      if (!r.bridge) { const P = g.attributes.position, I = Array.from(g.index.array), q = []; for (let i = 0; i < I.length; i += 3) { const t = I.slice(i, i + 3); if (!t.some(j => { const b = bridgeAt(P.getX(j), P.getZ(j)); return b && b.type === 'vella'; })) q.push(...t); } if (q.length < I.length) g.setIndex(q); }      // o empedrado da Ponte Vella xa leva o seu chan
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       const c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) (green ? B.gravel : B.paving).add(c);   // os sendeiros paran na beirarrúa
     } else if (r.type === 'track') {

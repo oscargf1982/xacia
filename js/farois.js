@@ -189,5 +189,5 @@ function updateFarois(dt) {
 /* a torre, iluminada de lila mentres dura a festa */
 function torreLuz(dt, si) {
   const F = FAROIS; if (!G.torreMats) return; F.lila = lerp(F.lila || 0, si ? 1 : 0, Math.min(1, dt * 0.8)); const n = F.lila * G.night; if (Math.abs(n - (F.lilaN || 0)) < 0.002) return; F.lilaN = n;
-  for (const m of G.torreMats) m.color.setRGB(1 + 1.1 * n, 1 + 0.6 * n, 1 + 4.2 * n);
+  for (const m of G.torreMats) { const c = m.userData.cor || [1, 1, 1]; m.color.setRGB(c[0] * (1 + 1.1 * n), c[1] * (1 + 0.6 * n), c[2] * (1 + 4.2 * n)); }
 }
