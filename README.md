@@ -198,7 +198,7 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 
 ### Diciembre de 2026 · La historia, jugada de principio a fin
 
-- Nombres nuevos: Dona Teresiña (en castellano, Doña Teresa) y Uxío Centella. Por dentro conservan los identificadores `sabela` e `iago`, de los que dependen las partidas guardadas y los retratos.
+- Nombres nuevos: Dona Teresiña (en castellano, Doña Teresa) y Uxío Foguete. Por dentro conservan los identificadores `sabela` e `iago`, de los que dependen las partidas guardadas y los retratos.
 - En los diálogos la cámara encuadra siempre a quien habla: también en el río, en lo alto de la torre y en las cuestas (San Vicente). Si alguien se pone en medio, busca otro ángulo; a Uxío se le ve la cara; los rótulos con el nombre se esconden mientras se habla.
 - La Xacia gesticula también dentro del agua, y si llega volando encima de un vecino da un paso atrás.
 - Cinemáticas: los vecinos que cuidan el río ya no salen metidos en el muro del Malecón, la concha y la placa de Nuno van en las manos (`cMans`) y la valla ya no tapa a Anxo al final.

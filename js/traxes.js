@@ -58,7 +58,7 @@ const TRAXES = {
       for (let k = 0; k < 22; k++) { const t = k / 21, x = lerp(0.215, 0.268, t), y = lerp(1.42, 1.655, t), z = lerp(0.115, 0.0, t); B.tubo('tea', [[x, y - 0.012, z, 0.003, 0.003], [x + 0.012, y - 0.075, z + 0.012, 0.005, 0.005]], W, k % 2 ? '#e8c34a' : 'pano', { seg: 5, sub: 1, tapa: 2 }); }
     },
   },
-  /* ---- Uxío Centella: ciclista. Maillot, casco con buracos, luvas e a mochila do anaco ---- */
+  /* ---- Uxío Foguete: ciclista. Maillot, casco con buracos, luvas e a mochila do anaco ---- */
   iago: {
     cores: { iris: '#3a2416' }, luvas: '#24262e', cara: { ancho: 0.96, queixada: 0.42, queixo: 1.0, nariz: 0.92, narizA: 1.1, riso: 0.9, ollo: 1.1, beizo: 1.15, meixela: 1.05 }, pelo: { grosor: 0.012, tupe: 0.014 }, manga: 'curta', bordo: 0.93, coloAlto: 0.035, corColo: 'raia', corPuno: 'raia', perna: 0.93, sola: '#f4f1ea', cordon: '#ffffff',
     extra(B, H, U) {
