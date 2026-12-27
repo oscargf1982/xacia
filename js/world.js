@@ -142,6 +142,7 @@ function* buildWorld(scene, Q) {
   buildGlows(scene); yield 'chemineas';
   for (const k in B) { B[k].build(scene); yield 'lote ' + k; }
   for (const b of F) { b.build(scene); yield 'lote de fachadas'; }
+  yield* migas.remata(scene);
   lap('batches');
   charcosMarca(scene); yield 'antes do relevo'; if (typeof relevoInit === 'function') relevoInit();
 }

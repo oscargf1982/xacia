@@ -174,7 +174,7 @@ function initArbores(scene) {
     const m = new THREE.InstancedMesh(g, k === 'mata' ? FM.m : F.m, l.length); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9, s = 0;
     l.forEach(([t, f], i) => { m.setMatrixAt(i, arbMatriz(t, f[1], f[2])); m.setColorAt(i, c.setRGB(t[5], t[6], t[7])); x0 = Math.min(x0, t[0]); x1 = Math.max(x1, t[0]); y0 = Math.min(y0, t[1]); y1 = Math.max(y1, t[1]); z0 = Math.min(z0, t[2]); z1 = Math.max(z1, t[2]); s = Math.max(s, t[3], t[8]); });
     const e = b.boundingSphere, r = (e.radius + e.center.length()) * s * 1.15; g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + r);
-    m.customDepthMaterial = k === 'mata' ? FM.d : F.d; m.castShadow = m.receiveShadow = true; scene.add(m);
+    m.customDepthMaterial = k === 'mata' ? FM.d : F.d; m.castShadow = m.receiveShadow = true; m.frustumCulled = true; scene.add(m);     // as mallas de copias, three.js debúxaas sempre, tamén as que quedan detrás da cámara, se non se lle di o contrario
     if (k === 'mata') RELEVO.lods.push({ hi: m, lo: null, c: g.boundingSphere.center, r: g.boundingSphere.radius, d: ARB.mata });
   }
 }

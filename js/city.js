@@ -279,7 +279,7 @@ function* buildOSMBuildings(B, F) {
   casasLamina(typeof Q === 'string' ? Q : 'med'); yield 'láminas';
   // as láminas de antes gastaban estas tiradas do azar ao debuxarse: sen elas cambiarían as casas, as árbores e a xente de toda a vila
   const TIRADAS = { bar: 98318, comida: 98330, saude: 98306, oficina: 98310, moda: 98316, taller: 98304, tenda: 98326 }, gastado = new Set(), gasta = n => { for (let i = 0; i < n; i++) R(); }; gasta(1316);
-  const BC = new Batch(CASAS.mat), BV = new Batch(CASAS.ferro), BF = MEM.on ? new CasaFluxo(CASAS.mat) : null;   // casas (casas.js): paredes e varandas
+  const BC = new Batch(CASAS.mat, { solta: true }), BV = new Batch(CASAS.ferro), BF = MEM.on ? new CasaFluxo(CASAS.mat) : null;   // casas (casas.js): paredes e varandas
   G.useStats_portas = 0;
   // números de portal (enderezos.js): índice espacial e atlas de placas
   const ADR = [], AG = new Map(), akey = (x, z) => Math.floor(x / 20) + ',' + Math.floor(z / 20);
