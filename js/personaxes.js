@@ -19,7 +19,7 @@ const ELENCO = {
     retrato: { skin: '#cf9870', skinD: '#a87450', hair: '#5a2f1a', shirt: '#f3ece0', lapel: '#d8962c', smile: true, bg: '#2c2a4a', bg2: '#8a78a8' },
   },
   iago: {
-    nome: 'Uxío Centella', dito: 'Non podo parar! É longo de explicar!',
+    nome: 'Uxío Foguete', dito: 'Non podo parar! É longo de explicar!',
     corpo: { scale: 0.95, fat: 0.9 }, look: { smile: 1 },
     cores: { skin: '#b97a52', hair: '#1a1512', shirt: '#1f9fb0', pants: '#24262e', shoe: '#e05a2a', sleeve: true },
     retrato: { skin: '#b97a52', skinD: '#935d3c', hair: '#1a1512', shirt: '#1f9fb0', stripe: '#f2f2f2', helmet: '#e8622a', smile: true, bg: '#1d3a4a', bg2: '#3f8aa6' },
