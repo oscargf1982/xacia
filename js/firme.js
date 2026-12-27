@@ -56,11 +56,11 @@ function firmeXeo(anacos, vert) {
 }
 function firmeSuperficie(g) { const p = g.attributes.position, I = g.index.array; let a = 0; for (let i = 0; i < I.length; i += 3) { const [m, n, o] = [I[i], I[i + 1], I[i + 2]]; a += Math.abs((p.getX(n) - p.getX(m)) * (p.getZ(o) - p.getZ(m)) - (p.getX(o) - p.getX(m)) * (p.getZ(n) - p.getZ(m))) / 2; } return a; }
 /* recorta unha xeometría chan xa feita (cinta, prancha) conservando altura e textura: { queda, quitado } */
-function firmeRecorta(g, grid, filtro) {
-  const p = g.attributes.position, uv = g.attributes.uv, ix = g.index.array, queda = [], quitado = []; let algo = false;
+function firmeRecorta(g, grid, filtro, vale) {   // vale(triángulo): se di que non, queda enteiro
+  const p = g.attributes.position, uv = g.attributes.uv, ix = g.index ? g.index.array : Array.from(p.array.subarray(0, p.count), (_, i) => i), queda = [], quitado = []; let algo = false;
   for (let i = 0; i < ix.length; i += 3) {
     const T = firmeOrde([0, 1, 2].map(k => { const n = ix[i + k]; return [p.getX(n), p.getZ(n), p.getY(n), uv.getX(n), uv.getY(n)]; })); if (firmeArea(T) < 1e-5) continue;
-    const C = firmePreto(grid, T, filtro); if (!C.length) { queda.push(T); continue; }
+    const C = vale && !vale(T) ? [] : firmePreto(grid, T, filtro); if (!C.length) { queda.push(T); continue; }
     algo = true; queda.push(...firmeResta(T, C, quitado));
   }
   if (!algo) return { queda: g, quitado: null };
@@ -71,11 +71,11 @@ function firmeRecorta(g, grid, filtro) {
    ese empurrón é máis grande ca o escalón: debuxábanse por riba da beirarrúa e ela «ía aparecendo» ao achegarse. Batch.add pasa por aquí todas
    as pezas con polygonOffset: así tamén quedan recortados os chans que se engadan máis adiante. null = quedaba toda debaixo */
 function firmeSenBeira(g) {
-  const p = g.attributes.position; if (!FIRME.beira.m.size || !g.index || !g.attributes.uv || g.attributes.color) return g;
+  const p = g.attributes.position; if (!FIRME.beira.m.size || !g.attributes.uv || g.attributes.color) return g;
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
   if (!firmePreto(FIRME.beira, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]).length) return g;
-  for (let i = 0; i < p.count; i++) if (p.getY(i) - terrainH(p.getX(i), p.getZ(i)) > 0.156) return g;   // xa vai por riba, ou non é un chan
-  return firmeRecorta(g, FIRME.beira).queda;
+  let baixo = 0; for (let i = 0; i < p.count; i++) if (p.getY(i) - terrainH(p.getX(i), p.getZ(i)) <= 0.156) baixo++; if (!baixo) return g;   // vai todo por riba, ou non é un chan
+  return firmeRecorta(g, FIRME.beira, null, T => T.every(([x, z, y]) => { const h = y - terrainH(x, z); return h > -0.5 && h <= 0.156; })).queda;
 }
 
 /* ---------- os recortadores: cada tramo de rúa é un rectángulo, máis unha cuña no lado de fóra das curvas e un disco nos cruces ---------- */

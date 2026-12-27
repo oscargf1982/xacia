@@ -147,12 +147,12 @@ function casasLamina(Q) {
   const mat = CASAS.mat = nightMat(std({ map, emissiveMap: dat, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.84, vertexColors: true }), 0, 1.1);
   const ac = { value: CASAS.acentos.map(h => casaCor(h)) };
   mat.onBeforeCompile = function (sh, r) {
-    THREE.Material.prototype.onBeforeCompile.call(this, sh, r); sh.uniforms.uAcento = ac;
-    // parte enteira de u: fiestra acesa; parte enteira de v: cor de acento
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAcento[8];')
+    THREE.Material.prototype.onBeforeCompile.call(this, sh, r); sh.uniforms.uAcento = ac; sh.uniforms.uLar = LAR.luz;
+    // parte enteira de u: a quenda da luz (js/lar.js); parte enteira de v: cor de acento
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uAcento[8]; uniform float uLar[8];')
       .replace('#include <color_fragment>', `vec4 casaD = texture2D( emissiveMap, vUv ); vec3 casaA = uAcento[0]; { float k = floor( vUv.y ); for ( int i = 1; i < 8; i ++ ) if ( abs( float( i ) - k ) < 0.5 ) casaA = uAcento[ i ]; }
   diffuseColor.rgb *= mix( mix( vec3( 1.0 ), vColor, casaD.b ), casaA, casaD.g );`)
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= casaD.r * step( 1.0, vUv.x ) * ( 0.16 + 0.95 * dot( diffuseColor.rgb, vec3( 0.3333 ) ) ) * mix( vec3( 1.0, 0.7, 0.4 ), vec3( 1.0, 0.86, 0.66 ), step( 0.5, fract( floor( vUv.y ) * 0.5 ) ) );');
+      .replace('#include <emissivemap_fragment>', 'float casaL = 0.0; { float k = floor( vUv.x ); for ( int i = 1; i < 8; i ++ ) if ( abs( float( i ) - k ) < 0.5 ) casaL = uLar[ i ]; }\n  totalEmissiveRadiance *= casaD.r * casaL * ( 0.16 + 0.95 * dot( diffuseColor.rgb, vec3( 0.3333 ) ) ) * mix( vec3( 1.0, 0.7, 0.4 ), vec3( 1.0, 0.86, 0.66 ), step( 0.5, fract( floor( vUv.y ) * 0.5 ) ) );');
   };
   mat.customProgramCacheKey = function () { return 'casas' + THREE.Material.prototype.customProgramCacheKey.call(this); };
   // varandas: tres tiras (forxa con volutas, barrotes negros, barrotes brancos)
@@ -268,7 +268,7 @@ function casaMedianeira(X, D, L, H, yb, ate) {
 /* unha parede enteira. o: { fronte, portas: [{t, n}], tenda, poi, vello, yb } ; devolve onde van as placas de número */
 function casaParede(X, D, L, H, o) {
   const { y0 } = X, { fronte } = o, A = CASAS.A, B = CASAS.B, h = (a, k = 0) => cenHash(X.ax * 0.731 + a * 3.17, X.az * 0.577 + k * 5.31, 90), placas = [];
-  const acesa = (a, k, p = 0.36) => h(a, 300 + k) < p ? 1 : 0;
+  const acesa = (a, k, p = 0.36) => { const q = h(a, 300 + k); return q < p ? larQuenda(q / p) : 0; };      // de que quenda é a luz desta fiestra (js/lar.js)
   const nb = o.tenda ? Math.max(1, Math.round(L / 3.7)) : Math.max(1, Math.round(L / (D.ww * (CASAS.leve && !fronte ? 1.35 : 1)) + 0.12)), sp = L / nb;
   // un van estreito ensina só o centro da peza, sen esmagala
   const rec = (alto, v0 = 0, v1 = alto) => sp < 2.5 ? [(A - Math.max(sp, 0.4)) / 2, v0, (A + Math.max(sp, 0.4)) / 2, v1] : [0, v0, A, v1], estreita = L < 1.5;
@@ -284,7 +284,7 @@ function casaParede(X, D, L, H, o) {
   for (let k = 0; k < nb; k++) {
     let c = cego(mb), ac = D.acPorta, luz = 0, cor = cb; const p = portaEn.get(k), tenda = o.tenda && !(p && nb > 1);
     if (estreita) { /* só parede */ }
-    else if (tenda) { c = pecha ? 'tenda.pechada' : o.tenda === 'taller' ? 'tenda.taller' : `tenda.${o.tenda}.${o.vello ? 'v' : 'm'}`; ac = o.acTenda; luz = o.tenda === 'bar' || h(3) < 0.75 ? 1 : 0; cor = o.vello ? cb : D.cor; }
+    else if (tenda) { c = pecha ? 'tenda.pechada' : o.tenda === 'taller' ? 'tenda.taller' : `tenda.${o.tenda}.${o.vello ? 'v' : 'm'}`; ac = o.acTenda; luz = o.tenda === 'bar' ? 2 : h(3) < 0.75 ? 1 : 0; cor = o.vello ? cb : D.cor; }
     else if (D.fam === 'nave') { c = D.muro === 'chapa' ? (fronte && (p || k % 3 === 1) ? 'chapa.portalon' : k % 2 ? 'chapa.xanela' : 'chapa.cego.0') : fronte && (p || k % 3 === 1) ? 'bloque.portalon' : k % 2 ? 'bloque.reixa' : 'bloque.cego.0'; ac = D.acento; }
     else if (D.fam === 'alpendre') { c = p || fronte && h(k, 4) < 0.4 ? mb + '.portalon' : h(k, 5) < 0.25 ? mb + '.reixa' : cego(mb); ac = D.acento; }
     else if (p) { const novo = ['bloque', 'ladrillo', 'moderna'].includes(D.fam) && mb !== 'cachote', dobre = CASAS.uv[mb + '.porta.1'] && (D.fam === 'eclectica' || D.fam === 'soar') && D.h(50) < 0.6; c = novo ? mb + '.portal' : mb + (dobre ? '.porta.1' : '.porta.0'); luz = acesa(k, 0, 0.5); }
@@ -318,6 +318,9 @@ function casaParede(X, D, L, H, o) {
       const base = D.muro + '.' + t, va = t === 'persiana' ? Math.floor(h(k, 40 + f) * 2.99) : t === 'fiestra' || t === 'moldura' || t === 'banda' ? D.variante : v;
       const cl = CASAS.uv[base + '.' + va] ? base + '.' + va : CASAS.uv[base + '.0'] ? base + '.0' : D.muro + '.cego.0';
       X.pano(cl, u0, 0, u1, 0, y, y + fh, cor, rec(CASAS.U), acesa(k, f + 1), D.acento);
+      const e = fh / CASAS.U, a = sp < 2.5 ? 1 : sp / A, per = cl.includes('.persiana.') ? [0.22, 0.62, 1][+cl.slice(-1)] : 0;
+      if (per && per < 1 && (fronte || !CASAS.leve) && h(k, 60 + f) < 0.6) larPersiana(X, c, y + 0.9 * e, Math.min(1.7 * a, sp - 0.2), 1.35 * e, per, h(k, 80 + f));
+      if (sp > 1.9 && (per && per < 1 && !S || t === 'fiestra' && !corr && t0 !== 'galeria') && h(k, 100 + f) < (fronte ? 0.035 : CASAS.leve ? 0.035 : 0.06)) larTendal(X, c, y + 0.66 * e, Math.min(1.7, sp - 0.3), h(k, 120 + f));
     }
     if (corr) { X.caixa(corr[0], corr[1], y - 0.12, y + 0.05, 0.78, D.mar); if (!CASAS.leve) for (let u = 0.35; u < L - 0.4; u += Math.max(1.1, sp / 2)) X.caixa(u, u + 0.15, y - 0.36, y - 0.12, 0.5, D.mar); X.varanda(corr[0] + 0.04, corr[1] - 0.04, y + 0.05, 0.73, D.rail); }
     if (rel && D.banda && f) X.caixa(0, L, y - 0.14, y + 0.1, 0.04, D.mar);

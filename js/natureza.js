@@ -102,6 +102,7 @@ function buildChemineas(scene) {
       L.push({ x, y, z, an, s: 0.85 + rnd() * 0.4, k: rnd() }); addOBB(x, z, 0.36, 0.28, an, 1.75, 'cheminea', y - 0.4); k++;
     }
   }
+  LAR.chemineas = L.slice();
   const g = mergeGeos([colorize(xform(boxGeo(0.7, 1.7, 0.52), 0, 0.45, 0), '#ffffff'), colorize(xform(boxGeo(0.86, 0.12, 0.68), 0, 1.32, 0), '#b8b0a4'), colorize(xform(new THREE.CylinderGeometry(0.11, 0.14, 0.34, 8), -0.17, 1.54, 0), '#c07048'), colorize(xform(new THREE.CylinderGeometry(0.11, 0.14, 0.34, 8), 0.17, 1.54, 0), '#c07048')]);
   if (!L.length) return; const m = new THREE.InstancedMesh(g, std({ vertexColors: true, roughness: 0.92, envMapIntensity: 0.35 }), L.length), o = new THREE.Object3D(), c = new THREE.Color();
   L.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(0, q.an, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, q.k < 0.35 ? c.setHex(0x9c5a40) : q.k < 0.75 ? c.setHex(0xd8d2c6) : c.setHex(0x9b968c)); });

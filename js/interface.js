@@ -35,7 +35,7 @@ function updateHabil() {
 /* ---------- gardar o lugar exacto ---------- */
 function gardaSitio(xa) {
   const p = G.player.ped; if (!G.started || !p || !save.xacia || XA.st !== 'ground' || G.cine || (typeof ESC !== 'undefined' && ESC.on) || XH.boss) return;
-  const n = [+p.x.toFixed(1), +p.y.toFixed(1), +p.z.toFixed(1), +p.yaw.toFixed(2)], a = save.sitio; if (!xa && a && Math.hypot(a[0] - n[0], a[2] - n[2]) < 3) return;
+  const n = [+p.x.toFixed(1), +(XA.monta ? xaFloor(p.x, p.z, groundH(p.x, p.z) + 0.5) : p.y).toFixed(1), +p.z.toFixed(1), +p.yaw.toFixed(2)], a = save.sitio; if (!xa && a && Math.hypot(a[0] - n[0], a[2] - n[2]) < 3) return;
   save.sitio = n; persist();
 }
 /* devolve á Xacia onde quedou; se ese lugar xa non vale (o mapa cambiou), falso */

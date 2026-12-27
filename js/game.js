@@ -55,10 +55,10 @@ function* ergueVila() {
   buildSkyAndLights(); yield 'ceo';
   yield* buildWorld(scene, Q); yield 'relevo';
   updateSky(0.001, camera.position); yield* progPide(progObxectos(scene));     // mentres se fai o resto, a tarxeta gráfica xa vai traballando
-  rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza';
+  rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza'; yield* larConstrue(scene); yield 'fiestras';
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
-  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* patronsXente(world.crowd); initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
+  vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); yield* patronsXente(world.crowd); initVida(scene); yield 'animais'; initSegredos(scene); initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
   buildMinimapBase(); yield 'minimapa';
   setupInput(); G.vilaLista = true; anxoLoad();
 }
@@ -246,6 +246,7 @@ function updateSky(dt, focus) {
   for (const n of G.nightMats) n.mat.emissiveIntensity = n.base + G.luces * n.k;
   updateLuces(dt);
   updateCharcos(dt);      // chan mollado (js/charcos.js)
+  updateLar();            // luces das fiestras, persianas e fume (js/lar.js)
   // mapa de contorno (reflexos) cada certo tempo
   envTimer -= dt;
   if (envTimer <= 0 && (Math.abs(h - lastEnvHour) > (appMode() ? 0.4 : 0.08) || (!appMode() && Math.abs(rain + neb - TEMPO.cambio) > 0.35))) {   // no móbil, menos veces: refacelo a media partida pode dar un escintileo
@@ -268,20 +269,6 @@ function pickNodeNear(x, z, r0, r1) {
 const _pnq = [];
 /* ¿veríase aparecer algo aquí? Os coches e a xente só entran en escena fóra da vista, ou tan lonxe (`r` metros) que non se nota */
 function naVista(x, z, r) { return Math.hypot(x - camera.position.x, z - camera.position.z) < r && busNaVista(x, groundH(x, z), z); }
-/* peóns que quedan lonxe reaparecen preto do xogador (o mapa real é grande) */
-function recyclePeds() {
-  const me = G.player.ped, C = world.crowd; let k = 0, sen = C.peds.filter(p => p.state === 'seat' && p.seat && p.seat.rua).length;
-  for (const p of C.peds) {
-    if (p.state !== 'walk' || p.npc || p.par || p === G.player.ped || k > 6) continue;
-    if (Math.hypot(p.x - me.x, p.z - me.z) < 240) continue;
-    if (sen < QS.mais * 0.6 && !p.leva2 && !p.corre && Math.random() < 0.35 && !naVista(p.x, p.z, 185)) { const s = asentoPerto(me); if (s) { sentar(p, s); sen++; k++; continue; } }
-    const n = pickNodeNear(me.x, me.z, 70, 200); if (!n) break;
-    const e = n.edges.find(e => e.road.urban && e.road.type !== 'track'); if (!e) continue;
-    if (naVista(n.x, n.z, 185) || naVista(p.x, p.z, 185)) continue;
-    const dx = e.to.x - n.x, dz = e.to.z - n.z, L = Math.hypot(dx, dz) || 1, off = pedOffset(e.road), sd = R() < 0.5 ? -1 : 1;
-    p.from = n; p.edge = e; p.side = sd; p.x = n.x - dz / L * off * sd; p.z = n.z + dx / L * off * sd; p.y = groundH(p.x, p.z); p.visible = true; k++;
-  }
-}
 function spawnTraffic(farFrom) {
   for (let tries = 0; tries < 30; tries++) {
     const me = G.player.ped || { x: 0, z: 0 };
@@ -796,7 +783,7 @@ function loop(now) {
     updatePersonaxes(dt); updateXaciaMission(dt); updateEpilogo(dt); updateRoute(dt); updateGuide(dt); updateHUD(dt); updateInterface(dt); drawMinimap();
   }
   else if (FOTO.on) updateFoto(real);
-  G.sfx.update(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);
+  G.sfx.update(dt); updateSons(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);
   draw();
   // resolución dinámica: baixa a densidade de píxeles se o equipo non chega a ~35 fps
   if (dt > 0 && !window.__test && !appMode()) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const avg = fpsAcc / fpsN; const pr = renderer.getPixelRatio(); if (avg > 0.029 && pr > 0.6) { porResolucion(Math.max(0.6, pr - 0.15)); } else if (avg < 0.017 && pr < Math.min(devicePixelRatio, QS.pr) - 0.01) { porResolucion(Math.min(Math.min(devicePixelRatio, QS.pr), pr + 0.1)); } fpsAcc = 0; fpsN = 0; } }
@@ -813,7 +800,8 @@ function simulate(dt, menu) {
     v.root.visible = d < 300;
     if (v.ai) { if (d < 320) aiDrive(v, dt, world); else { v.inp.throttle = 0; } }
     if (d > 320 && v.ai && !v.driver) continue;
-    for (let s = 0; s < steps; s++) v.update(h);
+    if (vehAgarda(v)) { v.vx = v.vz = v.r = 0; continue; }
+    for (let s = 0; s < steps; s++) { const x0 = v.x, z0 = v.z, g0 = v.yaw; v.update(h); if (vehTopa(v, x0, z0, g0)) { v.x = x0; v.z = z0; v.yaw = g0; v.vx = v.vz = v.r = 0; } }   // se topa coa Xacia, para en seco
   }
   collideVehicles(world.vehicles.filter(v => Math.hypot(v.x - me.x, v.z - me.z) < 200));
   for (const v of world.vehicles) {
@@ -827,11 +815,10 @@ function simulate(dt, menu) {
   for (const v of world.vehicles) {
     const sp = v.speed; if (sp < 2) continue;
     for (const p of peds) {
-      if (!p.visible || p.state === 'down' || p.state === 'hidden') continue;
+      if (p === pl.ped || !p.visible || p.state === 'down' || p.state === 'hidden') continue;
       if (Math.abs(p.x - v.x) > 4 || Math.abs(p.z - v.z) > 4) continue;
       for (const c of v.worldCircles(_cc)) {
         if (Math.hypot(p.x - c.x, p.z - c.z) < v.rad + 0.3 && Math.abs(p.y - v.y) < 1.5) {
-          if (p === pl.ped) { if (sp > 6 && !(XA.malCd > G.t)) { XA.malCd = G.t + 1.2; G.shake = 0.5; XA.vx = v.vx * 0.9; XA.vz = v.vz * 0.9; XA.vy = 4.5; XA.st = 'air'; XA.airT = 0; XA.wall = null; XA.onda = null; xamMal(); G.sfx.thud(0.8, p); toast('Ai! Coidado co tráfico'); } break; }
           if (knockDown(p, v.vx, v.vz)) { v.vx *= 0.92; v.vz *= 0.92; }
           break;
         }
@@ -842,7 +829,7 @@ function simulate(dt, menu) {
   const todos = menu || CINE.on; XENTE.cadro++;
   for (let i = 0; i < peds.length; i++) { const p = peds[i]; if (p === pl.ped) continue; p.pasa = todos ? dt : xenteQuenda(p, i, dt); if (p.pasa) pedThink(p, p.pasa, world); }
   if (!menu) {
-    updateConcello(dt); updateAbeledos(dt);
+    updatePobo(dt); updateEstampas(dt); updateConcello(dt); updateAbeledos(dt);
     if (G.cine) updateViaxe(dt); else if (CINE.on) XA.t += dt; else xaciaFoot(dt);
   }
   // á Xacia debúxaa sempre o seu modelo 3D: o peón do xogador só leva a posición e nunca se ve
@@ -866,7 +853,7 @@ function simulate(dt, menu) {
       }
       const nT = world.vehicles.filter(v => v.ai && v.ai.mode === 'traffic').length;
       if (nT < QS.traffic) spawnTraffic(me2);
-      xenteRepasa(me2); recyclePeds();
+      poboReparte(me2); estampasRepasa(me2);      // js/pobo.js e js/estampas.js
       // coches aparcados: os que quedan moi lonxe pasan a prazas libres preto do xogador
       let moved = 0;
       for (const v of world.vehicles) {
