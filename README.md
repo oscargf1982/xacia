@@ -138,6 +138,11 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Los focos de los Escolapios
+
+- De noche, el resplandor de los focos en la explanada nace al pie de la fachada y se apaga poco a poco. Antes salía como una mancha naranja lisa, de borde recto, rojo y amarillo.
+- Un lienzo que se use solo como luz (`emissiveMap`) necesita fondo negro: el material lee el color y no la transparencia.
+
 ### Diciembre de 2026 · Pedro y Doña Rosa
 
 - El barrendero se llama Pedro (antes Ramiro) y la vecina, Dona Rosiña (en castellano, Doña Rosa; antes Dona Teresiña y Doña Teresa). Por dentro conservan los identificadores `ramiro` y `sabela`, de los que dependen las partidas guardadas y los retratos.
