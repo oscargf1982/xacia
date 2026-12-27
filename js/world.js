@@ -102,7 +102,7 @@ function* buildWorld(scene, Q) {
   const T0 = performance.now(), lap = n => { if (window.__test) console.log('build', n, Math.round(performance.now() - T0)); };
   computeLandmarks(); lap('landmarks'); yield 'marcos';
   yield* buildGround(scene, Q); lap('ground'); yield 'chan';
-  buildRiverOSM(scene); yield 'rio';
+  buildRiverOSM(scene); buildPresa(scene); yield 'rio';
   buildLagoa(B, scene); yield 'lagoa';
   yield* buildRoadsOSM(B); lap('roads'); yield 'rúas';
   buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails(); yield 'pontes';

@@ -70,17 +70,17 @@ function rioRibeiras() {
 
 /* ---------- lámina de auga ---------- */
 function buildRiverOSM(scene) {
-  const P = [], N = [], U = [], A = [], LA = [], I = [], S = [], C = 8; rioTexturas();
+  const P = [], N = [], U = [], A = [], LA = [], I = [], C = 8; let S = []; rioTexturas();
   for (let i = 0; i < RIVER.length - 1; i++) { const a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 5)); for (let k = 0; k < n; k++) S.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n), lerp(RIVER_W[i], RIVER_W[i + 1], k / n)]); }
-  S.push([...RIVER[RIVER.length - 1], RIVER_W[RIVER_W.length - 1]]);
+  S.push([...RIVER[RIVER.length - 1], RIVER_W[RIVER_W.length - 1]]); S = presaCortes(S);
   let along = 0;
   for (let i = 0; i < S.length; i++) {
     const p = S[i], a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)];
-    let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
+    let tx = b[0] - a[0], tz = b[1] - a[1]; const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l; if (p[4]) { tx = p[4]; tz = p[5]; }
     if (i) along += Math.hypot(p[0] - S[i - 1][0], p[1] - S[i - 1][1]);
     const w = p[2] - 1.0;
     for (let k = 0; k <= C; k++) {
-      const s = k / C * 2 - 1, x = p[0] - tz * w * s, z = p[1] + tx * w * s; P.push(x, XA_AUGA, z); N.push(0, 1, 0); U.push(x / 22, z / 22); A.push(w * (1 - Math.abs(s)), along, w * s); LA.push(-tz, tx);
+      const s = k / C * 2 - 1, x = p[0] - tz * w * s, z = p[1] + tx * w * s; P.push(x, p[3] ?? nivelRio(x, z), z); N.push(0, 1, 0); U.push(x / 22, z / 22); A.push(w * (1 - Math.abs(s)), along, w * s); LA.push(-tz, tx);
       if (i && k) { const o = i * (C + 1) + k, q = o - C - 1; I.push(q - 1, q, o - 1, q, o, o - 1); }
     }
   }
@@ -219,7 +219,7 @@ function orelaPercorre(paso, fn) {
 }
 /* onde a beira é de terra: nin pontes, nin rúas, nin embarcadoiro, nin o sitio no que empeza a historia */
 function orelaCeibe(x, z) {
-  return !bridgeAt(x, z) && !cuberto(x, z) && !inStreet(x, z, 0.6) && !inRoad(x, z, 0.6, true) && Math.hypot(x - G.jetty.x, z - G.jetty.z) > 9 && Math.hypot(x - XA_START.x, z - XA_START.z) > 6 && !BRIDGES.some(q => Math.hypot(x - q.x, z - q.z) < q.hw + 3);
+  return !bridgeAt(x, z) && presaY(x, z, 0.6) === null && !cuberto(x, z) && !inStreet(x, z, 0.6) && !inRoad(x, z, 0.6, true) && Math.hypot(x - G.jetty.x, z - G.jetty.z) > 9 && Math.hypot(x - XA_START.x, z - XA_START.z) > 6 && !BRIDGES.some(q => Math.hypot(x - q.x, z - q.z) < q.hw + 3);
 }
 function florTex() {
   const L = 256, c = cnv(L, L), x = c.getContext('2d'), az = mulberry32(58); x.lineCap = 'round';
@@ -298,7 +298,7 @@ function rioVida(scene, Q) {
       else if (poza) pon(1.2, (x, y, z) => { herbas.push({ x, y: y - 0.05, z, ry: rio + (rnd() - 0.5) * 1.6, sx: 0.7, sy: 0.4 + rnd() * 0.5, cor: [0.33, 0.4, 0.07 + rnd() * 0.05] }); });
       if (az() < 0.05 * f) { const u = (az() * 2 - 1) * w * 0.8, x = mx - tz * u, z = mz + tx * u, y = rioFondo(x, z); if (y < -2.6 && !bridgeAt(x, z)) polas.push({ x, y: y + 0.06, z, ry: rio + (az() - 0.5) * 1.8, rx: (az() - 0.5) * 0.2, sx: 0.8 + az() * 0.7, sy: 0.8 + az() * 0.6, cor: [0.08, 0.1, 0.55 + az() * 0.3] }); }
       // as flores, en colonias preto das beiras; o treito da escena dos farois (z 55-170) queda limpo
-      if (prado && !(mz > 55 && mz < 170) && Math.sin(s * 0.09 + i * 1.7) > 0.45) for (let k = 0; k < 2; k++) if (az() < f) { const lado = Math.sin(i * 2.3 + s * 0.031) > 0 ? 1 : -1, u = lado * w * (0.55 + az() * 0.45), v = az() * 2.2, x = mx - tz * u + tx * v, z = mz + tx * u + tz * v; if (riverDistRaw(x, z) < RIVER_HW - 1.6 && !bridgeAt(x, z)) flores.push({ x, y: XA_AUGA + 0.012 + az() * 0.012, z, ry: rio + (az() - 0.5) * 0.7, sx: 0.9 + az() * 0.8, sy: 1, sz: 1.5 + az() * 1.5, cor: [0.2, 0.1, 0.8 + az() * 0.2] }); }
+      if (prado && !(mz > 55 && mz < 170) && Math.sin(s * 0.09 + i * 1.7) > 0.45) for (let k = 0; k < 2; k++) if (az() < f) { const lado = Math.sin(i * 2.3 + s * 0.031) > 0 ? 1 : -1, u = lado * w * (0.55 + az() * 0.45), v = az() * 2.2, x = mx - tz * u + tx * v, z = mz + tx * u + tz * v; if (riverDistRaw(x, z) < RIVER_HW - 1.6 && !bridgeAt(x, z)) flores.push({ x, y: nivelRio(x, z) + 0.012 + az() * 0.012, z, ry: rio + (az() - 0.5) * 0.7, sx: 0.9 + az() * 0.8, sy: 1, sz: 1.5 + az() * 1.5, cor: [0.2, 0.1, 0.8 + az() * 0.2] }); }
     }
   }
   rioInst(scene, penedoXeo(Q === 'low' ? 1 : 2), RIO.pedra = parcheMaterial(std({ roughness: 0.92, color: 0xffffff }), 'penedo', sh => {      // pedra con betas e brión por riba, coa luz que baila
@@ -346,13 +346,13 @@ function updateRio(dt) {
   });
   F.P.forEach((p, i) => {
     const B = F.B[p.b], q = B.q, tx = B.x + q.tx * p.ox - q.tz * p.oz, tz = B.z + q.tz * p.ox + q.tx * p.oz; if (p.novo || B.novo) { p.x = tx; p.z = tz; p.novo = false; p.y = -3; p.hy = Math.atan2(q.tx, q.tz); }
-    const fondo = rioFondo(p.x, p.z) + 0.35, ty = clamp(lerp(fondo, XA_AUGA - 0.5, p.oy * 0.75), fondo, XA_AUGA - 0.3);
+    const nivel = nivelRio(p.x, p.z), fondo = rioFondo(p.x, p.z) + 0.35, ty = clamp(lerp(fondo, nivel - 0.5, p.oy * 0.75), fondo, nivel - 0.3);
     let vx = (tx - p.x) * 0.9 + q.tx * B.dir, vz = (tz - p.z) * 0.9 + q.tz * B.dir, vy = ty - p.y; const dx = p.x - me.x, dz = p.z - me.z, d = Math.hypot(dx, dz, p.y - me.y), v = me.speed || 0, R = 1.6 + v * 0.35;
     if (d < 2.2 && XA.st === 'dive') segCriatura('peixe');
     if (d < R && d > 0.01) { const k = (1 - d / R) * 9; vx += dx / d * k; vz += dz / d * k; }
     p.vx = lerp(p.vx, vx, amb); p.vz = lerp(p.vz, vz, amb); p.vy = lerp(p.vy, vy, amb);
     let nx = p.x + p.vx * dt, nz = p.z + p.vz * dt; if (riverDist(nx, nz) > RIVER_HW - 2.5) { const r = riverNear(nx, nz), ex = r.px - nx, ez = r.pz - nz, l = Math.hypot(ex, ez) || 1; nx += ex / l * dt * 6; nz += ez / l * dt * 6; }
-    p.x = nx; p.z = nz; p.y = clamp(p.y + p.vy * dt, fondo - 0.1, XA_AUGA - 0.2); const sp = Math.hypot(p.vx, p.vz); if (sp > 0.15) p.hy += angDiff(p.hy, Math.atan2(p.vx, p.vz)) * Math.min(1, dt * 6);
+    p.x = nx; p.z = nz; p.y = clamp(p.y + p.vy * dt, fondo - 0.1, nivel - 0.2); const sp = Math.hypot(p.vx, p.vz); if (sp > 0.15) p.hy += angDiff(p.hy, Math.atan2(p.vx, p.vz)) * Math.min(1, dt * 6);
     p.f += dt * (6 + sp * 5); o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.hy + Math.sin(p.f) * 0.09, 0); o.scale.setScalar(p.t); o.updateMatrix(); F.im.setMatrixAt(i, o.matrix);
   });
   for (const B of F.B) B.novo = false; F.im.instanceMatrix.needsUpdate = true;
@@ -360,7 +360,7 @@ function updateRio(dt) {
 /* baixo a auga: néboa verde, luz coada e o ceo que desaparece */
 function rioAtmosfera(dt) {
   const b = CAM.baixo; if (b !== RIO.estaba) { RIO.estaba = b; sky.visible = !b; RIO.baixo = b ? 0.6 : 0; scene.background = null; }
-  const R = RIO.raios, sol = (1 - G.night) * (1 - TEMPO.nub * 0.75) * (1 - TEMPO.neb * 0.6); R.visible = b && sol > 0.05; if (R.visible) { const u = R.material.uniforms; u.uForza.value = 0.2 * sol; u.uSup.value = XA_AUGA + relH(camera.position.x, camera.position.z); u.uSol.value.set(-_sunDir.x, -_sunDir.z).multiplyScalar(0.55); }
+  const R = RIO.raios, sol = (1 - G.night) * (1 - TEMPO.nub * 0.75) * (1 - TEMPO.neb * 0.6); R.visible = b && sol > 0.05; if (R.visible) { const u = R.material.uniforms; u.uForza.value = 0.2 * sol; u.uSup.value = nivelRio(camera.position.x, camera.position.z) + relH(camera.position.x, camera.position.z); u.uSol.value.set(-_sunDir.x, -_sunDir.z).multiplyScalar(0.55); }
   if (!b) return;
   RIO.baixo = lerp(RIO.baixo, 1, Math.min(1, dt * 3)); const dia = 1 - G.night * 0.8, f = clamp((-camera.position.y - 1) / 5, 0, 1);
   _rc.setRGB(0.05 * dia, lerp(0.27, 0.15, f) * dia, lerp(0.25, 0.17, f) * dia); scene.fog.color.copy(_rc); scene.fog.density = lerp(0.03, 0.062, RIO.baixo) * (segPremio('mar') ? 0.5 : 1); scene.background = scene.fog.color;

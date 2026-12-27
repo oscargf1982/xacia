@@ -1,9 +1,9 @@
 'use strict';
 /* ==========================================================
-   A lenda da Xacia do Cabe · cisnes, ocas, corvos mariños e lontras
+   A lenda da Xacia do Cabe · cisnes, ocas, corvos mariños, lontras e cangrexos
    Segundo as fotos de Oscar: cisnes e ocas no Malecón, corvos mariños
    pousados en troncos no Parque dos Condes e dúas lontras no río,
-   a carón do Club Fluvial. Coma as garzas (js/aves.js), viven sempre no
+   a carón do Club Fluvial, con cangrexos americanos ao pé da presa (js/presa.js). Coma as garzas (js/aves.js), viven sempre no
    seu sitio: non aparecen nin desaparecen á vista.
    ========================================================== */
 const FAUNA = { on: false };
@@ -64,6 +64,37 @@ function lontraXeo(p, fino) {
   }
   return L;
 }
+/* tubo por puntos calquera [x, y, z, raio, esmagado] */
+function faTubo(P, cor, seg = 6) {
+  const V = [], N = [], C = [], I = [], t = new THREE.Vector3(), l = new THREE.Vector3(), a = new THREE.Vector3(), n = P.length - 1;
+  P.forEach((p, i) => {
+    const q = P[Math.max(0, i - 1)], w = P[Math.min(n, i + 1)]; t.set(w[0] - q[0], w[1] - q[1], w[2] - q[2]).normalize(); l.set(t.z, 0, -t.x); if (l.lengthSq() < 0.01) l.set(1, 0, 0); l.normalize(); a.crossVectors(t, l);
+    for (let j = 0; j <= seg; j++) { const g = j / seg * Math.PI * 2, s = Math.sin(g), c = Math.cos(g), k = p[4] || 1; V.push(p[0] + (l.x * s + a.x * c * k) * p[3], p[1] + (l.y * s + a.y * c * k) * p[3], p[2] + (l.z * s + a.z * c * k) * p[3]); N.push(l.x * s + a.x * c, l.y * s + a.y * c, l.z * s + a.z * c); _aCor.set(cor(i / n, g)); C.push(_aCor.r, _aCor.g, _aCor.b); if (i && j) { const o = i * (seg + 1) + j, e = o - seg - 1; I.push(e - 1, e, o - 1, e, o, o - 1); } }
+  });
+  const g = new THREE.BufferGeometry(); for (const [k, q, m] of [['position', V, 3], ['normal', N, 3], ['color', C, 3], ['uv', new Array(V.length / 3 * 2).fill(0), 2]]) g.setAttribute(k, new THREE.Float32BufferAttribute(q, m)); g.setIndex(I); return g;
+}
+/* cangrexo americano: pés en y = 0. 0 quedo · 1 ergueito coas pinzas en alto · 2 co rabo encollido, fuxindo de recú */
+function cangrexoXeo(p, fino) {
+  const L = [], pon = (g, t = 0) => L.push([g, t]), S = fino ? 10 : 7, alto = p === 1, foxe = p === 2;
+  const e = z => alto ? 0.075 + Math.max(0, z + 0.02) * 0.62 : 0.075;      // canto se ergue o peito
+  const T = [[e(-0.02), -0.02, 0.05, 0.044], [e(0.04) + 0.006, 0.04, 0.06, 0.054], [e(0.12) + 0.006, 0.12, 0.057, 0.052], [e(0.19), 0.19, 0.04, 0.038], [e(0.235) + 0.012, 0.235, 0.018, 0.016], [e(0.275) + 0.022, 0.275, 0.003, 0.003]];
+  pon(avTubo(T, (u, a) => a > 2.1 ? '#a5432c' : Math.sin(u * 47) * Math.sin(a * 13) > 0.72 ? '#b8452f' : a < 0.7 ? '#3f1210' : '#6d1913', S, 0, fino ? 3 : 2));
+  const R = foxe ? [[0.075, 0.0], [0.082, -0.06], [0.07, -0.115], [0.035, -0.14], [0.008, -0.11], [0.004, -0.06]] : [[0.075, 0.0], [0.078, -0.06], [0.07, -0.12], [0.058, -0.175], [0.045, -0.225], [0.036, -0.26]];
+  pon(avTubo(R.map(([y, z], i) => [y, z, 0.048 - i * 0.0042, 0.038 - i * 0.0052]), (u, a) => a > 2.1 ? '#9a4230' : Math.sin(u * 34) > 0.35 ? '#2c0f0e' : '#741c15', S, 0, 3));
+  { const [y, z] = R[5], d = foxe ? 1 : -1; for (const [g, l] of [[0, 0.085], [0.5, 0.08], [-0.5, 0.08], [0.95, 0.068], [-0.95, 0.068]]) pon(faTubo([[Math.sin(g) * 0.012, y, z, 0.013, 0.4], [Math.sin(g) * l * 0.6, y - 0.006, z + d * Math.cos(g) * l * 0.6, 0.024, 0.22], [Math.sin(g) * l, y - 0.012, z + d * Math.cos(g) * l, 0.013, 0.2]], u => u > 0.8 ? '#b3513a' : '#5a1713', 6)); }      // o abano do rabo
+  for (const g of avOllo(e(0.215) + 0.035, 0.215, 0.032, 0.0105, '#1a1210')) pon(g);
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 4; i++) { const z = 0.135 - i * 0.042, f = 0.075 - i * 0.05, y = e(z) - 0.02, k = foxe ? 0.55 : 1, w = (i + (s > 0 ? 1 : 0)) % 2 ? 2.4 : 3.4;      // patas de andar, dúas a dúas
+      pon(faTubo([[s * 0.035, y, z, 0.012], [s * 0.105 * k, y + 0.045, z + f * 0.4, 0.0095], [s * 0.155 * k, 0.045, z + f * 0.8 + (foxe ? 0.06 : 0), 0.0075], [s * 0.195 * k, 0, z + f * 1.1 + (foxe ? 0.1 : 0), 0.003]], u => u > 0.6 ? '#c2603c' : '#8b2c1c', 5), w); }
+    // brazo e pinza: a palma grosa, un dedo fixo e outro que abre
+    const B = alto ? [[0.04, e(0.17), 0.17], [0.115, 0.2, 0.2], [0.15, 0.27, 0.215], [0.17, 0.34, 0.225], [0.178, 0.395, 0.235]] : foxe ? [[0.04, 0.07, 0.17], [0.07, 0.07, 0.235], [0.066, 0.066, 0.3], [0.058, 0.062, 0.365], [0.054, 0.06, 0.42]] : [[0.04, 0.07, 0.17], [0.115, 0.095, 0.2], [0.135, 0.075, 0.265], [0.125, 0.055, 0.33], [0.112, 0.05, 0.385]];
+    pon(faTubo(B.map(([x, y, z], i) => [s * x, y, z, [0.014, 0.017, 0.015, 0.034, 0.03][i], i > 2 ? 0.62 : 1]), (u, a) => u > 0.55 && Math.sin(a * 5 + u * 40) > 0.6 ? '#d8573a' : u > 0.6 ? '#a51f17' : '#7a1d15', fino ? 8 : 6));
+    const [x, y, z] = B[4], q = B[3], l = Math.hypot(x - q[0], y - q[1], z - q[2]), dx = (x - q[0]) / l, dy = (y - q[1]) / l, dz = (z - q[2]) / l, ab = alto ? 0.05 : 0.024, dedo = (o, m) => pon(faTubo([[0, 0.013], [0.45, 0.012], [0.8, 0.008], [1, 0.002]].map(([t, r]) => { const c = o * (0.016 + ab * Math.sin(t * 2.2) * 0.6); return [s * (x + dx * m * t + c * (alto ? 1 : 0.9)), y + dy * m * t, z + dz * m * t, r]; }), u => u > 0.8 ? '#3b1511' : '#b3271b', 5));
+    dedo(1, 0.115); dedo(-1, 0.125);
+    pon(faTubo([[0.012, e(0.24) + 0.02, 0.24, 0.0045], [0.05, e(0.3) + (alto ? 0.12 : 0.07), foxe ? 0.3 : 0.34, 0.003], [0.13, e(0.3) + (alto ? 0.2 : 0.1), foxe ? 0.2 : 0.44, 0.002], [0.24, e(0.3) + (alto ? 0.22 : 0.08), foxe ? 0.05 : 0.5, 0.0012]].map(([x, y, z, r]) => [s * x, y, z, r]), () => '#a8472f', 4));      // antenas
+  }
+  return L;
+}
 /* tronco caído, medio na auga: ao longo de z, cos garfos rotos */
 function troncoXeo() {
   const cor = (u, a) => u > 0.96 ? '#c9b293' : a < 0.9 ? '#a39581' : a < 1.9 ? '#7d6d5a' : '#4d4234', g = [avTubo([[0, -2.5, 0.23], [0.03, -1.2, 0.25], [-0.02, 0.2, 0.235], [0.03, 1.5, 0.21], [0.02, 2.5, 0.19]], cor, 9, 0, 2)];
@@ -71,8 +102,10 @@ function troncoXeo() {
   for (const [z, l, i, r] of [[-1.9, 0.34, 0.5, 0.055], [0.45, 0.3, -0.35, 0.05], [2.05, 0.4, 0.25, 0.045]]) { const q = new THREE.CylinderGeometry(r * 0.8, r, l, 7); q.translate(0, l / 2, 0); q.rotateZ(i); q.translate(-i * 0.2, 0.16, z); g.push(colorize(q, '#8d7c67')); }
   { const q = avTubo([[0, 0, 0.05], [0.3, 0.7, 0.032], [0.75, 1.3, 0.012]], () => '#85755f', 5, 0, 2); q.rotateY(1.9); q.translate(0.1, 0.1, -1); g.push(q); } return mergeGeos(g);
 }
-const FA_MALECON = [1366, 1500], FA_CLUB = [530, 735];
-const faRio = (s, u, m = 3) => { const q = rioPunto(s), w = Math.max(1, q.w - m); return [q.x - q.tz * u * w, q.z + q.tx * u * w]; }, faAuga = (x, z, m = 2.6) => riverDist(x, z) < RIVER_HW - m && !bridgeAt(x, z);
+const FA_MALECON = [1366, 1500], FA_CLUB = [626, 740];
+const faRio = (s, u, m = 3) => { const q = rioPunto(s), w = Math.max(1, q.w - m); return [q.x - q.tz * u * w, q.z + q.tx * u * w]; }, faAuga = (x, z, m = 2.6) => riverDist(x, z) < RIVER_HW - m && !bridgeAt(x, z) && presaY(x, z, 1.2) === null;
+/* os cangrexos andan polo fondo baixo, polas pedras da beira e polo lombo da presa */
+const faCanY = (x, z) => { const p = presaY(x, z); return p === null ? rioFondo(x, z) : p; }, faCan = (x, z, f = 0.6) => { const [u, v] = presaLocal(x, z); if (Math.abs(u) > 17 || v < 0.6 || v > 21 || Math.abs(u) > PRESA.muro - 0.4 && v < 4.6 || cuberto(x, z)) return false; const y = faCanY(x, z), n = nivelRio(x, z); return v < 4.1 || v > 4.6 && y > n - f && y < n + 0.4; };
 function initFauna(scene) {
   const rnd = mulberry32(6607), fino = Q !== 'low', mat = AVES.g.b.m.material, novo = (fn, L, tam) => { const b = new Ave(scene, avXeo(fn, fino), L.length, mat); L.forEach((a, i) => { a.tam = tam * (0.93 + rnd() * 0.14); a.f = rnd() * 50; b.pon(i, a, a.tam); }); b.listo(L.length); return { b, L }; };
   const est = (x, z, y) => ({ x, y, z, yaw: rnd() * 6.28, v: 0, voo: 0, pico: 0, paso: 0, ang: 0, t: rnd() * 6, st: '' });
@@ -91,7 +124,12 @@ function initFauna(scene) {
   for (const t of T) addOBB(t.x, t.z, 0.22, 2.4, t.a, 0.75, 'tronco', XA_AUGA - 0.5);
   FAUNA.pousos = T.flatMap(t => [-1.25, 1.1].map(d => { const x = t.x + Math.sin(t.a) * d, z = t.z + Math.cos(t.a) * d, r = riverNear(x, z); return { x, z, y: XA_AUGA + 0.26, yaw: Math.atan2(r.px - x, r.pz - z), oc: -1 }; }));
   FAUNA.corvo = novo((p, f) => palmipede(p, f, CORVO), [0, 1, 2, 4].map((k, i) => { const P = FAUNA.pousos[k]; P.oc = i; return Object.assign(est(P.x, P.z, P.y), { yaw: P.yaw + (rnd() - 0.5), st: i % 2 ? 'mira' : 'seca', pico: i % 2 ? 0 : 1, k, i, t: 4 + rnd() * 12 }); }), 1.22);
-  FAUNA.lontra = novo(lontraXeo, [0, 1].map(i => { const [x, z] = faRio(626 + i * 2.5, 0.1 + i * 0.2); return Object.assign(est(x, z, XA_AUGA - 0.05), { st: 'cima', i, t: 3 + i * 1.3 }); }), 1.5);
+  FAUNA.lontra = novo(lontraXeo, [0, 1].map(i => { const [x, z] = faRio(640 + i * 2.5, 0.1 + i * 0.2); return Object.assign(est(x, z, nivelRio(x, z) - 0.05), { st: 'cima', i, t: 3 + i * 1.3 }); }), 1.5);
+  // cangrexos: catro en cada beira, augas abaixo da presa, e dous no lombo
+  const K = [], D = []; for (let v = 5; v < 19; v += 0.6) for (let u = -16; u < 16; u += 0.6) { const [x, z] = presaPunto(u, v); if (faCan(x, z, 0.35)) K.push([x, z, u]); }
+  for (const l of [-1, 1]) { const S = K.filter(q => q[2] * l > 0).sort((a, b) => rnd() - 0.5); for (const q of S) { if (D.filter(e => e[2] * l > 0).length > 3) break; if (!D.some(e => Math.hypot(e[0] - q[0], e[1] - q[1]) < 2)) D.push(q); } }
+  D.push([...presaPunto(-7.5, 2.6)], [...presaPunto(9, 1.6)]);
+  FAUNA.cangrexo = novo(cangrexoXeo, D.map(([x, z]) => Object.assign(est(x, z, faCanY(x, z)), { st: 'quedo', cx: x, cz: z })), 1.15);
   FAUNA.on = true;
 }
 /* nadar cara a un punto, xirando de vagar e sen saír da auga */
@@ -154,17 +192,29 @@ function faLontra(a, dt, me, l, v, dy) {
   if (a.i === 1 && d > 5) { tx = o.x; tz = o.z; vel += 0.7; } else if (d < 1.1) { tx = a.x + (a.x - o.x) * 4; tz = a.z + (a.z - o.z) * 4; }
   if (susto) { tx = a.x + (a.x - me.x) * 3; tz = a.z + (a.z - me.z) * 3; vel = 4.2; } else if (l < 9 && v < 4 && dy < 3 && XA.agua) { const g = Math.atan2(a.x - me.x, a.z - me.z) + 0.7; tx = me.x + Math.sin(g) * 3; tz = me.z + Math.cos(g) * 3; }      // curiosas: se a Xacia vai amodo, danlle voltas
   faNada(a, dt, tx, tz, vel, baixo ? 2.8 : 1.9, 2);
-  const fondo = rioFondo(a.x, a.z) + 0.45, ty = baixo ? lerp(fondo, XA_AUGA - 0.8, (a.pf || 0.3) * 0.8) : XA_AUGA - 0.03 + Math.sin(a.f * 2.3) * 0.02, vy = clamp((ty - a.y) * 1.8, -1.6, 1.3); a.y = Math.max(fondo - 0.2, a.y + vy * dt); if (a.sae && a.y > XA_AUGA - 0.12) { a.sae = false; if (l < 60) xaSplash(a, 2); }
+  const nivel = nivelRio(a.x, a.z), fondo = rioFondo(a.x, a.z) + 0.45, ty = baixo ? lerp(fondo, nivel - 0.8, (a.pf || 0.3) * 0.8) : nivel - 0.03 + Math.sin(a.f * 2.3) * 0.02, vy = clamp((ty - a.y) * 1.8, -1.6, 1.3); a.y = Math.max(fondo - 0.2, a.y + vy * dt); if (a.sae && a.y > nivel - 0.12) { a.sae = false; if (l < 60) xaSplash(a, 2); }
   a.rx = lerp(a.rx || 0, -Math.atan2(vy, Math.max(0.9, a.v)) * 0.85, Math.min(1, dt * 5)); a.rz = baixo && a.rola && a.t > 1.5 && a.t < 3 ? (3 - a.t) / 1.5 * Math.PI * 2 * a.rola : 0; a.paso += dt * (4 + a.v * 2.6); a.pico = lerp(a.pico, baixo ? 0 : 1, Math.min(1, dt * 3)); a.ang = 0.018 + (baixo ? 0.05 : 0.012) * Math.min(1, a.v);
   if (baixo && l < 45 && Math.random() < dt * 9) world.smoke.emit(a.x, a.y + 0.05, a.z, 0, 0.9, 0, 0.045, 0.9, 0xeafcff, 0.7);
 }
+/* cangrexo: anda amodo e de lado, para, ergue as pinzas a quen se achega e, se o espantan, foxe de recú a golpes de rabo */
+function faCangrexo(a, dt, me, l, v, dy) {
+  a.t -= dt; const susto = dy < 2.2 && (l < 1.1 || l < 3 && v > 5), cara = Math.atan2(me.x - a.x, me.z - a.z), w = Math.min(1, dt * 6);
+  if (susto && a.st !== 'foxe') { a.st = 'foxe'; a.t = 0.9 + Math.random() * 0.5; a.g = cara + Math.PI + (Math.random() - 0.5) * 0.8; if (a.y < nivelRio(a.x, a.z) + 0.05) xaSplash(a, 2); }
+  else if (a.st !== 'foxe' && dy < 2.2 && l < 4.5) { a.st = 'ameaza'; a.t = 1.2; }
+  else if (a.t < 0) { if (a.st !== 'anda' && Math.random() < 0.6) { a.st = 'anda'; a.t = 2 + Math.random() * 4; const g = Math.hypot(a.x - a.cx, a.z - a.cz) > 1.8 ? Math.atan2(a.cx - a.x, a.cz - a.z) : Math.random() * 6.28; a.g = g; } else { a.st = 'quedo'; a.t = 2 + Math.random() * 6; } }
+  let vel = 0, rumbo = a.yaw; if (a.st === 'anda') { vel = 0.17; rumbo = a.g; a.yaw += angDiff(a.yaw, a.g) * Math.min(1, dt * 1.6); } else if (a.st === 'foxe') { vel = 0.5 + 3 * Math.max(0, Math.sin(a.t * 16)); rumbo = a.g; a.yaw += angDiff(a.yaw, a.g + Math.PI) * Math.min(1, dt * 12); } else if (a.st === 'ameaza') a.yaw += angDiff(a.yaw, cara) * Math.min(1, dt * 4);
+  if (vel > 0) { const s = Math.sin(rumbo), c = Math.cos(rumbo), nx = a.x + s * vel * dt, nz = a.z + c * vel * dt; if (faCan(nx, nz, a.st === 'foxe' ? 1 : 0.6) && Math.abs(faCanY(a.x + s * 0.2, a.z + c * 0.2) - faCanY(a.x, a.z)) < 0.28) { a.x = nx; a.z = nz; } else if (a.st === 'foxe') a.g += dt * 9; else a.g = rumbo + 2 + Math.random(); }
+  a.paso = a.st === 'anda' ? (a.paso || 0.01) + dt * 9 : 0; a.voo = lerp(a.voo, a.st === 'ameaza' ? 0.93 + Math.sin(a.f * 4) * 0.07 : 0, w); a.pico = lerp(a.pico, a.st === 'foxe' ? 0.5 + 0.5 * Math.sin(a.t * 16) : 0, Math.min(1, dt * 16));
+  // axéitase á costa do chan
+  const s = Math.sin(a.yaw), c = Math.cos(a.yaw), y = (d, e) => faCanY(a.x + s * d + c * e, a.z + c * d - s * e), inc = (p, q) => clamp(Math.atan2(p - q, 0.4), -0.6, 0.6); a.y = Math.max(faCanY(a.x, a.z), (y(0.2, 0) + y(-0.2, 0)) / 2) + 0.012; a.rx = lerp(a.rx || 0, -inc(y(0.2, 0), y(-0.2, 0)), w); a.rz = lerp(a.rz || 0, inc(y(0, 0.2), y(0, -0.2)), w);
+}
 const _faE = new THREE.Sphere(), _faF = new THREE.Frustum(), _faM = new THREE.Matrix4();
 function updateFauna(dt) {
-  if (!FAUNA.on) return; const E = [FAUNA.cisne, FAUNA.oca, FAUNA.ocag, FAUNA.corvo, FAUNA.lontra]; if (CINE.on) { for (const F of E) F.b.m.visible = false; return; }
+  if (!FAUNA.on) return; const E = [FAUNA.cisne, FAUNA.oca, FAUNA.ocag, FAUNA.corvo, FAUNA.lontra, FAUNA.cangrexo]; if (CINE.on) { for (const F of E) F.b.m.visible = false; return; }
   const me = G.player.ped, v = Math.hypot(XA.vx, XA.vy, XA.vz), c = camera.position; let fr = false;
   for (const F of E) { let n = 0; for (const a of F.L) {
     if (Math.hypot(a.x - c.x, a.z - c.z) > AVES.VE) continue; a.f += dt; const l = Math.hypot(a.x - me.x, a.z - me.z) || 0.01, dy = Math.abs(a.y - me.y);
-    (F === FAUNA.corvo ? faCorvo : F === FAUNA.lontra ? faLontra : a.G ? faAboia : faPace)(a, dt, me, l, v, dy, F);
+    (F === FAUNA.corvo ? faCorvo : F === FAUNA.lontra ? faLontra : F === FAUNA.cangrexo ? faCangrexo : a.G ? faAboia : faPace)(a, dt, me, l, v, dy, F);
     // na noite dos farois a auga do Malecón queda libre: marchan e volven cando ninguén os mira
     if (a.G && !!a.fóra !== EPI.on) { if (!fr) { fr = true; _faF.setFromProjectionMatrix(_faM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); } _faE.center.set(a.x, a.y + relH(a.x, a.z), a.z); _faE.radius = 8; if (!_faF.intersectsSphere(_faE)) a.fóra = EPI.on; }
     if (!a.fóra) F.b.pon(n++, a, a.tam);

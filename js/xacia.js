@@ -183,6 +183,7 @@ function xaVan(b, x, z) {
 }
 // ¿hai auga en (x,z) para quen está á altura y? Por debaixo das pontes tamén se nada
 function xaAuga(x, z, y) {
+  if (presaY(x, z) !== null) return false;                    // o lombo da presa písase
   const b = bridgeAt(x, z); if (riverDist(x, z) >= RIVER_HW - 2 && !(b && b.type === 'vella' && terrainH(x, z) < -0.6)) return false;      // baixo a Ponte Vella tamén na beira, que é baixa pero mollada
   return !b || (y < bridgeDeck(b, x, z) - 0.4 && xaVan(b, x, z));
 }
@@ -206,7 +207,7 @@ function xaSaca(p, b) {   // ao punto da fachada máis próximo, por fóra; se o
   if (bd < 1e8) { p.x = bx; p.z = bz; } else p.y = b._top + xaRoofH(b, p.x, p.z);
 }
 function xaFloor(x, z, y) {
-  let f = xaAuga(x, z, y) ? XA_AUGA : groundH(x, z);   // a xacia vai pola superficie da auga
+  let f = xaAuga(x, z, y) ? nivelRio(x, z) : groundH(x, z);   // a xacia vai pola superficie da auga
   for (const b of xaNear(x, z, 1)) {
     const bb = b._bb; if (x < bb.x0 || x > bb.x1 || z < bb.z0 || z > bb.z1) continue;
     if (b.hm) { const h = xaHM(b, x, z); if (h > f && y >= h - 0.9) f = h; continue; }
@@ -330,7 +331,7 @@ function xaSalta(p, auga) {
   if (auga) { xaSplash(p, 14); G.sfx.splash(p); } else if (G.sfx.jump) G.sfx.jump();
 }
 function xaMergulla(p) {
-  if (rioFondo(p.x, p.z) > XA_AUGA - 1.3) return false;       // aquí non cubre
+  if (rioFondo(p.x, p.z) > nivelRio(p.x, p.z) - 1.3) return false;       // aquí non cubre
   XA.st = 'dive'; XA.vy = -4.5; XA.mergT = 0; xaSplash(p, 16); G.sfx.splash(p); return true;
 }
 function xaPaso(p, h, rx, rz) {
@@ -478,10 +479,10 @@ function xaBaixoAuga(p, h) {
   if (XV.mag) p.yaw += angDiff(p.yaw, Math.atan2(XV.x, XV.z)) * (1 - Math.exp(-h * 8));
   let nx = p.x + XA.vx * h, nz = p.z + XA.vz * h, ny = p.y + XA.vy * h;
   if (!xaAuga(nx, nz, p.y)) { if (xaAuga(nx, p.z, p.y)) { nz = p.z; XA.vz = 0; } else if (xaAuga(p.x, nz, p.y)) { nx = p.x; XA.vx = 0; } else { nx = p.x; nz = p.z; XA.vx = XA.vz = 0; } }
-  const fondo = Math.min(XA_AUGA, rioFondo(nx, nz) + 0.75); if (ny < fondo) { ny = fondo; XA.vy = Math.max(0, XA.vy); }
+  const nivel = nivelRio(nx, nz), fondo = Math.min(nivel, rioFondo(nx, nz) + 0.75); if (ny < fondo) { ny = fondo; XA.vy = Math.max(0, XA.vy); }
   p.x = nx; p.z = nz; p.y = ny;
-  if (ny >= XA_AUGA) {
-    p.y = XA_AUGA; xaSplash(p, 14); G.sfx.splash(p);
+  if (ny >= nivel) {
+    p.y = nivel; xaSplash(p, 14); G.sfx.splash(p);
     if (IN.jump && XA.vy > 4 && !bridgeAt(p.x, p.z)) { XA.st = 'air'; XA.vy = 12; XA.vx *= 1.15; XA.vz *= 1.15; XA.airT = 0; XA.jhold = 0; } else { XA.st = 'ground'; XA.vy = 0; }
   }
 }
@@ -496,10 +497,10 @@ function xaPost(p, dt) {
   xaDrawOnda(p);
   // pasos, ronsel e burbullas
   if (XA.st === 'ground' && !auga && hs > 1) { XA.paso = (XA.paso || 0) + hs * dt; const L = hs > 5 ? 2.1 : 1.1; if (XA.paso > L) { XA.paso -= L; if (G.sfx.step) G.sfx.step(p.y > groundH(p.x, p.z) + 1.5 ? 'tella' : groundH(p.x, p.z) > terrainH(p.x, p.z) || inRoad(p.x, p.z) ? 'pedra' : 'herba', clamp(hs / 9, 0.35, 1)); } }
-  if (auga && XA.st === 'ground' && hs > 2 && Math.random() < dt * 24) world.smoke.emit(p.x, -0.9, p.z, 0, 1, 0, 0.5, 0.6, 0xbfefff, 0.5);
+  if (auga && XA.st === 'ground' && hs > 2 && Math.random() < dt * 24) world.smoke.emit(p.x, nivelRio(p.x, p.z) + 0.15, p.z, 0, 1, 0, 0.5, 0.6, 0xbfefff, 0.5);
   if (XA.st === 'dive' && Math.random() < dt * (4 + hs)) world.smoke.emit(p.x + (Math.random() - 0.5) * 0.5, p.y + 0.3, p.z + (Math.random() - 0.5) * 0.5, 0, 1.4, 0, 0.07 + Math.random() * 0.08, 0.9, 0xe6fbff, 0.8);
 }
-function xaSplash(p, n) { for (let i = 0; i < n; i++) world.smoke.emit(p.x + (Math.random() - 0.5), -0.8, p.z + (Math.random() - 0.5), (Math.random() - 0.5) * 4, 3 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.35, 0.9, 0xcff4ff, 0.7); }
+function xaSplash(p, n) { const y = augaY(p.x, p.z) + 0.25; for (let i = 0; i < n; i++) world.smoke.emit(p.x + (Math.random() - 0.5), y, p.z + (Math.random() - 0.5), (Math.random() - 0.5) * 4, 3 + Math.random() * 3, (Math.random() - 0.5) * 4, 0.35, 0.9, 0xcff4ff, 0.7); }
 
 /* ==========================================================
    HISTORIA E MISIÓNS
