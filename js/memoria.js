@@ -14,7 +14,7 @@ const MEM = {
   on: false, nivel: 0,          // nivel: 0 normal, 1 e 2 despois de caer a páxina cargando
   lista: false,                 // a vila xa está: o que se pinte xogando é cousa de quen o pinta
   novas: [], lenzos: new WeakMap(), dormen: new Set(), espertas: new Set(), abrindo: 0, gardando: [], T: 0,
-  CHAVE: 'xaciacabe_carga', LEVE: 'xaciacabe_leve2', FASE: 'xaciacabe_fase',
+  CHAVE: 'xaciacabe_carga', LEVE: 'xaciacabe_leve2', FASE: 'xaciacabe_fase', MEDIAS: 'xaciacabe_medias', ALIVIO: 'xaciacabe_alivio', FIRME: 'xaciacabe_firme',
 };
 const memLe = k => { try { return localStorage.getItem(k) || 0; } catch (e) { return 0; } }, memPon = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { } };
 
@@ -22,7 +22,11 @@ const memLe = k => { try { return localStorage.getItem(k) || 0; } catch (e) { re
 function memArranque() {
   MEM.android = !MEM.ios && (/Android|Mobi/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && innerWidth < 1100));
   MEM.on = MEM.ios || MEM.android; if (!MEM.on) return;
-  if (+memLe(MEM.CHAVE)) {
+  if (MEM.android) MEM.LEVE = 'xaciacabe_leve3';     // o de antes quedaba posto para sempre: empézase de cero
+  const caeu = +memLe(MEM.CHAVE), medias = MEM.android && caeu && !+memLe(MEM.MEDIAS);     // en Android, pechar a app a media carga parece unha caída: só conta se pasa dúas veces seguidas
+  if (MEM.android) memPon(MEM.MEDIAS, caeu ? 1 : 0);
+  if (caeu && !medias) {
+    memTropeza();
     memPon(MEM.LEVE, Math.min(2, +memLe(MEM.LEVE) + 1));
     const os = MEM.ios ? 'iOS ' + ((navigator.userAgent.match(/OS (\d+[_\d]*)/) || [])[1] || '?').replace(/_/g, '.') : 'Android', d = document.createElement('div'); d.id = 'memAviso'; d.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99998;padding:3px 8px;background:rgba(0,0,0,.6);color:#fff;font:11px/1.3 monospace;text-align:center;pointer-events:none';
     d.textContent = `${trad('A última vez pechouse en')}: ${memLe(MEM.FASE) || '?'} · ${os} · ${innerWidth}×${innerHeight} · ${memLe(MEM.LEVE)}`; document.body.appendChild(d); setTimeout(() => d.remove(), 60000);
@@ -31,12 +35,15 @@ function memArranque() {
   const marca = () => memPon(MEM.CHAVE, MEM.cargando && !document.hidden ? 1 : 0); marca();
   document.addEventListener('visibilitychange', marca); addEventListener('pagehide', () => memPon(MEM.CHAVE, 0)); addEventListener('pageshow', marca);
 }
+/* Android: despois de cinco minutos xogados sen problemas, a seguinte vez ábrese cun paso menos de lixeireza. Se ao volver a máis calidade cae de novo, queda lixeiro */
+function memAlivia() { if (!MEM.android || !MEM.nivel || MEM.perdida || +memLe(MEM.FIRME)) return; memPon(MEM.LEVE, MEM.nivel - 1); memPon(MEM.ALIVIO, 1); }
+function memTropeza() { if (+memLe(MEM.ALIVIO)) memPon(MEM.FIRME, 1); }
 /* por onde vai a carga, por se cae */
 function memFase(f) { if (MEM.on && MEM.cargando) memPon(MEM.FASE, f); }
 /* co menú aberto e uns segundos de marxe, a carga dáse por boa */
 function memCargou() {
   memRepasa(); MEM.lista = true; if (!MEM.on) return; memFase('menú');
-  setTimeout(() => { MEM.cargando = false; memPon(MEM.CHAVE, 0); }, 8000);
+  setTimeout(() => { MEM.cargando = false; memPon(MEM.CHAVE, 0); memPon(MEM.MEDIAS, 0); }, 8000);
 }
 
 /* o teléfono quitoulle ao xogo a tarxeta gráfica. Se foi por estar noutra app, ábrese de novo tal cal; se foi xogando, é que non chegou a memoria:
@@ -49,7 +56,7 @@ function memPerdida() {
   const abre = () => location.reload(); if (document.hidden || performance.now() - memVista < 5000) {
     if (document.hidden) document.addEventListener('visibilitychange', () => { if (!document.hidden) abre(); }); else setTimeout(abre, 600); return true;
   }
-  const xa = Date.now() - +memLe(MEM_CAEU) < 120000; memPon(MEM_CAEU, Date.now()); memPon(MEM.LEVE, Math.min(2, +memLe(MEM.LEVE) + 1));
+  const xa = Date.now() - +memLe(MEM_CAEU) < 120000; memPon(MEM_CAEU, Date.now()); memTropeza(); memPon(MEM.LEVE, Math.min(2, +memLe(MEM.LEVE) + 1));
   const d = document.createElement('div'); d.id = 'memCaeu'; d.style.cssText = 'position:fixed;inset:0;z-index:99997;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;background:#0b2229;color:#f3ead8;font:18px/1.45 sans-serif;text-align:center';
   const p = document.createElement('p'); p.style.cssText = 'margin:0;max-width:30em'; p.textContent = trad('O teléfono quedou sen memoria gráfica. A partida está gardada e o xogo volve abrirse máis lixeiro.'); d.appendChild(p);
   if (xa) { const b = document.createElement('button'); b.type = 'button'; b.textContent = trad('Volver abrir'); b.style.cssText = 'min-height:48px;padding:10px 26px;border:0;border-radius:10px;background:#f3ead8;color:#0b2229;font:600 18px sans-serif'; b.onclick = abre; d.appendChild(b); } else setTimeout(abre, 3500);
@@ -101,7 +108,7 @@ function memPecha(q) { if (q.img && q.img.close) { q.img.close(); q.img = null; 
    O lenzo pasa a JPEG (ou PNG, se ten partes transparentes), e na textura queda unha miniatura de 64 × 64, que de lonxe se ve igual.
    O debuxo enteiro ábrese ao achegarse a cámara e vólvese pechar cando queda moi lonxe */
 const MEM_PRETO = 100, MEM_LONXE = 420;
-/* en Android a miniatura e a compresión fanas dous fíos á parte: no do xogo alongaban a carga varios segundos */
+/* en Android a miniatura e a compresión fanas varios fíos á parte: no do xogo alongaban a carga varios segundos */
 const MEM_FIO = `onmessage = async e => {
   const { n, i, l } = e.data; try {
     const c = new OffscreenCanvas(i.width, i.height); c.getContext('2d').drawImage(i, 0, 0);
@@ -111,9 +118,9 @@ const MEM_FIO = `onmessage = async e => {
   } catch (_) { postMessage({ n }); } }`;
 const memFios = { L: null, n: 0, pend: new Map() };
 function memFioDe() {
-  if (memFios.L) return memFios.L[memFios.n % 2];
+  if (memFios.L) return memFios.L[memFios.n % memFios.L.length];
   const u = URL.createObjectURL(new Blob([MEM_FIO], { type: 'text/javascript' }));
-  memFios.L = [0, 1].map(() => { const w = new Worker(u); w.onmessage = e => { const f = memFios.pend.get(e.data.n); memFios.pend.delete(e.data.n); f(e.data); };
+  memFios.L = Array.from({ length: (navigator.hardwareConcurrency || 4) >= 8 ? 4 : 2 }, () => { const w = new Worker(u); w.onmessage = e => { const f = memFios.pend.get(e.data.n); memFios.pend.delete(e.data.n); f(e.data); };
     w.onerror = () => { for (const f of memFios.pend.values()) f({}); memFios.pend.clear(); }; return w; });
   return memFios.L[0];
 }
@@ -168,7 +175,8 @@ async function memPrepara() {
   scene.updateMatrixWorld();
   scene.traverse(o => { if (o.material && o.geometry) for (const m of [].concat(o.material)) for (const k in m) { const t = m[k], q = t && t.isTexture && MEM.lenzos.get(t.image); if (q && q.blob) (q.onde = q.onde || new Set()).add(o); } });
   const L = [...MEM.dormen].filter(q => (q.onde || MEM.ios) && memDista(q) < MEM_PRETO).sort((a, b) => memDista(a) - memDista(b));
-  for (const q of L) if (!MEM.android || MEM.abertos + memPeso(q) < MEM.tope) await memAbre(q);
+  if (MEM.ios) { for (const q of L) await memAbre(q); return; }
+  const abre = async () => { for (let q; (q = L.shift());) if (MEM.abertos + memPeso(q) < MEM.tope) await memAbre(q); }; await Promise.all([abre(), abre(), abre(), abre()]);     // de catro en catro
 }
 /* Android: abertas as máis próximas ata o tope. Para que non anden abrindo e pechando, unha só bota fóra a outra se está 40 m máis preto */
 const MEM_VE = 700, MEM_MARXE = 40;
