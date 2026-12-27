@@ -41,3 +41,15 @@ function quietoEscena(E) {
   };
 }
 const quietoIdentidade = E => { const e = E.matrixWorld.elements, p = E.position; return e[0] === 1 && e[5] === 1 && e[10] === 1 && e[12] === 0 && e[13] === 0 && e[14] === 0 && p.x === 0 && p.y === 0 && p.z === 0; };
+/* as mallas de copias pequenas (macetas, flores, bancos) debuxábanse sempre, mesmo detrás da cámara: mídese canto ocupan e descártanse coma o resto */
+function quietoCopias(E) {
+  const caixa = new THREE.Box3(), e = new THREE.Sphere(), m = new THREE.Matrix4(), v = new THREE.Vector3();
+  for (const o of E.children) {
+    if (!o.isInstancedMesh || o.frustumCulled || o.userData.vivo || !o.count || o.instanceMatrix.usage !== THREE.StaticDrawUsage || !quietoVale(o)) continue;
+    const g = o.geometry, p = g.attributes.position; if (!p || !p.array || !p.array.length || p.isInterleavedBufferAttribute) continue;
+    const base = new THREE.Box3().setFromBufferAttribute(p).getBoundingSphere(new THREE.Sphere()); caixa.makeEmpty();
+    for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); e.copy(base).applyMatrix4(m); caixa.expandByPoint(v.copy(e.center).addScalar(e.radius)); caixa.expandByPoint(v.copy(e.center).addScalar(-e.radius)); }
+    const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(g.index); for (const u of g.groups) q.addGroup(u.start, u.count, u.materialIndex); q.userData = g.userData; q.morphAttributes = g.morphAttributes;
+    q.boundingSphere = caixa.getBoundingSphere(new THREE.Sphere()); q.boundingSphere.radius += 2; o.userData.r = o.userData.r || (g.boundingSphere || base).radius; o.geometry = q; o.frustumCulled = true;     // dous metros de marxe para o que abanea
+  }
+}

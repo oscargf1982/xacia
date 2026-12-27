@@ -513,7 +513,7 @@ function hipRoof(w, d, h, tile = 4, over = 0.45) {
 const memLotes = new Set();   // os que aínda se están enchendo
 /* Lotes de xeometría por material → unha malla por material */
 class Batch {
-  constructor(mat, opts = {}) { this.mat = mat; this.list = []; this.cast = opts.cast !== false; this.recv = opts.recv !== false; memLotes.add(this); }
+  constructor(mat, opts = {}) { this.mat = mat; this.list = []; this.cast = opts.cast !== false; this.recv = opts.recv !== false; this.solta = !!opts.solta; memLotes.add(this); }
   add(g) { if (typeof mataDeBola === 'function' && mataDeBola(this, g)) return g; if (this.mat && this.mat.polygonOffset && !(g = firmeSenBeira(g))) return g; if (typeof relevoTess === 'function') g = relevoTess(g); this.list.push(g); return g; }
   /* zona de ~320 m na que cae unha peza */
   zona(g) { const T = 320, a = g.attributes.position.array; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < a.length; i += 3) { const x = a[i], z = a[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
@@ -525,13 +525,33 @@ class Batch {
   build(scene) {
     memLotes.delete(this); const buckets = this.reparte(); this.zonas = null; if (!buckets.size) return null;
     // en bloques de ~60k vértices para non pasar de índices razoables
-    const meshes = []; let cur = [], cnt = 0;
-    const flush = () => { if (!cur.length) return; const m = new THREE.Mesh(mergeGeos(cur), this.mat); memXeometria(m.geometry, this.mat); m.castShadow = this.cast; m.receiveShadow = this.recv; scene.add(m); meshes.push(m); cur = []; cnt = 0; };
+    const meshes = []; let cur = [], cnt = 0, onde = '';
+    const flush = () => {
+      if (!cur.length) return; const g = mergeGeos(cur), n = cnt; cur = []; cnt = 0; if (!this.solta && migas.mete(this, g, n, onde)) return;
+      meshes.push(loteMalla(scene, g, this.mat, this.cast, this.recv));
+    };
     // van por zonas de ~320 m para que a cámara (e as sombras) descarten o que non se ve
-    for (const [k, l] of buckets) { buckets.delete(k); for (const g of l) { cur.push(g); cnt += g.attributes.position.count; if (cnt > 60000) flush(); } flush(); }     // cada zona sóltase en canto está feita
+    for (const [k, l] of buckets) { buckets.delete(k); onde = k; for (const g of l) { cur.push(g); cnt += g.attributes.position.count; if (cnt > 60000) flush(); } flush(); }     // cada zona sóltase en canto está feita
     return meshes;
   }
 }
+
+/* ---------- migas ----------
+   Cada edificio con ficheiro propio fai os seus lotes, e algúns quedan nunhas poucas caras do mesmo material ca os do lado: mil edificios, mil debuxos.
+   Os que non pasan de MIGA vértices agardan aquí e únense por material ao rematar a vila, en zonas de ~640 m ou, se levan debuxo, de ~320, para que non se abra antes de tempo. As transparentes non, que dependen da orde.
+   userData.r: canto medía a peza máis grande antes de unilas; as cinemáticas en sepia (js/epoca.js) agochan polo tamaño. */
+const MIGA = 4000;
+const migas = {
+  L: new Map(), fin: false,
+  mete(lote, g, n, onde) {
+    const m = lote.mat; if (this.fin || n > MIGA || onde === 'big' || Array.isArray(m) || !m || m.transparent) return false;
+    const T = m.map ? 1 : 2, [x, z] = onde.split(',').map(v => Math.floor(v / T)), r = g.boundingSphere.radius, k = [m.uuid, r > 3, lote.cast, lote.recv, !!g.attributes.color, x, z].join(); let q = this.L.get(k);
+    if (!q) this.L.set(k, q = { m, cast: lote.cast, recv: lote.recv, r: 0, l: [] }); q.l.push(g); q.r = Math.max(q.r, r); return true;
+  },
+  /* antes de medir o relevo, os charcos e onde nace a herba */
+  *remata(scene) { this.fin = true; let i = 0; for (const [k, q] of this.L) { this.L.delete(k); loteMalla(scene, q.l.length > 1 ? mergeGeos(q.l) : q.l[0], q.m, q.cast, q.recv).userData.r = q.r; if (++i % 20 === 0) yield 'migas'; } },
+};
+function loteMalla(scene, g, mat, cast, recv) { const m = new THREE.Mesh(g, mat); memXeometria(g, mat); m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m; }
 
 /* ---------- Grafo viario (IA de tráfico e peóns) ---------- */
 const NODES = []; const nodeMap = new Map();
@@ -612,7 +632,9 @@ function zoneName(x, z) {
 /* ---------- Texturas procedurais ---------- */
 const TEX = {};
 let MAXANISO = 4;
-function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+/* En Android os debuxos da carga píntaos o procesador: se os pinta a tarxeta gráfica, amontóanselle centos deles e, ao gardalos, o móbil queda agardando varios segundos.
+   O contexto que se pide primeiro é o que queda: quen o pida despois recibe este mesmo */
+function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; if (MEM.android && !MEM.lista) c.getContext('2d', { willReadFrequently: true }); return c; }
 function toTex(c, rep = true, srgb = true) {
   const t = new THREE.CanvasTexture(c);
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
@@ -620,20 +642,9 @@ function toTex(c, rep = true, srgb = true) {
   t.anisotropy = MAXANISO; if (typeof memTextura === 'function') { t.__orixe = c; memTextura(t); } return t;
 }
 function noiseFill(ctx, w, h, base, amp, scale = 1, alpha = 1) {
-  if (MEM.android && !MEM.lista) return ruidoEnriba(ctx, w, h, amp);
   const img = ctx.getImageData(0, 0, w, h), d = img.data;
   for (let i = 0; i < d.length; i += 4) { const n = (R() - 0.5) * amp; d[i] = clamp(d[i] + n, 0, 255); d[i + 1] = clamp(d[i + 1] + n, 0, 255); d[i + 2] = clamp(d[i + 2] + n, 0, 255); }
   ctx.putImageData(img, 0, 0);
-}
-/* o mesmo ruído sen ler o lenzo: ler un que está na tarxeta gráfica para o móbil uns 40 ms. O que aclara súmase e o que escurece réstase, cada un cunha pasada.
-   Só cambia nos puntos case negros, onde a resta non queda en cero. O lenzo ten que estar xa pintado, sen transparencias: as filas e columnas do bordo,
-   que ás veces quedan a medio cubrir, van sen ruído */
-function ruidoEnriba(ctx, w, h, amp) {
-  const F = [0, 1].map(() => { const c = cnv(w, h), x = c.getContext('2d', { willReadFrequently: true }), m = x.createImageData(w, h); return { c, x, m, d: new Uint32Array(m.data.buffer) }; }), [mais, menos] = F;
-  for (let i = 0; i < w * h; i++) { const n = Math.round((R() - 0.5) * amp); const c = i % w; if (!c || c === w - 1 || i < w || i >= w * (h - 1)) continue; if (n > 0) mais.d[i] = 0xff000000 | n * 0x10101; else if (n < 0) menos.d[i] = 0xff000000 | -n * 0x10101; }
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
-  for (const [f, op] of [[mais, 'lighter'], [menos, 'difference']]) { f.x.putImageData(f.m, 0, 0); ctx.globalCompositeOperation = op; ctx.drawImage(f.c, 0, 0); }
-  ctx.restore();
 }
 function blotches(ctx, w, h, n, rMin, rMax, color, aMin = 0.03, aMax = 0.1) {
   for (let i = 0; i < n; i++) {

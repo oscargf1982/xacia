@@ -111,7 +111,7 @@ function epocaPon(fica) {
   for (const o of G.scene.children) {
     if (o.isLight || o.isSprite || meu.has(o)) continue;
     o.traverse(m => {
-      if (!m.geometry || m.isSprite || m.isPoints || m.layers.mask !== 1) return; const M = [].concat(m.material), s = m.geometry.boundingSphere;
+      if (!m.geometry || m.isSprite || m.isPoints || m.layers.mask !== 1) return; const M = [].concat(m.material), e = m.geometry.boundingSphere, s = e && m.userData.r ? { center: e.center, radius: m.userData.r } : e;
       if (M.some(t => t && (K.has(t) || t.isShaderMaterial))) return; if (s && (s.radius > 2000 || Math.hypot(s.center.x - V.x, s.center.z - V.z) < 9 && s.radius > 24 && s.radius < 60)) return;
       if (fica && s && fica(m, s, M)) return; m.layers.mask = 32; L.push(m);
     });

@@ -8,7 +8,7 @@ const PANEL = {
   on: /[?&]debug=1\b/.test(location.search) || !!+memLe('xaciacabe_panel'),
   completo: false,                    // aceso dende o principio: ten a conta da memoria e dos tempos de carga
   tex: 0, xeo: 0,                     // bytes subidos á tarxeta: texturas (coas súas versións reducidas) e xeometría
-  T: [], cpu: 0, cadros: 0,           // tempos entre fotogramas do último tramo
+  T: [], cpu: 0, cadros: 0, gpu: 0, gpuN: 0,           // tempos entre fotogramas do último tramo
   parons: 0, peores: [], xogado: 0,   // parons de máis de 100 ms xogando, e os tres peores co sitio
   lecturas: 0, lerMs: 0,              // na carga: veces que se leu un lenzo e canto levou
   fases: [], erros: 0, erro: '', aberto: false,
@@ -38,13 +38,21 @@ function panelFases() {
   memFase = f => { const t = performance.now(); if (f !== nome) { PANEL.fases.push([nome, t - t0]); nome = f; t0 = t; } return vella(f); };
   const cargou = memCargou; memCargou = () => { const r = cargou(); PANEL.fases.push([nome, performance.now() - t0]); PANEL.carga = performance.now(); memFase = vella; return r; };
 }
+/* canto traballa a tarxeta gráfica nun fotograma, se o navegador o di: un de cada oito, e o resultado chega uns fotogramas despois */
+function panelGpu() {
+  const gl = renderer.getContext(), P = PANEL; if (P.gpuExt === undefined) P.gpuExt = (gl.createQuery && gl.getExtension('EXT_disjoint_timer_query_webgl2')) || null;
+  const e = P.gpuExt; if (!e) return null;
+  if (P.gpuQ) { if (!gl.getQueryParameter(P.gpuQ, gl.QUERY_RESULT_AVAILABLE)) return null; const ns = gl.getQueryParameter(P.gpuQ, gl.QUERY_RESULT); if (!gl.getParameter(e.GPU_DISJOINT_EXT) && ns > 0) { P.gpu += ns / 1e6; P.gpuN++; } gl.deleteQuery(P.gpuQ); P.gpuQ = null; }
+  if ((P.gpuC = (P.gpuC || 0) + 1) % 8) return null;
+  const q = gl.createQuery(); gl.beginQuery(e.TIME_ELAPSED_EXT, q); return () => { gl.endQuery(e.TIME_ELAPSED_EXT); P.gpuQ = q; };
+}
 /* mide cada fotograma arredor do bucle do xogo, sen cambialo */
 function panelBucle() {
   const vello = loop; let antes = 0, valía = false;
   loop = function loop(now) {
     if (!PANEL.on) { renderer.info.autoReset = true; valía = false; return vello(now); }
     const I = renderer.info; if (I.autoReset) I.autoReset = false;     // con varias pasadas por fotograma (escenas, reflexos), cóntanse todas
-    I.reset(); const t = performance.now(); vello(now); PANEL.cpu += performance.now() - t; PANEL.cadros++;
+    I.reset(); const t = performance.now(), q = panelGpu(); vello(now); if (q) q(); PANEL.cpu += performance.now() - t; PANEL.cadros++;
     PANEL.debuxos = I.render.calls; PANEL.tri = I.render.triangles;
     const val = G.started && !G.paused && !G.mapOpen && !document.hidden, d = now - antes; antes = now;
     if (valía && val && d > 0) {
@@ -56,13 +64,13 @@ function panelBucle() {
 }
 function panelTexto() {
   const n = (v, d = 0) => v.toLocaleString('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }), mb = b => n(b / 1048576) + ' MB', L = [];
-  const T = PANEL.T.splice(0).sort((a, b) => a - b), media = T.reduce((a, b) => a + b, 0) / T.length, cpu = PANEL.cpu / Math.max(1, PANEL.cadros); PANEL.cpu = PANEL.cadros = 0;
+  const T = PANEL.T.splice(0).sort((a, b) => a - b), media = T.reduce((a, b) => a + b, 0) / T.length, cpu = PANEL.cpu / Math.max(1, PANEL.cadros), gpu = PANEL.gpuN ? PANEL.gpu / PANEL.gpuN : 0; PANEL.cpu = PANEL.cadros = PANEL.gpu = PANEL.gpuN = 0;
   if (T.length) PANEL.liña = `${n(1000 / media)} FPS · ${n(media, 1)} ms · ${trad('peor')} ${n(T[T.length - 1])} ms`;
   L.push((!MEM.lista ? trad('Cargando…') : PANEL.liña || trad('Sen medir ata que se xogue')) + (PANEL.erros ? ` · ${trad('erros')}: ${PANEL.erros}` : ''));
   if (!PANEL.aberto) return L[0] + ' ▾';
   if (typeof renderer !== 'undefined' && renderer) {
     const c = renderer.domElement, I = renderer.info;
-    if (MEM.lista) L.push(`${trad('Procesador')}: ${n(cpu, 1)} ms · ${trad('debuxos')}: ${n(PANEL.debuxos || 0)} · ${trad('triángulos')}: ${n(PANEL.tri || 0)}`);
+    if (MEM.lista) L.push(`${trad('Procesador')}: ${n(cpu, 1)} ms · ${trad('gráfica')}: ${gpu ? n(gpu, 1) + ' ms' : '?'} · ${trad('debuxos')}: ${n(PANEL.debuxos || 0)} · ${trad('triángulos')}: ${n(PANEL.tri || 0)}`);
     L.push(PANEL.completo ? `${trad('Texturas')}: ${mb(PANEL.tex)} (${I.memory.textures}) · ${trad('formas')}: ${mb(PANEL.xeo)} (${I.memory.geometries})` : trad('Pecha e abre o xogo para ver tamén a memoria e a carga'));
     if (MEM.android) L.push(`${trad('Fachadas abertas')}: ${mb(MEM.abertos)} / ${mb(MEM.tope)}`);
     L.push(`${trad('Calidade')}: ${trad({ low: 'Baixa', med: 'Media', high: 'Alta' }[Q])}${MEM.nivel ? ' −' + MEM.nivel : ''} · ${c.width}×${c.height} (${n(renderer.getPixelRatio(), 2)} / ${n(devicePixelRatio, 2)})`);

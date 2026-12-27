@@ -139,10 +139,11 @@ function relevoInit() {
   }
   // mallas instanciadas estáticas (árbores, travesas, arbustos, postes...): por zonas, cada unha coa súa esfera, para que se descarten as que non se ven
   if (G.scene) { const ims = []; G.scene.traverse(o => { if (o.isInstancedMesh && o.parent === G.scene) ims.push(o); });
-    const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), T = 320;
+    const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
     for (const im of ims) {
       const geo = im.geometry; if (!geo.boundingSphere) geo.computeBoundingSphere(); const gr = geo.boundingSphere.radius + geo.boundingSphere.center.length();
       const tiles = new Map();
+      const lixeira = geo.index ? geo.index.count : geo.attributes.position.count, T = (gr < 2.2 && !im.castShadow) || lixeira * im.count > 180000 ? 320 : 640;     // as de poucos triángulos, en zonas máis grandes: cada zona é un debuxo
       for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); const k = Math.floor(v.x / T) + ',' + Math.floor(v.z / T); let l = tiles.get(k); if (!l) tiles.set(k, l = []); l.push(i); }
       for (const l of tiles.values()) {
         const g2 = new THREE.BufferGeometry(); for (const k in geo.attributes) g2.setAttribute(k, geo.attributes[k]); if (geo.index) g2.setIndex(geo.index); for (const gg of geo.groups) g2.addGroup(gg.start, gg.count, gg.materialIndex);
@@ -262,7 +263,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     if (RELEVO.on && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
     // os obxectos pequenos deixan de debuxarse cando xa só ocupan uns 10 píxeles no móbil (aforra moitas chamadas de debuxo)
     // nada máis aló da néboa (QS.lonxe metros, segundo a calidade): o que queda tan lonxe xa non se distingue
-    if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > QS.lonxe) return false; }
+    if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > (o.material === MAT.verdeLonxe ? QS.lonxe * 1.4 : QS.lonxe)) return false; }     // as árbores do horizonte aínda se adiviñan na néboa
     if (sp.radius < 14 && !o.isInstancedMesh && RELEVO.cam) { const c = RELEVO.cam, dx = sp.center.x - c.x, dz = sp.center.z - c.z, lim = Math.max(170 + sp.radius * 14, 130 + sp.radius * 45); if (dx * dx + dz * dz > lim * lim) return false; }
     return this.intersectsSphere(sp);
   };

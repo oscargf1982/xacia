@@ -16,7 +16,7 @@ const VELLA_VANS = [[-17.3, 4.6], [-8, 7.6], [4.2, 10], [18, 10.4]], VELLA_AUGA 
 const VELLA_PIAS = [[-13.4, 1.6, 1.7], [-2.5, 1.7, 2], [11, 1.8, 2.2], [24.9, 1.6, 0]];
 function vellaLotes(B) {
   const pedra = pbrMat(cantariaMat(new THREE.Color(0.66, 0.59, 0.485), [new THREE.Color(1, 0.46, 0), 0.17], true), 'granito', [CANT_LADO, CANT_LADO]); if (pbrOn()) { pedra.normalMap = TEX.cantariaN; pedra.normalScale.set(2.2, 2.2); }      // no móbil, a mesma que xa leva a torre
-  return Object.assign({}, B, { vellaPedra: new Batch(pedra), vellaChan: new Batch(vellaChanMat(), { cast: false }), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
+  return Object.assign({}, B, { vellaPedra: new Batch(pedra, { solta: true }), vellaChan: new Batch(vellaChanMat(), { cast: false, solta: true }), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2), { solta: true }) });     // soltas: as cinemáticas en sepia recoñecen a ponte polo seu sitio (js/epoca.js)
 }
 function buildPonteVella(B, b) {
   const half = b.half, W = b.hw * 2, len = half * 2 + 2, dk = z => vellaLombo(half, z), FONDO = -7.2, SPR = VELLA_AUGA, h = (i, k) => cenHash(i * 3.7, 170, k);
