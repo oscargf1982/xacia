@@ -380,21 +380,11 @@ const HAIR = ['#1d1612', '#3b2a1e', '#6b4a2e', '#a07a4f', '#d6c08f', '#8a8a8a', 
 const SHIRT = ['#2b3a55', '#7a1f3d', '#e8e4dc', '#3b5d3a', '#c86b2a', '#1c1c1e', '#6c7a89', '#b8a07a', '#8e2b2b', '#2d6b78', '#d9c9a3', '#4a3b6b', '#f0d24a'];
 const PANTS = ['#1f2a44', '#2b2b2e', '#5a4a3a', '#3c4d63', '#77705f', '#121212', '#6a3d2a'];
 class Crowd {
-  /* `simple`: os figurantes das cinemáticas en sepia, que levan a súa roupa por riba (cine.js) */
+  /* `simple`: os figurantes das cinemáticas; só serve para as poses, que o corpo póñeno epoca.js e figuras.js */
   constructor(scene, max, simple = false) {
     this.max = max; this.peds = []; this.simple = simple; this.partes = simple ? PED_PARTS : [...PED_PARTS, 'man'];
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.4, vertexColors: !simple });
-    const geo = !simple ? corpoLonxe() : {
-      torso: (() => { const g = new THREE.CylinderGeometry(0.2, 0.16, 0.56, 10); g.scale(1, 1, 0.62); g.translate(0, 0, 0); return mergeGeos([g, xform(new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0.27, 0, 0, 0, 0, 1, 0.45, 0.62)]); })(),
-      hips: (() => { const g = new THREE.CylinderGeometry(0.17, 0.16, 0.2, 10); g.scale(1, 1, 0.65); return g; })(),
-      head: mergeGeos([new THREE.SphereGeometry(0.115, 11, 8).scale(0.92, 1.05, 1), xform(new THREE.CylinderGeometry(0.045, 0.05, 0.12, 8), 0, -0.13, 0), xform(new THREE.SphereGeometry(0.025, 6, 4), 0, -0.01, 0.11)]),
-      hair: (() => { const g = new THREE.SphereGeometry(0.124, 11, 6, 0, Math.PI * 2, 0, Math.PI * 0.55); g.scale(0.94, 1.0, 1.04); g.translate(0, 0.012, -0.012); return g; })(),
-      uarm: (() => { const g = new THREE.CylinderGeometry(0.058, 0.05, 0.3, 8); g.translate(0, -0.15, 0); return g; })(),
-      farm: (() => mergeGeos([xform(new THREE.CylinderGeometry(0.048, 0.04, 0.27, 8), 0, -0.135, 0), xform(new THREE.SphereGeometry(0.05, 8, 6), 0, -0.29, 0, 0, 0, 0, 0.8, 1.1, 0.6)]))(),
-      thigh: (() => { const g = new THREE.CylinderGeometry(0.085, 0.065, 0.44, 8); g.translate(0, -0.22, 0); return g; })(),
-      shin: (() => { const g = new THREE.CylinderGeometry(0.062, 0.048, 0.42, 8); g.translate(0, -0.21, 0); return g; })(),
-      shoe: (() => { const g = new THREE.BoxGeometry(0.1, 0.08, 0.25); g.translate(0, -0.03, 0.05); return g; })(),
-    };
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.85, envMapIntensity: 0.4, vertexColors: true });
+    const geo = simple ? Object.fromEntries(PED_PARTS.map(k => [k, world.crowd.meshes[k].geometry])) : corpoLonxe();
     this.meshes = {};
     const mult = { uarm: 2, farm: 2, thigh: 2, shin: 2, shoe: 2, man: 2 };
     for (const k of this.partes) {
