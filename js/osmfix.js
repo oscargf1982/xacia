@@ -84,3 +84,5 @@ for (const r of OSM.roads) if (r.k === 'path' && r.p.length === 2 && [[-89.7, -3
   if (b) Object.assign(b, { p: [[-82.7, 18.8], [-62.4, -9.2], [-23.1, -71.1], [-15, -87.3]], w: 1.8, lousa: 1 }); if (c) Object.assign(c, { p: [[-15, -87.3], [-6.9, -103.8], [-2.4, -114], [3.9, -126.4]], w: 1.8, lousa: 1 });
   OSM.roads = OSM.roads.filter(q => !(q.k === 'path' && ten(q, 71.5, -153)));      // repetía a beirarrúa e pasaba por riba do bloque amarelo
   for (const q of OSM.areas) if (q.t === 'parking' && q.p[0][0] === -13 && q.p[0][1] === -106.9) q.horto = 1; }
+/* Praza de Abastos: diante da fachada vella a rúa é estreita e peonil; déixase oco para as gradas e o quiosco (js/abastos.js). `len0` conserva o azar do resto da vila */
+{ const r = OSM.roads.find(q => q.p.length === 3 && q.p[0][0] === 36.9 && q.p[0][1] === 314.8 && q.p[1][0] === 31.9); if (r) { r.len0 = r.p.slice(1).reduce((l, q, k) => l + Math.hypot(q[0] - r.p[k][0], q[1] - r.p[k][1]), 0); Object.assign(r, { p: [r.p[0], [33.4, 334], [29.9, 344], r.p[2]], w: 4, sw: 1, glorieta: 1 }); } }

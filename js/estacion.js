@@ -76,9 +76,38 @@ function buildStationPlaza(B, scene) {
   liso(314, 318.4, 11.3, 13.9, 0.095, std({ color: 0x2f62b8, roughness: 0.8, ...of(-9) }), 1);
   // colectores soterrados: cinco bocas grises con tapa
   for (const [z, cor] of [[-31, '#c9b23a'], [-29.4, '#c9b23a'], [-27.8, '#c9b23a'], [-25, '#b9bcc0'], [-23, '#b9bcc0']]) { const c = boxGeo(0.75, 0.95, 0.85); xform(c, 320, 0.62, z); B.vcol.add(colorize(c, '#4a4d52')); const t = new THREE.CylinderGeometry(0.43, 0.43, 0.75, 10, 1, false, 0, Math.PI); t.rotateZ(Math.PI / 2); xform(t, 320, 1.08, z, Math.PI / 2 * 0); B.vcol.add(colorize(t, '#5a5d62')); const b = boxGeo(0.1, 0.22, 0.6); xform(b, 319.64, 1.12, z, 0, 0, 0.5); B.vcol.add(colorize(b, cor)); addCircCol(320, z, 0.5, 1.4, 'colector'); }
-  // farolas: amarelas, coma na foto máis nova da praza, con catro brazos e pantalla
-  for (const z of [-46, 11]) { const x = 316.8, c = (a, b, h, y, cor, n = 8) => { const g = new THREE.CylinderGeometry(a, b, h, n); xform(g, x, y, z); B.vcol.add(colorize(g, cor)); }; c(0.95, 1, 0.22, 0.11, '#8d8a80', 14); c(0.5, 0.6, 0.5, 0.45, '#a87a22'); c(0.24, 0.42, 2.6, 1.9, '#b8892c'); c(0.13, 0.18, 5.6, 5.9, '#c09634'); c(0.2, 0.2, 0.4, 8.6, '#c09634');
-    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.5, s = Math.sin(a), q = Math.cos(a), b = boxGeo(0.12, 0.12, 1.3); xform(b, x + s * 0.65, 8.75, z + q * 0.65, a, -0.3); B.vcol.add(colorize(b, '#c09634')); const e = boxGeo(0.4, 0.55, 0.4); xform(e, x + s * 1.3, 9.2, z + q * 1.3, a); B.vcol.add(colorize(e, '#a87a22')); const p = new THREE.SphereGeometry(0.42, 10, 6, 0, 6.2832, 0, Math.PI / 2); xform(p, x + s * 1.3, 8.35, z + q * 1.3); B.vcol.add(colorize(p, '#8f9290')); const l = new THREE.CircleGeometry(0.36, 10); l.rotateX(Math.PI / 2); xform(l, x + s * 1.3, 8.36, z + q * 1.3); B.white.add(l); }
-    pushLamp({ x, y: 8.3, z }); addCircCol(x, z, 0.6, 9, 'farola'); }
+  estMediana(B, liso, branca);
   for (const dz of [-3.9, 2.4]) { const g = new THREE.CylinderGeometry(0.35, 0.3, 0.7, 10); xform(g, xf - 0.2, 0.5, dz); B.vcol.add(colorize(g, '#3b3d40')); const b = new THREE.IcosahedronGeometry(0.42, 1); xform(b, xf - 0.2, 1.1, dz); B.vcol.add(colorize(b, '#2f5a24')); addCircCol(xf - 0.2, dz, 0.4, 1.2, 'macetón'); }
+}
+
+/* ---------- o medio da praza: catro farolas clásicas de catro focos e xardineiras longas con abetos ----------
+   Van na franxa que deixan libre os dous carrís; entre a terceira e a cuarta queda a entrada da glorieta. */
+const EST_MEDIO = { x: 311.3, farolas: [27, 0, -26.5, -45], xardineiras: [[32.5, 44], [7, 20.5], [-20, -6], [-53.2, -48.2]] };
+function estFarola(B, x, z) {
+  const azul = '#34548f', claro = '#b9bbb4', gris = '#a7aba9', p = (g, cor) => { g.translate(x, 0, z); B.vcol.add(colorize(g, cor)); }, cil = (a, b, h, y, cor, n = 8) => { const g = new THREE.CylinderGeometry(a, b, h, n); g.rotateY(Math.PI / n); g.translate(0, y + h / 2, 0); p(g, cor); };
+  { const g = new THREE.CylinderGeometry(0.98, 1.04, 0.24, 14); g.scale(1, 1, 1.25); g.translate(0, 0.12, 0); p(g, '#85827a'); }
+  cil(0.62, 0.68, 0.5, 0.22, '#2f4a7c'); cil(0.52, 0.62, 0.1, 0.72, '#6d7580');
+  // dous corpos acanalados: alma clara e oito costelas azuis, máis anchas no de abaixo
+  for (const [r, y, h, w] of [[0.4, 0.82, 1.2, 0.17], [0.29, 2.0, 2.35, 0.125]]) { cil(r, r, h, y, claro); for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, b = boxGeo(w, h, 0.12); b.translate(0, y + h / 2, r + 0.02); b.rotateY(a); p(b, azul); const t = boxGeo(w * 0.8, 0.12, 0.1); t.rotateX(-0.6); t.translate(0, y + h + 0.03, r); t.rotateY(a); p(t, azul); } }
+  cil(0.31, 0.33, 0.08, 4.35, '#7f8a98'); cil(0.13, 0.19, 3.5, 4.4, gris); cil(0.17, 0.17, 0.06, 6.3, '#c3c6c4'); cil(0.21, 0.17, 0.5, 7.85, gris); cil(0.3, 0.24, 0.14, 8.3, '#9a9f9e', 12); cil(0.13, 0.17, 0.75, 8.4, gris); cil(0.08, 0.1, 0.25, 9.1, '#8d9291');
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2 + Math.PI / 4, q = g => { g.rotateY(a); return g; };
+    // brazo en curva de ese: baixa un pouco, sobe e remata plano
+    const C = [[0.12, 8.42], [0.42, 8.46], [0.72, 8.78], [0.98, 9.2], [1.28, 9.38]]; for (let i = 1; i < C.length; i++) { const [r0, y0] = C[i - 1], [r1, y1] = C[i], l = Math.hypot(r1 - r0, y1 - y0), b = boxGeo(0.17, 0.2, l + 0.05); b.rotateX(-Math.atan2(y1 - y0, r1 - r0)); b.translate(0, (y0 + y1) / 2, (r0 + r1) / 2); p(q(b), i % 2 ? '#a4a8a5' : '#969b99'); }
+    const c = (w, h, y, cor) => { const b = boxGeo(w, h, w); b.translate(0, y + h / 2, 1.45); p(q(b), cor); }; c(0.36, 0.62, 8.98, '#3a5c98'); c(0.42, 0.14, 9.6, '#8f9290'); c(0.3, 0.07, 8.88, '#2c4577'); c(0.24, 0.07, 8.78, '#2c4577'); c(0.06, 0.16, 8.64, '#54585a');
+    const s = new THREE.SphereGeometry(0.42, 12, 5, 0, 6.2832, 0, Math.PI / 2); s.scale(1, 0.85, 1); s.translate(0, 8.3, 1.45); p(q(s), '#4c4f50'); const an = new THREE.CylinderGeometry(0.45, 0.45, 0.07, 12); an.translate(0, 8.29, 1.45); p(q(an), '#3b3e40');
+    const l = new THREE.SphereGeometry(0.37, 12, 4, 0, 6.2832, Math.PI / 2, Math.PI / 2); l.scale(1, 0.5, 1); l.translate(0, 8.26, 1.45); q(l); l.translate(x, 0, z); B.white.add(l);
+  }
+  pushLamp({ x, y: 8.2, z }); addCircCol(x, z, 0.72, 9.4, 'farola');
+}
+function estMediana(B, liso, branca) {
+  const M = EST_MEDIO, x = M.x, w = 0.95; for (const z of M.farolas) estFarola(B, x, z);
+  for (let k = 0; k < 9; k++) if (k !== 4) liso(305.2 + k * 1.45, 305.95 + k * 1.45, -4.6, -2.2, 0.095, branca, 1);      // paso de peóns á beira da segunda farola
+  const cor = new THREE.Color();
+  for (const [z0, z1] of M.xardineiras) {
+    const l = z1 - z0, m = (z0 + z1) / 2, S = (r, y0, y1, c, lote) => { const f = new THREE.Shape(), a = l / 2 - w; f.moveTo(-r, -a); f.absarc(0, -a, r, Math.PI, 2 * Math.PI, false); f.absarc(0, a, r, 0, Math.PI, false); const g = new THREE.ExtrudeGeometry(f, { depth: y1 - y0, bevelEnabled: false, curveSegments: 7 }); g.rotateX(-Math.PI / 2); g.translate(x, y0, m); lote.add(colorize(g, c)); };
+    S(w, -0.1, 0.3, '#8b8982', B.vcol); S(w - 0.17, 0.3, 0.33, '#7a5a3e', B.vcol); addBoxCol(x - w, z0, x + w, z1, 0.32, 'xardineira');
+    const n = Math.max(2, Math.round((l - 2.2) / 3.1)); for (let i = 0; i < n; i++) { const z = z0 + 1.7 + (l - 3.4) * i / (n - 1), [a, b] = fpt(x + (cenHash(i, z, 1) - 0.5) * 0.3, z), h = cenHash(i, z, 2), t = cenHash(i, z, 3), s = 0.5 + h * 0.13; if (ARB_TON.cedro) ARB_TON.cedro(cor, h, t); else cor.setHSL(0.3 + h * 0.05, 0.34, 0.25 + t * 0.06).convertSRGBToLinear(); arbore('cedro', a, terrainH(a, b) + 1.15, b, s, t * 6.28, cor.clone(), s * (1.15 + t * 0.25)); { const g = new THREE.CylinderGeometry(0.13, 0.19, 2.1, 7); g.translate(x + (cenHash(i, z, 1) - 0.5) * 0.3, 1.2, z); B.vcol.add(colorize(g, '#5d4a3c')); } addCircCol0(a, b, 0.22, 6, 'abeto'); }
+    for (let i = 0; i < l / 1.5; i++) { const z = z0 + 0.7 + i * 1.5; if (z > z1 - 0.5) break; const h = cenHash(i, z, 7), [a, b] = fpt(x + (h - 0.5) * 0.7, z), s = 0.3 + h * 0.18; cor.setHSL(0.24 + h * 0.08, 0.4, 0.26 + cenHash(i, z, 8) * 0.1).convertSRGBToLinear(); arbore('mata', a, terrainH(a, b) + 0.42, b, s, h * 6, cor.clone(), s * 0.9); }
+  }
 }
