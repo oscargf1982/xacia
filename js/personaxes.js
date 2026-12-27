@@ -12,11 +12,11 @@ const ELENCO = {
     cores: { skin: '#e6b592', hair: '#8d8580', shirt: '#3f7f6a', pants: '#6a2f3f', shoe: '#3a2a20', sleeve: false },
     retrato: { skin: '#e6b592', skinD: '#c48f6e', hair: '#8d8580', shirt: '#3f7f6a', collar: '#f1ece0', hat: '#d9b566', hatBand: '#6a2f3f', smile: true, bg: '#1f4a4a', bg2: '#4f8a8b' },
   },
-  breixo: {
-    nome: 'Breixo o Gaiteiro', dito: 'Unha muiñeira sen río soa a zapato mollado.',
-    corpo: { scale: 0.99, fat: 0.88 }, look: { smile: 1, brow: 0.8 },
-    cores: { skin: '#c98e65', hair: '#8a3a1c', shirt: '#ece4d2', pants: '#3d4048', shoe: '#3a2a20', sleeve: true },
-    retrato: { skin: '#c98e65', skinD: '#a06d49', hair: '#8a3a1c', hairStyle: 'curly', shirt: '#ece4d2', lapel: '#4a5a3c', smile: true, bg: '#4a2f1a', bg2: '#a8743a' },
+  breixo: {   // Sofía, a irmá de Uxío; o id é o antigo para que valgan as partidas gardadas
+    nome: 'Sofía a Gaiteira', dito: 'Unha muiñeira sen río soa a zapato mollado.',
+    corpo: { scale: 0.95, fat: 0.9 }, look: { female: 1, smile: 1 },
+    cores: { skin: '#cf9870', hair: '#2a1712', shirt: '#f3ece0', pants: '#27355c', shoe: '#6a3a22', sleeve: false },
+    retrato: { skin: '#cf9870', skinD: '#a87450', hair: '#2a1712', shirt: '#f3ece0', lapel: '#d8962c', smile: true, bg: '#2c2a4a', bg2: '#8a78a8' },
   },
   iago: {
     nome: 'Uxío Centella', dito: 'Non podo parar! É longo de explicar!',
@@ -183,7 +183,7 @@ function updateIago(n, dt) {
   // a postura calculouse co sitio do fotograma anterior: a velocidade, as mans quedaban atrás do manillar
   const F = p.fig; if (F && F.ve) { const q = G.poseDt; G.poseDt = 1e-6; world.crowd.pose(p); G.poseDt = q; F.pon(F.malla.castShadow, F.leve && F.leve.visible ? 99 : 0); }
 }
-function updateBreixo(n) { // toca: os brazos na gaita e a cabeza levando o compás
+function updateBreixo(n) { // Sofía toca: os brazos na gaita e a cabeza levando o compás
   if (n.festa) return; const p = n.p, toca = !p.talking; p.armUp = toca ? 0 : 0.12; p.nod = toca ? Math.sin(G.t * 4.6) * 0.06 : 0;
 }
 function updatePersonaxes(dt) {

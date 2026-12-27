@@ -37,16 +37,16 @@ const TRAXES = {
       U.pano('tea', 'mandil', 0, PI2, 0.985, 1.024, 0.024, { nu: 40, nv: 4, bordo: 1, w: [[OSO.cadeira, 1]], tom: () => 0.9 }); for (const s of [-1, 1]) B.bola('tea', s * 0.04, 1.0, -0.142, 0.042, 0.022, 0.012, [[OSO.cadeira, 1]], 'mandil', { seg: 12, xira: [0, 0, s * 0.35] });
     },
   },
-  /* ---- Breixo o Gaiteiro: camisa ancha, chaleco, faixa e a gaita ---- */
+  /* ---- Sofía a Gaiteira, irmá de Uxío: blusa branca, chaleco, saia curta con cenefas, botas, dúas trenzas, pano na cabeza e a gaita ---- */
   breixo: {
-    cores: { iris: '#3f6a8a', chaleco: '#3f5638', faixa: '#7a1f33', veludo: '#7a1f33' }, repouso: [-0.25, 0.42, 0.78, -0.3, -0.4, 0.96],
+    cores: { iris: '#6e4a22', chaleco: '#d8962c', pano: '#c0392f', veludo: '#8a1f3a' }, repouso: [-0.25, 0.42, 0.78, -0.3, -0.4, 0.96],
     // unha man enriba da outra no punteiro, co fol baixo o brazo
     garra: () => [{ p: [-0.011, 1.065, 0.313], d: [0.75, 0.05, 0.65], n: [0.65, 0, -0.75], r: 0.0125, cobado: [-1, -0.8, -0.2], man: 'frauta', fixa: 1 }, { p: [0.007, 1.155, 0.287], d: [-0.75, 0.05, 0.65], n: [-0.65, 0, -0.75], r: 0.0125, cobado: [1, -0.35, -0.2], man: 'frauta', fixa: 1 }],
-    cara: { ancho: 0.96, queixada: 0.4, queixo: 1.15, nariz: 1.12, narizA: 0.95, meixela: 1.15, riso: 0.7, iris: '', cellaG: 1.15 }, corCella: 'pelo',
-    pelo: { grosor: 0.016, rizo: 0.024 }, barba: { grosor: 0.007, longa: 0.008 }, bigote: { g: 0.75 }, folgada: 1.2, metida: 1, bota: 0.2, sola: '#5a3a22',
+    muller: 1, peito: 1, cara: { ancho: 0.96, queixada: 0.36, queixo: 0.9, nariz: 0.84, narizA: 1.0, meixela: 1.2, riso: 0.95, beizo: 1.15, ollo: 1.1 }, corCella: 'pelo',
+    pelo: { lina: 'muller', grosor: 0.014, raia: 0.01, trenza: 2 }, pendentes: '#d9b45a', folgada: 1.15, metida: 1, saia: [0.47, 0.13, 10, 0.014], corS: 'baixo', cenefa: [[0.53, 0.009, '#d8962c'], [0.5, 0.005, '#c0392f']], medias: '#3a2c38', semCordons: 1, bota: 0.27, sola: '#3a2418',
     extra(B, H, U) {
-      PRENDA.camisa(U, 'tea', 'roupa'); PRENDA.chaleco(U, 'tea', 'chaleco', { botons: 5 });
-      U.pano('tea', 'faixa', 0, PI2, 0.94, 1.035, (u, v) => 0.0295 + 0.0025 * Math.sin(v * 22), { nu: 44, nv: 12, bordo: 1, tom: (a, y, u, v) => 0.9 + 0.12 * Math.sin(v * 22) }); B.rella('tea', 5, 10, (u, v) => { const p = U.tr(1.15 + (u - 0.5) * 0.36, 0.96, 0.036); return [p[0] + v * 0.01, 0.98 - v * 0.27, p[2] + v * 0.012, mestura(OSO.cadeira, OSO.coxa[1], v * 0.6), 'faixa', v > 0.86 ? 1.5 : 0.95]; });
+      PRENDA.camisa(U, 'tea', 'roupa'); PRENDA.chaleco(U, 'tea', 'chaleco', { botons: 4 }); GORRO.cinta(H, 'pano');
+      U.pano('tea', 'pano', 0, PI2, 0.985, 1.035, 0.0275, { nu: 44, nv: 5, bordo: 1 });
       // a gaita: fol de veludo con flocos, ronco ao ombreiro, ronquillo, punteiro e soprete
       const W = [[OSO.torso, 1]], buxo = '#3a2016', oso = '#eadfc4';
       B.bola('tea', 0.115, 1.265, 0.195, 0.175, 0.112, 0.088, W, 'veludo', { seg: 30, xira: [0.1, 0.15, 0.42], mod: (a, f) => 0.035 * Math.sin(f * 9 + a), tom: (a, f) => 0.92 + 0.12 * Math.sin(f * 9 + a) });
@@ -55,7 +55,7 @@ const TRAXES = {
       pau([[0.03, 1.3, 0.27, 0.011, 0.011], [-0.06, 1.27, 0.3, 0.012, 0.012], [-0.17, 1.235, 0.32, 0.017, 0.017]], [[0.05, 0.02, 0.012], [0.95, 0.023, 0.008]]);
       pau([[0.02, 1.215, 0.27, 0.0125, 0.0125], [-0.005, 1.1, 0.305, 0.0125, 0.0125], [-0.028, 0.985, 0.335, 0.019, 0.019]], [[0.04, 0.022, 0.014], [0.97, 0.024, 0.008]]);
       pau([[0.05, 1.37, 0.235, 0.011, 0.011], [0.03, 1.5, 0.2, 0.0085, 0.0085], [0.012, 1.655, 0.148, 0.006, 0.006]], [[0.03, 0.018, 0.01]]);
-      for (let k = 0; k < 22; k++) { const t = k / 21, x = lerp(0.215, 0.268, t), y = lerp(1.42, 1.655, t), z = lerp(0.115, 0.0, t); B.tubo('tea', [[x, y - 0.012, z, 0.003, 0.003], [x + 0.012, y - 0.075, z + 0.012, 0.005, 0.005]], W, k % 2 ? '#e8c34a' : 'veludo', { seg: 5, sub: 1, tapa: 2 }); }
+      for (let k = 0; k < 22; k++) { const t = k / 21, x = lerp(0.215, 0.268, t), y = lerp(1.42, 1.655, t), z = lerp(0.115, 0.0, t); B.tubo('tea', [[x, y - 0.012, z, 0.003, 0.003], [x + 0.012, y - 0.075, z + 0.012, 0.005, 0.005]], W, k % 2 ? '#e8c34a' : 'pano', { seg: 5, sub: 1, tapa: 2 }); }
     },
   },
   /* ---- Uxío Centella: ciclista. Maillot, casco con buracos, luvas e a mochila do anaco ---- */

@@ -116,8 +116,8 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - Las manos de vecinos y paseantes tienen muñeca, cuatro dedos que se cierran y pulgar (js/mans.js). El brazo va a buscar lo que coge en lugar de quedarse en el aire.
 - Piedra y orilla: la torre del castillo y A Ponte Vella comparten la cantería de `js/cantaria.js` (sillares desiguales, esquinas gastadas, musgo junto al agua). La orilla del Cabe lleva tierra húmeda, cantos, piedras (`rioOrela` en js/rio.js) y juncos (`plantarOrela` en js/arbores.js); en el móvil hay menos.
 - A Ponte Vella sigue las fotos del puente real (js/pontevella.js): cuatro arcos desiguales (`VELLA_VANS`), pilares hasta el pretil (`VELLA_PIAS`), tajamares con musgo y farolas por parejas. La altura del tablero es `vellaLombo` (js/core.js).
-- Breixo toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Ramiro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Teresa y Pablo juntan las manos.
-- También en las cinemáticas (la placa de Nuno, la luz que Pablo le da a Herminia) y con los farolillos del final.
+- Sofía toca el punteiro de la gaita con las dos manos, Uxío agarra el manillar también en marcha, Ramiro lleva la escoba y se gira con ella, Doña Herminia sujeta el periódico, Brais las correas de la mochila y Nuno la de la cartera. Doña Teresa y Pablo juntan las manos.
+- También en las cinemáticas (la placa de Nuno, la luz que Pablo le da a la Xacia) y con los farolillos del final.
 - Para añadir otro objeto: `garra` en js/traxes.js para lo que alguien lleva siempre, o `p.garra` para un momento (`garraDous` si es con las dos manos).
 - Al retomar una partida guardada en el final, los vecinos ya tienen su farolillo.
 
@@ -210,7 +210,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - La fuente grande está ahora junto a la rúa, en el círculo que se ve en la vista aérea, y no en medio del parque. Mide 25 m de diámetro, tiene un paseo de 5 m alrededor y cuatro accesos, con sus jardines, bancos, papeleras, farolas y árboles colocados según el plano de la reforma. De noche, las luces cambian de color.
 - El chorro y la parte ancha de la laguna se han movido unos 12 m hacia el puente, donde están en la vista aérea.
 - Uxío y Anxo dan ahora sus vueltas por el paseo de la fuente, y la persecución sale por el acceso norte. La gente que cruza el parque rodea la fuente.
-- El sitio y las medidas están en `PRAZA` (`js/lagoa.js`). `LM.parkV` guarda el punto antiguo: solo sirve para que el azar del mundo dé la misma villa y para el claro de Breixo.
+- El sitio y las medidas están en `PRAZA` (`js/lagoa.js`). `LM.parkV` guarda el punto antiguo: solo sirve para que el azar del mundo dé la misma villa y para el claro de Sofía.
 
 ### Diciembre de 2026 · La laguna y la fuente grande del parque
 
@@ -221,7 +221,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ### Diciembre de 2026 · Parque dos Condes
 
-- Fuera la pista de vóley playa, con sus focos, bancos y pancartas. En su lugar hay césped, y el camino del parque que quedaba tapado se ve entero. Breixo toca en el mismo sitio y Uxío da la vuelta completa a la fuente.
+- Fuera la pista de vóley playa, con sus focos, bancos y pancartas. En su lugar hay césped, y el camino del parque que quedaba tapado se ve entero. Sofía toca en el mismo sitio y Uxío da la vuelta completa a la fuente.
 
 ### Diciembre de 2026 · Los monumentos, tesoros de Monforte
 
@@ -252,7 +252,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 ### Diciembre de 2026 · La historia, reescrita
 
 - Hay un misterio, quién rompió la concha, y una respuesta que cambia a la Xacia. El Secaño nace de esa grieta y bebe lo que nadie recuerda.
-- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Breixo deja las mazas y toca la gaita; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Teresa, Herminia, Uxío y Ramiro guardan los fragmentos; Pablo O Ferroviario sabe por qué manos pasó el del Hierro.
+- Los ocho personajes tienen un motivo para estar en Monforte y en la historia. Sofía, hermana de Uxío y nieta de Teresa, toca la gaita y guarda la canción de las cinco aceñas; Nuno guarda las placas de vidrio de su abuelo; Brais recoge cuentos por la ribera; Teresa, Uxío, Pablo O Ferroviario y Ramiro guardan los fragmentos; el del Hierro se lo dejaron a Pablo sus compañeros de los talleres. Doña Herminia reconoce en una gota la voz de su madre, que cantaba el nombre de la quinta aceña.
 - Los descubrimientos dan pistas del misterio. Las escamas son de la propia Xacia y las losas llevan el texto del pacto.
 - El Cuaderno separa, en cada capítulo terminado, historia documentada, leyenda popular, naturaleza e invención.
 - No cambian las mecánicas ni el orden de los pasos: las partidas guardadas siguen donde estaban.

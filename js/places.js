@@ -162,7 +162,7 @@ function computeLandmarks() {
     }
     // a fonte está no seu sitio real, xunto á rúa; o punto de antes segue contando para o azar do mundo e para o claro
     LM.parkV = { x: best[0], z: best[1] }; LM.parkC = { x: PRAZA.x, z: PRAZA.z };
-    // claro de herba sen árbores ao nornoroeste da fonte: alí toca Breixo
+    // claro de herba sen árbores ao nornoroeste da fonte: alí toca Sofía
     { const b = -20 * Math.PI / 180, C = LM.claro = makeFrame(best[0] + Math.sin(b) * 30, best[1] - Math.cos(b) * 30, 30 * Math.PI / 180);
       C.poly = frameRectPoly(C, -11.5, -6.5, 11.5, 6.5); (G.noTrees = G.noTrees || []).push(frameRectPoly(C, -14, -9, 14, 9)); }
     G.namedZones.push({ n: 'Parque dos Condes', p: a.p });
