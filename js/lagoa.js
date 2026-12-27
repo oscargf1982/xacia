@@ -82,7 +82,7 @@ function chorroMat(quen = 'chorro') {
   const rnd = mulberry32(714), c = cnv(128, 256), x = c.getContext('2d'); x.fillStyle = '#4a4a4a'; x.fillRect(0, 0, 128, 256);
   for (let i = 0; i < 90; i++) { const a = rnd() * 128, b = rnd() * 256, h = 14 + rnd() * 70, v = 60 + rnd() * 120 | 0; x.fillStyle = `rgb(${v},${v},${v})`; for (const o of [0, -256]) x.fillRect(a, b + o, 1 + rnd() * 1.6, h); }
   for (let i = 0; i < 620; i++) { const a = rnd() * 128, b = rnd() * 256, r = 0.6 + rnd() * 1.7, v = 170 + rnd() * 85 | 0; x.fillStyle = `rgb(${v},${v},${v})`; for (const o of [0, 256, -256]) { x.beginPath(); x.ellipse(a, b + o, r, r * 1.7, 0, 0, 7); x.fill(); } }
-  const t = toTex(c, true, false);
+  const t = toTex(c, true, false); t.viva = true;     // pequena: nos móbiles queda sempre aberta, para que os chorros non cambien ao achegarse
   const m = parcheMaterial(std({ color: new THREE.Color(1.5, 1.56, 1.6), alphaMap: t, vertexColors: true, transparent: true, roughness: 0.35, emissive: 0xffc27a, emissiveIntensity: 0, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.6 }), 'chorro', sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aChor; uniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
 vUv.y -= fract(uT * aChor.z); transformed.y = aChor.x + (position.y - aChor.x) * (.93 + .05 * sin(uT * 1.7 + aChor.y) + .02 * sin(uT * 7.3 + aChor.y * 3.));`);
@@ -108,7 +108,7 @@ class Chorros {
 function escumaMat() {
   if (MAT.escuma) return MAT.escuma; const c = cnv(128, 128), x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.45, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
   const rnd = mulberry32(99); x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(0,0,0,${rnd() * 0.35})`; x.beginPath(); x.arc(rnd() * 128, rnd() * 128, 0.6 + rnd() * 1.8, 0, 7); x.fill(); }
-  return MAT.escuma = std({ map: toTex(c, false), transparent: true, depthWrite: false, roughness: 0.8 });
+  const t = toTex(c, false); t.viva = true; return MAT.escuma = std({ map: t, transparent: true, depthWrite: false, roughness: 0.8 });
 }
 function escumas(scene, L) {   // [x, y, z, raio]
   const g = new THREE.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2); const l = L.map(([x, y, z, r], i) => { const q = g.clone(); q.rotateY(i * 1.3); q.scale(r, 1, r); q.translate(x, y, z); return q; }), m = new THREE.Mesh(mergeGeos(l), escumaMat()); m.geometry.userData.noTess = true; m.renderOrder = 3; scene.add(m);
@@ -322,8 +322,9 @@ function buildGrandFountain(B, scene, cx, cz) {
 /* o paseo e os accesos de pedra clara, xardíns con bordo, bancos mirando á fonte e papeleiras */
 function buildPrazaFonte(B, scene, cx, cz) {
   const L = new Batch(std({ map: toTex(centroPinceis().cal), color: 0xa59f94, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
-  const chan = P => { const g = new THREE.ShapeGeometry(new THREE.Shape(P.map(([x, z]) => new THREE.Vector2(x, -z)))); g.rotateX(-Math.PI / 2); g.translate(0, 0.07, 0); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 5, p.getZ(i) / 5); L.add(g); };
-  chan(Array.from({ length: 96 }, (_, i) => { const a = i / 96 * Math.PI * 2; return [cx + Math.cos(a) * PRAZA.r, cz + Math.sin(a) * PRAZA.r]; })); for (const A of PRAZA.accesos) chan(A.map(p => PRAZA.pt(...p))); L.build(scene);
+  const chan = (P, oco) => { const V = Q => Q.map(([x, z]) => new THREE.Vector2(x, -z)), f = new THREE.Shape(V(P)); if (oco) f.holes.push(new THREE.Path(V(oco))); const g = new THREE.ShapeGeometry(f); g.rotateX(-Math.PI / 2); g.translate(0, 0.07, 0); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.getX(i) / 5, p.getZ(i) / 5); L.add(g); };
+  const roda = r => Array.from({ length: 96 }, (_, i) => { const a = i / 96 * Math.PI * 2; return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; }); chan(roda(PRAZA.r), roda(PRAZA.R - 0.3));     // sen chan debaixo da fonte: co polygonOffset, de lonxe e a rentes pintábase por riba da auga
+  for (const A of PRAZA.accesos) chan(A.map(p => PRAZA.pt(...p))); L.build(scene);
   for (const X of PRAZA.xardins) { const Q = PRAZA.contorno(X); Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.05) return; const g = boxGeo(0.14, 0.2, l + 0.08); g.rotateY(Math.atan2(b[0] - a[0], b[1] - a[1])); g.translate((a[0] + b[0]) / 2, 0.06, (a[1] + b[1]) / 2); B.vcol.add(colorize(g, '#a8a297')); }); }
   for (const [u, v] of PRAZA.bancos) { const [x, z] = PRAZA.pt(u, v); bench(B, x, 0.06, z, Math.atan2(cx - x, cz - z)); }
   for (const [u, v, s] of PRAZA.bancosAcceso) { const [x, z] = PRAZA.pt(u, v); bench(B, x, 0.06, z, Math.atan2(0.85 * s, 0.53 * s)); }

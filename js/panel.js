@@ -10,6 +10,7 @@ const PANEL = {
   tex: 0, xeo: 0,                     // bytes subidos á tarxeta: texturas (coas súas versións reducidas) e xeometría
   T: [], cpu: 0, cadros: 0,           // tempos entre fotogramas do último tramo
   parons: 0, peores: [], xogado: 0,   // parons de máis de 100 ms xogando, e os tres peores co sitio
+  lecturas: 0, lerMs: 0,              // na carga: veces que se leu un lenzo e canto levou
   fases: [], erros: 0, erro: '', aberto: false,
 };
 function panelMemoria() {
@@ -30,6 +31,7 @@ function panelMemoria() {
   troca('bufferData', (gl, a) => { const b = gl.getParameter(a[0] === gl.ELEMENT_ARRAY_BUFFER ? gl.ELEMENT_ARRAY_BUFFER_BINDING : gl.ARRAY_BUFFER_BINDING); if (!b) return; const n = typeof a[1] === 'number' ? a[1] : a[1] ? a[1].byteLength : 0; PANEL.xeo += n - (buf.get(b) || 0); buf.set(b, n); });
   troca('deleteBuffer', (gl, [b]) => { if (b && buf.has(b)) { PANEL.xeo -= buf.get(b); buf.delete(b); } });
 }
+function panelLenzos() { const P = CanvasRenderingContext2D.prototype, le = P.getImageData; P.getImageData = function (...a) { const t = performance.now(), r = le.apply(this, a); PANEL.lecturas++; PANEL.lerMs += performance.now() - t; return r; }; }
 function panelErro(m) { PANEL.erros++; PANEL.erro = String(m).slice(0, 160); }
 function panelFases() {
   const vella = memFase; let nome = trad('Descarga'), t0 = 0;
@@ -70,6 +72,7 @@ function panelTexto() {
     L.push(`${trad('Gráfica')}: ${PANEL.placa}`);
   }
   if (PANEL.carga) L.push(`${trad('Carga')}: ${n(PANEL.carga / 1000, 1)} s = ${PANEL.fases.filter(f => f[1] >= 100).map(([f, t]) => `${trad(f).replace(/…$/, '')} ${n(t / 1000, 1)}`).join(' + ')}`);
+  if (PANEL.carga) { const T = Object.entries(ARR.tempos).sort((a, b) => b[1] - a[1]); L.push(`${trad('Construír')}: ${n(T.reduce((a, t) => a + t[1], 0) / 1000, 1)} s = ${T.slice(0, 9).map(([k, t]) => `${k === 'undefined' ? '?' : k} ${n(t / 1000, 1)}`).join(' + ')}… · ${trad('lecturas de lenzo')}: ${PANEL.lecturas} (${n(PANEL.lerMs / 1000, 1)} s)`); }
   if (PANEL.erro) L.push(`${trad('Último erro')}: ${PANEL.erro}`);
   L.push(`v${(document.querySelector('script[src*="game.js"]').src.match(/v=(\d+)/) || [])[1] || '?'} · ${trad('toca para encoller')}`);
   return L.join('\n');
@@ -90,7 +93,7 @@ function panelErros() {
   document.addEventListener('webglcontextlost', () => panelErro(trad('Perdeuse a tarxeta gráfica')), true);
   const vello = console.error; console.error = function (...a) { panelErro(a.join(' ')); return vello.apply(console, a); };
 }
-if (PANEL.on) { PANEL.completo = true; panelMemoria(); panelFases(); }
+if (PANEL.on) { PANEL.completo = true; panelMemoria(); panelLenzos(); panelFases(); }
 addEventListener('DOMContentLoaded', () => {
   const o = $('optPanel'); o.value = PANEL.on ? '1' : '0'; if (PANEL.on) panelPon(true);
   o.onchange = () => { localPon('xaciacabe_panel', o.value); panelPon(o.value === '1'); };
