@@ -119,6 +119,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 - Con ella encima, el bus no desaparece ni termina: al llegar a la última parada enlaza con el recorrido contrario. Si hay un diálogo o una escena, espera.
 - Se quita el aviso de arriba con la hora del próximo bus. El horario sigue en el cartel de cada parada.
 - El código está en `js/vehiculos.js`; los enlaces entre recorridos, en `BUS_SEGUE` (`js/bus.js`).
+
 ### Diciembre de 2026 · Aceras enteras de lejos y menos tirones
 
 - **Aceras.** Los suelos que pasan por debajo de una acera (aparcamientos, losas de plaza, césped) se dibujaban por encima de ella a partir de cierta distancia, y la acera parecía construirse al acercarse. Ahora todo suelo que entra en un lote se recorta por el borde de las aceras (`firmeSenBeira`, en `js/firme.js`), también los que se añadan más adelante.
