@@ -487,7 +487,7 @@ function* buildOSMBuildings(B, F) {
     (nave || b.b === 'industrial' || b.b === 'retail' || use === 4 || style === 5 || spF && (spF.terraza || b === CARUDE.casa.pedra || b === CARUDE.casa.galerias) ? B.flat : B.tile).add(rg);
     }
     const r = minRect(P);
-    if (b.cat && polyArea(P) < r.w * r.d * 0.82 || spF && spF.centro && polyArea(P) < r.w * r.d * 0.95) { // planta en L/U: colisión parede a parede para non invadir a rúa
+    if (b.cat && polyArea(P) < r.w * r.d * 0.82 || b.cat && enAbeledos(cx, cz) || spF && spF.centro && polyArea(P) < r.w * r.d * 0.95) { // planta en L/U: colisión parede a parede para non invadir a rúa
       for (let i = 0; i < P.length; i++) { const a = P[i], c = P[(i + 1) % P.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.3) continue; addOBB((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, L / 2, 0.25, -Math.atan2(c[1] - a[1], c[0] - a[0]), H + 4, 'edif', y0 - 2); }
     } else addOBB(r.cx, r.cz, r.w / 2, r.d / 2, -r.ang, H + 2, b.b === 'church' ? 'igrexa' : 'edif', y0 - 2);
     G.buildingsList.push({ cx, cz, poly: P, H, y0, name: b.n, use, shop: shopMode, roof: b.roof, rise: b.rise, fam: D && D.fam });
