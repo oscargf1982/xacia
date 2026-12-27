@@ -141,6 +141,7 @@ function firmePaso(r, end) {
     for (let d = -1.5; vale && d <= 1.5; d += 1.5) for (let w = -1; vale && w <= 1; w += 0.25) vale = livre(q.x + q.ux * d + nx * r.hw * w, q.z + q.uz * d + nz * r.hw * w);
     for (const w of [-1, 1]) if (vale) vale = onSidewalk(q.x + nx * (r.hw + r.sw / 2) * w, q.z + nz * (r.hw + r.sw / 2) * w) > 0;
     if (!vale) continue;
+    if (Math.hypot(q.x - PASO.x, q.z - PASO.z) < 8) return null;      // entre as barreiras da Florida non hai paso de peóns
     if (FIRME.pasos.some(o => Math.hypot(o.x - q.x, o.z - q.z) < (o.r === r ? 17 : 7.5))) return null;
     FIRME.pasos.push({ x: q.x, z: q.z, r }); return q;
   }

@@ -649,7 +649,7 @@ function updateHUD(dt) {
 G.sfx = (() => {
   let ac = null, master, noiseBuf, amb = {};
   const nothing = () => { };
-  const api = { init, update, esperta, crash: nothing, thud: nothing, splash: nothing, horn: nothing, scream: nothing, trainHorn: nothing, ding: nothing, win: nothing, whoosh: nothing };
+  const api = { init, update, esperta, crash: nothing, thud: nothing, splash: nothing, horn: nothing, scream: nothing, trainHorn: nothing, campa: nothing, ding: nothing, win: nothing, whoosh: nothing };
   function init() {
     if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
@@ -661,7 +661,7 @@ G.sfx = (() => {
     // grilos: un ton agudo que vibra a golpes
     { const o = ac.createOscillator(), a = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(), r = ac.createOscillator(), rg = ac.createGain(), rm = ac.createGain(); amb.grilos = ac.createGain(); o.frequency.value = 4250; a.gain.value = 0.5; l.type = 'square'; l.frequency.value = 27; lg.gain.value = 0.5; l.connect(lg); lg.connect(a.gain); rm.gain.value = 0.5; r.type = 'square'; r.frequency.value = 1.35; rg.gain.value = 0.5; r.connect(rg); rg.connect(rm.gain); o.connect(a); a.connect(rm); rm.connect(amb.grilos); amb.grilos.gain.value = 0; amb.grilos.connect(comp); o.start(); l.start(); r.start(); }
     api.ac = ac;
-    Object.assign(api, { crash, thud, splash, horn, scream, trainHorn, ding, win, whoosh, step, jump, land, tail, voz });
+    Object.assign(api, { crash, thud, splash, horn, scream, trainHorn, campa, ding, win, whoosh, step, jump, land, tail, voz });
   }
   /* acende o son se está parado. O iPhone pode negarse (unha chamada, outra app co son, a volta á páxina): inténtase de novo de cando en vez e,
      sobre todo, ao tocar a pantalla, que é cando máis caso fai. Un fallo aquí nunca chega ao xogador: séguese xogando sen son */
@@ -682,6 +682,7 @@ G.sfx = (() => {
   function horn(o, v = 1) { const a = atten(o) * v; if (a < 0.02) return; tone(415, 0.45, 'square', 0.07 * a); tone(523, 0.45, 'square', 0.06 * a); }
   function scream(o) { const a = atten(o); if (a < 0.05) return; tone(500 + Math.random() * 200, 0.35, 'sine', 0.05 * a, 900); }
   function trainHorn(o) { const a = Math.max(0.15, atten(o)); tone(311, 1.6, 'sawtooth', 0.05 * a); tone(392, 1.6, 'sawtooth', 0.045 * a); }
+  function campa(o) { const a = atten(o); if (a < 0.02) return; tone(1180, 0.3, 'triangle', 0.05 * a); tone(1770, 0.18, 'sine', 0.018 * a); }      // campá do paso a nivel
   function ding() { arp([784, 1175], 0.08, 'sine', 0.14); }                                  // aro, anaco ou paso superado
   function win() { arp([587, 740, 880, 1175, 880, 1175], 0.12, 'triangle', 0.14); }          // capítulo superado
   function whoosh() { burst(0.35, 1100, 0.22, 'bandpass'); tone(320, 0.22, 'sine', 0.04, 720); }
@@ -843,7 +844,7 @@ function simulate(dt, menu) {
   world.crowd.flush();
   world.smoke.update(dt);
   // tren
-  world.train.update(dt);
+  world.train.update(dt); updatePaso(dt);
   // xestión do tráfico: retirar coches lonxanos e repoñer
   if (!menu) {
     G._trafT = (G._trafT || 0) - dt;
