@@ -10,8 +10,7 @@
 /* ollos polos que se pasa nadando: [distancia ao centro, luz], iguais a cada banda (tamén os usa xacia.js) */
 const VELLA_OLLOS = [[5.1, 8.4], [14.2, 6.4]], VELLA_CEGOS = [[20.2, 3.4]], VELLA_AUGA = -1.35;
 function vellaLotes(B) {
-  const tex = toTex(centroPinceis().pedra);
-  return Object.assign({}, B, { vellaPedra: new Batch(nightMat(std({ map: tex, color: new THREE.Color(0.47, 0.4, 0.3), roughness: 0.95, emissive: new THREE.Color(1, 0.46, 0), emissiveMap: tex, emissiveIntensity: 0 }), 0, 0.13)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
+  return Object.assign({}, B, { vellaPedra: new Batch(cantariaMat(new THREE.Color(0.72, 0.62, 0.47), [new THREE.Color(1, 0.46, 0), 0.17], true)), vellaLuz: new Batch(nightMat(std({ color: 0xf7e8c4, emissive: 0xffc266, emissiveIntensity: 0, roughness: 0.4 }), 0.05, 2.2)) });
 }
 function VELLA_VANS() { return VELLA_OLLOS; }
 const vellaDeck = (half, z) => VELLA_ALTO * Math.max(0, 1 - (z / (half - 0.5)) ** 2);
@@ -25,10 +24,11 @@ function buildPonteVella(B, b) {
   const g = new THREE.ExtrudeGeometry(s, { depth: W, bevelEnabled: false, curveSegments: 18 }), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
   for (let i = 0; i < p.count; i++) if (Math.abs(n.getZ(i)) > 0.5) u.setXY(i, p.getX(i) / 4, p.getY(i) / 4); else u.setXY(i, p.getZ(i) / 4, (Math.abs(n.getY(i)) > Math.abs(n.getX(i)) ? p.getX(i) : p.getY(i)) / 4);
   g.rotateY(Math.PI / 2); g.translate(-W / 2, 0, 0); pedra.add(g);
-  const bloco = (w, a, d, x, y, z, rx = 0, cis = 0) => { const q = boxGeo(w, a, d, [4, 4]), v = q.attributes.uv, o = h(x + y, z); for (let i = 0; i < v.count; i++) v.setXY(i, v.getX(i) * 0.5 + o, v.getY(i) * 0.5 + o * 3); if (rx) q.rotateX(rx); if (cis) { const t = q.attributes.position; for (let i = 0; i < t.count; i++) t.setY(i, t.getY(i) + t.getZ(i) * cis); } q.translate(x, y, z); pedra.add(q); };
+  let sem = 400;      // cada bloco é un perpiaño distinto
+  const bloco = (w, a, d, x, y, z, rx = 0, cis = 0) => { const q = cantariaPeza(boxGeo(w, a, d), w, a, d, sem++); if (rx) q.rotateX(rx); if (cis) { const t = q.attributes.position; for (let i = 0; i < t.count; i++) t.setY(i, t.getY(i) + t.getZ(i) * cis); } q.translate(x, y, z); pedra.add(q); };
   // dovelas: unha a unha, arredor de cada ollo, e ollos cegados dos extremos
   for (const [c, l, cego] of [...vans, ...[-1, 1].flatMap(k => VELLA_CEGOS.map(([c, l]) => [c * k, l, 1]))]) { const r = l / 2, f = Math.max(0.5, fre(c, l)), nd = Math.max(9, Math.round(Math.PI * r / 0.52)) | 1;
-    for (const k of [-1, 1]) { for (let i = 0; i < nd; i++) { const a = Math.PI * (i + 0.5) / nd, e = 0.62, y = SPR + Math.sin(a) * (f + e / 2), z = -c - Math.cos(a) * (r + e / 2); bloco(0.2, e, Math.PI * (r + e / 2) / nd - 0.035, k * (W / 2 + 0.03 + h(i, c) * 0.03), y, z, Math.atan2(-Math.cos(a) / r, Math.sin(a) / f)); }
+    for (const k of [-1, 1]) { for (let i = 0; i < nd; i++) { const a = Math.PI * (i + 0.5) / nd, e = 0.62, y = SPR + Math.sin(a) * (f + e / 2), z = -c - Math.cos(a) * (r + e / 2); bloco(0.2, e, Math.PI * (r + e) / nd - 0.02, k * (W / 2 + 0.03 + h(i, c) * 0.03), y, z, Math.atan2(-Math.cos(a) / r, Math.sin(a) / f)); }
       if (cego) { const q = new THREE.CircleGeometry(r, 14, 0, Math.PI); q.scale(1, f / r, 1); q.rotateY(k * Math.PI / 2); q.translate(k * (W / 2 + 0.015), SPR, -c); B.vcol.add(colorize(q, '#4a4136')); } } }
   // tallamares: rematan en punta e soben ata o pretil
   const pias = [0, 10.15, -10.15, 17.95, -17.95];
@@ -36,7 +36,8 @@ function buildPonteVella(B, b) {
       for (let i = 0; i < v.count; i++) if (Math.abs(m.getZ(i)) < 0.5) v.setXY(i, (o.getX(i) + o.getY(i)) / 4, o.getZ(i) / 4); else v.setXY(i, o.getX(i) / 4, o.getY(i) / 4);
       e.rotateX(-Math.PI / 2); e.rotateY(k > 0 ? Math.PI / 2 * -1 : Math.PI / 2); e.translate(k * (W / 2 - 0.05), FONDO, -c); pedra.add(e); addCircCol(k * (W / 2 + 0.75), -c, 0.95 * an, top - 0.9 + 8, 'pía', -8); } }
   // pretís: perpiaños que seguen o lombo, algo desiguais, e lousa por riba
-  const np = Math.round(len / 1.35); for (const k of [-1, 1]) { for (let i = 0; i < np; i++) { const z0 = -len / 2 + len * i / np, z1 = z0 + len / np, zc = (z0 + z1) / 2, a = (dk(z1) - dk(z0)) / (z1 - z0), y = (dk(z0) + dk(z1)) / 2, w = 0.5 + h(i, k) * 0.06; bloco(w, 1.2, len / np + 0.03, k * (W / 2 - 0.28), y + 0.38, zc, 0, a); bloco(w + 0.14, 0.16, len / np - 0.03, k * (W / 2 - 0.28), y + 1.03 + h(i, k + 5) * 0.03, zc, 0, a); }
+  const np = Math.round(len / 1.35); for (const k of [-1, 1]) { for (let i = 0; i < np; i++) { const z0 = -len / 2 + len * i / np, z1 = z0 + len / np, zc = (z0 + z1) / 2, a = (dk(z1) - dk(z0)) / (z1 - z0), y = (dk(z0) + dk(z1)) / 2, w = 0.5 + h(i, k) * 0.06; bloco(w, 0.62, len / np, k * (W / 2 - 0.28), y + 0.08, zc, 0, a); bloco(w + 0.14, 0.16, len / np - 0.03, k * (W / 2 - 0.28), y + 1.03 + h(i, k + 5) * 0.03, zc, 0, a); }
+    for (let i = 0; i <= np; i++) { const z0 = Math.max(-len / 2, -len / 2 + len * (i - 0.5) / np), z1 = Math.min(len / 2, -len / 2 + len * (i + 0.5) / np), a = (dk(z1) - dk(z0)) / (z1 - z0); bloco(0.5 + h(i, k + 9) * 0.06, 0.6, z1 - z0, k * (W / 2 - 0.28), (dk(z0) + dk(z1)) / 2 + 0.68, (z0 + z1) / 2, 0, a); }      // segunda fiada, a xunta corrida
     const nc = 8; for (let i = 0; i < nc; i++) { const z0 = -half + 2 * half * i / nc, z1 = z0 + 2 * half / nc; addBoxCol(k > 0 ? W / 2 - 0.6 : -W / 2 - 0.1, z0, k > 0 ? W / 2 + 0.1 : -W / 2 + 0.6, z1, Math.max(2.7, Math.max(dk(z0), dk(z1), i === 3 || i === 4 ? VELLA_ALTO : 0) + 1.2) + 5, 'rail', -5); } }
   // herbas e hedras nas xuntas
   for (let i = 0; i < 46; i++) { const k = i % 2 ? 1 : -1, c = pias[i % 5] + (h(i, 1) - 0.5) * 5, y = -0.6 + h(i, 2) * (dk(c) + 0.9), q = new THREE.IcosahedronGeometry(0.16 + h(i, 3) * 0.26, 0); q.scale(0.5, 0.9, 1.2); q.translate(k * (W / 2 + 0.1 + (Math.abs(c - pias[i % 5]) < 1 ? 1.3 : 0)), y, -c); if (!vans.some(([a, l]) => Math.abs(c - a) < l / 2 + 0.3 && y < SPR + fre(a, l) + 0.5)) B.vcol.add(colorize(q, ['#5d7a34', '#7c8f3c', '#4c6a2e', '#8a8a44'][i % 4])); }

@@ -152,6 +152,12 @@ function fondoDoRio(mat) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vFondo; uniform float uT, uNoite, uChuvia; uniform sampler2D uLeito, uTrama;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+if (vFondo.y < -.04) {      // a beira: a herba vai clareando e deixa ver a terra húmida e os coios antes da auga
+  vec2 p = vFondo.xz; float m = texture2D(uTrama, p * .047).b, m2 = texture2D(uTrama, p.yx * .19 + .4).b, q = -vFondo.y + (m - .5) * .8 + (m2 - .5) * .5;
+  vec3 co = texture2D(uLeito, p * .31).rgb; co *= co; vec3 te = mix(vec3(.115, .082, .045), vec3(.17, .135, .085), m2) * (.7 + .9 * co.g);
+  te = mix(te, co * 1.05, smoothstep(.45, .62, m2 + (q - .6) * .35)); te *= mix(1., .55, smoothstep(.75, 1.02, -vFondo.y));
+  diffuseColor.rgb = mix(diffuseColor.rgb, te, smoothstep(.34, .6, q));
+}
 if (vFondo.y < -.7) {
   vec2 p = vFondo.xz; float k = smoothstep(-.7, -1.5, vFondo.y), m = texture2D(uTrama, p * .017).b, m2 = texture2D(uTrama, p.yx * .061 + .4).b;
   vec3 co = texture2D(uLeito, p * .33).rgb, c2 = texture2D(uLeito, p.yx * vec2(-.121, .121)).rgb; co *= .45 + 1.1 * c2.g;                 // dúas medidas de pedra, para que non se repita
@@ -179,7 +185,7 @@ function rioInst(scene, geo, mat, L, sombra) {      // por treitos, para non deb
 function penedoXeo(det) {      // pedra rodada: lisa, sen facetas
   const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), t = new THREE.Vector3(), q = new THREE.Vector3();
   const F = w => { const k = 1 + 0.12 * Math.sin(w.x * 4 + w.z * 3) + 0.09 * Math.sin(w.y * 5 + w.x * 2.6) + 0.05 * Math.sin(w.z * 9 + w.y * 4); return w.multiplyScalar(k); };
-  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); t.set(v.y, -v.x, 0.3).cross(v).normalize(); q.crossVectors(v, t); const e = 0.05, o = v.clone(); a.copy(o).addScaledVector(t, e).normalize(); b.copy(o).addScaledVector(q, e).normalize(); F(v); F(a).sub(v); F(b).sub(v); a.cross(b).normalize(); if (a.dot(o) < 0) a.negate(); p.setXYZ(i, v.x, v.y, v.z); n.setXYZ(i, a.x, a.y, a.z); }
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); t.set(Math.abs(v.z) > 0.9 ? 1 : 0, 0, Math.abs(v.z) > 0.9 ? 0 : 1).cross(v).normalize(); q.crossVectors(v, t); const e = 0.05, o = v.clone(); a.copy(o).addScaledVector(t, e).normalize(); b.copy(o).addScaledVector(q, e).normalize(); F(v); F(a).sub(v); F(b).sub(v); a.cross(b).normalize(); if (a.dot(o) < 0) a.negate(); p.setXYZ(i, v.x, v.y, v.z); n.setXYZ(i, a.x, a.y, a.z); }
   return g;
 }
 function polaXeo() {      // póla afundida: un tronco torto con tres garfos
@@ -192,6 +198,28 @@ function fitaXeo(nf) {      // fitas de herba, escuras no pé e claras na punta
   for (let k = 0; k < nf; k++) { const a = k / nf * 6.28 + az(), r = 0.06 + az() * 0.22, x = Math.cos(a) * r, z = Math.sin(a) * r, g = az() * 3.1, dx = Math.cos(g), dz = Math.sin(g), alto = 0.55 + az() * 0.45, W = 0.016 + az() * 0.018, o = V.length / 3;
     for (let j = 0; j <= J; j++) { const t = j / J, w = W * Math.sin(Math.PI * Math.min(0.97, 0.22 + t * 0.78)) * 1.15, y = t * alto, c = 0.35 + 0.95 * t; for (const s of [-1, 1]) { V.push(x + dx * w * s, y, z + dz * w * s); N.push(0, 0.9, 0.3); C.push(c, c, c * (1 - 0.25 * t)); } if (j) { const q = o + j * 2; ix.push(q - 2, q - 1, q, q - 1, q + 1, q); } } }
   const g = new THREE.BufferGeometry(); for (const [k, a] of [['position', V], ['normal', N], ['color', C]]) g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)); g.setIndex(ix); g.computeBoundingSphere(); g.boundingSphere.radius += 0.9; return g;
+}
+/* a orela: grupos de pedras medio saídas da auga e coios soltos na terra da beira. Só o debuxo, sen colisión: son baixas */
+function rioOrela(scene, Q) {
+  const az = mulberry32(6607), f = Q === 'high' ? 1 : Q === 'med' ? 0.6 : 0.3, L = [];
+  orelaPercorre(1.1, (x0, z0, tx, tz, s, i) => {
+    const m = 0.5 + 0.5 * Math.sin(i * 0.37 + s * 2) * Math.cos(i * 0.113 + s * 5), n = az() < f ? (m > 0.72 ? 3 : m > 0.4 ? 1 : az() < 0.3 ? 1 : 0) : 0;
+    for (let k = 0; k < n; k++) { const e = az(), t = 0.09 + 0.42 * e * e * e * (0.5 + m), d = (az() - 0.5) * 2.2, u = (az() - 0.5) * 1.6, x = x0 - tz * s * d + tx * u, z = z0 + tx * s * d + tz * u, y = rioFondo(x, z); if (y < -1.6 || y > -0.42 || !orelaCeibe(x, z)) continue;
+      L.push({ x, y: y + t * 0.1, z, ry: az() * 6.3, rx: (az() - 0.5) * 0.5, sx: t, sy: t * (0.45 + az() * 0.35), sz: t * (0.7 + az() * 0.5), cor: [0.09 + az() * 0.05, 0.08 + az() * 0.1, 0.11 + az() * 0.13] }); }
+  });
+  rioInst(scene, penedoXeo(Q === 'high' ? 2 : 1), RIO.pedra, L, false);
+}
+/* vai polas dúas beiras cada `paso` metros e chama coa liña da auga: (x, z, dirección do río, lado, número) */
+function orelaPercorre(paso, fn) {
+  let n = 0; for (const s of [-1, 1]) for (let i = 0; i < RIVER.length - 1; i++) {
+    const a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
+    for (let f = 0; f < L; f += paso, n++) { const w0 = lerp(RIVER_W[i], RIVER_W[i + 1], f / L), X = a[0] + tx * f, Z = a[1] + tz * f; if (X < MAP.minX || X > MAP.maxX || Z < MAP.minZ || Z > MAP.maxZ) continue;
+      for (let w = w0 + 1.5; w > w0 - 6; w -= 0.4) { const x = X - tz * s * w, z = Z + tx * s * w; if (rioFondo(x, z) < XA_AUGA) { fn(x, z, tx, tz, s, n); break; } } }
+  }
+}
+/* onde a beira é de terra: nin pontes, nin rúas, nin embarcadoiro, nin o sitio no que empeza a historia */
+function orelaCeibe(x, z) {
+  return !bridgeAt(x, z) && !cuberto(x, z) && !inStreet(x, z, 0.6) && !inRoad(x, z, 0.6, true) && Math.hypot(x - G.jetty.x, z - G.jetty.z) > 9 && Math.hypot(x - XA_START.x, z - XA_START.z) > 6 && !BRIDGES.some(q => Math.hypot(x - q.x, z - q.z) < q.hw + 3);
 }
 function florTex() {
   const L = 256, c = cnv(L, L), x = c.getContext('2d'), az = mulberry32(58); x.lineCap = 'round';
@@ -273,12 +301,12 @@ function rioVida(scene, Q) {
       if (prado && !(mz > 55 && mz < 170) && Math.sin(s * 0.09 + i * 1.7) > 0.45) for (let k = 0; k < 2; k++) if (az() < f) { const lado = Math.sin(i * 2.3 + s * 0.031) > 0 ? 1 : -1, u = lado * w * (0.55 + az() * 0.45), v = az() * 2.2, x = mx - tz * u + tx * v, z = mz + tx * u + tz * v; if (riverDistRaw(x, z) < RIVER_HW - 1.6 && !bridgeAt(x, z)) flores.push({ x, y: XA_AUGA + 0.012 + az() * 0.012, z, ry: rio + (az() - 0.5) * 0.7, sx: 0.9 + az() * 0.8, sy: 1, sz: 1.5 + az() * 1.5, cor: [0.2, 0.1, 0.8 + az() * 0.2] }); }
     }
   }
-  rioInst(scene, penedoXeo(Q === 'low' ? 1 : 2), parcheMaterial(std({ roughness: 0.92, color: 0xffffff }), 'penedo', sh => {      // pedra con betas e brión por riba, coa luz que baila
+  rioInst(scene, penedoXeo(Q === 'low' ? 1 : 2), RIO.pedra = parcheMaterial(std({ roughness: 0.92, color: 0xffffff }), 'penedo', sh => {      // pedra con betas e brión por riba, coa luz que baila
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe; varying float vPeN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPe = (instanceMatrix * vec4(position, 1.)).xyz; vPeN = normalize(mat3(instanceMatrix) * normal).y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe; varying float vPeN; uniform sampler2D uTrama; uniform float uT, uNoite, uChuvia;').replace('#include <color_fragment>', `#include <color_fragment>
-{ float a = texture2D(uTrama, vPe.xz * .3 + vPe.y * vec2(.37, .21)).b, b = texture2D(uTrama, vPe.zx * .9 + vPe.y * vec2(.8, 1.1)).g, l = min(texture2D(uTrama, vPe.xz * .16 + vec2(uT * .021, uT * .012)).r, texture2D(uTrama, vPe.xz * .18 + vec2(-uT * .017, uT * .019) + .37).r);
+{ vec3 pedraSeca = diffuseColor.rgb; float a = texture2D(uTrama, vPe.xz * .3 + vPe.y * vec2(.37, .21)).b, b = texture2D(uTrama, vPe.zx * .9 + vPe.y * vec2(.8, 1.1)).g, l = min(texture2D(uTrama, vPe.xz * .16 + vec2(uT * .021, uT * .012)).r, texture2D(uTrama, vPe.xz * .18 + vec2(-uT * .017, uT * .019) + .37).r);
   diffuseColor.rgb *= .55 + .7 * a + .3 * b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.05, .085, .022) * (.6 + b), smoothstep(.25, .8, vPeN + (a - .5) * 1.2) * .8);
-  diffuseColor.rgb *= 1. + l * l * 4.5 * max(vPeN, 0.) * (1. - uNoite) * (1. - uChuvia * .7); }`);
+  diffuseColor.rgb *= 1. + l * l * 4.5 * max(vPeN, 0.) * (1. - uNoite) * (1. - uChuvia * .7) * smoothstep(-1., -1.3, vPe.y); float s = smoothstep(-1.05, -.85, vPe.y), n = texture2D(uTrama, vPe.xz * 3.1 + vPe.y * vec2(2.3, 1.7)).b, o = texture2D(uTrama, vPe.zx * 9. + vPe.y * 7.).b; diffuseColor.rgb = mix(diffuseColor.rgb * mix(1., .6, smoothstep(-1.3, -1.05, vPe.y)), pedraSeca * (.35 + .8 * a + .5 * n) * (.6 + .8 * o), s * .85); }`);      // fóra da auga, seca e clara
   }), pedras, false);
   rioInst(scene, polaXeo(), std({ roughness: 0.95, vertexColors: true }), polas, false);
   // mata de fitas longas: van deitadas río abaixo e ondean de punta a punta
