@@ -769,12 +769,12 @@ function* makeTextures(quality) {
     const c = cnv(S / 2, S / 2), x = c.getContext('2d'), s = S / 2, rows = 12, rh = s / rows;
     x.fillStyle = '#7a3a26'; x.fillRect(0, 0, s, s);
     for (let r = 0; r < rows; r++) for (let i = 0; i < 10; i++) {
-      const v = RI(-20, 20), w = s / 10;
-      const g = x.createLinearGradient(i * w, 0, i * w + w, 0); g.addColorStop(0, `rgb(${120 + v},${52 + v / 2},${34})`); g.addColorStop(.5, `rgb(${160 + v},${74 + v / 2},${46})`); g.addColorStop(1, `rgb(${110 + v},${46 + v / 2},${30})`);
+      const v = RI(-20, 20), w = s / 10, k = 0.72 + 0.5 * ((r * 7 + i * 13) % 11) / 11;      // k: tellas vellas e novas mesturadas
+      const g = x.createLinearGradient(i * w, 0, i * w + w, 0); const cor = (R, G, B) => `rgb(${(R + v) * k | 0},${(G + v / 2) * k | 0},${B * k | 0})`; g.addColorStop(0, cor(118, 74, 52)); g.addColorStop(.5, cor(176, 112, 80)); g.addColorStop(1, cor(104, 64, 46));
       x.fillStyle = g; x.fillRect(i * w + (r % 2) * w / 2, r * rh, w - 1, rh - 2);
       x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(i * w + (r % 2) * w / 2, r * rh + rh - 3, w, 2);
     }
-    blotches(x, s, s, 20, 5, 30, '#3d3a2a', 0.1, 0.3);
+    blotches(x, s, s, 20, 5, 30, '#3d3a2a', 0.12, 0.34);      // brión e liques
     TEX.tile = toTex(c);
     const hc = cnv(s, s), hx = hc.getContext('2d'); hx.drawImage(c, 0, 0); TEX.tileN = normalFrom(hc, 2.5);
     const c2 = cnv(S / 2, S / 2), x2 = c2.getContext('2d');
