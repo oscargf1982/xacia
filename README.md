@@ -139,6 +139,11 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Diciembre de 2026 · Actualizaciones de la app y caída en la fuente
+
+- La app instalada coge sola la versión nueva: pregunta al abrirse y al volver del segundo plano (`appVersion` en `js/app.js`), y `sw.js` ya no se fía de la portada que el navegador guarda diez minutos. Con una partida abierta no se recarga nada: sale «Actualizar el juego» en el menú de pausa, que guarda antes. El número de versión se ve abajo a la derecha en el menú. Prueba: `actualiza.js`, `nova.js`.
+- Un picado que acaba en la fuente de los Condes ya no rebota. Desde menos de 100 metros salpica y dice cuánto se bajó; desde más, la vacía, aunque se suelte la cola antes de tocar el agua. La altura cuenta desde el punto más alto del vuelo.
+
 ### Diciembre de 2026 · La gran zambullida
 
 - Un picado que empieza a más de 100 metros y acaba en la fuente grande del Parque dos Condes la vacía con una explosión de agua y da el logro «La gran zambullida», que queda en el Cuaderno.
