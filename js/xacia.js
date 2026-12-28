@@ -262,7 +262,7 @@ const picPode = p => XA.st === 'air' && !RET.senOnda && picAlto(p) > PIC.alto;
 const picBrilla = () => { const Q = XA.pic; return !!Q && !Q.sobe && Q.t >= PIC.brilla && Q.t < PIC.brilla + PIC.dura - 0.05 * Math.min(5, XA.ritmo || 0); };      // canto mellor vai, menos marxe
 function picAnel(p, n, v, cor) { for (let i = 0; i < n; i++) { const a = i / n * 6.283, s = Math.hypot(XA.vx, XA.vz) || 1, c = Math.cos(a) * v; world.smoke.emit(p.x, p.y + 0.6, p.z, XA.vz / s * c + XA.vx * 0.5, Math.sin(a) * v + XA.vy * 0.5, -XA.vx / s * c + XA.vz * 0.5, 0.17, 0.6, cor, 0.9); } }
 function xaPicEntra(p) {
-  XA.pic = { t: 0, y0: p.y, sobe: 0, alta: p.y - groundH(p.x, p.z) >= ZAM.alto }; XA.colaMan = -1; XA.glide = false; XA.salto = true; XA.jhold = 0; XA.colaT = 0;
+  XA.pic = { t: 0, y0: p.y, sobe: 0, alto: Math.max(p.y, Math.min(XA.cume || 0, p.y + 12)) - groundH(p.x, p.z) }; XA.pic.alta = XA.pic.alto >= ZAM.alto; XA.colaMan = -1; XA.glide = false; XA.salto = true; XA.jhold = 0; XA.colaT = 0;
   if (G.sfx.whoosh) G.sfx.whoosh();
 }
 function xaPicSolta(p, ben) {
@@ -278,10 +278,11 @@ function xaPicado(p, h) {
   if (!Q.sobe) {
     hs = lerp(hs, XV.mag ? 24 : 5, 1 - Math.exp(-h * 2)); XA.vy = lerp(XA.vy, PIC.vy, 1 - Math.exp(-h * 2.4));
     if (!Q.luz && picBrilla()) { Q.luz = true; picAnel(p, 16, 3, 0xffd54a); if (G.sfx.voz) G.sfx.voz('crista', p, 1 + Math.min(5, XA.ritmo || 0) * 0.12); }
-    if (!IN.tail) xaPicSolta(p, picBrilla());
+    const vai = fonte || zamCae(p), tarde = Q.alta && fonte;      // xa vai cara á fonte dende moi arriba: soltar tarde a cola non a bota a perder
+    if (!IN.tail && !tarde) xaPicSolta(p, picBrilla());
     else {      // o chan (ou o tellado de diante) chega: remonta soa
       const dx = Math.sin(a) * hs * 0.3, dz = Math.cos(a) * hs * 0.3, chan = Math.max(xaFloor(p.x, p.z, p.y + 0.6), xaFloor(p.x + dx, p.z + dz, p.y + 0.6));
-      if (p.y - chan < 1.5 - XA.vy * 0.11 && fonte < 2 && !(xaAuga(p.x, p.z, p.y) && rioFondo(p.x, p.z) < nivelRio(p.x, p.z) - 1.3)) xaPicSolta(p, false);
+      if (p.y - chan < 1.5 - XA.vy * 0.11 && vai < 2 && !(xaAuga(p.x, p.z, p.y) && rioFondo(p.x, p.z) < nivelRio(p.x, p.z) - 1.3)) xaPicSolta(p, false);
     }
   } else {
     const u = Math.min(1, (Q.sobe += h) / PIC.curva), V = picPulo(Q, p); XA.vy = lerp(Q.v0, V, u);
@@ -381,6 +382,7 @@ function xaPaso(p, h, rx, rz) {
   const st0 = XA.st, mag = XV.mag;
   for (const k of ['colaCd', 'colaT', 'jbuf', 'coiote', 'wallCd', 'sube', 'golpe', 'trepa', 'jhold', 'landT', 'cadeaT', 'picT']) XA[k] = Math.max(0, (XA[k] || 0) - h);
   XA.colaMan = !IN.tail ? 0 : XA.st === 'dive' ? -1 : XA.colaMan >= 0 ? XA.colaMan + h : -1;      // tempo coa cola mantida; -1: xa se usou, hai que soltala
+  if (XA.vy >= 0 || (XA.st !== 'air' && XA.st !== 'onda')) XA.cume = p.y;      // o punto máis alto do último voo: conta como altura do picado
   if (XA.st !== 'air') XA.pic = null; if (XA.st === 'ground' || XA.st === 'wall' || XA.st === 'dive') XA.ritmo = 0;
   if (XA.st === 'dive') return xaBaixoAuga(p, h);
   const auga = xaAuga(p.x, p.z, p.y);
@@ -490,7 +492,7 @@ function xaPaso(p, h, rx, rz) {
   let floor = xaFloor(p.x, p.z, p.y + 0.6); { const v = vehChan(p.x, p.z, p.y, XA.st === 'onda' ? 1.6 : VEH_CHANZO); if (v > floor) floor = v; else VEH.v = null; }
   if (XA.st === 'onda') { if (p.y < floor + 0.35) { p.y = floor + 0.35; XA.vy = Math.max(XA.vy, 0); } }   // a onda pode ir a rentes do chan
   else if (XA.st !== 'ground' && p.y <= floor && XA.vy <= 0) {
-    if (XA.pic && XA.pic.alta && !XA.pic.sobe && !ZAM.on && zamPerto(p.x, p.z, 12)) zambulle(p);
+    if (XA.pic && !XA.pic.sobe && !ZAM.on && zamPerto(p.x, p.z, 12)) { if (XA.pic.alta && !EPI.on && !RET.on) zambulle(p); else zamPouco(p); }
     p.y = floor; const hit = -XA.vy, molla = xaAuga(p.x, p.z, p.y); XA.vy = 0; XA.st = 'ground'; XA.glide = XA.salto = false; XA.land = hit; if (VEH.v && !XA.monta) vehMonta(VEH.v);
     // aterrar correndo conserva a carreira; unha caída forte frea
     const k = molla ? 0.8 : mag && hit < 17 ? 0.94 : hit < 17 ? 0.7 : 0.35; XA.vx *= k; XA.vz *= k;
@@ -625,7 +627,7 @@ function updateMenuStats() {
   $('btnPlay').textContent = trad(!x ? 'Xogar' : x.step >= 99 ? 'Nadar en liberdade' : 'Seguir a historia');
   $('btnNew').hidden = !x || G.started;
   const L = [[!x ? trad('Unha historia en {0} capítulos', n) : x.step >= 99 ? trad('Historia rematada') : escNome(x.step, n) + ' · ' + trad(xaMissions()[x.step].name)]], d = Object.keys(save.segredos || {}).length;
-  if (d) L.push([x && x.festa ? trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length) : trad('Achados polo camiño: {0}', d)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']);
+  if (d) L.push([x && x.festa ? trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length) : trad('Achados polo camiño: {0}', d)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']); $('menuV').textContent = APP.v ? 'Versión ' + APP.v : '';
   $('menuStats').replaceChildren(...L.map(([t, c]) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; return e; }));
 }
 /* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */
