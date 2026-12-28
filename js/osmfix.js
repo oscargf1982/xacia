@@ -94,10 +94,18 @@ for (const r of OSM.roads) if (r.k === 'car' && r.ra && r.p.every(([x, z]) => Ma
 for (const a of OSM.areas) if (a.t === 'park' && !a.n && a.p[0][0] === -1044.8 && a.p[0][1] === -106.3) a.horto = 1;
 /* Ronda de María Emilia Casas e Parque do Hospital (js/ronda.js): dúas calzadas e unha vía de servizo coas súas medidas; o chan do parque constrúeo o modelo */
 { const R3 = OSM.roads.filter(r => r.k === 'car' && r.ow && r.n === 'Rúa María Emilia Casas Baamonde' && [r.p[0], r.p[r.p.length - 1]].some(p => p[0] === -626.9 && p[1] === -410.2)); for (const r of R3) Object.assign(r, { w0: r.w, w: 7, sen: 1 });
-  const v = OSM.roads.find(r => r.k === 'car' && r.p[0][0] === -703.7 && r.p[0][1] === -337.9); if (v) Object.assign(v, { p: v.p.map((q, i) => i > 3 && i < v.p.length - 1 ? [q[0] + 0.5, q[1] + 0.6] : q), w0: v.w, w: 5.4, sen: 1, senAp: 1 });
   for (const a of OSM.areas) if (a.t === 'park' && a.n === 'Parque do Hospital' || a.t === 'play' && a.p[0][0] === -679.3) a.horto = 1; }
 /* Arredores do Hospital (js/hospital.js), segundo o plano: a rúa de diante chega ata a Corredoira e dálle a volta ao edificio; outra pecha o aparcadoiro polo sur; a de detrás queda en fondo de saco */
 { const s3 = (x, z) => OSM.roads.find(r => r.k === 'car' && r.c === 'service' && r.p[0][0] === x && r.p[0][1] === z), d = s3(-599.5, -299.6), t = s3(-539.9, -247.2), c = s3(-529.4, -393.7);
   if (d) Object.assign(d, { ow: 0, w: 6.4, p: [[-639.6, -231.1], [-609.3, -288.9], [-587.4, -326.2], [-545.3, -394.8], [-539.4, -397.7], [-530.6, -396.6], [-462.6, -354.2], [-450.6, -345.2]] });
   if (t) Object.assign(t, { ow: 1, w: 5.6, p: [[-609.3, -288.9], [-536, -244.9], [-525.6, -236.4], [-522.6, -229.4], [-523.9, -220.9], [-548.2, -178.5]] });
   if (c) Object.assign(c, { ow: 0, w: 5, p: [[-450.6, -345.2], [-435.7, -336.2], [-452, -308], [-470, -276.9]] }); }
+/* Resto da ronda (js/rondavia.js): da ponte do Cabe á rotonda do hórreo, asfalto liso porque as marcas van pintadas á parte; as dúas rotondas do medio, máis estreitas; entre elas, dúas calzadas. O carreiro do lado sur é agora o paseo ; `folga`, o que perden por banda, para as árbores (js/places.js) */
+{ const n = 'Rúa María Emilia Casas Baamonde', preto = (r, x, z) => r.p.every(p => Math.hypot(p[0] - x, p[1] - z) < 18), ten = (r, x, z) => r.p.some(p => p[0] === x && p[1] === z);
+  for (const r of OSM.roads) {
+    if (r.k === 'car' && r.ra && (preto(r, -716, -340) || preto(r, -794, -283.5))) Object.assign(r, { w0: r.w, folga: (r.w - 7.4) / 2, w: 7.4, glorieta: 1 });
+    else if (r.k === 'car' && r.n === n && !r.ow && !r.br && r.p[0][0] < 190) r.liso = 1;
+    else if (r.k === 'car' && r.n === n && r.ow && !r.w0 && r.p[0][0] > -890 && r.p[0][0] < -720) { const w = ten(r, -887.4, -210.5) ? 7 : 6.4; Object.assign(r, { w0: r.w, folga: (r.w - w) / 2, w }); }
+    else if (r.k === 'path' && (ten(r, -28.3, -463.3) || ten(r, -285.5, -505.1))) r.liso = 1;
+  }
+  for (const a of OSM.areas) if (a.t === 'grass' && a.p[0][0] === -709.2 && a.p[0][1] === -336.2) a.horto = 1; }

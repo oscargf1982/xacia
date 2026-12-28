@@ -424,6 +424,8 @@ function arboresNorte(trees, Q) {
 function viaPreto(x, z, m) { return OSM.rails.some(r => { const P = r.p; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (Math.min(a[1], b[1]) - m > z || Math.max(a[1], b[1]) + m < z || Math.min(a[0], b[0]) - m > x || Math.max(a[0], b[0]) + m < x) continue; const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < m) return true; } return false; }); }
 function buildTrees(scene, Q) {
   treeInBuilding.grid = null;
+  // rúas que se estreitaron despois (`folga`, metros por banda): as árbores bótanse coma se seguisen co ancho de antes, para que o resto da vila non cambie
+  const folgas = ROADS.filter(r => r.folga), enRua = (x, z, m) => inStreet(x, z, m) || inRoad(x, z, m, true) || folgas.some(r => r.pts.some((q, i) => { if (!i) return false; const a = r.pts[i - 1], ux = q[0] - a[0], uz = q[1] - a[1], t = clamp(((x - a[0]) * ux + (z - a[1]) * uz) / (ux * ux + uz * uz), 0, 1); return Math.hypot(x - a[0] - ux * t, z - a[1] - uz * t) < r.hw + r.folga + m; }));
   const trees = [], marca = sitio => { for (const t of trees) if (!t.sitio) t.sitio = sitio; };   // cada sitio leva as súas especies (js/arbores.js)
   // parques e xardíns de OSM
   for (const a of AREAS) {
@@ -431,7 +433,7 @@ function buildTrees(scene, Q) {
     const bb = polyBox(a.p), area = polyArea(a.p), n = Math.min(160, area / (a.t === 'park' ? 260 : 600));
     for (let i = 0, k = 0; i < n * 4 && k < n; i++) {
       const x = RR(bb.x0, bb.x1), z = RR(bb.z0, bb.z1);
-      if (!inPoly(x, z, a.p) || riverDistRaw(x, z) < RIVER_HW + 5 || inStreet(x, z, 1.5) || inRoad(x, z, 1.5, true)) continue;
+      if (!inPoly(x, z, a.p) || riverDistRaw(x, z) < RIVER_HW + 5 || enRua(x, z, 1.5)) continue;
       if (LM.parkV && Math.hypot(x - LM.parkV.x, z - LM.parkV.z) < 30) continue;
       if ((G.noTrees || []).some(q => inPoly(x, z, q))) continue;
       if (AREAS.some(o => (o.t === 'pitch' || o.t === 'play' || o.t === 'parking') && inPoly(x, z, o.p))) continue;
@@ -446,7 +448,7 @@ function buildTrees(scene, Q) {
     for (let f = 0; f < L; f += 11) {
       const cx = a[0] + tx * f, cz = a[1] + tz * f, hw = lerp(RIVER_W[i], RIVER_W[i + 1], f / L) + RR(3, 6), x = cx - tz * s * hw, z = cz + tx * s * hw;
       if (x < MAP.minX || x > MAP.maxX || z < MAP.minZ || z > MAP.maxZ) continue;
-      if (BRIDGES.some(b => Math.hypot(x - b.x, z - b.z) < b.half + 4) || inStreet(x, z, 1.5) || inRoad(x, z, 1.5, true) || obbOverlaps(x, z, 1, 1, 0, 0)) continue;
+      if (BRIDGES.some(b => Math.hypot(x - b.x, z - b.z) < b.half + 4) || enRua(x, z, 1.5) || obbOverlaps(x, z, 1, 1, 0, 0)) continue;
       if (LM.malecon && inPoly(x, z, LM.malecon.poly)) continue;
       if ((G.noTrees || []).some(q => inPoly(x, z, q))) continue;
       trees.push([x, z, RR(0.8, 1.25)]);
@@ -465,7 +467,7 @@ function buildTrees(scene, Q) {
   for (let i = 0, k = 0; i < nOut * 3 && k < nOut; i++) {
     const x = RR(MAP.minX + 10, MAP.maxX - 10), z = RR(MAP.minZ + 10, MAP.maxZ - 10);
     if (isUrban(x, z) && R() < 0.85) continue;
-    if (riverDistRaw(x, z) < RIVER_HW + 3 || inStreet(x, z, 2) || inRoad(x, z, 2, true) || reservedAt(x, z) || obbOverlaps(x, z, 1.5, 1.5, 0, 0) || trainDist(x, z) < 8) continue;
+    if (riverDistRaw(x, z) < RIVER_HW + 3 || enRua(x, z, 2) || reservedAt(x, z) || obbOverlaps(x, z, 1.5, 1.5, 0, 0) || trainDist(x, z) < 8) continue;
     if (Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1) continue;
     trees.push([x, z, RR(0.8, 1.4)]); k++;
   }

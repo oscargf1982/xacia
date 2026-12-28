@@ -136,7 +136,7 @@ function* buildRoadsOSM(B) {
     if (++n0 % 40 === 0) yield 'calzadas'; const yF = surfY;
     if (r.bridge && (r.bridge.type === 'wood' || r.bridge.type === 'parque')) continue;
     if (r.type === 'car') {
-      const marked = r.w >= 7.5 && !r.ow && r.cls !== 'service';
+      const marked = !r.liso && r.w >= 7.5 && !r.ow && r.cls !== 'service';
       const g = ribbon(r.pts, r.w, { step: 3, vScale: 12, yFn: yF, yOff: yo(r), miter: true });
       if (!marked) { plainB.add(g); continue; }
       // onde se mete na calzada doutra rúa, asfalto liso: se non, as liñas pintadas crúzanse
@@ -149,6 +149,7 @@ function* buildRoadsOSM(B) {
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       const c = r.bridge ? g : firmeRecorta(g, FIRME.calzada, q => !q || q.type === 'car').queda; if (c) B.cobble.add(c);
     } else if (r.type === 'path') {
+      if (r.liso) continue;      // o paseo da ronda constrúeo js/rondavia.js
       const m = roadPoint(r, r.len / 2), green = AREAS.some(a => (a.t === 'park' || a.t === 'grass' || a.t === 'wood') && inPoly(m.x, m.z, a.p)) || !r.urban;
       const g = ribbon(r.pts, r.w, { step: 2, vScale: 4, yFn: yF, yOff: green && !r.lousa ? 0.05 : 0.07 });
       if (!r.bridge) { const P = g.attributes.position, I = Array.from(g.index.array), q = []; for (let i = 0; i < I.length; i += 3) { const t = I.slice(i, i + 3); if (!t.some(j => { const b = bridgeAt(P.getX(j), P.getZ(j)); return b && b.type === 'vella'; })) q.push(...t); } if (q.length < I.length) g.setIndex(q); }      // o empedrado da Ponte Vella xa leva o seu chan

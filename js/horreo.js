@@ -89,6 +89,18 @@ const rdPlana = (L, P, H, cor = '#8f8c86', bordo = '#d6d4cd') => { L.vcol.add(co
 /* colisión: unha caixa polo eixo de cada par de caras, segundo a planta */
 const rdCol = (P, H, tag = 'edif') => { const r = minRect(P); addOBB(r.cx, r.cz, r.w / 2, r.d / 2, -r.ang, H + 5, tag); };
 
+/* rotondas: eixo do anel suavizado (con centro C); `des(d)` dá o contorno a `d` metros cara a dentro */
+function rdAnel(anel, C) {
+  const c = new THREE.CatmullRomCurve3(anel.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal'), N = 72, eixo = Array.from({ length: N }, (_, i) => { const p = c.getPointAt(i / N); return [p.x, p.z]; });
+  return d => eixo.map((p, i) => { const a = eixo[(i + N - 1) % N], b = eixo[(i + 1) % N], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = n[0] * (C[0] - p[0]) + n[1] * (C[1] - p[1]) > 0 ? 1 : -1; return [p[0] + n[0] * d * s, p[1] + n[1] * d * s]; });
+}
+/* que se poida pisar unha illa: franxas de lado a lado */
+function rdPisa(I, h = 0.17) { const x0 = Math.min(...I.map(p => p[0])), x1 = Math.max(...I.map(p => p[0])), n = 13, w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * w, z = []; I.forEach((a, k) => { const b = I[(k + 1) % I.length]; if ((a[0] - x) * (b[0] - x) < 0) z.push(lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0]))); }); if (z.length > 1) addSWRect(x - w / 2, Math.min(...z), x + w / 2, Math.max(...z), h); } }
+/* bordo de pedra arredor dun polígono */
+const rdBordo = (M, Q, e, h, y, cor) => Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length], T = caneTramo(a, b), [x, z] = T.at(T.l / 2); obraPon(RD.W)(M.pedra, obraCaixa(T.l + 0.04, h, e, 0, y, 0, [2, 2]), x, z, cor[i % cor.length], T.ry); });
+/* banco de táboas; `ry`: cara a onde mira */
+function rdBanco(A, x, z, ry) { const pon = obraPon(RD.W); for (const [sy, sz, y, zz, rx] of [[0.05, 0.13, 0.46, -0.16, 0], [0.05, 0.13, 0.46, 0, 0], [0.05, 0.13, 0.46, 0.16, 0], [0.13, 0.05, 0.66, -0.27, 0.15], [0.13, 0.05, 0.84, -0.3, 0.15]]) { const g = boxGeo(1.8, sy, sz); g.rotateX(-rx); g.translate(0, y, zz); pon(A.vcol, g, x, z, '#6e4a30', ry); } for (const s of [-0.75, 0.75]) { pon(A.vcol, obraCaixa(0.06, 0.46, 0.4, s, 0.22, 0), x, z, '#24282a', ry); pon(A.vcol, obraCaixa(0.05, 0.5, 0.05, s, 0.68, -0.3), x, z, '#24282a', ry); } addOBB(x, z, 0.9, 0.28, ry, 0.5, 'banco', 0); G.seats.push({ x: x + Math.sin(ry) * 0.05, z: z + Math.cos(ry) * 0.05, yaw: ry, y: 0, sit: true }); }
+
 /* ---------- a rotonda ---------- */
 function buildHorreo(B, scene) {
   const vila = _rng; _rng = mulberry32(1664); const M = rondaLotes(), A = Object.assign({}, B, M), H = HORREO, W = RD.W;
@@ -107,15 +119,13 @@ function buildHorreo(B, scene) {
 }
 /* illa: bordo de pedra, herba, parterre ovalado de grava, berberis granates e matas verdes */
 function horreoIlla(M, scene) {
-  const c = new THREE.CatmullRomCurve3(HORREO.anel.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal'), N = 72, eixo = Array.from({ length: N }, (_, i) => { const p = c.getPointAt(i / N); return [p.x, p.z]; }), des = d => eixo.map((p, i) => { const a = eixo[(i + N - 1) % N], b = eixo[(i + 1) % N], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = n[0] * (-1036 - p[0]) + n[1] * (-106 - p[1]) > 0 ? 1 : -1; return [p[0] + n[0] * d * s, p[1] + n[1] * d * s]; });
-  const I = des(3.8), C = [-1036, -106.1], P = I.map(([x, z]) => [lerp(C[0], x, 0.62), lerp(C[1], z, 0.66)]), pon = obraPon(RD.W), W = RD.W;
+  const des = rdAnel(HORREO.anel, [-1036, -106]);
+  const I = des(3.8), N = I.length, C = [-1036, -106.1], P = I.map(([x, z]) => [lerp(C[0], x, 0.62), lerp(C[1], z, 0.66)]), pon = obraPon(RD.W), W = RD.W;
   HORREO.illa = I; (G.semArbores = G.semArbores || []).push(des(3)); (G.ocosTarde = G.ocosTarde || []).push(I); G.namedZones.push({ n: 'Rotonda do hórreo', p: I });
   rdChan(M.ceo, des(3.9), 0.17, null, 5, 2.5); rdChan(M.grava, P, 0.2, null, 2, 2);
-  const bordo = (Q, e, h, y, cor) => Q.forEach((a, i) => { const b = Q[(i + 1) % Q.length], T = caneTramo(a, b), [x, z] = T.at(T.l / 2); pon(M.pedra, obraCaixa(T.l + 0.04, h, e, 0, y, 0, [2, 2]), x, z, cor[i % cor.length], T.ry); });
-  bordo(I, 0.2, 0.34, 0.03, ['#a9a69e', '#a19e96']); bordo(P, 0.16, 0.16, 0.18, ['#c9c4b8', '#bdb7aa', '#d1ccc0']);
+  rdBordo(M, I, 0.2, 0.34, 0.03, ['#a9a69e', '#a19e96']); rdBordo(M, P, 0.16, 0.16, 0.18, ['#c9c4b8', '#bdb7aa', '#d1ccc0']);
   rdLina(M.raia, [...des(3.25), des(3.25)[0]], 0.13, 0.1);
-  // que se poida pisar: franxas ao longo da illa
-  { const x0 = Math.min(...I.map(p => p[0])), x1 = Math.max(...I.map(p => p[0])), n = 13, w = (x1 - x0) / n; for (let i = 0; i < n; i++) { const x = x0 + (i + 0.5) * w, z = []; I.forEach((a, k) => { const b = I[(k + 1) % N]; if ((a[0] - x) * (b[0] - x) < 0) z.push(lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0]))); }); if (z.length > 1) addSWRect(x - w / 2, Math.min(...z), x + w / 2, Math.max(...z), 0.17); } }
+  rdPisa(I);
   // matas: granates por fóra, verdes redondas arredor do hórreo
   const F = HORREO.F, libre = (x, z, m) => { const [u, v] = F.inv(x, z); return Math.abs(u) > HORREO.l / 2 + m || Math.abs(v) > HORREO.a / 2 + m; };
   for (let i = 0; i < 210; i++) { const a = R() * 6.283, r = 0.56 + 0.36 * R(), q = P[Math.floor(a / 6.283 * N) % N], x = lerp(C[0], q[0], r) + RR(-0.2, 0.2), z = lerp(C[1], q[1], r) + RR(-0.2, 0.2); if (!libre(x, z, 0.35)) continue; const v = R(), s = RR(0.27, 0.45); arbore('mata', x, terrainH(x, z) + 0.34, z, s, v * 6, new THREE.Color().setRGB(0.055 + v * 0.05, 0.013 + v * 0.01, 0.018 + v * 0.012), s * RR(0.75, 1)); }
