@@ -9,12 +9,22 @@ const ZAM = { alto: 100, r: 11.6, chan: 0.42, auga: 0.72, enche: 5, chea: 27, fi
 const zamPerto = (x, z, r = ZAM.r) => Math.hypot(x - PRAZA.x, z - PRAZA.z) < r;
 /* o fondo da fonte, para quen está dentro */
 const zamChan = (x, z) => zamPerto(x, z, 12) ? ZAM.chan : -1e9;
-/* ¿este picado vai á fonte? Con altura e caendo preto, a auga chama por ela: endereza un pouco a caída cara ao centro */
+/* ¿este picado vai á fonte? Quen mantén a cola máis aló do brillo (xa non quere remontar) e anda por riba dela, cae dentro: endereza a caída cara ao centro.
+   Antes do brillo non se toca nada, para non estorbar a quen encadea picados sobre o parque */
 function zamGuia(p, h) {
-  const Q = XA.pic; if (!Q || !Q.alta || ZAM.on || EPI.on || RET.on) return 0;
-  const t = Math.max(0.05, (p.y - ZAM.auga) / Math.max(12, -XA.vy)), x = p.x + XA.vx * t, z = p.z + XA.vz * t; if (!zamPerto(x, z, 24)) return 0;
-  const k = 1 - Math.exp(-h * 3); XA.vx = lerp(XA.vx, (PRAZA.x - p.x) / Math.max(t, 0.25), k); XA.vz = lerp(XA.vz, (PRAZA.z - p.z) / Math.max(t, 0.25), k);
-  return zamPerto(x, z) ? 2 : 1;      // 1: vai virando cara a ela; 2: xa cae dentro
+  const Q = XA.pic; if (!Q || ZAM.on || EPI.on || RET.on || Q.t < PIC.brilla + PIC.dura) return 0;
+  const t = Math.max(0.05, (p.y - ZAM.auga) / Math.max(24, -XA.vy)), f = XV.mag ? 1 : 0.4, ata = Math.min(36, 9 + t * 11);      // canto máis arriba, de máis lonxe chega
+  if (!Q.chama && !zamPerto(p.x, p.z, XV.mag ? ata * 0.7 : ata) && !zamPerto(p.x + XA.vx * t * f, p.z + XA.vz * t * f, ata * 0.8)) return 0; Q.chama = true;
+  const k = 1 - Math.exp(-h * 5); XA.vx = lerp(XA.vx, (PRAZA.x - p.x) / Math.max(t, 0.25), k); XA.vz = lerp(XA.vz, (PRAZA.z - p.z) / Math.max(t, 0.25), k);
+  return zamPerto(p.x + XA.vx * t, p.z + XA.vz * t) ? 2 : 1;      // 1: vai virando cara a ela; 2: xa cae dentro
+}
+/* calquera picado que acabe na fonte entra na auga, tamén os de menos altura */
+function zamCae(p) { if (ZAM.on) return 0; const t = Math.max(0, (p.y - ZAM.auga) / Math.max(12, -XA.vy)); return zamPerto(p.x + XA.vx * t, p.z + XA.vz * t) ? 2 : 0; }
+/* se non chega aos cen metros, só salpica (e di canto faltou, se xa era alto) */
+function zamPouco(p) {
+  for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283, v = 1.5 + Math.random() * 3; world.smoke.emit(p.x + Math.cos(a) * 0.6, ZAM.auga + 0.2, p.z + Math.sin(a) * 0.6, Math.cos(a) * v, 4 + Math.random() * 4, Math.sin(a) * v, 0.5, 1, 0xeefaff, 0.8); }
+  G.sfx.splash(p); G.shake = Math.max(G.shake || 0, 0.35);
+  const m = Math.floor(XA.pic.alto); if (m >= 40 && !EPI.on && !RET.on) toast(`${trad('Picado dende')} ${Math.min(m, ZAM.alto - 1)} m. ${trad('Para baleirar a fonte fan falta 100')}`);
 }
 const ZAM_VOO = `
 attribute vec3 aV; attribute vec3 aX; uniform float uA, uPx; uniform vec3 uO; varying float vA;   // aV: velocidade; aX: atraso, tamaño, azar

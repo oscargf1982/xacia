@@ -782,7 +782,7 @@ function loop(now) {
   let dt = Math.min(0.05, (now - lastT) / 1000); G.real = Math.min(0.25, (now - lastT) / 1000); lastT = now;
   memPasa(dt); const real = dt; if (G.paused || G.mapOpen || FOTO.on) dt = G.started ? 0 : dt;
   G.t += dt;
-  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.ios) rioQuenta(0.016); chegaTexturas(real, true); draw(); return; }
+  if (!G.started) { updateMenuCam(Math.min(0.05, (now - (loop._l || now)) / 1000) || 0.016); loop._l = now; simulate(0.016, true); updateSky(0.016, camera.position); if (!MEM.ios) rioQuenta(0.016); chegaTexturas(real, true); if (PROG.estrea) progEstrea(); draw(); return; }
   const xoga = dt > 0 && !document.hidden, t0 = performance.now(); if (dt > 0) {
     readInput();
     simulate(dt, false);
@@ -792,7 +792,7 @@ function loop(now) {
   }
   else if (FOTO.on) updateFoto(real);
   G.sfx.update(dt); updateSons(dt); chegaTexturas(real, !dt || CINE.on || !!G.dialog);
-  draw(); if (xoga && loop.xogaba) nitidezMide(now - loop.antes, performance.now() - t0); loop.xogaba = xoga; loop.antes = now;     // js/nitidez.js
+  if (PROG.estrea && !dt) progEstrea(); draw(); if (xoga && loop.xogaba) nitidezMide(now - loop.antes, performance.now() - t0); loop.xogaba = xoga; loop.antes = now;     // js/nitidez.js
   // resolución dinámica: baixa a densidade de píxeles se o equipo non chega a ~35 fps
   if (dt > 0 && !window.__test && !appMode()) { fpsAcc += dt; fpsN++; if (fpsAcc > 3) { const avg = fpsAcc / fpsN; const pr = renderer.getPixelRatio(); if (avg > 0.029 && pr > 0.6) { porResolucion(Math.max(0.6, pr - 0.15)); } else if (avg < 0.017 && pr < Math.min(devicePixelRatio, QS.pr) - 0.01) { porResolucion(Math.min(Math.min(devicePixelRatio, QS.pr), pr + 0.1)); } fpsAcc = 0; fpsN = 0; } }
 }

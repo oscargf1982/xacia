@@ -14,6 +14,22 @@ if ('serviceWorker' in navigator && isSecureContext && !/claude|claudeuserconten
     // o que se cargou antes de haber service worker tamén se garda, para poder xogar sen conexión dende a primeira vez
     r.active.postMessage({ gardar: performance.getEntriesByType('resource').map(e => e.name) });
   }).catch(() => { }));
+/* versión nova: a app instalada volve do segundo plano sen cargar de novo a páxina, así que se pregunta ao abrir e ao volver.
+   Se aínda non se xoga, ábrese a nova soa; cunha partida aberta non se toca nada: sae un botón no menú de pausa */
+APP.v = +((document.currentScript && document.currentScript.src.match(/[?&]v=(\d+)/)) || [])[1] || 0; APP.nova = 0;
+function appVersion() {
+  if (!APP.v || document.hidden || !navigator.onLine || Date.now() - (APP.mirou || 0) < 20000) return; APP.mirou = Date.now();
+  fetch('index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => {
+    const n = +(t.match(/js\/app\.js\?v=(\d+)/) || [])[1] || 0; if (n <= APP.v) return; APP.nova = n;
+    let xa = true; try { xa = +sessionStorage.getItem('xaciacabe_nova') >= n; sessionStorage.setItem('xaciacabe_nova', n); } catch (e) { }      // unha soa vez por versión: nunca en bucle
+    if (!xa && !(typeof G !== 'undefined' && G.started)) location.reload(); else appNova();
+  }).catch(() => { });
+}
+function appNova() {
+  const b = document.getElementById('btnNova'); if (!b || !APP.nova) return; b.hidden = false;
+  b.onclick = () => { try { if (G.started) { gardaSitio(true); persist(); } } catch (e) { } location.reload(); };
+}
+document.addEventListener('visibilitychange', appVersion); addEventListener('pageshow', appVersion); appVersion();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.prompt = e; appInstallBtn(); });
 addEventListener('appinstalled', () => { APP.prompt = null; for (const id of ['btnInstall', 'installHelp']) { const b = document.getElementById(id); if (b) b.hidden = true; } });
 function appInstallBtn() {
