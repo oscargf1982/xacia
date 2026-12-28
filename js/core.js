@@ -538,14 +538,14 @@ class Batch {
 
 /* ---------- migas ----------
    Cada edificio con ficheiro propio fai os seus lotes, e algúns quedan nunhas poucas caras do mesmo material ca os do lado: mil edificios, mil debuxos.
-   Os que non pasan de MIGA vértices agardan aquí e únense por material ao rematar a vila, en zonas de ~640 m ou, se levan debuxo, de ~320, para que non se abra antes de tempo. As transparentes non, que dependen da orde.
+   Os que non pasan de MIGA vértices agardan aquí e únense por material ao rematar a vila, en zonas de ~640 m ou, se levan un debuxo grande, de ~320, para que non se abra antes de tempo. As transparentes non, que dependen da orde.
    userData.r: canto medía a peza máis grande antes de unilas; as cinemáticas en sepia (js/epoca.js) agochan polo tamaño. */
 const MIGA = 4000;
 const migas = {
   L: new Map(), fin: false,
   mete(lote, g, n, onde) {
     const m = lote.mat; if (this.fin || n > MIGA || onde === 'big' || Array.isArray(m) || !m || m.transparent) return false;
-    const T = m.map ? 1 : 2, [x, z] = onde.split(',').map(v => Math.floor(v / T)), r = g.boundingSphere.radius, k = [m.uuid, r > 3, lote.cast, lote.recv, !!g.attributes.color, x, z].join(); let q = this.L.get(k);
+    const i = m.map && m.map.image, T = i && i.width * i.height > 65536 ? 1 : 2, [x, z] = onde.split(',').map(v => Math.floor(v / T)), r = g.boundingSphere.radius, k = [m.uuid, r > 3, lote.cast, lote.recv, !!g.attributes.color, x, z].join(); let q = this.L.get(k);
     if (!q) this.L.set(k, q = { m, cast: lote.cast, recv: lote.recv, r: 0, l: [] }); q.l.push(g); q.r = Math.max(q.r, r); return true;
   },
   /* antes de medir o relevo, os charcos e onde nace a herba */

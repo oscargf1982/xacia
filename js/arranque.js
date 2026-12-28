@@ -42,7 +42,30 @@ function* progPide(lista) {
 }
 /* co menú xa aberto, os programas do que aínda non se viu porque está agochado ou lonxe: persianas, tendais, bichos, pingotas, a Xacia… Se se deixan
    para cando saen por primeira vez, cada un para o xogo un bo anaco nun móbil */
-function* progAgochados() { guiaInit(); yield* progPide(progObxectos(scene, true)); PROG.pend = []; }
+function* progAgochados() { guiaInit(); yield* progPide(progObxectos(scene, true)); PROG.pend = []; if (MEM.android) { PROG.estreados = 0; PROG.estrea = progEstreas(); } }
+/* pedir un programa non abonda: moitos móbiles rematan de preparalo a primeira vez que debuxan con el, e iso tamén para o xogo. Co menú aberto debúxase un
+   triángulo con cada un, nun recanto dun punto e xusto antes do cadro de verdade, que o tapa todo */
+function* progEstreas() {
+  const V = new Set(), L = []; scene.traverse(o => {
+    if (!o.material || !o.geometry || !o.geometry.attributes.position || o.isSprite) return; const g = o.geometry.attributes;
+    for (const m of [].concat(o.material)) {     // un por cada xeito distinto de debuxar, non por cada material: así tampouco se soben texturas de máis
+      const k = [m.type, m.isShaderMaterial ? m.vertexShader.length + '/' + m.fragmentShader.length : m.onBeforeCompile.toString().length + m.customProgramCacheKey(), !!m.map, !!m.normalMap, !!m.emissiveMap, !!m.roughnessMap, !!m.aoMap, !!m.alphaMap, !!m.envMap, m.alphaTest > 0, m.vertexColors, m.flatShading, m.fog, m.transparent, m.blending, m.side, m.depthWrite, m.depthTest, m.stencilWrite, m.polygonOffset, !!o.isInstancedMesh, !!o.instanceColor, !!o.isSkinnedMesh, !!o.morphTargetInfluences, !!g.color, o.receiveShadow, o.type].join();
+      if (!V.has(k)) { V.add(k); L.push([o, m]); }
+    }
+  }); yield* L;
+}
+function progEstrea() {
+  const t = performance.now(), nenos = scene.children, luces = nenos.filter(o => o.isLight || (o.isObject3D && o.type === 'Object3D' && !o.children.length)), auto = scene.autoUpdate, limpa = renderer.autoClear, v = renderer.getViewport(new THREE.Vector4()), cor = scene.background; let feitos = 0;
+  scene.autoUpdate = false; renderer.autoClear = false; scene.background = null; renderer.setViewport(0, 0, 1, 1);
+  try {
+    while (performance.now() - t < 3 && feitos < 3) {
+      const { done, value } = PROG.estrea.next(); if (done) { PROG.estrea = null; break; }
+      const [o, m] = value; feitos++; PROG.estreados++;
+      const g = o.geometry, { start, count } = g.drawRange, uno = Object.create(o, { material: { value: m }, visible: { value: true }, frustumCulled: { value: false }, children: { value: [] }, layers: { value: new THREE.Layers() } }); if (o.isInstancedMesh) Object.defineProperty(uno, 'count', { value: 1 });
+      g.setDrawRange(0, 3); scene.children = [...luces, uno]; try { renderer.render(scene, camera); } finally { g.setDrawRange(start, count); }
+    }
+  } finally { scene.children = nenos; scene.autoUpdate = auto; scene.background = cor; renderer.autoClear = limpa; renderer.setViewport(v); }
+}
 /* agarda sen parar a páxina a que a tarxeta gráfica remate todo o que ten pedido */
 async function graficaRemata(nota) {
   const gl = renderer.getContext(); if (!gl.fenceSync) return; const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), T = performance.now(); gl.flush();
