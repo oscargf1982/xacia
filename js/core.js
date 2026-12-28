@@ -76,7 +76,7 @@ const ROADS = OSM.roads.map((o, i) => {
   if (PED_OVERRIDE[o.n]) type = PED_OVERRIDE[o.n];
   const pts = o.p, w = type === 'ped' && o.n === 'A Ponte Vella' ? 7.5 : o.w;
   let len = 0; const cum = [0]; for (let k = 1; k < pts.length; k++) { len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); cum.push(len); }
-  return { id: i, name: o.n, cls: o.c, type, w, hw: w / 2, sw: type === 'car' ? o.sw : 0, pts, cum, len, br: !!o.br, ow: o.ow || 0, norte: o.norte, sen: !!o.sen, glorieta: !!o.glorieta, lousa: !!o.lousa, pe: o.pe || 0, len0: o.len0 || 0, senAp: !!o.senAp, beira: o.beira || 0, abel: !!o.abel, w0: o.w0 || 0, steps: !!o.st, major: ['trunk', 'primary', 'secondary', 'tertiary'].includes(o.c) };
+  return { id: i, name: o.n, cls: o.c, type, w, hw: w / 2, sw: type === 'car' ? o.sw : 0, pts, cum, len, br: !!o.br, ow: o.ow || 0, norte: o.norte, sen: !!o.sen, glorieta: !!o.glorieta, lousa: !!o.lousa, pe: o.pe || 0, len0: o.len0 || 0, senAp: !!o.senAp, beira: o.beira || 0, abel: !!o.abel, w0: o.w0 || 0, liso: !!o.liso, folga: o.folga || 0, steps: !!o.st, major: ['trunk', 'primary', 'secondary', 'tertiary'].includes(o.c) };
 });
 /* punto e tanxente a unha distancia s ao longo dunha rúa */
 function roadPoint(r, s) {
