@@ -213,7 +213,7 @@ function buildAreasOSM(B, scene) {
       case 'park': case 'grass': case 'cemetery': case 'play':
         if (!a.horto) fillPoly(P, B.park, { step: 5, yOff: a.t === 'play' ? 0.05 : 0.035, uv: 10, menos: q => { const b = polyBox(q); return rua(q).concat(a.t === 'play' ? [] : duras.flatMap(d => d.o === a ? [] : d.T.filter(t => firmeToca(t, b)))); }, skip: (x, z) => LAGOA.cadro(x, z) || G.foraHerba && inPoly(x, z, G.foraHerba) || (a.t !== 'play' && AREAS.some(o => o !== a && o.t === 'pitch' && inPoly(x, z, o.p))) });
         if (a.t !== 'play' && a.t !== 'cemetery' && polyArea(P) > 400) reserve(P, a.n || null);
-        if (a.t === 'play') { reserve(P); const r = minRect(P); buildPlayground(B, r.cx, r.cz, -r.ang); }
+        if (a.t === 'play') { reserve(P); const r = minRect(P); if (!a.horto) buildPlayground(B, r.cx, r.cz, -r.ang); }
         break;
       case 'plaza': {
         if (a.n === 'Praza de Carude' || a.n === 'Praza do Campo de San Antonio') { reserve(P, a.n); break; }   // o chan constrúeno carude.js e campo.js
