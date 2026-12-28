@@ -89,3 +89,15 @@ for (const r of OSM.roads) if (r.k === 'path' && r.p.length === 2 && [[-89.7, -3
 /* Rúa dos Abeledos: o eixo ía pegado ás casas impares. Vai polo medio do oco que deixa o Catastro, cunha calzada estreita e as dúas beirarrúas das fotos (`beira`: ancho, que chega ata baixo as casas, aínda que caia fóra do contorno urbano). js/zonas.js */
 { const E = [[[-330.1,140.6],[-335.1,134.3],[-340.3,128.2],[-345.4,122.1],[-350.9,116.2],[-356.8,110.5],[-366.0,102.9],[-375.5,95.4],[-385.3,88.4],[-398.4,79.2],[-408.3,72.4],[-420.2,64.9],[-430.6,59.0],[-442.8,52.1],[-449.7,48.1],[-460.6,42.9],[-474.8,35.6],[-485.5,30.2],[-496.0,24.3],[-506.3,18.2],[-516.6,12.0],[-524.5,7.7],[-530.9,4.9]],[[-530.9,4.9],[-539.2,-1.4]],[[-539.2,-1.4],[-546.3,-7.9],[-558.9,-17.8],[-579.5,-33.7],[-603.8,-48.3]]];
   for (const p of E) { const r = OSM.roads.find(q => q.n === 'Rúa dos Abeledos' && q.p[0][0] === p[0][0] && q.p[0][1] === p[0][1] && q.p[q.p.length - 1][0] === p[p.length - 1][0]); if (r) Object.assign(r, { p, w: 5, beira: 2, abel: 1 }); } }
+/* Rotonda do hórreo (js/horreo.js): anel máis estreito, coma nas fotos; a illa constrúea o modelo. `w0` conserva o ancho de antes, para gastar o mesmo azar */
+for (const r of OSM.roads) if (r.k === 'car' && r.ra && r.p.every(([x, z]) => Math.hypot(x + 1036, z + 106) < 20)) Object.assign(r, { w0: r.w, w: 7.4, glorieta: 1 });
+for (const a of OSM.areas) if (a.t === 'park' && !a.n && a.p[0][0] === -1044.8 && a.p[0][1] === -106.3) a.horto = 1;
+/* Ronda de María Emilia Casas e Parque do Hospital (js/ronda.js): dúas calzadas e unha vía de servizo coas súas medidas; o chan do parque constrúeo o modelo */
+{ const R3 = OSM.roads.filter(r => r.k === 'car' && r.ow && r.n === 'Rúa María Emilia Casas Baamonde' && [r.p[0], r.p[r.p.length - 1]].some(p => p[0] === -626.9 && p[1] === -410.2)); for (const r of R3) Object.assign(r, { w0: r.w, w: 7, sen: 1 });
+  const v = OSM.roads.find(r => r.k === 'car' && r.p[0][0] === -703.7 && r.p[0][1] === -337.9); if (v) Object.assign(v, { p: v.p.map((q, i) => i > 3 && i < v.p.length - 1 ? [q[0] + 0.5, q[1] + 0.6] : q), w0: v.w, w: 5.4, sen: 1, senAp: 1 });
+  for (const a of OSM.areas) if (a.t === 'park' && a.n === 'Parque do Hospital' || a.t === 'play' && a.p[0][0] === -679.3) a.horto = 1; }
+/* Arredores do Hospital (js/hospital.js), segundo o plano: a rúa de diante chega ata a Corredoira e dálle a volta ao edificio; outra pecha o aparcadoiro polo sur; a de detrás queda en fondo de saco */
+{ const s3 = (x, z) => OSM.roads.find(r => r.k === 'car' && r.c === 'service' && r.p[0][0] === x && r.p[0][1] === z), d = s3(-599.5, -299.6), t = s3(-539.9, -247.2), c = s3(-529.4, -393.7);
+  if (d) Object.assign(d, { ow: 0, w: 6.4, p: [[-639.6, -231.1], [-609.3, -288.9], [-587.4, -326.2], [-545.3, -394.8], [-539.4, -397.7], [-530.6, -396.6], [-462.6, -354.2], [-450.6, -345.2]] });
+  if (t) Object.assign(t, { ow: 1, w: 5.6, p: [[-609.3, -288.9], [-536, -244.9], [-525.6, -236.4], [-522.6, -229.4], [-523.9, -220.9], [-548.2, -178.5]] });
+  if (c) Object.assign(c, { ow: 0, w: 5, p: [[-450.6, -345.2], [-435.7, -336.2], [-452, -308], [-470, -276.9]] }); }
