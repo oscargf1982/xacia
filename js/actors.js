@@ -350,24 +350,57 @@ class Skids {
     this.mesh.setMatrixAt(this.i, this.o.matrix); this.i = (this.i + 1) % this.n; this.mesh.instanceMatrix.needsUpdate = true;
   }
 }
+/* Todas as motas (auga, fume, faíscas) van nun só debuxo: cada unha é unha copia do mesmo cadrado, sempre de cara á cámara.
+   A posición da malla non move nada: só lle di a three.js a que distancia están, para ordenalas co resto do transparente. */
 class Smoke {
   constructor(scene, n = 160) {
     const c = cnv(64, 64), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
-    this.tex = toTex(c, false); this.p = [];
-    for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.tex, color: 0xdddddd, transparent: true, opacity: 0, depthWrite: false })); s.visible = false; scene.add(s); this.p.push({ s, life: 0 }); }
-    this.i = 0;
+    this.tex = toTex(c, false); this.p = Array.from({ length: n }, () => ({ x: 0, y: 0, z: 0, life: 0, cor: new THREE.Color(), d: 0 })); this.i = 0; this.vivas = [];
+    const q = new THREE.InstancedBufferGeometry(), atr = () => new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    q.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0], 3)); q.setIndex([0, 1, 2, 0, 2, 3]);
+    q.setAttribute('sitio', this.sitio = atr()); q.setAttribute('ton', this.ton = atr()); q.instanceCount = 1;      // unha, aínda que agochada, para que js/arranque.js poida estrear o programa
+    const m = new THREE.ShaderMaterial({
+      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), mota: { value: this.tex } }, transparent: true, depthWrite: false, fog: true,
+      vertexShader: `attribute vec4 sitio; attribute vec4 ton; varying vec2 vQ; varying vec4 vTon;
+#include <common>
+#include <fog_pars_vertex>
+#include <logdepthbuf_pars_vertex>
+void main() {
+  vQ = position.xy + .5; vTon = ton; vec4 mvPosition = viewMatrix * vec4(sitio.xyz, 1.); mvPosition.xy += position.xy * sitio.w; gl_Position = projectionMatrix * mvPosition;
+#include <logdepthbuf_vertex>
+#include <fog_vertex>
+}`,
+      fragmentShader: `uniform sampler2D mota; varying vec2 vQ; varying vec4 vTon;
+#include <common>
+#include <fog_pars_fragment>
+#include <logdepthbuf_pars_fragment>
+void main() {
+#include <logdepthbuf_fragment>
+  gl_FragColor = vec4(vTon.rgb, vTon.a * texture2D(mota, vQ).a);
+#include <tonemapping_fragment>
+#include <encodings_fragment>
+#include <fog_fragment>
+}` });
+    this.m = new THREE.Mesh(q, m); this.m.frustumCulled = false; this.m.visible = false; this.m.userData.vivo = true; q.userData.noTess = true; scene.add(this.m);
   }
   emit(x, y, z, vx, vy, vz, size, life, color = 0xd8d8d8, op = 0.5) {
     const p = this.p[this.i]; this.i = (this.i + 1) % this.p.length;
-    p.s.position.set(x, y, z); p.vx = vx; p.vy = vy; p.vz = vz; p.life = p.max = life; p.size = size; p.op = op; p.s.material.color.setHex(color); p.s.visible = true;
+    p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.life = p.max = life; p.size = size; p.op = op; p.cor.setHex(color);
   }
   update(dt) {
+    const V = this.vivas, c = camera.position; V.length = 0;
     for (const p of this.p) {
-      if (p.life <= 0) continue; p.life -= dt;
-      if (p.life <= 0) { p.s.visible = false; continue; }
-      const k = 1 - p.life / p.max; p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.s.position.z += p.vz * dt;
-      p.s.scale.setScalar(p.size * (0.6 + k * 2)); p.s.material.opacity = p.op * (1 - k) * clamp((p.s.position.distanceTo(camera.position) - 1) / 3, 0, 1);   // pegada á cámara taparía a pantalla enteira
+      if (p.life <= 0) continue; p.life -= dt; if (p.life <= 0) continue;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.d = Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z); V.push(p);
     }
+    const n = V.length, S = this.sitio, T = this.ton; this.m.visible = n > 0; if (!n) return; this.m.geometry.instanceCount = n;
+    V.sort((a, b) => b.d - a.d); let x = 0, y = 0, z = 0;      // de lonxe a preto
+    for (let i = 0; i < n; i++) {
+      const p = V[i], k = 1 - p.life / p.max; x += p.x; y += p.y; z += p.z;
+      S.setXYZW(i, p.x, p.y + relH(p.x, p.z), p.z, p.size * (0.6 + k * 2));
+      T.setXYZW(i, p.cor.r, p.cor.g, p.cor.b, p.op * (1 - k) * clamp((p.d - 1) / 3, 0, 1));      // pegada á cámara taparía a pantalla enteira
+    }
+    this.m.position.set(x / n, y / n, z / n); S.updateRange.count = T.updateRange.count = n * 4; S.needsUpdate = T.needsUpdate = true;
   }
 }
 
