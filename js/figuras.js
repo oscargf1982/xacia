@@ -6,7 +6,7 @@
    Cada figura copia a pose de Crowd.pose; aquí engádense o pestanexo, a boca ao falar e as cellas.
    ========================================================== */
 const FIG = { lista: [], xeo: {}, veciños: 130, n: 0, outra: null, outraT: 0 };
-const FIG_PRETO = { high: [24, 60], med: [16, 50], low: [7, 28] };   // [cantas figuras detalladas á vez, ata cantos metros]
+const FIG_PRETO = { high: [24, 60], med: [16, 50], low: [7, 28], min: [4, 20] };   // [cantas figuras detalladas á vez, ata cantos metros]
 const FIG_LEVE = 22;
 const FIG_INV = FIG_XUNTA.map(([x, y, z]) => new THREE.Matrix4().makeTranslation(-x, -y, -z));
 const FIG_PARTES = [['hips', 1, 0], ['torso', 1, 1], ['head', 1, 2], ['uarm', 2, 3], ['farm', 2, 5], ['thigh', 2, 7], ['shin', 2, 9], ['shoe', 2, 11]];
@@ -15,7 +15,7 @@ class Figura {
   /* `leve`: a mesma figura con menos puntos, para cando está a máis de FIG_LEVE metros */
   constructor(p, C, geo, cores, leve) {
     const M = teas(); this.p = p; this.C = C; this.ollos = geo.userData.ollos; this.osos = FIG_XUNTA.map(() => ({ matrixWorld: new THREE.Matrix4() }));
-    const S = new THREE.Skeleton(this.osos, FIG_INV), I = new THREE.Matrix4(), fai = g => { const m = new THREE.SkinnedMesh(tingue(g, cores), g.userData.mats.map(k => M[k])); m.bind(S, I); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.visible = false; m.userData.vivo = true; G.scene.add(m); return m; };
+    const S = new THREE.Skeleton(this.osos, FIG_INV), I = new THREE.Matrix4(), fai = g => { const m = new THREE.SkinnedMesh(tingue(g, cores), g.userData.mats.map(k => M[k])); m.bind(S, I); m.frustumCulled = MINIMA.on; m.matrixAutoUpdate = false; m.receiveShadow = true; m.visible = false; m.userData.vivo = true; G.scene.add(m); return m; };
     this.malla = fai(geo); this.leve = leve ? fai(leve) : null;
     this.boca = 0; this.cella = 0; this.fase = p.idx * 1.37; this.pisca = 1 + p.idx % 5; this.ve = false;
   }
@@ -64,13 +64,13 @@ function updateFiguras() {
   if (typeof NPCS === 'undefined' || !NPCS.length) return;
   for (const n of NPCS) if (!n.p.fig) facerVecino(n);
   const c = camera.position, sombra = QS.shadow > 0;
-  for (const n of NPCS) { const p = n.p, d = Math.hypot(p.x - c.x, p.z - c.z); if (p.visible && d < FIG.veciños) p.fig.pon(sombra && d < 60, d); else p.fig.agocha(); }
+  for (const n of NPCS) { const p = n.p, d = Math.hypot(p.x - c.x, p.z - c.z); if (p.visible && d < (MINIMA.on ? MINIMA.vecinos : FIG.veciños)) p.fig.pon(sombra && d < 60, d); else p.fig.agocha(); }
 }
 /* a xente máis próxima de cada multitude. Chámase dende Crowd.flush, coa pose recén feita */
 const _fl = [], _fd = new THREE.Vector3();
 function figXente(C) {
   if (typeof NPCS === 'undefined' || !NPCS.length) return;
-  const c = camera.position, sombra = QS.shadow > 0, [max, lonxe] = FIG_PRETO[Q] || FIG_PRETO.med, mundo = C === world.crowd, ve = C.meshes.torso.visible; _fl.length = 0; camera.getWorldDirection(_fd);
+  const c = camera.position, sombra = QS.shadow > 0, [max, lonxe] = MINIMA.on ? FIG_PRETO.min : FIG_PRETO[Q] || FIG_PRETO.med, mundo = C === world.crowd, ve = C.meshes.torso.visible; _fl.length = 0; camera.getWorldDirection(_fd);
   for (const p of C.peds) {
     if (p.npc || p === G.player.ped) continue; const x = p.x - c.x, z = p.z - c.z, d = Math.hypot(x, z, p.y + 1 - c.y);
     if (ve && p.visible && p.state !== 'hidden' && d < lonxe && (d < 4 || x * _fd.x + z * _fd.z > -2)) { p._fd = d; _fl.push(p); } else if (p.fig) p.fig.agocha();

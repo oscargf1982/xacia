@@ -6,13 +6,13 @@
    Só entran as pezas feitas durante a carga. Se unha recibe algo dentro, volve coas demais; se se move, nótase en medio segundo como moito,
    así que unha peza da carga que se vaia mover xogando e non estea feita arredor da orixe debe levar userData.vivo.
    ========================================================== */
-const QUIETO = { vivos: [], quietos: [], suxo: true, i: 0, vila: null };     // vila: as pezas feitas na carga xa no seu sitio
+const QUIETO = { vivos: [], quietos: [], suxo: true, n: 0, i: 0, vila: null };     // vila: as pezas feitas na carga xa no seu sitio
 function quietoVale(o) {     // no sitio e sen nada dentro: a súa matriz é a identidade
   const p = o.position, q = o.quaternion, s = o.scale;
   return p.x === 0 && p.y === 0 && p.z === 0 && q._x === 0 && q._y === 0 && q._z === 0 && q._w === 1 && s.x === 1 && s.y === 1 && s.z === 1 && o.children.length === 0;
 }
 function quietoReparte(E) {
-  QUIETO.suxo = false; const V = QUIETO.vivos = [], Q = QUIETO.quietos = [];
+  QUIETO.suxo = false; QUIETO.n++; const V = QUIETO.vivos = [], Q = QUIETO.quietos = [];
   for (const o of E.children) {
     if (!o.quieto) {
       if (!QUIETO.vila.has(o) || o.userData.vivo || !quietoVale(o)) { V.push(o); continue; }
@@ -37,7 +37,7 @@ function quietoEscena(E) {
     if (QUIETO.suxo) quietoReparte(this);
     const Q = QUIETO.quietos, V = QUIETO.vivos;
     for (let k = Math.ceil(Q.length / 30); k > 0 && Q.length; k--) { const o = Q[QUIETO.i = (QUIETO.i + 1) % Q.length]; if (!quietoVale(o)) { o.quieto = false; o.userData.vivo = true; QUIETO.suxo = true; o.updateMatrixWorld(true); } }     // un repaso por quendas
-    for (let i = 0, n = V.length; i < n; i++) V[i].updateMatrixWorld(false);
+    for (let i = 0, n = V.length; i < n; i++) if (!V[i].minimaFora) V[i].updateMatrixWorld(false);     // minimaFora: grupos quietos e lonxe (js/minima.js)
   };
 }
 const quietoIdentidade = E => { const e = E.matrixWorld.elements, p = E.position; return e[0] === 1 && e[5] === 1 && e[10] === 1 && e[12] === 0 && e[13] === 0 && e[14] === 0 && p.x === 0 && p.y === 0 && p.z === 0; };

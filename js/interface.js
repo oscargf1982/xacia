@@ -52,5 +52,5 @@ function updateInterface(dt) {
   updateHabil();
   if ((IFZ.garda -= dt) < 0) { IFZ.garda = 6; gardaSitio(); }
   // se o equipo vai moi xusto, dise unha soa vez onde se arranxa
-  if (!IFZ.avisado && !window.__test) { IFZ.lento += dt; IFZ.n++; if (IFZ.lento > 12) { if (IFZ.lento / IFZ.n > 0.042 && Q !== 'low' && !G.dialog) { IFZ.avisado = true; toast('Vai amodo? En Pausa, Opcións, proba a calidade ' + (Q === 'high' ? 'media' : 'baixa'), 7); } IFZ.lento = IFZ.n = 0; } }
+  if (!IFZ.avisado && !window.__test) { IFZ.lento += dt; IFZ.n++; if (IFZ.lento > 12) { IFZ.mal = IFZ.lento / IFZ.n > (Q === 'low' ? 0.036 : 0.042) ? (IFZ.mal || 0) + 1 : 0; if (IFZ.mal > 1 && !G.dialog) { IFZ.avisado = true; minimaAmodo(); } IFZ.lento = IFZ.n = 0; } }
 }

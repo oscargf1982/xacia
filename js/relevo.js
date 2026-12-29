@@ -258,13 +258,14 @@ gl_Position = projectionMatrix * mvPosition;`);
 (function () {
   const sp = new THREE.Sphere();
   THREE.Frustum.prototype.intersectsObject = function (o) {
+    if (o.isSkinnedMesh && MINIMA.on) { sp.center.setFromMatrixPosition(o.skeleton.bones[1].matrixWorld); sp.radius = 2.5; return this.intersectsSphere(sp); }     // a xente: está onde están os seus ósos (só na calidade Mínima)
     const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere();
     sp.copy(g.boundingSphere); if (!o.quieto) sp.applyMatrix4(o.matrixWorld);     // js/quieto.js: xa está no seu sitio
     if (RELEVO.on && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
     // os obxectos pequenos deixan de debuxarse cando xa só ocupan uns 10 píxeles no móbil (aforra moitas chamadas de debuxo)
     // nada máis aló da néboa (QS.lonxe metros, segundo a calidade): o que queda tan lonxe xa non se distingue
-    if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > (o.material === MAT.verdeLonxe ? QS.lonxe * 1.4 : QS.lonxe)) return false; }     // as árbores do horizonte aínda se adiviñan na néboa
-    if (sp.radius < 14 && !o.isInstancedMesh && RELEVO.cam) { const c = RELEVO.cam, dx = sp.center.x - c.x, dz = sp.center.z - c.z, lim = Math.max(170 + sp.radius * 14, 130 + sp.radius * 45); if (dx * dx + dz * dz > lim * lim) return false; }
+    if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > (o.material === MAT.verdeLonxe ? QS.lonxe * 1.4 : MINIMA.on && o.material.fog === false ? 680 : QS.lonxe)) return false; }     // as árbores do horizonte aínda se adiviñan na néboa
+    if (sp.radius < 14 && !o.isInstancedMesh && RELEVO.cam) { const c = RELEVO.cam, dx = sp.center.x - c.x, dz = sp.center.z - c.z, lim = MINIMA.on && o.material.fog !== false ? minimaLonxe(sp.radius) : Math.max(170 + sp.radius * 14, 130 + sp.radius * 45); if (dx * dx + dz * dz > lim * lim) return false; }
     return this.intersectsSphere(sp);
   };
   THREE.Frustum.prototype.intersectsSprite = function (s) {

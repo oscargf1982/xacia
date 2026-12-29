@@ -75,7 +75,7 @@ function panelTexto() {
     if (MEM.lista) L.push(`${trad('Procesador')}: ${n(cpu, 1)} ms · ${trad('gráfica')}: ${gpu ? n(gpu, 1) + ' ms' : '?'} · ${trad('debuxos')}: ${n(PANEL.debuxos || 0)} · ${trad('triángulos')}: ${n(PANEL.tri || 0)}`);
     L.push(PANEL.completo ? `${trad('Texturas')}: ${mb(PANEL.tex)} (${I.memory.textures}) · ${trad('formas')}: ${mb(PANEL.xeo)} (${I.memory.geometries})` : trad('Pecha e abre o xogo para ver tamén a memoria e a carga'));
     if (MEM.android) L.push(`${trad('Fachadas abertas')}: ${mb(MEM.abertos)} / ${mb(MEM.tope)}`);
-    L.push(`${trad('Calidade')}: ${trad({ low: 'Baixa', med: 'Media', high: 'Alta' }[Q])}${MEM.nivel ? ' −' + MEM.nivel : ''} · ${c.width}×${c.height} (${n(renderer.getPixelRatio(), 2)} / ${n(devicePixelRatio, 2)})`);
+    L.push(`${trad('Calidade')}: ${trad(MINIMA.on ? 'Mínima' : { low: 'Baixa', med: 'Media', high: 'Alta' }[Q])}${MEM.nivel ? ' −' + MEM.nivel : ''} · ${c.width}×${c.height} (${n(renderer.getPixelRatio(), 2)} / ${n(devicePixelRatio, 2)})`);
     if (MEM.lista && world.crowd) L.push(`${trad('Xente')}: ${world.crowd.peds.filter(p => p.visible && p !== G.player.ped).length} · ${trad('vehículos')}: ${world.vehicles.filter(v => v.root.visible).length}`);
     if (G.started) L.push(`${trad('Parons')}: ${PANEL.parons} ${trad('en')} ${n(PANEL.xogado / 60000, 1)} min${PANEL.peores.map(([d, s]) => ` · ${n(d)} ms ${s}`).join('')}`);
     PANEL.placa = PANEL.placa || (() => { const gl = renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return (e && gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) || '?'; })();

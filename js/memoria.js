@@ -95,7 +95,7 @@ function memRepasa() {
   MEM.novas.length = 0;
 }
 /* canto encolle un lenzo. O que xa vén xusto para o móbil (as láminas das fachadas do centro e das casas, o bus e os rótulos) leva t.nitida e queda como está */
-function memFactor(t, px) { if (MEM.android && !MEM.nivel) return 1; return (t.nitida && MEM.nivel < 2) || px <= 256 * 256 ? 1 : 0.5; }
+function memFactor(t, px) { if (MEM.android && !MEM.nivel && !MINIMA.on) return 1; return (t.nitida && MEM.nivel < 2) || px <= 256 * 256 ? 1 : 0.5; }
 function memUne(q, t) { q.T.push(t); q.faltan++; if (!q.blob) t.onUpdate = memSubida; }
 /* o debuxo xa está na tarxeta gráfica: cando non queda ningunha outra textura por subilo, sóltase */
 function memSubida(t) {
