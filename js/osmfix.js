@@ -109,3 +109,7 @@ for (const a of OSM.areas) if (a.t === 'park' && !a.n && a.p[0][0] === -1044.8 &
     else if (r.k === 'path' && (ten(r, -28.3, -463.3) || ten(r, -285.5, -505.1))) r.liso = 1;
   }
   for (const a of OSM.areas) if (a.t === 'grass' && a.p[0][0] === -709.2 && a.p[0][1] === -336.2) a.horto = 1; }
+/* Parque da Compañía (js/compania.js): o chan, os xogos e as pistas constrúeos o modelo. Os sendeiros quedan (liso: sen debuxar) para que a xente e o azar das árbores sigan igual */
+{ const ten = (r, x, z) => r.p.some(p => p[0] === x && p[1] === z);
+  for (const r of OSM.roads) if (r.k === 'path' && [[-344, 795.3], [-326, 806.6], [-322.3, 814.7], [-313.3, 803.7], [-340.3, 844.2]].some(q => ten(r, ...q))) r.liso = 1;
+  for (const a of OSM.areas) { const [x, z] = a.p[0]; if (a.t === 'play' && x === -359 && z === 779.5) a.horto = 1; if (a.t === 'pitch' && (x === -324.6 && z === 824.7 || x === -303 && z === 861.9)) a.oculto = 1; if (a.t === 'parking' && x === -394.2 && z === 816.7) a.adro = 1; } }
