@@ -38,4 +38,9 @@ const RELEVO_NORTE = { x0: 296, z0: -2420, nx: 169, nz: 180, b64: 'NQA9AEIARQBHA
     const o = { p: P, lv: f, b: u === 3 ? 'industrial' : (f >= 4 ? 'apartments' : 'house'), use: u, y: dec * 10, cat: 1, look: null, norte: 1 };
     if (D.tell[i] === '1') { o.roof = 1; o.rise = 1.8; }
     OSM.bldgs.push(o); });
+  /* Parque do Doutor López Suárez e o cuartel de enfronte (js/suarez.js): o chan do parque, os sendeiros do plano, os bloques do cuartel e o cuberto da estación constrúeos o modelo.
+     Os sendeiros quedan no grafo (liso: sen debuxar) para que a xente siga paseando por eles */
+  for (const r of D.roads) if (r.k === 'path' && r.p.every(([x, z]) => x > 638 && x < 786 && z > -912 && z < -823)) r.liso = 1;
+  for (const a of D.areas) if (a.n === 'Parque do Doutor López Suárez') a.horto = 1;
+  for (const b of OSM.bldgs) if (b.norte && [[725.4, -886.2], [728.6, -946.1], [720.1, -928.2], [735, -882.2], [713.1, -911.5], [716.2, -919], [723.6, -935.7], [767.9, -937.6], [798.5, -662.8]].some(q => b.p[0][0] === q[0] && b.p[0][1] === q[1])) b.modelo = 1;
 })();
