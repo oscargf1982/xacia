@@ -23,15 +23,15 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 /* ---------- Arranque ---------- */
 function detectQuality() {
   const mobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (matchMedia('(pointer: coarse)').matches && innerWidth < 1100);
-  return MEM.ios ? 'low' : mobile ? 'med' : 'high';   // no iPhone, primeiro que abra: en Opcións pódese subir
+  return MEM.ios ? 'low' : mobile ? memLe(MINIMA.AUTO) || minimaDetecta('med') : 'high';   // no iPhone, primeiro que abra: en Opcións pódese subir
 }
 function appMode() { return typeof APP !== 'undefined' && (APP.standalone || APP.mobil); }   // móbil ou app instalada
 function boot() {
   Q = $('optQuality').value = (() => { try { return localStorage.getItem(QUALITY_KEY) || detectQuality(); } catch (e) { return detectQuality(); } })();
-  memArranque(); if (MEM.nivel) Q = $('optQuality').value = 'low'; $('optPbr').value = pbrOn() ? 'si' : 'non';
+  memArranque(); if (Q === 'min') { MINIMA.on = true; Q = 'low'; } else if (MEM.nivel) Q = $('optQuality').value = 'low'; $('optPbr').value = pbrOn() ? 'si' : 'non';
   if (MEM.ios) MAPS = 0.8;
-  MEM.tope = [{ low: 240, med: 300, high: 420 }[Q], 120, 70][MEM.nivel] * 1048576;     // só en Android (js/memoria.js)
-  QS = MEM.ios && Q === 'low' && !MEM.nivel ? { ...QUALITY.low, pr: 1.25 } : QUALITY[Q];
+  MEM.tope = [{ low: 240, med: 300, high: 420 }[Q], 120, 70][MEM.nivel] * 1048576; if (MINIMA.on) MEM.tope = Math.min(MEM.tope, MINIMA.tope * 1048576);     // só en Android (js/memoria.js)
+  QS = MEM.ios && Q === 'low' && !MEM.nivel ? { ...QUALITY.low, pr: 1.25 } : QUALITY[Q]; if (MINIMA.on) QS = { ...QUALITY.low, ...MINIMA.QS, pr: MEM.ios ? 1 : MINIMA.QS.pr };
   try { renderer = new THREE.WebGLRenderer({ antialias: Q !== 'low', powerPreference: 'high-performance' }); } catch (e) { return memSenGrafica(); }
   renderer.setPixelRatio(Math.min(devicePixelRatio, nitidezInicial(QS.pr), appMode() ? 1.25 : 9));
   renderer.setSize(innerWidth, innerHeight, false);   // o tamaño en pantalla ponno o CSS (100%)
@@ -40,7 +40,7 @@ function boot() {
   renderer.shadowMap.enabled = QS.shadow > 0; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.physicallyCorrectLights = false;
   $('view').appendChild(renderer.domElement);
-  MAXANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  MAXANISO = Math.min(MINIMA.on ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
   scene = new THREE.Scene(); G.scene = scene;
   scene.fog = new THREE.FogExp2(0xa8b8c4, 0.0017);
   xamLoad();     // vaise baixando mentres se ergue a vila
@@ -60,6 +60,7 @@ function* ergueVila() {
   prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
   vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); yield* patronsXente(world.crowd); initVida(scene); initZambullida(scene); yield 'animais'; initSegredos(scene); initEncargos(scene); initRetos(scene); initActividades(); yield 'encargos'; initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
+  if (MINIMA.on) { minimaChan(); minimaTravesas(); yield 'chan en cachos'; }
   buildMinimapBase(); yield 'minimapa';
   setupInput(); G.vilaLista = true; anxoLoad();
 }
@@ -493,6 +494,7 @@ const mini = { c: null, x: null };
 function drawMinimap() {
   // hai pasos da historia sen minimapa: guían os aros e o sinal. Se o xogador marca un sitio no mapa grande, volve saír
   { const X = XA.mission, S = X && !X.done && X.def.steps[X.s], v = !!(S && S.senMapa) && !G.waypoint; if (mini.sen !== v) { mini.sen = v; document.body.classList.toggle('sen-mapa', v); } if (v) return; }
+  if (MINIMA.on && (mini.n = (mini.n || 0) + 1) % 2) return;
   if (!mini.c) { mini.c = $('mini'); mini.x = mini.c.getContext('2d'); }
   const c = mini.c, x = mini.x, S = c.width, me = G.player.ped, zoom = 1.5;
   const scale = 1.2 / zoom * (S / 200);
@@ -775,7 +777,7 @@ function initOpcions() {
 }
 let lastT = 0, fpsAcc = 0, fpsN = 0;
 const _cc = [];
-function draw() { axustarVisor(); relevoBegin(scene, camera); renderer.render(scene, camera); if (CINE.on) cineDespois(); relevoEnd(); }
+function draw() { axustarVisor(); relevoBegin(scene, camera); if (MINIMA.on) minimaDebuxa(); else renderer.render(scene, camera); if (CINE.on) cineDespois(); relevoEnd(); }
 function loop(now) {
   if (MEM.perdida || renderer.getContext().isContextLost()) return;     // sen tarxeta gráfica non hai nada que debuxar: vaise volver abrir (js/memoria.js)
   requestAnimationFrame(loop);

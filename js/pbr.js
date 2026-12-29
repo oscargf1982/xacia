@@ -12,7 +12,7 @@ const PBR = { CHAVE: 'xaciacabe_pbr', on: null, obra: false,      // obra: estas
   lado: { granito: 1.6, cal: 2.6, tella: 4 }, tex: {} };         // metros que cobre cada debuxo
 function pbrOn() {
   if (PBR.on !== null) return PBR.on; const u = location.search.match(/[?&]pbr=(on|off)\b/), v = memLe(PBR.CHAVE);
-  return PBR.on = u ? u[1] === 'on' : v ? v === 'si' : !MEM.ios && !MEM.nivel;
+  return PBR.on = u ? u[1] === 'on' : v ? v === 'si' : !MEM.ios && !MEM.nivel && !MINIMA.on;
 }
 
 /* ---------- os debuxos ---------- */

@@ -93,7 +93,7 @@ function cantariaMat(cor, noite, rio) {
 /* un alzado pintado (ventás, escudos, manchas) ao que a pedra se lle pon por riba a tamaño real. ancho e alto en metros;
    lisos: ata catro recadros [x0, y0, x1, y1] nos que non hai fiadas, porque teñen a súa propia cantería */
 function cantariaAlzado(m, ancho, alto, lisos, desfase) {
-  cantariaTex(); rioTexturas(); m.normalMap = TEX.cantariaN; const L = [0, 1, 2, 3].map(i => new THREE.Vector4(...(lisos[i] || [-9, -9, -9, -9]))), T = new THREE.Vector4(ancho, alto, desfase, 0);
+  cantariaTex(); rioTexturas(); m.normalMap = TEX.cantariaN || null; const L = [0, 1, 2, 3].map(i => new THREE.Vector4(...(lisos[i] || [-9, -9, -9, -9]))), T = new THREE.Vector4(ancho, alto, desfase, 0);
   return parcheMaterial(m, 'cantalz', sh => {
     Object.assign(sh.uniforms, { uCant: { value: TEX.cantaria }, uCanT: { value: T }, uLisos: { value: L } });
     sh.fragmentShader = cantListas() + sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uCant, uTrama; uniform vec4 uCanT, uLisos[4];')

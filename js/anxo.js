@@ -297,7 +297,7 @@ function updateAnxo(dt) {
   if (!ANXO.ok) { if (G.started) anxoLoad(); return; }
   if (ANXO.cine) { ANXO.tag.visible = false; anxoPose(dt); return; }              // lévao unha cinemática
   const X = XA.mission, S = X && X.started && X.def.steps[X.s], me = G.player.ped, c = camera.position, fóra = S && S.t === 'boss' || EPI.on;
-  const b = ANXO.bici.position, dc = Math.hypot(c.x - b.x, c.z - b.z); ANXO.g.visible = G.started && !fóra && !(ESC.on && ESC.on.real) && dc < 230; if (!ANXO.g.visible) { ANXO.fala = 0; ANXO.tag.visible = false; return; }
+  const b = ANXO.bici.position, dc = Math.hypot(c.x - b.x, c.z - b.z); ANXO.g.visible = G.started && !fóra && !(ESC.on && ESC.on.real) && dc < (MINIMA.on ? MINIMA.anxo : 230); if (!ANXO.g.visible) { ANXO.fala = 0; ANXO.tag.visible = false; return; }
   const nt = G.night || 0; for (const [q, s] of ANXO.luces) { q.visible = s.visible = nt > 0.05; s.material.opacity = nt * 0.55; }
   const h = ANXO.pe(), d = Math.hypot(me.x - h.x, me.z - h.z), alto = Math.abs(me.y - h.y) < 3, D = G.dialog, conv = anxoConversa(), el = conv && D.i >= 0 && D.lines[D.i].who === ANXO_NOME, livre = !D && !(S && S.t === 'chase') && !G.cine && !ESC.on && !(X && !X.started) && alto;
   ANXO.fala = el && D.typing ? 1 : 0; ANXO.ditoT -= dt; ANXO.descanso -= dt;

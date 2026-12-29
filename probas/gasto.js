@@ -1,10 +1,11 @@
 // Canto custa debuxar cada zona da vila, en modo móbil e calidade Baixa. Percorre as rúas, unha mostra cada 250 m, mirando aos catro lados.
 //   node probas/gasto.js            compara con probas/gasto.json e sae con erro se algunha zona se pasa
 //   node probas/gasto.js --garda    garda as medidas de agora como referencia (só cando o aumento é a propósito e se probou nun móbil)
+//   node probas/gasto.js --minima   o mesmo na calidade Mínima (js/minima.js), contra probas/gasto-minima.json
 // Fai falta Playwright con Chromium. Non mide fotogramas por segundo: conta o que se manda debuxar e as fachadas que hai que ter abertas.
 const { chromium, devices } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const RAIZ = path.join(__dirname, '..'), REF = path.join(__dirname, 'gasto.json');
-const TOPE = { debuxos: 950, triangulos: 2300000, texturas: 240 };     // por riba disto, aviso aínda que non medrase. texturas: o tope de MEM.tope en Baixa
+const RAIZ = path.join(__dirname, '..'), MINIMA = process.argv.includes('--minima'), REF = path.join(__dirname, MINIMA ? 'gasto-minima.json' : 'gasto.json');
+const TOPE = MINIMA ? { debuxos: 450, triangulos: 950000, texturas: 240 } : { debuxos: 950, triangulos: 2300000, texturas: 240 };     // por riba disto, aviso aínda que non medrase. texturas: o tope de MEM.tope en Baixa
 const MEDRA = 1.08;                                                      // e se unha zona medra máis dun 8 %, tamén
 const TIPOS = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html', '.webp': 'image/webp' };
 (async () => {
@@ -16,11 +17,11 @@ const TIPOS = { '.js': 'text/javascript', '.json': 'application/json', '.html': 
   try {
     const c = await b.newContext({ ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 }), p = await c.newPage(), erros = []; p.setDefaultTimeout(120000);
     await p.route(/fonts\.g/, r => r.abort()); p.on('pageerror', e => erros.push(e.message));
-    await p.addInitScript(() => {
-      localStorage.setItem('xaciacabe_q', 'low'); window.__test = true; window.__para = false;
+    await p.addInitScript(q => {
+      localStorage.setItem('xaciacabe_q', q); window.__test = true; window.__para = false;
       const raf = requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(t => { if (!(window.__para && f.name === 'loop')) f(t); });
       addEventListener('DOMContentLoaded', () => setInterval(() => { const e = document.getElementById('btnEntra'); if (e && !e.hidden) e.click(); }, 50));
-    });
+    }, MINIMA ? 'min' : 'low');
     await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => { const m = document.getElementById('menuMain'); return m && !m.hidden; });
     const Z = await p.evaluate(() => {
       window.__para = true; const gl = renderer.getContext(); for (const k of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) gl[k] = () => { };

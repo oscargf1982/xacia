@@ -659,6 +659,7 @@ function blotches(ctx, w, h, n, rMin, rMax, color, aMin = 0.03, aMax = 0.1) {
 }
 /* mapa de normais a partir dun canvas de alturas */
 function normalFrom(hc, strength = 2) {
+  if (MINIMA.on) return null;     // na calidade Mínima, paredes sen relevo (js/minima.js)
   const w = hc.width, h = hc.height, fio = typeof memNormalFio === 'function' && memNormalFio(w * h), out = cnv(w, h);
   out.getContext('2d').drawImage(hc, 0, 0); if (fio) out.normal = strength; else normalPinta(out, strength);     // en Android faino o fío que despois garda o debuxo (js/memoria.js)
   return toTex(out, true, false);
