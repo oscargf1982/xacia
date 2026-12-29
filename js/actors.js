@@ -545,7 +545,7 @@ function pedThink(p, dt, world) {
       if (pasoPeon(p, dt)) break; if (p.par && parVai(p, dt)) break; if (p.rumbo) poboChega(p); if (p.parado > G.t) { poboParado(p, dt); break; }
       if (!p.edge) { const n = nearestNode(p.x, p.z); p.from = n; p.edge = pick(n.edges); p.side = R() < 0.5 ? -1 : 1; }
       const A = p.from, Bn = p.edge.to, dx = Bn.x - A.x, dz = Bn.z - A.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L;
-      const off = pedOffset(p.edge.road) + (p.lane || 0);
+      const off = (p.edge.road.compa && COMPA.lado(A, Bn, p.side) || pedOffset(p.edge.road)) + (p.lane || 0);      // no Paseo de Lugo, por detrás dos coches en batería (js/compania.js)
       const rx = -uz * p.side, rz = ux * p.side;
       const tx = Bn.x + rx * off, tz = Bn.z + rz * off;
       if (Math.hypot(tx - p.x, tz - p.z) < 1.2) { const opts = Bn.edges.filter(e => e.to !== A && e.road.type !== 'track' && (e.road.urban || e.road.type === 'path')); p.from = Bn; p.edge = opts.length ? poboEscolle(p, opts) : pick(Bn.edges); if (R() < 0.3) p.side *= -1; }

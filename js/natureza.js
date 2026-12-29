@@ -44,7 +44,7 @@ function ehHerba(x, z) {
 }
 function initHerba(scene) {
   mascaraChan(scene);
-  HERBA.areas = AREAS.filter(a => a.p.length > 2 && ['park', 'grass', 'cemetery', 'wood', 'pitch', 'parking', 'plaza', 'play', 'water', 'fountain', 'platform', 'stadium'].includes(a.t)).map(a => ({ p: a.p, b: polyBox(a.p), verde: a.t === 'park' || a.t === 'grass' || a.t === 'wood' }));
+  HERBA.areas = AREAS.filter(a => a.p.length > 2 && ['park', 'grass', 'cemetery', 'wood', 'pitch', 'parking', 'plaza', 'play', 'water', 'fountain', 'platform', 'stadium'].includes(a.t)).map(a => ({ p: a.p, b: polyBox(a.p), verde: a.t === 'park' || a.t === 'grass' || a.t === 'wood' })); HERBA.areas.push({ p: COMPA.P, b: polyBox(COMPA.P), verde: false });
   HERBA.R = Q === 'high' ? 34 : Q === 'med' ? 25 : 0; if (!HERBA.R) return;
   HERBA.por = Q === 'high' ? 24 : 11;
   const V = [], N = [], C = [], I = [], F = [];

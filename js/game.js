@@ -57,7 +57,7 @@ function* ergueVila() {
   yield* buildWorld(scene, Q); yield 'relevo';
   updateSky(0.001, camera.position); yield* progPide(progObxectos(scene));     // mentres se fai o resto, a tarxeta gráfica xa vai traballando
   rioVida(scene, Q); yield 'vida do río'; yield* initNatureza(scene); yield 'natureza'; yield* larConstrue(scene); yield 'fiestras';
-  prazaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
+  prazaDesvio(); compaDesvio(); buildGraph(); initPlaces(); yield 'lugares';
   setLoad(0.62, 'Chamando aos veciños e ao tráfico…');
   vehicleMats(); yield* spawnActors(); yield 'xente'; yield* estampasConstrue(); yield* patronsXente(world.crowd); initVida(scene); initZambullida(scene); yield 'animais'; initSegredos(scene); initEncargos(scene); initRetos(scene); initActividades(); yield 'encargos'; initFarois(scene); initFogos(scene); yield 'segredos'; lucesMapa(); yield 'luces';
   if (MINIMA.on) { minimaChan(); minimaTravesas(); yield 'chan en cachos'; }

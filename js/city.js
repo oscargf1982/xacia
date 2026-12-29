@@ -203,7 +203,7 @@ function pitchTex(L, W, color = '#3f8a3a') {
 }
 function buildAreasOSM(B, scene) {
   // o que non é herba dentro dun parque: rúas enteiras, aparcadoiros e prazas
-  const duras = AREAS.filter(o => (o.t === 'parking' && !o.adro || o.t === 'plaza') && o.p.length > 2).map(o => ({ o, T: firmeCortes(o.p) }));
+  const duras = AREAS.filter(o => (o.t === 'parking' && !o.adro || o.t === 'plaza') && o.p.length > 2).map(o => ({ o, T: firmeCortes(o.p) })); for (const P of [COMPA.P, ...COMPA.union.map(COMPA.W)]) duras.push({ T: firmeCortes(P) });      // o chan do Parque da Compañía vai en js/compania.js
   // (as rúas que se chaman coma a praza son a propia praza: seguen de adoquín)
   const rua = q => firmePreto(FIRME.rua, q), coche = q => firmePreto(FIRME.calzada, q, r => r && r.type === 'car' && r.cls !== 'service' && !/^Praza/.test(r.name)), lin = new Batch(std({ color: 0xf2f0ea, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), { cast: false });
   for (const a of AREAS) {
