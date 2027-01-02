@@ -12,12 +12,13 @@ const RIBAS = { F: makeFrame(1041.3, -2982.4, 0.764), chegada: { x: 1108, z: -29
 /* ---------- árbores da zona nova: beiras, soutos, a sombra das mesas e as ladeiras; co seu propio azar ---------- */
 function ribasArbores(trees, k, libre) {
   azar({ norte: 2 }); const bb = NORTE_BB, pon = (x, z, s, sitio, h) => { const t = [x, z, s]; if (h !== undefined) t.push(h); t.norte = 2; t.sitio = sitio; trees.push(t); }, F = RIBAS.F, garda = [...RIBAS.mesas, ...RIBAS.grellas, RIBAS.fonte].map(q => F.pt(...q)), pk = RIBAS.W(RIBAS.parking);
-  const lonxe = (x, z) => riverDistRaw(x, z) > RIVER_HW + 2 && !garda.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.2) && !inPoly(x, z, pk) && !inPoly(x, z, RIBAS.igrexa.zona);
+  const lonxe = (x, z) => !G.noTrees.some(q => inPoly(x, z, q)) && riverDistRaw(x, z) > RIVER_HW + 2 && !garda.some(q => Math.hypot(q[0] - x, q[1] - z) < 3.2) && !inPoly(x, z, pk) && !inPoly(x, z, RIBAS.igrexa.zona);
   for (const s of [-1, 1]) for (let i = 0; i < RIVER.length - 1; i++) { const a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
     for (let f = 0; f < L; f += 9) { const w = lerp(RIVER_W[i], RIVER_W[i + 1], f / L) + RR(3, 7), x = a[0] + tx * f - tz * s * w, z = a[1] + tz * f + tx * s * w, t = RR(0.85, 1.35); if (rioFora(x, z, true) || R() < 0.15 || BRIDGES.some(q => Math.hypot(x - q.x, z - q.z) < q.half + 4) || !libre(x, z) || !lonxe(x, z)) continue; pon(x, z, t, 'rio'); } }
   for (let u = 46; u < 140; u += 8.5) for (const v of [19, 28, 35]) { const [x, z] = F.pt(u + RR(-2.5, 2.5), v + RR(-2, 2)); if (libre(x, z) && lonxe(x, z) && inPoly(x, z, OSM.areas.find(a => a.n === 'Área recreativa de Ribasaltas').p)) pon(x, z, RR(1, 1.35), 'rio'); }
   for (let i = 0, q = 0; i < 6000 && q < 1100 * k; i++) { const x = RR(bb.x0, bb.x1), z = RR(bb.z0, -725); if (!enRibas(x, z) || isUrban(x, z) && R() < 0.8 || riverDistRaw(x, z) < RIVER_HW + 5 || !lonxe(x, z) || !libre(x, z)) continue; pon(x, z, RR(0.8, 1.45), 'campo'); q++; }
   for (let i = 0, q = 0; i < 4000 && q < 480 * k; i++) { const x = RR(bb.x0 - 260, bb.x1 + 260), z = RR(bb.z0 - 260, -1000), d = foraD(x, z); if (d < 12 || d > 250 || trainDist(x, z) < 20 || riverDistRaw(x, z) < RIVER_HW + 6) continue; pon(x, z, RR(1.1, 1.9), 'campo', terrainH(x, z)); q++; }
+  vilaArbores(pon, k, (x, z) => libre(x, z) && lonxe(x, z));      // js/vilanova.js
 }
 
 /* ---------- a igrexa de San Pedro ---------- */
@@ -90,7 +91,7 @@ function ribasPonteTren(B) {
 }
 function* buildRibas(B, scene) {
   const d = _rng; _rng = mulberry32(6120);
-  ribasIgrexa(B, scene); yield 'igrexa de Ribas Altas'; ribasCemiterio(B); ribasArea(B, scene); ribasPonteTren(B); _rng = d; yield 'área recreativa';
+  ribasIgrexa(B, scene); yield 'igrexa de Ribas Altas'; ribasCemiterio(B); ribasArea(B, scene); ribasPonteTren(B); _rng = d; yield 'área recreativa'; vilaPrepara();   // js/vilanova.js
 }
 /* os montes do fondo: cara ao norte acompañan á cámara, para non chegar nunca a eles */
 function ribasMontes(c) { const m = G.montes; if (!m) return; const t = sstep(-1000, -2000, c.z); m.position.x = lerp(150, c.x, t); m.position.z = lerp(-350, c.z, t); }

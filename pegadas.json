@@ -1,9 +1,9 @@
 {
- "v": 118,
+ "v": 119,
  "f": {
   "js/voo.js": "e549867665e5156b",
   "js/sintonia.js": "1bd34eedab411520",
-  "js/idioma.js": "9f1143fc64864b59",
+  "js/idioma.js": "bd9b750fa0f25263",
   "vendor/three.min.js": "9274bbcec8d96168",
   "vendor/GLTFLoader.js": "5c15967ba830918a",
   "js/quieto.js": "8dc12f10342d5ed3",
@@ -17,7 +17,7 @@
   "js/ceip.js": "39ade12fb0d82815",
   "js/osmfix.js": "874a0d8a2919a0d4",
   "js/norte.js": "7d99d1c2d03f3328",
-  "js/ribas.js": "b5104a69e9ae9dc1",
+  "js/ribas.js": "af5a890a6378a307",
   "js/anchos.js": "4fa2d55eebd9082d",
   "js/zambullida.js": "f5281a7bf6d935d2",
   "js/lagoa.js": "e81c997abfbed65e",
@@ -30,7 +30,7 @@
   "js/luces.js": "37b0f113cdf56be1",
   "js/relevo.js": "f02c1185b477e7c2",
   "js/ergue.js": "edf3ea61fc72576b",
-  "js/world.js": "38e48d55fa99df1f",
+  "js/world.js": "281b6f366da12c38",
   "js/arbores.js": "d2471d1a3898d175",
   "js/monuments.js": "7dc8afaebbf0b726",
   "js/lar.js": "1e5a9f9e7f2c3da2",
@@ -39,7 +39,7 @@
   "js/charcos.js": "c8b4eb5762234bc6",
   "js/rueiro.js": "20d4540d8efa3482",
   "js/city.js": "6d713ce3241704f0",
-  "js/places.js": "ec70ca49347accce",
+  "js/places.js": "ff3fe40270e9470a",
   "js/fluvial.js": "36f7befab4eb7cf1",
   "js/arenal.js": "84f890ce7164ee41",
   "js/pulperia.js": "f9601f34b2754704",
@@ -94,7 +94,7 @@
   "js/gaibor.js": "5135c406a986d554",
   "js/campo.js": "d024d0ca39874311",
   "js/museo.js": "00bbec855f54d114",
-  "js/ribasaltas.js": "911999064b7913c9",
+  "js/ribasaltas.js": "472a13006f67abf6",
   "js/modelos.js": "c525c07a0657b0bf",
   "js/corpos.js": "48844714eeaca39d",
   "js/mans.js": "f383d36d02d27dc2",
@@ -105,6 +105,7 @@
   "js/pobo.js": "9f18ba2a335a2910",
   "js/estampas.js": "e4f7a885db8ccc53",
   "js/adestramento.js": "0ea2373d668e074a",
+  "js/vilanova.js": "91a8e0692e5eb3ab",
   "js/sons.js": "c936c6f9a937ce53",
   "js/personaxes.js": "5ff53c4e0ddaa693",
   "js/anxocorpo.js": "1420f237beb4581a",
@@ -147,6 +148,6 @@
   "js/arranque.js": "39a7a2b305d19ba2",
   "js/nitidez.js": "e613317744290d89",
   "js/panel.js": "67f60df93bb38b14",
-  "js/game.js": "9376565ee7c51f6b"
+  "js/game.js": "e9558824aaa28bdb"
  }
 }
