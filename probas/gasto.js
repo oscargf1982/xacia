@@ -8,6 +8,7 @@ const RAIZ = path.join(__dirname, '..'), MINIMA = process.argv.includes('--minim
 const TOPE = MINIMA ? { debuxos: 450, triangulos: 950000, texturas: 240 } : { debuxos: 950, triangulos: 2300000, texturas: 240 };     // por riba disto, aviso aínda que non medrase. texturas: o tope de MEM.tope en Baixa
 const MEDRA = 1.08;                                                      // e se unha zona medra máis dun 8 %, tamén
 const TIPOS = { '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html', '.webp': 'image/webp' };
+require('./version.js').comproba();     // pegadas.json ten que estar ao día antes de publicar
 (async () => {
   const srv = http.createServer((r, s) => {
     const f = path.join(RAIZ, decodeURIComponent(r.url.split('?')[0]).replace(/\/$/, '/index.html'));
