@@ -276,10 +276,11 @@ function arPlan() {
     P.sign(6.6, 2.2, 1.0, 0.45, 'VENDE', '#f4f4f0', '#1b1b1d', { weight: 700 });
     P.win(4.6, 4.2, 1.3, 2.2, { frame: '#7a6a58', dark: true }); P.win(8.2, 4.2, 1.3, 2.0, { frame: '#7a6a58', dark: true });
   }, balconies: [{ u: 4.2, w: 2.1, y: 4.0, d: 0.55 }] });
-  Rt.push({ s0: 226, s1: 236, H: 7.0, wall: '#f2f0ea', roof: 'tile', paint(P) {
+  // pouco fondo: por detrás vai a casa de Doutor Casares, que segue a súa rúa (js/regato.js)
+  Rt.push({ s0: 226, s1: 235, H: 7.0, D: 3.3, roofH: 0.9, wall: '#ddd8ca', roof: 'tile', paint(P) {
     P.rect(0, 0, P.W, P.H, '#f2f0ea'); P.noise(); P.stains(1); P.rect(0, 0, P.W, 0.8, '#a9a294');
     P.door(1.0, 1.1, 2.4, '#3a3d42'); P.door(3.0, 1.1, 2.4, '#3a3d42'); P.win(5.4, 1.0, 1.3, 1.6, { grille: true }); P.win(7.6, 1.0, 1.3, 1.6, { grille: true });
-  }, galleries: [{ u: 0.4, w: 9.2, y: 3.6, h: 2.6, d: 0.85 }] });
+  }, galleries: [{ u: 0.4, w: 8.2, y: 3.6, h: 2.6, d: 0.85 }] });
 
   Lf.push(std3(84, 98, 4, cols[1], { ground: 'shop', balc: true }), std3(98, 110, 3, cols[6], { old: true }), lot(110, 120, 'wall'),
     std3(120, 134, 4, cols[4], { ground: 'garage' }), std3(134, 148, 3, cols[2], { old: true, shutters: '#6a5a44' }),

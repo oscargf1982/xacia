@@ -54,6 +54,7 @@ function facerVecino(n) {
 }
 /* alguén da rúa: patrón segundo a idade, o sexo e a manga */
 function traxeDe(p) {
+  if (p.patron) return [AD_TRAXES[p.patron], 'ad_' + p.patron];      // os do campo de terra (adestramento.js)
   const g = p.scale < 0.8 ? 'neno' : p.old ? p.female ? 'avoa' : 'avo' : p.female ? 'muller' : 'home', L = PASEANTES[g], A = g === 'neno' ? L : L.filter(q => !!q.curta === !!p.col.sleeve && !!q.deporte === !!p.corre), T = A[(p.idx * 7 + (p.idx >> 2)) % A.length];
   return [T, g + L.indexOf(T)];
 }

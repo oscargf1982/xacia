@@ -101,7 +101,7 @@ function firmeInicio() {
   }
   for (const n of FIRME.nodos.values()) { firmeMete(FIRME.calzada, firmeDisco(n.x, n.z, n.hw), null); firmeMete(FIRME.rua, firmeDisco(n.x, n.z, Math.max(n.hw, n.rua)), null); }
   // esquinas en curva: o asfalto que lle come o pico á beirarrúa e a beirarrúa que o segue
-  G.esquinas = [pasoEsquina(), ...COMPA.esquinas(), ...SUAREZ.esquinas()].map(e => { for (const T of firmeTri(e.asfalto)) for (const g of [FIRME.calzada, FIRME.rua]) firmeMete(g, T, null); for (const T of firmeTri(e.beira)) firmeMete(FIRME.rua, T, null); const q = polyBox(e.asfalto.concat(e.beira)); return { ...e, ...q }; });
+  G.esquinas = [pasoEsquina(), ...COMPA.esquinas(), ...SUAREZ.esquinas(), ...TERRA.esquinas()].map(e => { for (const T of firmeTri(e.asfalto)) for (const g of [FIRME.calzada, FIRME.rua]) firmeMete(g, T, null); for (const T of firmeTri(e.beira)) firmeMete(FIRME.rua, T, null); const q = polyBox(e.asfalto.concat(e.beira)); return { ...e, ...q }; });
   // para as alturas ao camiñar (onSidewalk)
   for (const s of SEGS) { const r = s.r, P = r.pts, nodo = (p, extremo) => extremo && FIRME.nodos.get(jkey(p[0], p[1])) || null; s.n0 = nodo(P[0], s.ax === P[0][0] && s.az === P[0][1]); s.n1 = nodo(P[P.length - 1], s.bx === P[P.length - 1][0] && s.bz === P[P.length - 1][1]); }
 }

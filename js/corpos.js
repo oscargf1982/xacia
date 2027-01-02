@@ -283,7 +283,7 @@ function facerCorpo(E, d = 1) {
     if (E.bota) for (const q of tubo) if (q[1] < E.bota + 0.09) { const k = sstep(E.bota + 0.09, E.bota, q[1]); q[3] = lerp(q[3], 0.04, k); q[4] = lerp(q[4], 0.046, k); }
     const media = E.medias || 'pel', mL = E.medias ? 'tea' : 'pel', pele = [X(0.1, 0.56, 0.005, 0.055, 0.06), X(0.1, 0.49, 0.007, 0.05, 0.055), X(0.1, 0.36, -0.006, 0.05, 0.056), X(0.1, 0.22, -0.006, 0.037, 0.042), X(0.1, 0.1, -0.004, 0.032, 0.036), X(0.1, 0.05, 0, 0.034, 0.04)];
     if (saia) B.tubo(mL, pele, w, media, { seg: 14 });
-    else if (curto) { B.tubo(tB, [...tubo.slice(0, 4), X(0.1, 0.53, 0.006, 0.075, 0.08)], w, cB, { seg: 18, mod: arr, tom: tomP }); B.tubo('pel', pele, w, 'pel', { seg: 14 }); }
+    else if (curto) { B.tubo(tB, [...tubo.slice(0, 4), X(0.1, 0.53, 0.006, 0.075, 0.08)], w, cB, { seg: 18, mod: arr, tom: tomP }); B.tubo('pel', pele, w, 'pel', { seg: 14 }); if (E.medias) B.tubo('tea', [X(0.1, 0.475, 0.006, 0.0535, 0.0585), X(0.1, 0.44, 0.002, 0.0535, 0.059), X(0.1, 0.36, -0.006, 0.0535, 0.0595), X(0.1, 0.22, -0.006, 0.041, 0.046), X(0.1, 0.1, -0.004, 0.036, 0.04), X(0.1, 0.05, 0, 0.037, 0.043)], w, E.medias, { seg: 14 }); }
     else B.tubo(tB, tubo, w, cB, { seg: 18, mod: arr, tom: tomP });
     // zapato: sola, pala e tacón
     const Wp = [[OSO.pe[s > 0 ? 1 : 0], 1]], z = E.zapato || 'zapato', bota = E.bota, chan = (th, v, c) => 0, mz = z === 'zoco' ? 'lis' : 'tea', L = E.pe || 1;
