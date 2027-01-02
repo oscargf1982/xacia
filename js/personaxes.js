@@ -78,12 +78,12 @@ function lugarDe(id) {
     case 'iago': return [LM.parkC.x + RONDA.r, LM.parkC.z, 0];
     case 'nuno': { const [x, z] = MARCOS.F().pt(MARCOS.x + 0.9, 30); return [x, z, MARCOS.F().yaw(0)]; }
     case 'brais': { const [[ax, az], [bx, bz]] = [CULTURA.a, CULTURA.b], l = Math.hypot(bx - ax, bz - az), n = [(az - bz) / l, (bx - ax) / l], k = 0.42; return [lerp(ax, bx, k) + n[0] * 3.6, lerp(az, bz, k) + n[1] * 3.6, Math.atan2(...n)]; }      // diante das portas da biblioteca, na Casa da Cultura
-    case 'pablo': { const [x, z] = S.pt(313, -9); return [x, z, S.yaw(-Math.PI / 2)]; }
+    case 'pablo': { const [x, z] = S.pt(320, -8); return [x, z, S.yaw(-Math.PI / 2)]; } // na beirarrúa, á beira da entrada: na mediana tapábao un abeto
     case 'herminia': { const q = G.quiosco; return [q.x + Math.sin(q.yaw) * 1.25 + Math.cos(q.yaw) * 3.4, q.z + Math.cos(q.yaw) * 1.25 - Math.sin(q.yaw) * 3.4, q.yaw]; }
     case 'ramiro': { const [x, z] = LM.compOld(18, 104); return [x, z, LM.comp.yaw(Math.PI)]; }
   }
 }
-const LOUSADO = { sabela: 0.07, pablo: 0.08, ramiro: 0.08 };      // o que sobe o lousado sobre o terreo onde está cada un: sen isto quedaban cos pés enterrados
+const LOUSADO = { sabela: 0.07, pablo: 0.015, ramiro: 0.08 };      // o que sobe o lousado sobre o terreo onde está cada un: sen isto quedaban cos pés enterrados
 function spawnPersonaxes() {
   cargaRetratos();
   for (const id in ELENCO) {

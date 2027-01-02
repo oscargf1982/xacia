@@ -1,5 +1,5 @@
 {
- "v": 122,
+ "v": 123,
  "f": {
   "js/voo.js": "e549867665e5156b",
   "js/sintonia.js": "1bd34eedab411520",
@@ -108,7 +108,7 @@
   "js/adestramento.js": "0ea2373d668e074a",
   "js/vilanova.js": "91a8e0692e5eb3ab",
   "js/sons.js": "c936c6f9a937ce53",
-  "js/personaxes.js": "645657db9af40ab5",
+  "js/personaxes.js": "7e3fefadd2301d9d",
   "js/anxocorpo.js": "1420f237beb4581a",
   "js/anxo.js": "c57b8b44210c1e5e",
   "js/fuga.js": "cf90890b12fd2ab0",
