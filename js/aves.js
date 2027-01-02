@@ -101,18 +101,18 @@ else if (aPeza > 1.5) { float f = aPose.w * (aPeza > 2.999 ? -1. : 1.), q = frac
 /* o camiño polo aire: o eixo do río alisado e, en cada punto, a altura das pontes que hai que saltar */
 const AV_PASO = 4;
 function avCamino() {
-  const n = Math.floor(RIO.cum[RIO.cum.length - 1] / AV_PASO), C = [], H = new Float32Array(n + 1).fill(-9);
-  for (let i = 0; i <= n; i++) { let x = 0, z = 0, k = 0; for (let d = -14; d <= 14; d += 3.5) { const q = rioPunto(i * AV_PASO + d); x += q.x; z += q.z; k++; } C.push([x / k, z / k]); const q = rioPunto(i * AV_PASO); for (let u = -1; u <= 1; u += 0.2) for (const v of [0, 2]) { const a = q.x - q.tz * u * q.w + q.tx * v, b = q.z + q.tx * u * q.w + q.tz * v; if (bridgeAt(a, b)) H[i] = Math.max(H[i], groundH(a, b)); } }
+  const o = AVES.o = Math.ceil(-RIO.cum[0] / AV_PASO), n = Math.floor(RIO.cum[RIO.cum.length - 1] / AV_PASO) + o, C = [], H = new Float32Array(n + 1).fill(-9);
+  for (let i = 0; i <= n; i++) { let x = 0, z = 0, k = 0; for (let d = -14; d <= 14; d += 3.5) { const q = rioPunto((i - o) * AV_PASO + d); x += q.x; z += q.z; k++; } C.push([x / k, z / k]); const q = rioPunto((i - o) * AV_PASO); for (let u = -1; u <= 1; u += 0.2) for (const v of [0, 2]) { const a = q.x - q.tz * u * q.w + q.tx * v, b = q.z + q.tx * u * q.w + q.tz * v; if (bridgeAt(a, b)) H[i] = Math.max(H[i], groundH(a, b)); } }
   const dil = H.map((_, i) => { let m = -9; for (let d = -5; d <= 5; d++) m = Math.max(m, H[clamp(i + d, 0, n)]); return m; });      // cinco puntos antes e despois xa vai alta
   AVES.C = C; AVES.H = dil;
 }
-function avLinha(s) { const C = AVES.C, f = clamp(s / AV_PASO, 0, C.length - 1.001), i = Math.floor(f), k = f - i; return [lerp(C[i][0], C[i + 1][0], k), lerp(C[i][1], C[i + 1][1], k)]; }
-function avAlto(s, min, sobre) { let a = 0, n = 0; for (let d = -8; d <= 8; d += 4) { a += Math.max(min, AVES.H[clamp(Math.round((s + d) / AV_PASO), 0, AVES.H.length - 1)] + sobre); n++; } return a / n; }
+function avLinha(s) { const C = AVES.C, f = clamp(s / AV_PASO + AVES.o, 0, C.length - 1.001), i = Math.floor(f), k = f - i; return [lerp(C[i][0], C[i + 1][0], k), lerp(C[i][1], C[i + 1][1], k)]; }
+function avAlto(s, min, sobre) { let a = 0, n = 0; for (let d = -8; d <= 8; d += 4) { a += Math.max(min, AVES.H[clamp(Math.round((s + d) / AV_PASO) + AVES.o, 0, AVES.H.length - 1)] + sobre); n++; } return a / n; }
 /* onde pousan. Garza: auga de menos dun palmo preto da beira. Martiño: a punta dunha póla seca que sae da beira sobre a auga */
 function avSitios() {
   const rnd = mulberry32(8123), G_ = [], M = [], fin = RIO.cum[RIO.cum.length - 1], libre = (x, z, r) => !bridgeAt(x, z) && presaY(x, z, 7) === null && !BRIDGES.some(b => Math.hypot(x - b.x, z - b.z) < b.half * 0.6 + r) && !G.colGrid.query(x, z, r, []).some(o => !o.off && o.base < 1.5 && (o.k === 'b' ? x > o.x0 - r && x < o.x1 + r && z > o.z0 - r && z < o.z1 + r : Math.hypot(x - o.x, z - o.z) < (o.k === 'c' ? o.r : Math.hypot(o.hx, o.hz)) + r)) && Math.hypot(x - G.jetty.x, z - G.jetty.z) > 18 && ![[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].some(([a, b]) => cuberto(x + a, z + b) || xaDentro(x + a, z + b, 0.2));      // nin baixo pasarelas nin embarcadoiros
   for (let s = 8; s < fin - 8; s += 11) {
-    if (AVES.H[Math.round(s / AV_PASO)] > -9) { rnd(); rnd(); continue; }      // tan preto dunha ponte non collerían altura a tempo
+    if (AVES.H[Math.round(s / AV_PASO) + AVES.o] > -9) { rnd(); rnd(); continue; }      // tan preto dunha ponte non collerían altura a tempo
     const l = rnd() < 0.5 ? 1 : -1, q = rioPunto(s + rnd() * 6), p = d => [q.x - q.tz * l * (q.w - d), q.z + q.tx * l * (q.w - d)]; if (q.x < MAP.minX + 25 || q.x > MAP.maxX - 25 || q.z < MAP.minZ + 25 || q.z > MAP.maxZ - 25 || (q.z > 52 && q.z < 170 && Math.abs(q.x + 140) < 60)) continue;      // o treito da escena dos farois queda limpo
    
     const xuntos = L => L.length && s - L[L.length - 1].s < 26;

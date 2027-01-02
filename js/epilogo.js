@@ -99,7 +99,7 @@ function epiFogos() {
   return P;
 }
 /* punto do Cabe na altura z, no treito da Ponte Vella */
-function epiRio(z) { let q = RIVER[0]; for (let i = 1; i < RIVER.length; i++) { const a = RIVER[i - 1], b = RIVER[i]; if (Math.abs(a[0] + 130) < 60 && Math.abs(b[0] + 130) < 60 && (a[1] - z) * (b[1] - z) <= 0 && a[1] !== b[1]) return lerp(a[0], b[0], (z - a[1]) / (b[1] - a[1])); } return q[0]; }
+function epiRio(z) { let q = RIVER[OSM.rio0]; for (let i = 1; i < RIVER.length; i++) { const a = RIVER[i - 1], b = RIVER[i]; if (Math.abs(a[0] + 130) < 60 && Math.abs(b[0] + 130) < 60 && (a[1] - z) * (b[1] - z) <= 0 && a[1] !== b[1]) return lerp(a[0], b[0], (z - a[1]) / (b[1] - a[1])); } return q[0]; }
 const _sv = k => k * k * (3 - 2 * k);
 /* plano entre dúas posicións e dous puntos aos que mirar; as alturas van sobre o chan plano e o relevo súmase só */
 function epiPlano(t, A, B, MA, MB, f0 = 55, f1 = f0, suave = true) {

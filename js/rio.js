@@ -17,9 +17,9 @@ function parcheMaterial(mat, chave, fn) {
 /* altura lóxica do fondo tal como se ve (a malla do chan é máis grosa ca o cálculo) */
 function rioFondo(x, z) {
   if (LAGOA.e(x, z) < LAGOA.beira || REGATO.e(x, z) < REGATO.beira) return terrainH(x, z);      // a lagoa ten malla fina propia
-  const q = G.groundGrid; if (!q || !G.groundMesh) return terrainH(x, z);
-  const a = G.groundMesh.geometry.attributes.position.array, gx = (x - q.x0) / q.c, gz = (z - q.z0) / q.c, i = clamp(Math.floor(gx), 0, q.n - 2), j = clamp(Math.floor(gz), 0, q.n - 2), fx = gx - i, fz = gz - j;
-  const h = (ii, jj) => a[(jj * q.n + ii) * 3 + 1], c = h(i + 1, j), d = h(i, j + 1);     // cada cela son dous triángulos coa diagonal (i+1,j)-(i,j+1)
+  let q = G.groundGrid; if (!q || !G.groundMesh) return terrainH(x, z); let o = 0; if (z < q.z0 && q.norte) { q = q.norte; o = q.b; }
+  const a = G.groundMesh.geometry.attributes.position.array, gx = (x - q.x0) / q.c, gz = (z - q.z0) / q.c, i = clamp(Math.floor(gx), 0, q.n - 2), j = clamp(Math.floor(gz), 0, (q.m || q.n) - 2), fx = gx - i, fz = gz - j;
+  const h = (ii, jj) => a[(o + jj * q.n + ii) * 3 + 1], c = h(i + 1, j), d = h(i, j + 1);     // cada cela son dous triángulos coa diagonal (i+1,j)-(i,j+1)
   const y = fx + fz <= 1 ? h(i, j) * (1 - fx - fz) + c * fx + d * fz : h(i + 1, j + 1) * (fx + fz - 1) + c * (1 - fz) + d * (1 - fx);
   return y - relH(x, z);
 }
@@ -52,12 +52,12 @@ function rioTexturas() {
    Filas 0 e 1: cor e altura do máis alto a cada lado; filas 2 e 3: farois. Sae das casas e árbores que hai de verdade no xogo */
 const RIB_PASO = 2.2, RIB_ALTO = 25;
 function rioRibeiras() {
-  const n = Math.ceil(RIO.cum[RIO.cum.length - 1] / RIB_PASO) + 1, D = new Uint8Array(n * 4 * 4), H = new Float32Array(n * 2), P = [[92, 86, 74], [128, 116, 96], [112, 96, 76], [136, 130, 118]];
+  const s0 = RIO.cum[0], n = Math.ceil((RIO.cum[RIO.cum.length - 1] - s0) / RIB_PASO) + 1, D = new Uint8Array(n * 4 * 4), H = new Float32Array(n * 2), P = [[92, 86, 74], [128, 116, 96], [112, 96, 76], [136, 130, 118]];
   for (let i = 0; i < n * 2; i++) { H[i] = 1.6; D.set([44, 62, 24], i * 4); }
   COLLIDERS.forEach((c, k) => {
     const casa = c.tag === 'edif' || c.tag === 'edificio', arb = c.tag === 'arbore', luz = c.tag === 'farola'; if (!casa && !arb && !luz) return;
     const x = c.k === 'b' ? (c.x0 + c.x1) / 2 : c.x, z = c.k === 'b' ? (c.z0 + c.z1) / 2 : c.z; if (riverDistRaw(x, z) > RIVER_HW + 48) return;
-    const s = rioS(x, z), q = rioPunto(s), lat = (x - q.x) * -q.tz + (z - q.z) * q.tx, fila = lat > 0 ? 1 : 0, lonxe = Math.max(1, Math.abs(lat) / (q.w + 6)), r = arb ? 3.2 : luz ? 1.6 : (c.hx ? Math.abs((c.c * c.hx) * q.tx - (c.s * c.hx) * q.tz) + Math.abs((c.s * c.hz) * q.tx + (c.c * c.hz) * q.tz) : 6);
+    const q = rioPunto(rioS(x, z)), s = rioS(x, z) - s0, lat = (x - q.x) * -q.tz + (z - q.z) * q.tx, fila = lat > 0 ? 1 : 0, lonxe = Math.max(1, Math.abs(lat) / (q.w + 6)), r = arb ? 3.2 : luz ? 1.6 : (c.hx ? Math.abs((c.c * c.hx) * q.tx - (c.s * c.hx) * q.tz) + Math.abs((c.s * c.hz) * q.tx + (c.c * c.hz) * q.tz) : 6);
     for (let i = Math.max(0, Math.round((s - r) / RIB_PASO)); i <= Math.min(n - 1, Math.round((s + r) / RIB_PASO)); i++) {
       const o = fila * n + i; if (luz) { const v = 255 / lonxe; D[(o + 2 * n) * 4] = Math.max(D[(o + 2 * n) * 4], Math.abs(i * RIB_PASO - s) < RIB_PASO * 0.6 ? v : 0); continue; }
       const h = (arb ? 8.2 * (1 - 0.3 * Math.abs(i * RIB_PASO - s) / r) : c.h) / lonxe; if (h <= H[o]) continue; H[o] = h; D.set(arb ? [34, 58 + k % 5 * 5, 20] : P[k % 4], o * 4);
@@ -142,6 +142,11 @@ if (!gl_FrontFacing) {      // dende abaixo: polo medio vese o ceo tremelar e, c
 }
 gl_FragColor = vec4(rSae, max(rA, rEspuma * .9));`);
   });
+  // o treito novo, río arriba, vai á parte: desde a vila non se debuxa
+  { const A = [], B = [], c = new THREE.Box3(), v = new THREE.Vector3(); for (let k = 0; k < I.length; k += 3) (P[I[k] * 3 + 2] < MAP.minZ - 20 ? B : A).push(I[k], I[k + 1], I[k + 2]); g.setIndex(A);
+    const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(B); q.userData.noTess = true;
+    for (const [x, L] of [[g, A], [q, B]]) { c.makeEmpty(); for (const i of L) c.expandByPoint(v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); x.boundingSphere = c.getBoundingSphere(new THREE.Sphere()); }
+    const n = new THREE.Mesh(q, MAT.rio); n.receiveShadow = !appMode(); n.renderOrder = 2; scene.add(n); }
   const m = new THREE.Mesh(g, MAT.rio); m.receiveShadow = !appMode(); m.renderOrder = 2; scene.add(m); G.water = m;
 }
 /* o fondo: linguas de area con ondiñas, treitos de coios, algas onde a auga vai mansa, e a luz do sol que tremela */
@@ -209,11 +214,13 @@ function rioOrela(scene, Q) {
   });
   rioInst(scene, penedoXeo(Q === 'high' && !appMode() ? 2 : 1), RIO.pedra, L, false, appMode() ? 60 : 150);      // no móbil, menos e só as de preto
 }
+/* ¿queda fóra do treito que toca? O da vila é o do mapa de sempre; o novo, todo o que vai por riba del */
+const rioFora = (x, z, nova) => nova ? z >= MAP.minZ || foraD(x, z) > 0 : x < MAP.minX || x > MAP.maxX || z < MAP.minZ || z > MAP.maxZ;
 /* vai polas dúas beiras cada `paso` metros e chama coa liña da auga: (x, z, dirección do río, lado, número) */
 function orelaPercorre(paso, fn) {
-  let n = 0; for (const s of [-1, 1]) for (let i = 0; i < RIVER.length - 1; i++) {
+  let n = 0; for (const nova of [false, true]) for (const s of [-1, 1]) for (let i = nova ? 0 : OSM.rio0; i < RIVER.length - 1; i++) {      // primeiro a vila; despois, río arriba
     const a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
-    for (let f = 0; f < L; f += paso, n++) { const w0 = lerp(RIVER_W[i], RIVER_W[i + 1], f / L), X = a[0] + tx * f, Z = a[1] + tz * f; if (X < MAP.minX || X > MAP.maxX || Z < MAP.minZ || Z > MAP.maxZ) continue;
+    for (let f = 0; f < L; f += paso, n++) { const w0 = lerp(RIVER_W[i], RIVER_W[i + 1], f / L), X = a[0] + tx * f, Z = a[1] + tz * f; if (rioFora(X, Z, nova)) continue;
       for (let w = w0 + 1.5; w > w0 - 6; w -= 0.4) { const x = X - tz * s * w, z = Z + tx * s * w; if (rioFondo(x, z) < XA_AUGA) { fn(x, z, tx, tz, s, n); break; } } }
   }
 }
@@ -285,12 +292,12 @@ function rioQuentaUnha() {
 function rioQuenta(dt) { if ((QUENTA.t -= dt) < 0 && (!QUENTA.falta || QUENTA.falta.length)) { QUENTA.t = 0.6; rioQuentaUnha(); } }      // no menú, de cando en cando
 function rioQuentaXa() { while (rioQuentaUnha()); }
 function rioVida(scene, Q) {
-  const az = mulberry32(977), rnd = mulberry32(5813), f = Q === 'high' ? 1 : Q === 'med' ? 0.6 : 0.35, pedras = [], herbas = [], polas = [], flores = [];
+  let az, rnd; const f = Q === 'high' ? 1 : Q === 'med' ? 0.6 : 0.35, pedras = [], herbas = [], polas = [], flores = [];
   // percórrese o río; en cada punto: poza (penedos), treito de herbas ou treito de coios
-  for (let i = 0; i < RIVER.length - 1; i++) {
-    const a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, rio = Math.atan2(tx, tz);
+  for (const nova of [true, false]) { az = mulberry32(nova ? 978 : 977); rnd = mulberry32(nova ? 5814 : 5813); for (let i = 0; i < RIVER.length - 1; i++) {
+    const ii = i - OSM.rio0, a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L, rio = Math.atan2(tx, tz);
     for (let s = 0; s < L; s += 2.2) {
-      const mx = a[0] + tx * s, mz = a[1] + tz * s, w = lerp(RIVER_W[i], RIVER_W[i + 1], s / L) - 2.5; if (mx < MAP.minX || mx > MAP.maxX || mz < MAP.minZ || mz > MAP.maxZ) continue;
+      const mx = a[0] + tx * s, mz = a[1] + tz * s, w = lerp(RIVER_W[i], RIVER_W[i + 1], s / L) - 2.5; if (rioFora(mx, mz, nova)) continue;
       const poza = POZAS.some(q => Math.hypot(q.x - mx, q.z - mz) < q.r), prado = !poza && Math.sin(mx * 0.021 + mz * 0.027) > -0.1;
       const pon = (n, fn) => { for (let k = 0; k < n; k++) if (rnd() < f) { const u = (rnd() * 2 - 1) * w, v = rnd() * 2.2, x = mx - tz * u + tx * v, z = mz + tx * u + tz * v, y = rioFondo(x, z); if (y < -2 && !bridgeAt(x, z)) fn(x, y, z); } };
       pon(poza ? 1.4 : prado ? 0.3 : 1, (x, y, z) => { const t = (poza ? 0.5 + rnd() * rnd() * 1.7 : 0.25 + rnd() * 0.55); if (y + t * 0.8 < XA_AUGA - 0.5) pedras.push({ x, y: y + t * 0.12, z, ry: rnd() * 6.3, rx: (rnd() - 0.5) * 0.5, sx: t, sy: t * (0.5 + rnd() * 0.4), sz: t * (0.7 + rnd() * 0.5), cor: [0.1 + rnd() * 0.06, 0.1 + rnd() * 0.12, 0.13 + rnd() * 0.12] }); });
@@ -298,9 +305,9 @@ function rioVida(scene, Q) {
       else if (poza) pon(1.2, (x, y, z) => { herbas.push({ x, y: y - 0.05, z, ry: rio + (rnd() - 0.5) * 1.6, sx: 0.7, sy: 0.4 + rnd() * 0.5, cor: [0.33, 0.4, 0.07 + rnd() * 0.05] }); });
       if (az() < 0.05 * f) { const u = (az() * 2 - 1) * w * 0.8, x = mx - tz * u, z = mz + tx * u, y = rioFondo(x, z); if (y < -2.6 && !bridgeAt(x, z)) polas.push({ x, y: y + 0.06, z, ry: rio + (az() - 0.5) * 1.8, rx: (az() - 0.5) * 0.2, sx: 0.8 + az() * 0.7, sy: 0.8 + az() * 0.6, cor: [0.08, 0.1, 0.55 + az() * 0.3] }); }
       // as flores, en colonias preto das beiras; o treito da escena dos farois (z 55-170) queda limpo
-      if (prado && !(mz > 55 && mz < 170) && Math.sin(s * 0.09 + i * 1.7) > 0.45) for (let k = 0; k < 2; k++) if (az() < f) { const lado = Math.sin(i * 2.3 + s * 0.031) > 0 ? 1 : -1, u = lado * w * (0.55 + az() * 0.45), v = az() * 2.2, x = mx - tz * u + tx * v, z = mz + tx * u + tz * v; if (riverDistRaw(x, z) < RIVER_HW - 1.6 && !bridgeAt(x, z)) flores.push({ x, y: nivelRio(x, z) + 0.012 + az() * 0.012, z, ry: rio + (az() - 0.5) * 0.7, sx: 0.9 + az() * 0.8, sy: 1, sz: 1.5 + az() * 1.5, cor: [0.2, 0.1, 0.8 + az() * 0.2] }); }
+      if (prado && !(mz > 55 && mz < 170) && Math.sin(s * 0.09 + ii * 1.7) > 0.45) for (let k = 0; k < 2; k++) if (az() < f) { const lado = Math.sin(ii * 2.3 + s * 0.031) > 0 ? 1 : -1, u = lado * w * (0.55 + az() * 0.45), v = az() * 2.2, x = mx - tz * u + tx * v, z = mz + tx * u + tz * v; if (riverDistRaw(x, z) < RIVER_HW - 1.6 && !bridgeAt(x, z)) flores.push({ x, y: nivelRio(x, z) + 0.012 + az() * 0.012, z, ry: rio + (az() - 0.5) * 0.7, sx: 0.9 + az() * 0.8, sy: 1, sz: 1.5 + az() * 1.5, cor: [0.2, 0.1, 0.8 + az() * 0.2] }); }
     }
-  }
+  } }
   rioInst(scene, penedoXeo(Q === 'low' ? 1 : 2), RIO.pedra = parcheMaterial(std({ roughness: 0.92, color: 0xffffff }), 'penedo', sh => {      // pedra con betas e brión por riba, coa luz que baila
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe; varying float vPeN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPe = (instanceMatrix * vec4(position, 1.)).xyz; vPeN = normalize(mat3(instanceMatrix) * normal).y;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe; varying float vPeN; uniform sampler2D uTrama; uniform float uT, uNoite, uChuvia;').replace('#include <color_fragment>', `#include <color_fragment>
@@ -325,11 +332,12 @@ function rioVida(scene, Q) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aNado; uniform float uT;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ float a = .5 - position.z; transformed.x += sin(uT * 8. + aNado + position.z * 4.5) * .07 * a * a; }');
   }), nP); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; scene.add(im);
   const cum = [0]; for (let i = 1; i < RIVER.length; i++) cum.push(cum[i - 1] + Math.hypot(RIVER[i][0] - RIVER[i - 1][0], RIVER[i][1] - RIVER[i - 1][1]));
+  { const s0 = cum[OSM.rio0]; for (let i = 0; i < cum.length; i++) cum[i] -= s0; }      // o metro 0 é onde empezaba o río antes: río arriba van en negativo
   RIO.cum = cum; const P = [], c = new THREE.Color();
   for (let i = 0; i < nP; i++) { const b = Math.floor(i / 7); P.push({ b, u: 0, w: 0, x: 0, y: -3, z: 0, vx: 0, vy: 0, vz: 0, f: rnd() * 6.3, ox: (rnd() - 0.5) * 5, oz: (rnd() - 0.5) * 3, oy: rnd(), t: b % 3 === 0 ? 0.62 + rnd() * 0.25 : 0.3 + rnd() * 0.15, novo: true }); im.setColorAt(i, b % 3 === 0 ? c.setHSL(0.09 + rnd() * 0.03, 0.45, 0.3) : c.setHSL(0.3, 0.12, 0.3 + rnd() * 0.14)); }
   RIO.peixes = { im, P, B: Array.from({ length: Math.ceil(nP / 7) }, (_, k) => ({ s: 0, base: null, dir: k % 2 ? 1 : -1, lat: rnd() * 1.4 - 0.7 })), o: new THREE.Object3D(), agocho: true };
 }
-function rioPunto(s) { const C = RIO.cum; s = clamp(s, 0, C[C.length - 1] - 0.01); let i = 1; while (i < C.length - 1 && C[i] < s) i++; const f = (s - C[i - 1]) / (C[i] - C[i - 1]), a = RIVER[i - 1], b = RIVER[i], L = C[i] - C[i - 1]; return { x: lerp(a[0], b[0], f), z: lerp(a[1], b[1], f), tx: (b[0] - a[0]) / L, tz: (b[1] - a[1]) / L, w: lerp(RIVER_W[i - 1], RIVER_W[i], f) }; }
+function rioPunto(s) { const C = RIO.cum; s = clamp(s, C[0], C[C.length - 1] - 0.01); let i = 1; while (i < C.length - 1 && C[i] < s) i++; const f = (s - C[i - 1]) / (C[i] - C[i - 1]), a = RIVER[i - 1], b = RIVER[i], L = C[i] - C[i - 1]; return { x: lerp(a[0], b[0], f), z: lerp(a[1], b[1], f), tx: (b[0] - a[0]) / L, tz: (b[1] - a[1]) / L, w: lerp(RIVER_W[i - 1], RIVER_W[i], f) }; }
 function rioS(x, z) { let bd = 1e12, bs = 0; for (let i = 1; i < RIVER.length; i++) { const a = RIVER[i - 1], b = RIVER[i], dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1), d = (a[0] + dx * t - x) ** 2 + (a[1] + dz * t - z) ** 2; if (d < bd) { bd = d; bs = RIO.cum[i - 1] + t * (RIO.cum[i] - RIO.cum[i - 1]); } } return bs; }
 
 function updateRio(dt) {

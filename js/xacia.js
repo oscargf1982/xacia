@@ -50,7 +50,7 @@ function xaAlturasReais(monum) {
   const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], box = new THREE.Box3();
   G.scene.updateMatrixWorld(true);
   G.scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o === G.groundMesh) return;   // o chan xa leva o relevo sumado: no monte taparía os tellados
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !o.visible || o === G.groundMesh || o.userData.chan) return;   // o chan xa leva o relevo sumado: no monte taparía os tellados
     const geo = o.geometry, te = geo.userData.tellas, pos = te ? new THREE.BufferAttribute(te, 3) : geo.attributes && geo.attributes.position; delete geo.userData.tellas; if (!pos || o.material.isShaderMaterial) return;
     if (!geo.boundingBox) geo.computeBoundingBox(); box.copy(geo.boundingBox).applyMatrix4(o.matrixWorld);
     const C = L.filter(b => !(box.max.x < b.hx0 || box.min.x > b.hx1 || box.max.z < b.hz0 || box.min.z > b.hz1)); if (!C.length) return;

@@ -224,8 +224,9 @@ function chanNorte(g, size, seg, cx0, cz0) {
     let x = cx0 - size / 2 + (i0 + i) * c, z = cz0 - size / 2 - (nz - j) * c; const lim = 315 + clamp((nz - j) * c / 2, 0, 125), d = foraD(x, z); alen.push(d > lim);
     if (d > lim) { const qx = _fora.n ? _fora.x : clamp(x, MAP.minX, MAP.maxX), qz = _fora.n ? _fora.z : clamp(z, MAP.minZ, MAP.maxZ); x = qx + (x - qx) * lim / d; z = qz + (z - qz) * lim / d; }
     P.push(x - cx0, 0, z - cz0); N.push(0, 1, 0); U.push(0, 0); }
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * (nx + 1) + i, o = b + k; if (alen[k] && alen[k + 1] && alen[k + nx + 1] && alen[k + nx + 2]) continue; I.push(o, o + nx + 1, o + 1, o + nx + 1, o + nx + 2, o + 1); }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * (nx + 1) + i, o = b + k; if (alen[k] && alen[k + 1] && alen[k + nx + 1] && alen[k + nx + 2]) continue; const lo = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 2] - P[b * 3 + 2]) > 4 * c; if (lo(k, k + nx + 2) || lo(k + 1, k + nx + 1) || lo(k, k + 1)) continue; /* onde o bordo dá un chimpo non se estira */ I.push(o, o + nx + 1, o + 1, o + nx + 1, o + nx + 2, o + 1); }
   const une = (v, l) => { const r = new Float32Array(v.length + l.length); r.set(v); r.set(l, v.length); return r; };
+  G.chanNorte = { b, x0: cx0 - size / 2 + i0 * c, z0: cz0 - size / 2 - nz * c, c, n: nx + 1, m: nz + 1, ix: g.index.count };
   for (const [k, l, s] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) g.setAttribute(k, new THREE.BufferAttribute(une(g.attributes[k].array, l), s)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1));
 }
 function* buildGround(scene, Q) {
@@ -233,7 +234,7 @@ function* buildGround(scene, Q) {
   const size = 3000, seg = Q === 'high' ? 460 : Q === 'med' ? 380 : 300;
   const g = new THREE.PlaneGeometry(size, size, seg, seg); g.rotateX(-Math.PI / 2);
   if (NORTE) chanNorte(g, size, seg, cx0, cz0);
-  const p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 3), hL = new Float32Array(p.count); G.groundGrid = { x0: cx0 - size / 2, z0: cz0 - size / 2, c: size / seg, n: seg + 1 };
+  const p = g.attributes.position, uv = g.attributes.uv, col = new Float32Array(p.count * 3), hL = new Float32Array(p.count); G.groundGrid = { x0: cx0 - size / 2, z0: cz0 - size / 2, c: size / seg, n: seg + 1, norte: G.chanNorte };
   for (let i = 0; i < p.count; i++) {
     if (i % 16000 === 15999) yield 'chan';
     const x = p.getX(i) + cx0, z = p.getZ(i) + cz0; p.setX(i, x); p.setZ(i, z);
@@ -246,7 +247,7 @@ function* buildGround(scene, Q) {
     const n = 0.9 + 0.2 * Math.max(0, noise2(x * 3, z * 3));
     col[i * 3] = r * n; col[i * 3 + 1] = gg * n; col[i * 3 + 2] = b * n;
   }
-  yield 'chan cor'; yield* firmeBaixaChan(p, G.groundGrid); yield 'chan baixo as rúas';
+  yield 'chan cor'; yield* firmeBaixaChan(p, G.groundGrid); yield* firmeBaixaChan(p, G.chanNorte); yield 'chan baixo as rúas';
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('altura', new THREE.BufferAttribute(hL, 1));   // altura lóxica: di que parte é fondo do río
   g.computeVertexNormals(); yield 'chan normais'; fondoDoRio(MAT.grass); yield 'fondo do río';
   const m = new THREE.Mesh(g, MAT.grass); m.receiveShadow = true; scene.add(m);
@@ -257,12 +258,12 @@ function* buildGround(scene, Q) {
     const x = mp.getX(i), z = mp.getZ(i), a = Math.atan2(z, x), yN = mp.getY(i) + 0.5;
     let hh = 120 + 170 * Math.abs(Math.sin(a * 3) * Math.cos(a * 5 + 1)) + 50 * Math.sin(a * 17);
     if (NORTE) hh += 190 * Math.exp(-(((a - 2.2) / 0.16) ** 2));   // pecha o oco que deixa o corredor do tren xusto onde se pon o sol
-    mp.setY(i, yN * hh - 20);
+    mp.setY(i, yN < 0.01 ? -140 : yN * hh - 20);
     const s = 1 - yN * 0.25; mc[i * 3] = .36 * s; mc[i * 3 + 1] = .45 * s; mc[i * 3 + 2] = .42 * s;
   }
   mg.setAttribute('color', new THREE.BufferAttribute(mc, 3)); mg.computeVertexNormals();
   const mm = new THREE.Mesh(mg, std({ vertexColors: true, roughness: 1, side: THREE.BackSide }));
-  mm.position.set(NORTE ? 150 : cx0, 0, NORTE ? -350 : cz0); scene.add(mm);
+  mm.position.set(150, 0, -350); mm.userData.vivo = true; G.montes = mm; scene.add(mm);      // cara ao norte van coa cámara (ribasCada)
 }
 
 /* ---------- Rúa do Cardeal: bares e terrazas ao longo do tramo peonil real ---------- */
@@ -412,13 +413,13 @@ function treeInBuilding(x, z, m) {
 function treeBlocked(x, z, s = 1) { return !!inRoad(x, z, 0.6) || treeInBuilding(x, z, 1.6 * s); }
 /* árbores da zona norte: parques, avenidas, campo e ladeiras de arredor, co seu propio azar */
 function arboresNorte(trees, Q) {
-  azar({ norte: 1 }); const k = Q === 'low' ? 0.4 : Q === 'med' ? 0.7 : 1, bb = NORTE_BB, pon = (x, z, s, h) => { const t = [x, z, s]; if (h !== undefined) t.push(h); t.norte = 1; trees.push(t); };
+  azar({ norte: 1 }); const k = Q === 'low' ? 0.4 : Q === 'med' ? 0.7 : 1, bb = NORTEV_BB, pon = (x, z, s, h) => { const t = [x, z, s]; if (h !== undefined) t.push(h); t.norte = 1; trees.push(t); };
   const libre = (x, z) => !(inStreet(x, z, 1.5) || inRoad(x, z, 1.5, true) || obbOverlaps(x, z, 1.5, 1.5, 0, 0) || inPoly(x, z, MUSEO.recinto) || AREAS.some(o => (o.t === 'pitch' || o.t === 'play' || o.t === 'parking') && inPoly(x, z, o.p)) || viaPreto(x, z, 4.5));
-  for (const a of AREAS) if (a.norte && (a.t === 'park' || a.t === 'grass')) { const b = polyBox(a.p), n = polyArea(a.p) / 260; if (inPoly(...polyCentroid(a.p), MUSEO.recinto)) continue; for (let i = 0, q = 0; i < n * 4 && q < n; i++) { const x = RR(b.x0, b.x1), z = RR(b.z0, b.z1); if (inPoly(x, z, a.p) && libre(x, z)) { pon(x, z, RR(0.8, 1.2)); q++; } } }
-  for (let i = 0, q = 0; i < 3000 && q < 420 * k; i++) { const x = RR(bb.x0, bb.x1), z = RR(bb.z0, -725); if (!inPoly(x, z, NORTE) || isUrban(x, z) && R() < 0.85 || !libre(x, z) || reservedAt(x, z)) continue; pon(x, z, RR(0.8, 1.4)); q++; }
-  for (let i = 0, q = 0; i < 2000 && q < 260 * k; i++) { const x = RR(bb.x0 - 260, bb.x1 + 260), z = RR(bb.z0 - 260, -740), d = foraD(x, z); if (d < 12 || d > 250 || viaPreto(x, z, 8)) continue; pon(x, z, RR(1.1, 1.9), terrainH(x, z)); q++; }
+  for (const a of AREAS) if (a.norte === 1 && (a.t === 'park' || a.t === 'grass')) { const b = polyBox(a.p), n = polyArea(a.p) / 260; if (inPoly(...polyCentroid(a.p), MUSEO.recinto)) continue; for (let i = 0, q = 0; i < n * 4 && q < n; i++) { const x = RR(b.x0, b.x1), z = RR(b.z0, b.z1); if (inPoly(x, z, a.p) && libre(x, z)) { pon(x, z, RR(0.8, 1.2)); q++; } } }
+  for (let i = 0, q = 0; i < 3000 && q < 420 * k; i++) { const x = RR(bb.x0, bb.x1), z = RR(bb.z0, -725); if (!inPoly(x, z, OSM.norteV) || isUrban(x, z) && R() < 0.85 || !libre(x, z) || reservedAt(x, z)) continue; pon(x, z, RR(0.8, 1.4)); q++; }
+  for (let i = 0, q = 0; i < 2000 && q < 260 * k; i++) { const x = RR(bb.x0 - 260, bb.x1 + 260), z = RR(bb.z0 - 260, -740), d = foraD(x, z); if (d < 12 || d > 250 || viaPreto(x, z, 8) || inPoly(x, z, OSM.norteV)) continue; pon(x, z, RR(1.1, 1.9), terrainH(x, z)); q++; }
   for (const t of MUSEO.arbores) pon(...t);
-  azar();
+  ribasArbores(trees, k, libre); azar();      // js/ribasaltas.js
 }
 /* ¿hai unha vía do norte a menos de m metros? */
 function viaPreto(x, z, m) { return OSM.rails.some(r => { const P = r.p; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (Math.min(a[1], b[1]) - m > z || Math.max(a[1], b[1]) + m < z || Math.min(a[0], b[0]) - m > x || Math.max(a[0], b[0]) + m < x) continue; const dx = b[0] - a[0], dz = b[1] - a[1], t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1), 0, 1); if (Math.hypot(a[0] + dx * t - x, a[1] + dz * t - z) < m) return true; } return false; }); }
@@ -443,7 +444,7 @@ function buildTrees(scene, Q) {
   marca('parque'); for (const t of G.extraTrees || []) trees.push(t);
   marca('campo');
   // beiras do río
-  for (const s of [-1, 1]) for (let i = 0; i < RIVER.length - 1; i++) {
+  for (const s of [-1, 1]) for (let i = OSM.rio0; i < RIVER.length - 1; i++) {
     const a = RIVER[i], b2 = RIVER[i + 1], L = Math.hypot(b2[0] - a[0], b2[1] - a[1]) || 1, tx = (b2[0] - a[0]) / L, tz = (b2[1] - a[1]) / L;
     for (let f = 0; f < L; f += 11) {
       const cx = a[0] + tx * f, cz = a[1] + tz * f, hw = lerp(RIVER_W[i], RIVER_W[i + 1], f / L) + RR(3, 6), x = cx - tz * s * hw, z = cz + tx * s * hw;
@@ -471,17 +472,17 @@ function buildTrees(scene, Q) {
     if (Math.hypot(x - HILL.x, z - HILL.z) < HILL.r1) continue;
     trees.push([x, z, RR(0.8, 1.4)]); k++;
   }
-  for (let i = 0; i < (Q === 'low' ? 200 : 500); i++) { const a = R() * Math.PI * 2, d = RR(80, 380), x = (MAP.minX + MAP.maxX) / 2 + Math.cos(a) * ((MAP.maxX - MAP.minX) / 2 + d), z = (MAP.minZ + MAP.maxZ) / 2 + Math.sin(a) * ((MAP.maxZ - MAP.minZ) / 2 + d); if (trainDist(x, z) < 20 && z > -1002) continue; const h = terrainH(x, z), k = RR(1.2, 2); if (foraD(x, z) > 2) trees.push([x, z, k, h]); }
+  for (let i = 0; i < (Q === 'low' ? 200 : 500); i++) { const a = R() * Math.PI * 2, d = RR(80, 380), x = (MAP.minX + MAP.maxX) / 2 + Math.cos(a) * ((MAP.maxX - MAP.minX) / 2 + d), z = (MAP.minZ + MAP.maxZ) / 2 + Math.sin(a) * ((MAP.maxZ - MAP.minZ) / 2 + d); if (trainDist(x, z) < 20 && z > -1002) continue; const h = terrainH(x, z), k = RR(1.2, 2); if (enRibas(x, z)) trees.push(Object.assign([x, z, k, h], { fora: true })); else if (foraD(x, z) > 2) trees.push([x, z, k, h]); }
   const nVila = trees.length; if (NORTE) arboresNorte(trees, Q); marca('campo');
   // unha árbore que tapa unha fachada propia trasládase ao oco que indique a fachada (F.arbore)
   if (typeof FACHADAS !== 'undefined') for (const F of FACHADAS) if (F.arbore) for (const t of trees) if (Math.hypot(t[0] - F.at[0], t[1] - F.at[1]) < F.arbore.r) { [t[0], t[1]] = F.arbore.a; break; }
-  { const n = trees.length; let k = 0; let nV = 0; for (const t of trees) if (!(G.semArbores || []).some(q => inPoly(t[0], t[1], q)) && !treeBlocked(t[0], t[1], t[2])) { trees[k++] = t; if (!t.norte) nV++; } trees.length = k; G.nTreesOff = n - k; trees.nV = nV; }
+  { const n = trees.length; let k = 0; let nV = 0; for (const t of trees) if (!(G.semArbores || []).some(q => inPoly(t[0], t[1], q)) && (t.fora || !treeBlocked(t[0], t[1], t[2]))) { trees[k++] = t; if (!t.norte) nV++; } trees.length = k; G.nTreesOff = n - k; trees.nV = nV; }
   lagoaArbores(trees); prazaArbores();
   const c = new THREE.Color();
-  trees.forEach((t, i) => { const [x, z, s, h] = t; if (i === trees.nV) azar({ norte: 1 });
+  trees.forEach((t, i) => { const [x, z, s, h] = t; if (i === trees.nV) azar({ norte: 1 }); if (t.norte === 2 && trees[i - 1].norte !== 2) azar(t);
     const y = h !== undefined ? h : Math.max(0, terrainH(x, z)), xiro = R() * 6.28, alto = s * RR(0.9, 1.15), k = LAGOA.magnolios.has(t) ? 'magnolio' : t.tipo || arbEspecie(t.sitio, x, z);
     c.setHSL(RR(0.2, 0.3), RR(0.35, 0.55), RR(0.22, 0.34)).convertSRGBToLinear(); if (ARB_TON[k]) ARB_TON[k](c, cenHash(x, z, 5), cenHash(x, z, 6));
-    if ((G.ocosTarde || []).some(q => inPoly(x, z, q))) return;      // gasta as súas tiradas pero non se planta: así o resto da vila non cambia
+    if (t.fora || (G.ocosTarde || []).some(q => inPoly(x, z, q))) return;      // gasta as súas tiradas pero non se planta: así o resto da vila non cambia
     arbore(k, x, y, z, s, xiro, c, alto);
     if (h === undefined) addCircCol(x, z, 0.35 * s, 6, 'arbore');
   }); azar();
@@ -548,5 +549,6 @@ function initPlaces() {
     F('Estación de Monforte', 'Praza e andéns', stationView, yawTo(stationView, stationDoor)),
     F('Museo do Ferrocarril', 'Naves, xardín e tren pequeno', MUSEO.chegada, yawTo(MUSEO.chegada, MUSEO.porta)),
     F('Rotonda das Locomotoras', 'Ponte xiratoria do museo', MUSEO.miradoiro, yawTo(MUSEO.miradoiro, MUSEO.rotonda)),
+    F('Área recreativa de Ribasaltas', 'Mesas, sombra e o Cabe', RIBAS.chegada, yawTo(RIBAS.chegada, RIBAS.medio)),
   );
 }

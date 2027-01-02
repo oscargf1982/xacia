@@ -13,8 +13,8 @@ const G = { t: 0 };
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 let _rng = mulberry32(27400);
 /* azar(o): as cousas da zona norte (o.norte) tiran doutro dado, para que a vila de sempre quede exactamente igual */
-const _rngVila = _rng, _rngNorte = mulberry32(1883);
-function azar(o) { _rng = o && o.norte ? _rngNorte : _rngVila; }
+const _rngVila = _rng, _rngNorte = mulberry32(1883), _rngRibas = mulberry32(1184);     // norte: 2, o río arriba e Ribas Altas (js/ribas.js)
+function azar(o) { _rng = o && o.norte ? o.norte === 2 ? _rngRibas : _rngNorte : _rngVila; }
 const R = () => _rng();
 const RR = (a, b) => a + (b - a) * R();
 const RI = (a, b) => Math.floor(RR(a, b + 1));
@@ -111,8 +111,8 @@ function endTrim(r, end) { let m = 0; for (const o of juncAt(r, end)) if (o.r !=
 /* zona urbana (onde hai edificios ao longo das rúas) — contorno debuxado sobre o plano */
 const URBAN = [[-1090, 1330], [-1000, 1060], [-760, 1010], [-600, 880], [-560, 640], [-600, 420], [-470, 260], [-360, -20], [-170, -230], [60, -380], [330, -600], [560, -760], [930, -760], [930, -280], [760, 60], [600, 330], [500, 600], [300, 760], [0, 840], [-280, 990], [-560, 1180], [-760, 1360]];
 const URBAN_N = [[430, -721], [930, -721], [935, -1050], [1090, -1000], [1095, -1060], [1010, -1080], [975, -1200], [1120, -1270], [1125, -1300], [1010, -1330], [1005, -1405], [930, -1420], [935, -1530], [880, -1700], [960, -1890], [1000, -2105], [905, -2105], [800, -1750], [625, -1235], [520, -960]];
-function isUrban(x, z) { return inPoly(x, z, URBAN) || z < -720 && inPoly(x, z, URBAN_N); }
-for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.x, m.z); if (!r.urban) r.sw = r.beira;
+function isUrban(x, z) { return inPoly(x, z, URBAN) || z < -720 && (inPoly(x, z, URBAN_N) || RIBAS_DATOS.urban.some(p => inPoly(x, z, p))); }
+for (const r of ROADS) { const m = roadPoint(r, r.len / 2); r.urban = isUrban(m.x, m.z); if (!r.urban || r.norte === 2 && m.z < -2200) r.sw = r.beira;
   // calzada axustada ao oco entre as fachadas (js/anchos.js): o que perde gáñao a beirarrúa. hw0 e sw0, os anchos de antes, para gastar o mesmo azar; `libre`, o que queda ata as casas
   r.hw0 = r.w0 / 2 || r.hw; r.sw0 = r.sw; const a = r.pts[0], b = r.pts[r.pts.length - 1], q = r.sw && ANCHOS[[...a, ...b].join()]; if (q) { r.sw += r.hw - q[0]; r.hw = q[0]; r.w = r.hw * 2; r.libre = q[1] - q[0]; } }
 
@@ -210,9 +210,11 @@ function outerH(x, z) {
   // fóra da cidade o terreo sobe cara ás montañas da Ribeira Sacra (agás o corredor do tren)
   const d = foraD(x, z);
   if (d <= 0) return 0;
-  const h = Math.pow(d, 1.25) * 0.12 + Math.max(0, noise2(x, z)) * Math.min(d, 60) * 0.25;
-  return h * (z < -1900 ? sstep(50, 130, trainDist(x, z)) : sstep(10, 40, trainDist(x, z)));   // ao norte da rotonda seguen moitas vías en paralelo
+  const h = (Math.pow(d, 1.25) * 0.12 + Math.max(0, noise2(x, z)) * Math.min(d, 60) * 0.25) * (z < -2200 ? lerp(1, 0.3, sstep(-2200, -2900, z)) : 1);      // arredor de Ribas Altas o val ábrese: lombas baixas
+  return h * (z < -1900 ? sstep(50, z < -2400 ? lerp(130, 300, sstep(-2400, -2900, z)) : 130, trainDist(x, z)) : sstep(10, 40, trainDist(x, z)));   // ao norte da rotonda seguen moitas vías en paralelo
 }
+/* ¿está na zona nova, a de js/ribas.js? As árbores de antes que caen nela gastan o seu azar pero non se plantan */
+const NORTEV_BB = polyBox(OSM.norteV), enRibas = (x, z) => z < -700 && !inPoly(x, z, OSM.norteV) && foraD(x, z) <= 0;
 /* fondo do Cabe (m baixo a rúa): de 3,6 nos treitos baixos a 6,5 nas pozas; a máis fonda é a da Ponte Vella */
 const POZAS = [];   // {x, z, r, h}: énchense en computeLandmarks
 function riverBed(x, z) {

@@ -237,20 +237,21 @@ function plantarOrela() {
   });
 }
 function* plantarVerde() {
-  const rnd = mulberry32(5519), rr = (a, b) => a + (b - a) * rnd(), c = new THREE.Color(), k = Q === 'low' ? 0.4 : Q === 'med' ? 0.75 : 1, verde = (t, s, l) => c.setHSL(t + rr(-0.03, 0.03), s, l + rr(-0.05, 0.05)).convertSRGBToLinear();
+  const r0 = mulberry32(5519), r1 = mulberry32(5520); let rnd = r0; const rr = (a, b) => a + (b - a) * rnd(), c = new THREE.Color(), k = Q === 'low' ? 0.4 : Q === 'med' ? 0.75 : 1, verde = (t, s, l) => c.setHSL(t + rr(-0.03, 0.03), s, l + rr(-0.05, 0.05)).convertSRGBToLinear();
   const nada = [[XA_START.x, XA_START.z, 9], [G.jetty.x, G.jetty.z, 14]];   // onde hai que ver o chan ou a auga
   const limpo = (x, z) => nada.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r), pon = (t, x, z, s, y = 0, sy) => arbore(t, x, terrainH(x, z) + y, z, s, rnd() * 6.28, c, sy);
   const flores = (x, z, q, n, r) => { for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r, u = x + Math.cos(a) * d, v = z + Math.sin(a) * d; if (!ehHerba(u, v) || limpo(u, v)) continue; c.setRGB(q[1], q[2], q[3]); pon(q[0], u, v, rr(0.6, 1), -0.03); } };
   // as dúas beiras do río: ao pé da auga xuncos e lirios; máis arriba fentos, matas e xestas
-  for (const s of [-1, 1]) for (let i = 0; i < RIVER.length - 1; i++) {
+  for (const nova of [false, true]) for (const s of [-1, 1]) for (let i = nova ? 0 : OSM.rio0; i < RIVER.length - 1; i++) { rnd = nova ? r1 : r0;
     const a = RIVER[i], b = RIVER[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / L, tz = (b[1] - a[1]) / L;
     for (let f = 0; f < L; f += 1.5 / k) {
       const m = Math.abs(noise2((a[0] + tx * f) * 5 + s * 90, (a[1] + tz * f) * 5)), tira = rnd(), d = rnd() < 0.45 ? rr(-0.6, 0.7) : rr(1.4, 4), w = lerp(RIVER_W[i], RIVER_W[i + 1], f / L) + d, x = a[0] + tx * f - tz * s * w, z = a[1] + tz * f + tx * s * w; if (tira > 0.25 + m * 0.75) continue;
-      const y = terrainH(x, z); if (x < MAP.minX || x > MAP.maxX || z < MAP.minZ || z > MAP.maxZ || y < -1.35 || cuberto(x, z) || bridgeAt(x, z) || inStreet(x, z, 1) || inRoad(x, z, 0.9, true) || obbOverlaps(x, z, 0.8, 0.8, 0, 0.3) || limpo(x, z) || BRIDGES.some(q => Math.hypot(x - q.x, z - q.z) < q.half * 0.6 + 3)) continue;
+      const y = terrainH(x, z); if (rioFora(x, z, nova) || y < -1.35 || cuberto(x, z) || bridgeAt(x, z) || inStreet(x, z, 1) || inRoad(x, z, 0.9, true) || obbOverlaps(x, z, 0.8, 0.8, 0, 0.3) || limpo(x, z) || BRIDGES.some(q => Math.hypot(x - q.x, z - q.z) < q.half * 0.6 + 3)) continue;
       const q = rnd(); if (d < 1) { if (q < 0.72) { verde(0.2, 0.42, 0.36); pon('xunco', x, z, rr(0.75, 1.25), -0.12); } else { c.setRGB(0.95, 0.75, 0.05); pon('prado2', x, z, rr(0.9, 1.2), -0.05); } }
       else if (q < 0.36) { verde(0.25, 0.5, 0.36); pon('fento', x, z, rr(0.6, 1), -0.03); } else if (q < 0.6) { verde(0.25, 0.45, 0.3); const e = rr(0.45, 0.85); pon('mata', x, z, e, e * 0.5, e * rr(0.75, 1)); } else if (q < 0.7) { c.setRGB(...(rnd() < 0.6 ? [0.95, 0.66, 0.03] : [0.8, 0.25, 0.5])); const e = rr(0.4, 0.7); pon('matafl', x, z, e, e * 0.55, e); } else { const e = FLOR_PRADO[Math.floor(rnd() * 5.99)]; c.setRGB(e[1], e[2], e[3]); pon(e[0], x, z, rr(0.7, 1.05), -0.03); }
     }
   }
+  rnd = r0;
   // parques, xardíns e campo: manchas de flores dunha mesma cor, coma nos prados
   for (const A of HERBA.areas) if (A.verde) { const n = Math.min(70, polyArea(A.p) / 170) * k; for (let i = 0; i < n; i++) { const x = rr(A.b.x0, A.b.x1), z = rr(A.b.z0, A.b.z1); if (inPoly(x, z, A.p)) flores(x, z, FLOR_PRADO[Math.floor(rnd() * 5.99)], Math.round(rr(7, 18) * k), rr(1.4, 3.4)); } yield 'flores'; }
   yield 'beiras'; for (let i = 0; i < 420 * k; i++) flores(rr(MAP.minX + 20, MAP.maxX - 20), rr(MAP.minZ + 20, MAP.maxZ - 20), FLOR_PRADO[Math.floor(rnd() * 5.99)], Math.round(rr(8, 18) * k), rr(1.5, 4));
