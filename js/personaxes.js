@@ -85,6 +85,7 @@ const LOUSADO = { sabela: 0.07, pablo: 0.08, ramiro: 0.08 };      // o que sobe 
 function spawnPersonaxes() {
   cargaRetratos();
   for (const id in ELENCO) {
+    if (ELENCO[id].propio) continue;      // Luca ponse só (balons.js)
     const E = ELENCO[id], C = world.crowd, [x0, z0, yaw] = lugarDe(id), [x, z] = id === 'iago' ? [x0, z0] : sitioLibre(x0, z0);
     const p = C.peds.find(q => q.state === 'walk' && !q.npc); if (!p) return;
     Object.assign(p, { state: 'npc', home: 'npc', npc: id, immune: true, visible: true, walk: 0, run: 0, sit: 0, lie: 0, armUp: 0, edge: null, target: null, x, z, alza: LOUSADO[id] || 0, y: groundH(x, z) + (LOUSADO[id] || 0), yaw, homeYaw: yaw, scale: E.corpo.scale, fat: E.corpo.fat });
@@ -190,7 +191,8 @@ function updatePersonaxes(dt) {
   updateDialog(dt); updateEscena(dt); updateAnxo(dt);
   const me = G.player.ped, X = XA.mission, conta = !G.dialog && !G.cine && !ESC.on && !(X && !X.started);
   for (const n of NPCS) {
-    const p = n.p; if (n.id === 'iago' && !n.festa) updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
+    const p = n.p; if (n.propio && !p.visible) { n.tag.visible = false; continue; }
+    if (n.id === 'iago' && !n.festa) updateIago(n, dt); if (n.id === 'breixo') updateBreixo(n);
     const d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z);
     n.tag.material.opacity = n.festa ? sstep(7, 5.5, d) : sstep(40, 32, d); n.tag.visible = !G.dialog && d < (n.festa ? EPI.man.length ? 0 : 7 : 40) && !(ESC.on && (n.festa || CINE.on)); n.tag.position.set(p.x, p.y + 1.95 * p.scale + 0.4, p.z);
     // fóra da historia, cada un di o seu ao pasar preto

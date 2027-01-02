@@ -138,6 +138,7 @@ Lo que lo hace posible: `manifest.json` y `manifest.es.json` (nombre, iconos, ca
 - **Cinemáticas**: `js/cinematicas.js`: la apertura (`cineApertura`), los comienzos (`CINE_INI`), los finales (`CINE_FIN`) y el cierre (`cineColofon`), con sus planos, textos y traducciones. El motor (cámara, desenfoque, estado que se guarda y se devuelve) está en `js/cine.js` y las músicas en `js/cinemusica.js`. Las escenas del pasado llevan `sepia` y `epoca` en su plano: `js/sepia.js` es la fotografía antigua (lente, grano, rayas, oro que conserva su color) y `js/epoca.js` los trajes, los oficios, las casas viejas y lo que se esconde de la villa de hoy.
 - **Final del juego**: `js/epilogo.js`: sitio de cada personaje (`EPI_SITIO`), lo que dicen en la fiesta (`EPI_DITO`), textos de la escena (`EPI_TEXTO`), planos de cámara (`epiPlanos`) y lo que pasa en cada segundo (`EPI_FEITOS`). Su música es `MUS_FINAL`, en `js/musica.js`, y la escena toma de ahí los tiempos.
 - **Encargos de los vecinos**: tabla `ENCARGOS`, al principio de `js/encargos.js`, con los diálogos y los pasos de cada uno en los dos idiomas. Se guardan en `save.encargos` y `save.encargo`.
+- **Luca y los balones embarcados**: `js/balons.js`: dónde está Luca (`LUCA`) y dónde cada balón (`balonsSitios`). Los diálogos van en `ENCARGOS`, con el id `luca`.
 - **Retos**: tabla `RETOS`, al principio de `js/retos.js`: recorrido, banderín y segundos de cada medalla. Los mejores tiempos se guardan en `save.retos`. Si se mueve un aro, hay que volver a medir los tiempos.
 - **Farolillos**: tabla `FAROIS`, al principio de `js/farois.js` (cuántos, viento, zona de la gente). **Fuegos artificiales**: `js/fogos.js` (colores en `FOG_COR`). Si los cambias, no pases de dos por segundo: más de tres destellos por segundo pueden sentar mal a quien es sensible a la luz.
 - **Menú, indicadores de los botones y guardado del lugar**: `js/interface.js`.
@@ -153,6 +154,13 @@ La partida y los ajustes se guardan en el navegador con claves propias (`xaciaca
 Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciacabe_texto`, y la música `xaciacabe_musica` (volumen) y `xaciacabe_estilo` (estilo).
 
 ## Registro de cambios
+
+### Enero de 2027 · Los balones embarcados
+
+- **Una misión nueva tras el final.** Luca, uno de los jugadores que entrenan en el campo de tierra de los Escolapios, pide que la Xacia recupere cuatro balones: el del tejado del colegio, el hundido en el Cabe, el que flota en la laguna del Parque dos Condes y el que se llevó un autobús hasta la estación.
+- Una marca lleva hasta cada zona y desaparece al llegar: el último tramo hay que buscarlo. Lo recuperado se guarda aunque se deje a medias.
+- Luca espera junto al campo a cualquier hora y con cualquier tiempo, aunque el equipo no esté entrenando. El premio es la ficha del equipo, con el dorsal quince, y los cuatro balones quedan a su lado.
+- Va en su propio apartado del Cuaderno y no cuenta para el título de Vecina de Monforte. Luca y la misión son inventados.
 
 ### Enero de 2027 · La Ponte da Virxe
 

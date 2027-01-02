@@ -1,5 +1,5 @@
 {
- "v": 113,
+ "v": 114,
  "f": {
   "js/voo.js": "e549867665e5156b",
   "js/sintonia.js": "1bd34eedab411520",
@@ -97,13 +97,13 @@
   "js/mans.js": "f383d36d02d27dc2",
   "js/actors.js": "568400c9b2513c17",
   "js/traxes.js": "cc9c91aa159b6db0",
-  "js/figuras.js": "6e45675e0c60d9c4",
+  "js/figuras.js": "7c5d6091b5876080",
   "js/xente.js": "00b0b9a90cacfc43",
   "js/pobo.js": "9f18ba2a335a2910",
   "js/estampas.js": "e4f7a885db8ccc53",
-  "js/adestramento.js": "ce7a3647ddbb92f0",
+  "js/adestramento.js": "0ea2373d668e074a",
   "js/sons.js": "c936c6f9a937ce53",
-  "js/personaxes.js": "6956f896cf661d58",
+  "js/personaxes.js": "5ff53c4e0ddaa693",
   "js/anxocorpo.js": "1420f237beb4581a",
   "js/anxo.js": "c57b8b44210c1e5e",
   "js/fuga.js": "cf90890b12fd2ab0",
@@ -129,13 +129,14 @@
   "js/escena.js": "b36cbace34318d22",
   "js/musica.js": "88e300a1b9cd33af",
   "js/sinal.js": "9a698e23e3470326",
-  "js/lixo.js": "f1f6d81f4c6cb424",
+  "js/lixo.js": "bc4d137dfd941db8",
   "js/cinemusica.js": "126a1730323a8d94",
   "js/sepia.js": "cf53e92c4ea2aef2",
   "js/epoca.js": "3a51872e69bf6ef2",
   "js/cine.js": "8e04435d1859d7a5",
-  "js/epilogo.js": "75c50b864e744ec2",
-  "js/encargos.js": "cbb9365cd0b05cf5",
+  "js/epilogo.js": "07f90ed722feb350",
+  "js/encargos.js": "5048d4f7d6be7f37",
+  "js/balons.js": "c44b9aad52496524",
   "js/retos.js": "c55d9f692eab1407",
   "js/cinematicas.js": "f2abea49aed35c12",
   "js/interface.js": "e8001a45b9e65aa7",
@@ -143,6 +144,6 @@
   "js/arranque.js": "8e1951b74e6b8b50",
   "js/nitidez.js": "e613317744290d89",
   "js/panel.js": "ecbeee275b0dfb8a",
-  "js/game.js": "6524203cdf3cb903"
+  "js/game.js": "903ccdab18af2ade"
  }
 }

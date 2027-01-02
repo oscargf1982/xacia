@@ -27,8 +27,8 @@ const EPI_DITO = {
 };
 for (const k in EPI_DITO) CASTELAN[EPI_DITO[k][0]] = EPI_DITO[k][1];
 function epiXunta() {
-  const [cx, cz] = FAROIS.centro; EPI.casa = NPCS.map(n => [n, n.p.x, n.p.y, n.p.z, n.p.yaw, n.p.homeYaw, !!n.p.manual]);
-  for (const n of NPCS) {
+  const [cx, cz] = FAROIS.centro; EPI.casa = NPCS.filter(n => !n.propio).map(n => [n, n.p.x, n.p.y, n.p.z, n.p.yaw, n.p.homeYaw, !!n.p.manual]);
+  for (const n of NPCS) if (!n.propio) {
     const a = EPI_SITIO[n.id] + Math.PI, r = 3.6, x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; n.festa = true;
     Object.assign(n.p, { x, z, y: groundH(x, z), yaw: a + Math.PI, manual: true, sit: 0, walk: 0, run: 0, armUp: 0, look: 0, speed: 0, inclina: 0, arms: null, garra: null, _sm: null });
     if (n.bici) { const E = [cx + 8.4, cz + 1.5]; n.bici.position.set(E[0], groundH(...E), E[1]); n.bici.rotation.set(0, 0.6, 0.14); }
