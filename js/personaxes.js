@@ -40,7 +40,7 @@ const ELENCO = {
     nome: 'Pablo O Ferroviario', dito: 'As vías lembran todos os trens que pasaron.',
     corpo: { scale: 0.97, fat: 1.1 }, look: { old: 1, smile: 1, browCol: '#e6e2da' },
     cores: { skin: '#dba17c', hair: '#e6e2da', shirt: '#2c4a78', pants: '#2c4a78', shoe: '#1a1a1a', sleeve: false },
-    retrato: { skin: '#dba17c', skinD: '#b87f5c', hair: '#e6e2da', shirt: '#2c4a78', collar: '#b8322e', beard: '#e6e2da', brow: '#e6e2da', cap: '#1c1e24', hatBand: '#b8322e', smile: true, bg: '#3a2a22', bg2: '#8a6a50' },
+    retrato: { skin: '#dba17c', skinD: '#b87f5c', hair: '#e6e2da', shirt: '#2c4a78', collar: '#b8322e', moustache: '#e6e2da', brow: '#e6e2da', cap: '#1c1e24', hatBand: '#b8322e', smile: true, bg: '#3a2a22', bg2: '#8a6a50' },
   },
   herminia: {
     nome: 'Dona Teresiña', dito: 'Xornal, caramelos ou conversa? A conversa págase con outra.',

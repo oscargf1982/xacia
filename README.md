@@ -159,6 +159,7 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 ### Enero de 2027 · Pablo, a la vista
 
 - **Pablo** pasa de la mediana de la plaza de la estación a la acera, junto a la entrada: un abeto lo tapaba al hablar con él.
+- Ya no lleva barba, solo el bigote blanco: cambian la figura, el retrato y las cinemáticas.
 
 ### Enero de 2027 · Pedro albañil, Carmiña y David en el río
 

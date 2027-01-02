@@ -111,7 +111,7 @@ const TRAXES = {
     cores: { iris: '#4a6f96', camisa: '#93a9c4', pano: '#b8322e' }, repouso: [-0.3, 0.42, 1.0, -0.34, -0.44, 1.0],
     garra: tr => { const y = 1.04, z = tr(0, y, 0)[2] + 0.045; return [{ p: [0.0, y + 0.008, z + 0.034], d: [1, -0.12, 0.05], n: [0, 0, -1], cobado: [-1, -0.7, -0.35], man: 'collida' }, { p: [0.005, y, z], d: [-1, -0.12, 0.05], n: [0, 0, -1], cobado: [1, -0.7, -0.35], man: 'collida' }]; },
     idade: 1, barriga: 0.55, encorvado: 0.35, corA: 'camisa', corManga: 'camisa', metida: 1, folgada: 1.12, perna: 1.12, cara: { ancho: 1.0, queixada: 0.6, queixo: 0.9, nariz: 1.18, narizA: 1.25, meixela: 1.5, riso: 0.9, idade: 0.9, cella: 0.6, cellaG: 1.7 },
-    pelo: { grosor: 0.013, lina: 'entradas' }, barba: { grosor: 0.017, longa: 0.085 }, bigote: { g: 1.45, punta: 0.4 }, bota: 0.17, sola: '#2a2622',
+    pelo: { grosor: 0.013, lina: 'entradas' }, bigote: { g: 1.45, punta: 0.4 }, bota: 0.17, sola: '#2a2622',
     extra(B, H, U) {
       PRENDA.camisa(U, 'tea', 'camisa');
       // buzo: peto, costas e tirantes
