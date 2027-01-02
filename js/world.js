@@ -103,7 +103,7 @@ function* buildWorld(scene, Q) {
   computeLandmarks(); lap('landmarks'); yield 'marcos';
   yield* buildGround(scene, Q); lap('ground'); yield 'chan';
   buildRiverOSM(scene); buildPresa(scene); yield 'rio';
-  buildLagoa(B, scene); yield 'lagoa';
+  buildLagoa(B, scene); yield 'lagoa'; regatoAuga(scene); yield 'regato';
   yield* buildRoadsOSM(B); lap('roads'); yield 'rúas';
   buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails(); yield 'pontes';
   yield* castelo(B, scene, Q); lap('castle'); yield 'castelo';
@@ -132,7 +132,7 @@ function* buildWorld(scene, Q) {
   buildParkOSM(B, scene); yield 'parque';
   yield* buildCardealOSM(B, F, scene); yield 'cardeal';
   yield* buildDetails(B, scene); lap('details'); yield 'detalles';
-  buildAreasOSM(B, scene); yield 'áreas'; escolapiosParque(B, scene, Q); lap('areas'); yield 'aparcadoiro';
+  buildAreasOSM(B, scene); yield 'áreas'; escolapiosParque(B, scene, Q); colexioPatio(B, scene); lap('areas'); yield 'aparcadoiro';
   yield* buildOSMBuildings(B, F); lap('osm bldgs'); yield 'casas';
   buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage); yield 'frontes';
   buildStreetProps(B, scene, Q); yield 'mobiliario';

@@ -41,14 +41,15 @@ LAGOA.corta = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 -
 LAGOA.cadro = (cx, cz) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (LAGOA.e(cx + i * 2.5, cz + j * 2.5) < LAGOA.beira + 1.2) return true; return false; };
 
 /* ---------- chan fino ---------- */
-function lagoaChan(scene) {
-  const q = G.groundGrid, gm = G.groundMesh.geometry, Y = gm.attributes.position.array, IX = gm.index.array, seg = q.n - 1, [x0, x1, z0, z1] = LAGOA.caixa, marca = new Set();
+/* `L`: a lagoa ou o regato. altura: canto se esaxera o afondamento para a cor do fondo */
+function lagoaChan(scene, L = LAGOA) {
+  const q = G.groundGrid, gm = G.groundMesh.geometry, Y = gm.attributes.position.array, IX = gm.index.array, seg = q.n - 1, [x0, x1, z0, z1] = L.caixa, ka = L.altura || 1, marca = new Set();
   // celas da malla grosa que tocan algún cadro quitado
-  for (let x = Math.floor(x0 / 5) * 5; x < x1; x += 5) for (let z = Math.floor(z0 / 5) * 5; z < z1; z += 5) if (LAGOA.cadro(x + 2.5, z + 2.5)) for (const a of [0.01, 4.99]) for (const b of [0.01, 4.99]) marca.add(Math.floor((z + b - q.z0) / q.c) * seg + Math.floor((x + a - q.x0) / q.c));
+  for (let x = Math.floor(x0 / 5) * 5; x < x1; x += 5) for (let z = Math.floor(z0 / 5) * 5; z < z1; z += 5) if (L.cadro(x + 2.5, z + 2.5)) for (const a of [0.01, 4.99]) for (const b of [0.01, 4.99]) marca.add(Math.floor((z + b - q.z0) / q.c) * seg + Math.floor((x + a - q.x0) / q.c));
   for (const k of marca) IX.fill(0, k * 6, k * 6 + 6); gm.index.needsUpdate = true;      // fóra os triángulos grosos
-  const n = Math.ceil(q.c / 1.15), V = new Map(), P = [], C = [], U = [], A = [], I = [], S = [], parques = AREAS.filter(a => a.t === 'park' || a.t === 'grass');
+  const n = Math.ceil(q.c / (MINIMA.on && L.paso ? 1.7 : L.paso || 1.15)), V = new Map(), P = [], C = [], U = [], A = [], I = [], S = [], parques = AREAS.filter(a => a.t === 'park' || a.t === 'grass');
   const grosa = (i, j) => Y[(j * q.n + i) * 3 + 1];
-  const vert = (gi, gj, y) => { const k = gi + ',' + gj; let v = V.get(k); if (v !== undefined) return v; const x = q.x0 + gi * q.c / n, z = q.z0 + gj * q.c / n; v = P.length / 3; V.set(k, v); P.push(x, y, z); A.push(y); U.push(x / 10, z / 10); let c = [0.9, 0.9, 0.86]; if (parques.some(a => inPoly(x, z, a.p))) c = [0.479, 0.745, 0.323]; const lama = sstep(-0.62, -1, y); C.push(lerp(c[0], 0.3, lama), lerp(c[1], 0.27, lama), lerp(c[2], 0.17, lama)); return v; };
+  const vert = (gi, gj, y) => { const k = gi + ',' + gj; let v = V.get(k); if (v !== undefined) return v; const x = q.x0 + gi * q.c / n, z = q.z0 + gj * q.c / n; v = P.length / 3; V.set(k, v); P.push(x, y, z); A.push(y * ka); U.push(x / 10, z / 10); let c = [0.9, 0.9, 0.86]; if (parques.some(a => inPoly(x, z, a.p))) c = [0.479, 0.745, 0.323]; const lama = sstep(-0.62, -1, y * ka); C.push(lerp(c[0], 0.3, lama), lerp(c[1], 0.27, lama), lerp(c[2], 0.17, lama)); return v; };
   for (const k of marca) {
     const j = Math.floor(k / seg), i = k % seg, ten = (a, b) => marca.has((j + b) * seg + i + a);
     const id = []; for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) {
@@ -61,7 +62,11 @@ function lagoaChan(scene) {
   // saia: tapa a fenda que poida abrir o relevo
   for (const [a, b] of S) { const o = P.length / 3; for (const v of [a, b]) { P.push(P[v * 3], P[v * 3 + 1] - 0.7, P[v * 3 + 2]); A.push(0); U.push(U[v * 2], U[v * 2 + 1]); C.push(C[v * 3], C[v * 3 + 1], C[v * 3 + 2]); } I.push(a, o, b, b, o, o + 1, a, b, o, b, o + 1, o); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('altura', new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I); g.computeVertexNormals(); { const nn = g.attributes.normal; for (const v of new Set(S.flat())) nn.setXYZ(v, 0, 1, 0); } g.userData.noTess = true;
-  const m = new THREE.Mesh(g, MAT.lagoa = std({ map: TEX.grass, normalMap: TEX.grassN, roughness: 1, vertexColors: true, envMapIntensity: 0.35 })); fondoDoRio(MAT.lagoa); m.receiveShadow = true; scene.add(m); LAGOA.malla = m;
+  if (!MAT.lagoa) { MAT.lagoa = std({ map: TEX.grass, normalMap: TEX.grassN, roughness: 1, vertexColors: true, envMapIntensity: 0.35 }); fondoDoRio(MAT.lagoa); }
+  const poe = g => { const m = new THREE.Mesh(g, MAT.lagoa); m.receiveShadow = true; scene.add(m); return m; }; if (L === LAGOA) { LAGOA.malla = poe(g); return; }
+  // o regato é longo: en anacos de 120 m, para non debuxar o que queda fóra da vista
+  const por = new Map(); for (let i = 0; i < I.length; i += 3) { const c = Math.floor(P[I[i] * 3] / 120); if (!por.has(c)) por.set(c, []); por.get(c).push(I[i], I[i + 1], I[i + 2]); }
+  for (const J of por.values()) { const h = new THREE.BufferGeometry(), b = new THREE.Box3(), v = new THREE.Vector3(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(J); for (const i of J) b.expandByPoint(v.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2])); h.boundingBox = b; h.boundingSphere = b.getBoundingSphere(new THREE.Sphere()); h.boundingSphere.radius += 12; h.userData.noTess = true; poe(h); }
 }
 function lagoaAuga(scene) {
   const E = LAGOA.eixo, S = [], P = [], N = [], U = [], A = [], I = [], C = 12; let along = 0;

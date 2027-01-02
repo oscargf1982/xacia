@@ -217,4 +217,5 @@ function compaDesvio() {
   const N = [-344, 795.3], A = [-328.3, 824.9], anel = [-326, 806.6];
   pon(A, N, [A, ...[[484, 800], [447, 852], [420, 864], [193, 864], [85, 861], [55, 817], [60, 755], [76, 644]].map(w), nN]); pon(N, anel, [nN, ...[[130, 491], [290, 499], [330, 511], [405, 523]].map(w), anel]); pon(N, [-368.2, 777.5], [nN, [-368.2, 777.5]]);
   for (const r of ROADS) if (r.name === 'Paseo de Lugo' && r.type === 'car' && r.pts.every(p => p[0] > -405 && p[0] < -272)) r.compa = 1;
+  for (const r of ROADS) if (r.name === 'Rúa do Doutor López Suárez' && r.pts.every(p => p[0] > 626 && p[0] < 801)) r.suarez = 1;      // js/suarez.js
 }

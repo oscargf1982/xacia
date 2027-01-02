@@ -224,7 +224,7 @@ function terrainH(x, z) {
   let h = Math.max(hillH(x, z), outerH(x, z)); if (typeof MURALLA !== 'undefined') h = MURALLA.chan(x, z, h);
   const dz = rioNear(x, z).d;
   if (dz < RIVER_HW + 0.5) h = -3.2 * (1 - sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz)) - (riverBed(x, z) - 3.2) * (1 - sstep(RIVER_HW - 8.5, RIVER_HW - 2.2, dz)) + h * sstep(RIVER_HW - 6, RIVER_HW + 0.5, dz);
-  return LAGOA.chan(x, z, h);
+  return REGATO.chan(x, z, LAGOA.chan(x, z, h));
 }
 /* pontes en calquera ángulo: coordenadas locais (ao longo, a través) */
 function bridgeLocal(b, x, z) { const dx = x - b.x, dz = z - b.z; return [dx * b.ux + dz * b.uz, -dx * b.uz + dz * b.ux]; }

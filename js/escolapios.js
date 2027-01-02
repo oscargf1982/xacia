@@ -17,10 +17,10 @@ const GRANITO_VELLO = [158, 142, 112], GRANITO_CLARO = '#a99b7d';
 
 /* ---------- pinceis ---------- */
 /* cachotería: pedras de lousa e granito, desiguais, con moito morteiro claro */
-function escCachote(x, P, u, v, w, h) {
-  const cor = [[108, 102, 90], [128, 116, 98], [96, 95, 92], [88, 92, 94], [140, 126, 102], [122, 102, 84], [106, 86, 70], [146, 134, 114]];
-  x.save(); x.beginPath(); x.rect(P.X(u), P.Y(v + h), P.S(w), P.S(h)); x.clip(); x.fillStyle = '#a3977f'; x.fillRect(P.X(u), P.Y(v + h), P.S(w), P.S(h));
-  for (let y = v; y < v + h;) { const a = RR(0.13, 0.34); for (let s = u - R() * 0.4; s < u + w;) { const l = RR(0.18, 0.78), c = cor[RI(0, 7)], d = RR(-14, 12), j = () => RR(0.01, 0.055), t = RR(0, a * 0.25);
+function escCachote(x, P, u, v, w, h, o = {}) {
+  const cor = o.cor || [[108, 102, 90], [128, 116, 98], [96, 95, 92], [88, 92, 94], [140, 126, 102], [122, 102, 84], [106, 86, 70], [146, 134, 114]];
+  x.save(); x.beginPath(); x.rect(P.X(u), P.Y(v + h), P.S(w), P.S(h)); x.clip(); x.fillStyle = o.mort || '#a3977f'; x.fillRect(P.X(u), P.Y(v + h), P.S(w), P.S(h));
+  for (let y = v; y < v + h;) { const a = RR(0.13, 0.34); for (let s = u - R() * 0.4; s < u + w;) { const l = RR(0.18, 0.78), c = cor[RI(0, cor.length - 1)], d = RR(-14, 12), j = () => RR(0.01, 0.055), t = RR(0, a * 0.25);
     x.fillStyle = `rgb(${c[0] + d},${c[1] + d},${c[2] + d})`; x.beginPath(); [[j(), t + j()], [l * RR(0.3, 0.6), j()], [l - j(), j() + a * RR(0, 0.2)], [l - j(), a - j() - a * RR(0, 0.2)], [l * RR(0.4, 0.7), a - j()], [j(), a - j() - a * RR(0, 0.25)]].forEach(([p, q], i) => x[i ? 'lineTo' : 'moveTo'](P.X(s + p), P.Y(y + q))); x.fill();
     x.fillStyle = 'rgba(20,16,10,.16)'; x.fillRect(P.X(s + 0.05), P.Y(y + 0.055), P.S(l - 0.1), P.S(0.035)); s += l; } y += a; }
   for (let k = 0; k < w * h * 0.12; k++) { x.fillStyle = R() < 0.5 ? 'rgba(60,54,40,.10)' : 'rgba(200,190,160,.10)'; x.beginPath(); x.ellipse(P.X(u + R() * w), P.Y(v + R() * h), P.S(RR(0.4, 1.6)), P.S(RR(0.3, 1)), 0, 0, 7); x.fill(); }
