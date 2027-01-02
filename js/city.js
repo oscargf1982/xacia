@@ -156,6 +156,7 @@ function* buildRoadsOSM(B) {
       const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 4, p.getZ(i) / 4);
       const c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) (green && !r.lousa ? B.gravel : B.paving).add(c);   // os sendeiros paran na beirarrúa
     } else if (r.type === 'track') {
+      if (r.liso) continue;      // era o regato (js/regato.js)
       const g = ribbon(r.pts, r.w, { step: 3, vScale: 5, yFn: yF, yOff: 0.04 }), c = r.bridge ? g : firmeRecorta(g, FIRME.rua, q => !q || q.type === 'car').queda; if (c) B.gravel.add(c);
     }
   }
@@ -640,7 +641,7 @@ function buildStreetProps(B, scene, Q) {
       for (let k = 0; k < n; k++) {
         const f = k / n, cx = lerp(a[0], b2[0], f), cz = lerp(a[1], b2[1], f), hw = lerp(RIVER_W[i], RIVER_W[i + 1], f) + 0.8;
         const x = cx - tz * s * hw, z = cz + tx * s * hw;
-        if (!isUrban(x, z) || x < MAP.minX + 4 || x > MAP.maxX - 4 || z < MAP.minZ || z > MAP.maxZ || bridgeAt(x, z) || BRIDGES.some(bb => Math.hypot(x - bb.x, z - bb.z) < bb.half + 2) || inRoad(x, z, 0.5, true) || reservedAt(x, z) && !AREAS.some(q => q.t === 'park' && inPoly(x, z, q.p))) { prev = null; continue; }
+        if (!isUrban(x, z) || x < MAP.minX + 4 || x > MAP.maxX - 4 || z < MAP.minZ || z > MAP.maxZ || bridgeAt(x, z) || REGATO.e(x, z) < 3.6 || BRIDGES.some(bb => Math.hypot(x - bb.x, z - bb.z) < bb.half + 2) || inRoad(x, z, 0.5, true) || reservedAt(x, z) && !AREAS.some(q => q.t === 'park' && inPoly(x, z, q.p))) { prev = null; continue; }
         const y = Math.max(0, terrainH(x, z));
         posts.push([x, y, z]);
         if (prev) { const L2 = Math.hypot(x - prev[0], z - prev[2]), yaw = Math.atan2(x - prev[0], z - prev[2]); if (L2 < 4) for (const h of [0.55, 1.0]) { const rl = boxGeo(0.07, 0.09, L2); xform(rl, (x + prev[0]) / 2, (y + prev[1]) / 2 + h, (z + prev[2]) / 2, yaw); B.wood.add(rl); } }

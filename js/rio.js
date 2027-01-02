@@ -16,7 +16,7 @@ function parcheMaterial(mat, chave, fn) {
 }
 /* altura lóxica do fondo tal como se ve (a malla do chan é máis grosa ca o cálculo) */
 function rioFondo(x, z) {
-  if (LAGOA.e(x, z) < LAGOA.beira) return terrainH(x, z);      // a lagoa ten malla fina propia
+  if (LAGOA.e(x, z) < LAGOA.beira || REGATO.e(x, z) < REGATO.beira) return terrainH(x, z);      // a lagoa ten malla fina propia
   const q = G.groundGrid; if (!q || !G.groundMesh) return terrainH(x, z);
   const a = G.groundMesh.geometry.attributes.position.array, gx = (x - q.x0) / q.c, gz = (z - q.z0) / q.c, i = clamp(Math.floor(gx), 0, q.n - 2), j = clamp(Math.floor(gz), 0, q.n - 2), fx = gx - i, fz = gz - j;
   const h = (ii, jj) => a[(jj * q.n + ii) * 3 + 1], c = h(i + 1, j), d = h(i, j + 1);     // cada cela son dous triángulos coa diagonal (i+1,j)-(i,j+1)

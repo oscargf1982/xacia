@@ -471,6 +471,7 @@ function drawMapLayers(x, P, SC, vis) {
     if (col) poly(a.p, col);
   }
   // río
+  for (const P of REGATO.treitos) line(P, '#3f7d9c', Math.max(1.5, 3.4 * SC));
   for (let i = 0; i < RIVER.length - 1; i++) line([RIVER[i], RIVER[i + 1]], '#3f7d9c', Math.max(2, (RIVER_W[i] + RIVER_W[i + 1] - 3) * SC));
   // edificios
   x.fillStyle = '#34483f';
@@ -484,6 +485,7 @@ function drawMapLayers(x, P, SC, vis) {
   const sorted = ROADS.slice().sort((a, b) => (order[a.type] - order[b.type]) || (a.major - b.major));
   for (const r of sorted) {
     if (!inView(r.pts)) continue;
+    if (r.type === 'track' && r.liso) continue;      // era o regato (js/regato.js)
     if (r.type === 'track') line(r.pts, '#4c5c50', 2 * SC);
     else if (r.type === 'path') line(r.pts, '#5f7368', Math.max(1, 1.8 * SC));
     else if (r.type === 'ped') line(r.pts, '#93a69a', r.w * SC);
