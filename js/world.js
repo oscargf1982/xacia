@@ -132,7 +132,7 @@ function* buildWorld(scene, Q) {
   buildParkOSM(B, scene); yield 'parque';
   yield* buildCardealOSM(B, F, scene); yield 'cardeal';
   yield* buildDetails(B, scene); lap('details'); yield 'detalles';
-  buildAreasOSM(B, scene); yield 'áreas'; escolapiosParque(B, scene, Q); lap('areas'); yield 'aparcadoiro';
+  buildAreasOSM(B, scene); yield 'áreas'; escolapiosParque(B, scene, Q); colexioPatio(B, scene); lap('areas'); yield 'aparcadoiro';
   yield* buildOSMBuildings(B, F); lap('osm bldgs'); yield 'casas';
   buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage); yield 'frontes';
   buildStreetProps(B, scene, Q); yield 'mobiliario';
