@@ -30,7 +30,7 @@ function lucesMapa() {
   }
   const luz = [new Float32Array(nx * nz), new Float32Array(nx * nz)], alto = new Float32Array(nx * nz), peso = new Float32Array(nx * nz);
   // altura do chan: cada 6 m abonda
-  const C = 6, chan = new Map(), nodo = (i, j) => { const k = i * 9973 + j; let v = chan.get(k); if (v === undefined) chan.set(k, v = Math.max(0, surfY(x0 + i * C, z0 + j * C))); return v; };
+  const C = 6, chan = new Map(), nodo = (i, j) => { const k = i * 9973 + j; let v = chan.get(k); if (v === undefined) chan.set(k, v = Math.max(0, surfY(x0 + i * C, z0 + j * C)) + (RELEVO.cpu ? relH(x0 + i * C, z0 + j * C) : 0)); return v; };
   const chanEn = (x, z) => { const u = (x - x0) / C, v = (z - z0) / C, i = Math.floor(u), j = Math.floor(v); return lerp(lerp(nodo(i, j), nodo(i + 1, j), u - i), lerp(nodo(i, j + 1), nodo(i + 1, j + 1), u - i), v - j); };
   for (const l of L) {
     const li = (l.x - x0) / P, lj = (l.z - z0) / P, r = Math.ceil(l.R / P) + 1, D = luz[l.canle];

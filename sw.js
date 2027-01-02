@@ -1,7 +1,7 @@
 /* A lenda da Xacia do Cabe · service worker: rede primeiro (sempre a última versión) e,
    se non hai conexión, o que quedou gardado da última partida */
 // GTA Lemos vive no mesmo enderezo (github.io): só se tocan as cachés que comezan por este prefixo
-const PREFIXO = 'xacia-cabe-', CACHE = PREFIXO + 'v115', MODELOS = PREFIXO + 'modelos', FICHEIROS = PREFIXO + 'ficheiros';   // estas dúas consérvanse entre versións: MODELOS énchea js/modelos.js; FICHEIROS, este ficheiro
+const PREFIXO = 'xacia-cabe-', CACHE = PREFIXO + 'v117', MODELOS = PREFIXO + 'modelos', FICHEIROS = PREFIXO + 'ficheiros';   // estas dúas consérvanse entre versións: MODELOS énchea js/modelos.js; FICHEIROS, este ficheiro
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.json', './manifest.es.json', './img/app/icon-192.png', './img/app/icon-512.png'].map(u => new Request(u, { cache: 'reload' }))).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIXO) && k !== CACHE && k !== MODELOS && k !== FICHEIROS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const vale = u => (u.origin === location.origin && !/\/models\//.test(u.pathname)) || /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);

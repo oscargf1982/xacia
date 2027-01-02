@@ -83,8 +83,9 @@ function vellaLomboGLSL() {
 function cantariaMat(cor, noite, rio) {
   cantariaTex(); rioTexturas();
   const m = nightMat(std({ map: TEX.cantaria, normalMap: appMode() ? null : TEX.cantariaN, color: cor, roughness: 0.92, envMapIntensity: 0.35, emissive: noite[0], emissiveMap: TEX.cantaria, emissiveIntensity: 0 }), 0, noite[1]);
+  if (rio) m.userData.alturaLoxica = true;     // a humidade e o brión van segundo o alto sobre a auga
   return parcheMaterial(m, rio ? 'cantrio' : 'cant', sh => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCan; varying float vCanN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvCan = position; vCanN = normal.y;');
+    const q = rio && RELEVO.cpu; sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vCan; varying float vCanN;${q ? ' attribute float aErgue;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvCan = position;${q ? ' vCan.y -= aErgue;' : ''} vCanN = normal.y;`);
     sh.fragmentShader = cantListas() + (rio ? '#define CANT_RIO\n' : '') + sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCan; varying float vCanN; uniform sampler2D uTrama;' + (rio ? vellaLomboGLSL() : ''))
       .replace('#include <color_fragment>', '#include <color_fragment>' + CANT_GLSL.replace('AUGA', XA_AUGA.toFixed(3)))
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= cantK;');
