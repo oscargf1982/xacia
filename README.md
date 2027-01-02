@@ -156,6 +156,11 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Enero de 2027 · Pablo, a la vista
+
+- **Pablo** pasa de la mediana de la plaza de la estación a la acera, junto a la entrada: un abeto lo tapaba al hablar con él.
+- Ya no lleva barba, solo el bigote blanco: cambian la figura, el retrato y las cinemáticas.
+
 ### Enero de 2027 · Pedro albañil, Carmiña y David en el río
 
 - **Pedro** ya no es barrendero: es albañil, nieto de cantero y quien tira los cohetes en las fiestas. Lleva paleta, guantes, boina y pañuelo, y a su lado están el caldero de masa y la caja de cohetes.
