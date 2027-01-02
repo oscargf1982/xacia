@@ -1,5 +1,5 @@
 {
- "v": 117,
+ "v": 118,
  "f": {
   "js/voo.js": "e549867665e5156b",
   "js/sintonia.js": "1bd34eedab411520",
@@ -112,7 +112,7 @@
   "js/fuga.js": "cf90890b12fd2ab0",
   "js/busdatos.js": "a857fcf7899a7012",
   "js/busmodelo.js": "452c14b13b93a7fb",
-  "js/bus.js": "440a78a011d99672",
+  "js/bus.js": "230c598f31debe32",
   "js/vehiculos.js": "b586fe955c47e54a",
   "js/viaxe.js": "186caedc8b51a8ba",
   "js/guia.js": "1c9048b5a816890e",
@@ -138,8 +138,8 @@
   "js/epoca.js": "3a51872e69bf6ef2",
   "js/cine.js": "697287037a9c3e2f",
   "js/epilogo.js": "fcaadfa233303f26",
-  "js/encargos.js": "5048d4f7d6be7f37",
-  "js/balons.js": "c44b9aad52496524",
+  "js/encargos.js": "1060858e6d081f47",
+  "js/balons.js": "834d3a0d4b160f02",
   "js/retos.js": "c55d9f692eab1407",
   "js/cinematicas.js": "f2abea49aed35c12",
   "js/interface.js": "e8001a45b9e65aa7",
