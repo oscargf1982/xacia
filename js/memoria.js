@@ -16,7 +16,11 @@ const MEM = {
   novas: [], lenzos: new WeakMap(), dormen: new Set(), espertas: new Set(), abrindo: 0, gardando: [], T: 0,
   CHAVE: 'xaciacabe_carga', LEVE: 'xaciacabe_leve2', FASE: 'xaciacabe_fase', MEDIAS: 'xaciacabe_medias', ALIVIO: 'xaciacabe_alivio', FIRME: 'xaciacabe_firme',
 };
-const memLe = k => { try { return localStorage.getItem(k) || 0; } catch (e) { return 0; } }, memPon = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) { } };
+/* nas probas do relevo (?relevo=proba, js/ergue.js) o que o xogo apunta só (caídas, calidade e nitidez medidas) vai noutras chaves: se a proba sae mal, a partida normal non o nota.
+   Ata que a proba teña as súas, le as de sempre */
+const MEM_PROBA = /[?&]relevo=proba\b/.test(location.search), memChave = k => MEM_PROBA && /_(carga|leve\d|fase|medias|alivio|firme|caeu|q_auto|nitidez_(auto|teito|proba))$/.test(k) ? k + '_relevo' : k;
+const memLe = k => { try { const q = memChave(k); let v = localStorage.getItem(q); if (q !== k) v = v === null && !/_(carga|fase|medias|caeu)$/.test(k) ? localStorage.getItem(k) : v === '0' ? 0 : v; return v || 0; } catch (e) { return 0; } };
+const memPon = (k, v) => { try { const q = memChave(k); if (v) localStorage.setItem(q, v); else if (q !== k) localStorage.setItem(q, '0'); else localStorage.removeItem(k); } catch (e) { } };
 
 /* ao abrir: se a carga anterior quedou a medias sen que ninguén saíse da páxina, é que caeu */
 function memArranque() {
@@ -170,7 +174,7 @@ async function memGardado() { memRepasa(); while (MEM.gardando.length) await Pro
 const _memV = new THREE.Vector3();
 function memDista(q) {
   if (!q.onde) return 0; let d = 1e9;
-  for (const o of q.onde) { if (o.isInstancedMesh || o.isSkinnedMesh) return 0; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere; d = Math.min(d, _memV.copy(s.center).applyMatrix4(o.matrixWorld).distanceTo(camera.position) - s.radius * o.matrixWorld.getMaxScaleOnAxis()); }
+  for (const o of q.onde) { if (o.isInstancedMesh || o.isSkinnedMesh) return 0; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere; _memV.copy(s.center).applyMatrix4(o.matrixWorld); if (RELEVO.cpu && g.attributes.position && g.attributes.position.relevo) _memV.y -= relH(_memV.x, _memV.z); d = Math.min(d, _memV.distanceTo(camera.position) - s.radius * o.matrixWorld.getMaxScaleOnAxis()); }
   return d;
 }
 /* apunta quen leva cada unha e abre as que están preto, antes de debuxar */
@@ -219,16 +223,17 @@ function memTellas(g) {
   return o;
 }
 function memSolta() { this.array = new this.array.constructor(0); }
-function memXeometria(g, mat) {
+function memXeometria(g, mat, W) {     // W: onde está o grupo que a leva, se non é a escena
   if (!MEM.on) return;
   chanMarca(g, mat); g.userData.marcada = true;     // onde non pode nacer herba nin árbores: despois xa non haberá vértices que ler (js/natureza.js)
+  if (RELEVO.cpu && mat === MAT.parkGrass) relevoHerba(g);
   for (const [k, T, e] of [['normal', Int8Array, 127], ['color', Uint8Array, 255]]) {
     const A = g.attributes[k]; if (!A || !(A.array instanceof Float32Array) || A.itemSize !== 3) continue; const a = A.array, n = A.count, b = new T(n * 4);
     for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) b[i * 4 + c] = clamp(Math.round(a[i * 3 + c] * e), -e, e);
     g.setAttribute(k, new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(b, 4), 3, 0, true));     // de tres compoñentes: con catro, three.js tomaría a cor por transparente
   }
   if (!XA.grid && !(mat && mat.isShaderMaterial)) g.userData.tellas = memTellas(g);
-  if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();     // despois de subir xa non hai vértices que medir
+  if (RELEVO.cpu && !ergueFora(mat)) ergueXeometria(g, W, mat); if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox();     // despois de subir xa non hai vértices que medir
   for (const k in g.attributes) { const a = g.attributes[k]; (a.data || a).onUpload(memSolta); } if (g.index && !g.index.comun) g.index.onUpload(memSolta);
   // súbense xa, cun debuxo de mentira: canto menos garda a páxina, menos lixo deixa o navegador acumular
   if (!MEM.sobe) { const m = new THREE.ShaderMaterial({ vertexShader: 'void main(){ gl_Position = vec4(position * 0., 1.); }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.); }' }), o = new THREE.Mesh(g, m), s = new THREE.Scene(); o.frustumCulled = false; s.add(o); MEM.sobe = { o, s, c: new THREE.Camera(), rt: new THREE.WebGLRenderTarget(1, 1) }; }

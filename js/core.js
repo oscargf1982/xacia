@@ -553,7 +553,7 @@ const migas = {
   /* antes de medir o relevo, os charcos e onde nace a herba */
   *remata(scene) { this.fin = true; let i = 0; for (const [k, q] of this.L) { this.L.delete(k); loteMalla(scene, q.l.length > 1 ? mergeGeos(q.l) : q.l[0], q.m, q.cast, q.recv).userData.r = q.r; if (++i % 20 === 0) yield 'migas'; } },
 };
-function loteMalla(scene, g, mat, cast, recv) { const m = new THREE.Mesh(g, mat); memXeometria(g, mat); m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m; }
+function loteMalla(scene, g, mat, cast, recv) { const m = new THREE.Mesh(g, mat); let W = null; if (RELEVO.cpu && scene !== G.scene) { scene.updateWorldMatrix(true, false); W = scene.matrixWorld; } memXeometria(g, mat, W); m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m; }
 
 /* ---------- Grafo viario (IA de tráfico e peóns) ---------- */
 const NODES = []; const nodeMap = new Map();

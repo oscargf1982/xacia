@@ -325,6 +325,7 @@ function xaDrawOnda(p) {
       const l = 0.75 + e * 0.55 + g * 0.3; c[t] = l * (0.55 + e * 0.4); c[t + 1] = l * 0.95; c[t + 2] = l; c[t + 3] = f * (0.5 + e * 0.42 + g * 0.2);
     }
   }
+  if (RELEVO.cpu) { P.relevo = true; for (let o = 0; o < a.length; o += 3) a[o + 1] += relH(a[o], a[o + 2]); }
   P.needsUpdate = C.needsUpdate = true; m.visible = true; m.material.map.offset.y = (XA.t * 1.6) % 1;
   if (vai) for (let i = 0; i < 2; i++) { const s = i ? 1 : -1, l = R0[0]; world.smoke.emit(p.x + l.lx * s * l.w, p.y + 0.1, p.z + l.lz * s * l.w, l.lx * s * 2.5 - XA.vx * 0.05, 1 + Math.random() * 1.5, l.lz * s * 2.5 - XA.vz * 0.05, 0.13, 0.55, 0xe8fbff, 0.7); }
 }
@@ -627,7 +628,7 @@ function updateMenuStats() {
   $('btnPlay').textContent = trad(!x ? 'Xogar' : x.step >= 99 ? 'Nadar en liberdade' : 'Seguir a historia');
   $('btnNew').hidden = !x || G.started;
   const L = [[!x ? trad('Unha historia en {0} capítulos', n) : x.step >= 99 ? trad('Historia rematada') : escNome(x.step, n) + ' · ' + trad(xaMissions()[x.step].name)]], d = Object.keys(save.segredos || {}).length;
-  if (d) L.push([x && x.festa ? trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length) : trad('Achados polo camiño: {0}', d)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']); $('menuV').textContent = APP.v ? 'Versión ' + APP.v : '';
+  if (d) L.push([x && x.festa ? trad('Descubrimentos: {0} de {1}', d, SEG_LISTA.length) : trad('Achados polo camiño: {0}', d)]); if (x || G.started) L.push([trad('A partida gárdase soa neste navegador'), 'st-g']); $('menuV').textContent = (APP.v ? 'Versión ' + APP.v : '') + (RELEVO.cpu ? ' · ' + trad('relevo real en probas') : '');
   $('menuStats').replaceChildren(...L.map(([t, c]) => { const e = document.createElement('span'); e.textContent = t; if (c) e.className = c; return e; }));
 }
 /* o xogador cambiou de idioma no menú (ou na pausa): refacer o que xa estaba escrito */
