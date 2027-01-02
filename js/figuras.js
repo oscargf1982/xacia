@@ -50,7 +50,7 @@ function figCores(p, mais = {}) {
 /* un dos oito: corpo propio, a todo detalle */
 function facerVecino(n) {
   const T = TRAXES[n.id], p = n.p, geo = facerCorpo(T, Q === 'low' ? 0.72 : 1), leve = facerCorpo(T, 0.42); p.female = !!T.muller; p.old = !!T.idade; p.repouso = T.repouso || null;
-  p.fig = new Figura(p, world.crowd, geo, figCores(p, T.cores), leve); p.fig.garra = T.garra ? T.garra((a, y, off) => facerTronco(T)(a, y, off)) : null; p.fig.manTam = T.muller ? 0.92 : 1.04; if (T.leva) p.fig.leva = facerLeva(T.leva); FIG.lista.push(p.fig); return p.fig;
+  p.fig = new Figura(p, n.crowd || world.crowd, geo, figCores(p, T.cores), leve); p.fig.garra = T.garra ? T.garra((a, y, off) => facerTronco(T)(a, y, off)) : null; p.fig.manTam = T.muller ? 0.92 : 1.04; if (T.leva) p.fig.leva = facerLeva(T.leva); FIG.lista.push(p.fig); return p.fig;
 }
 /* alguén da rúa: patrón segundo a idade, o sexo e a manga */
 function traxeDe(p) {

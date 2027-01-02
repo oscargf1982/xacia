@@ -4,10 +4,11 @@
    Empezan cando a historia remata: cada un dos oito ten un recado
    (Sofía, dous), e cada recado xógase doutro xeito. Non hai xeito de perder: o que
    se deixa a medias agarda onde quedou.
+   O de Luca (`aparte`) vai fóra da conta dos veciños: ver balons.js.
    Para cambiar un, abonda con ENCARGOS: `pasos` é a lista do que hai
    que facer. Os textos van en parellas [galego, castelán].
      fala    ir onde alguén e escoitalo
-     colle   apañar cousas (tellados ou fondo do río)
+     colle   apañar cousas (tellados ou fondo do río); con `pistas`, a marca só leva ata a zona
      sitios  ir a varios lugares e premer o botón alí
      foto    poñer algo enteiro na pantalla e premer o botón
      busca   atopar algo sen marca: só di frío ou quente
@@ -117,6 +118,18 @@ const ENCARGOS = [
           ['Unha clarisa', 'Tamén vale. Hoxe tráennolos para toda clase de festas. Rezaremos polo domingo.', 'También vale. Hoy nos los traen para toda clase de fiestas. Rezaremos por el domingo.']] },
       { t: 'fala', npc: 'breixo', di: [['breixo', 'Mira para arriba! Está abrindo!', '¡Mira para arriba! ¡Está abriendo!', 'sorpresa'], [EU, 'Eu só levei os ovos.', 'Yo solo llevé los huevos.', 'riso'], ['breixo', 'Pois o domingo toco a primeira por elas.', 'Pues el domingo toco la primera por ellas.', 'riso']] }],
     fin: ['O domingo non caeu nin unha pinga. A avoa xa garda outra ducia para a festa.', 'El domingo no cayó ni una gota. La abuela ya guarda otra docena para la fiesta.'] },
+  { id: 'luca', aparte: 1, n: ['Balóns embarcados', 'Balones embarcados'],
+    di: [['luca', 'Xacia! Temos catro balóns embarcados, e o míster di que así non hai partido.', '¡Xacia! Tenemos cuatro balones embarcados, y el míster dice que así no hay partido.', 'pena'],
+      [EU, 'Embarcados? En que barco?', '¿Embarcados? ¿En qué barco?', 'sorpresa'],
+      ['luca', 'En ningún! Embarcar un balón é botalo onde ninguén o pode coller. Un quedou no tellado do colexio. Outro foi dar ao Cabe, e como está picado, afundiu.', '¡En ninguno! Embarcar un balón es mandarlo adonde nadie lo puede coger. Uno se quedó en el tejado del colegio. Otro fue a parar al Cabe y, como está pinchado, se hundió.', 'riso'],
+      ['luca', 'O terceiro saltou por riba do parque e anda aboiando na lagoa. E o cuarto caeu enriba dun autobús, e o autobús marchou para a estación.', 'El tercero saltó por encima del parque y anda flotando en la laguna. Y el cuarto cayó encima de un autobús, y el autobús se fue a la estación.'],
+      [EU, 'E quen chuta así de ben?', '¿Y quién chuta así de bien?'], ['luca', 'Así de mal, quererás dicir. Os catro son meus.', 'Así de mal, querrás decir. Los cuatro son míos.', 'riso']],
+    pasos: [
+      { t: 'colle', forma: 'balon', l: ['Recupera os balóns embarcados', 'Recupera los balones embarcados'], pts: () => balonsSitios(), feito: ['Balón recuperado', 'Balón recuperado'],
+        pistas: [['No tellado dos Escolapios', 'En el tejado de los Escolapios'], ['No fondo do Cabe', 'En el fondo del Cabe'], ['Na lagoa do Parque dos Condes', 'En la laguna del Parque dos Condes'], ['Na estación de autobuses', 'En la estación de autobuses']] },
+      { t: 'fala', npc: 'luca', di: [['luca', 'Os catro! E o do río aínda bota auga polo burato.', '¡Los cuatro! Y el del río aún echa agua por el agujero.', 'sorpresa'], [EU, 'No do tellado xa estaba facendo o niño un merlo.', 'En el del tejado ya estaba haciendo el nido un mirlo.', 'riso'],
+        ['luca', 'Falamos co míster: dende hoxe tes ficha no equipo, co dorsal quince.', 'Hemos hablado con el míster: desde hoy tienes ficha en el equipo, con el dorsal quince.', 'riso'], [EU, 'E de que xogo?', '¿Y de qué juego?'], ['luca', 'De porteira. Balón que vaia para o río, é teu.', 'De portera. Balón que vaya al río, es tuyo.', 'riso']] }],
+    fin: ['Agora chuto máis baixo. Case sempre.', 'Ahora chuto más bajo. Casi siempre.'] },
 ];
 /* textos soltos */
 for (const [g, e] of [
@@ -130,10 +143,12 @@ for (const [g, e] of [
   ['Os veciños que teñen un encargo levan unha pinga dourada enriba. Os banderíns de cores son retos de nado, voo e saltos. Tes a lista enteira no Caderno do Cabe.', 'Los vecinos que tienen un encargo llevan una gota dorada encima. Los banderines de colores son retos de nado, vuelo y saltos. Tienes la lista entera en el Cuaderno del Cabe.'],
   ['Foto feita: {0}', 'Foto hecha: {0}'], ['Ameneiro plantado', 'Aliso plantado'], ['Unha clarisa', 'Una clarisa'], ['Rompeu un ovo! Planea ao caer', '¡Se ha roto un huevo! Planea al caer'], ['Romperon {0} ovos! Planea ao caer', '¡Se han roto {0} huevos! Planea al caer'],
   ['Non quedou un ovo enteiro. Volve onde {0} por máis.', 'No ha quedado un huevo entero. Vuelve adonde {0} a por más.'], ['Pídelle outra ducia a {0}', 'Pídele otra docena a {0}'], ['Despois de «{0}»', 'Después de «{0}»'], ['En marcha · {0}', 'En marcha · {0}'], ['Quédache {0}', 'Te queda {0}'],
+  ['Ficha do equipo', 'Ficha del equipo'], ['Dorsal quince', 'Dorsal quince'], ['Xa es do equipo dos Escolapios. Os catro balóns quedan á beira do campo, xunto a Luca.', 'Ya eres del equipo de los Escolapios. Los cuatro balones se quedan a la orilla del campo, junto a Luca.'],
+  ['Busca por aquí', 'Busca por aquí'], ['Busca as burbullas', 'Busca las burbujas'], ['O equipo dos Escolapios', 'El equipo de los Escolapios'], ['Ficha do equipo, co dorsal quince', 'Ficha del equipo, con el dorsal quince'],
 ]) CASTELAN[g] = e;
 for (const E of ENCARGOS) {
   const par = ([g, e]) => { CASTELAN[g] = e; }, fala = L => L.forEach(q => { CASTELAN[q[1]] = q[2]; }); par(E.n); par(E.fin); fala(E.di);
-  for (const S of E.pasos) { if (S.l) par(S.l); if (S.b) par(S.b); if (S.di) fala(S.di); if (S.outra) fala(S.outra); for (const c of S.casas || []) fala(c[1]); if (Array.isArray(S.pts)) for (const q of S.pts) { par(q.n); if (q.di) par(q.di); } }
+  for (const S of E.pasos) { if (S.l) par(S.l); if (S.feito) par(S.feito); (S.pistas || []).forEach(par); if (S.b) par(S.b); if (S.di) fala(S.di); if (S.outra) fala(S.outra); for (const c of S.casas || []) fala(c[1]); if (Array.isArray(S.pts)) for (const q of S.pts) { par(q.n); if (q.di) par(q.di); } }
 }
 
 const ENC = { E: null, s: 0, m: 0, items: [], t: 0, avisa: 0, sel: null, marca: {}, beira: [], arb: [], preme: null, pose: 0, mat: null };
@@ -141,7 +156,10 @@ const encGarda = id => (save.encargos && save.encargos[id]) || null, encFeito = 
 const encDe = E => E.de || E.id;
 /* o seguinte encargo que ten para dar un veciño, se lle queda algún */
 const encTen = id => ENCARGOS.find(E => encDe(E) === id && !encFeito(E.id) && (!E.tras || encFeito(E.tras)));
-const encConta = () => ENCARGOS.filter(E => encFeito(E.id)).length, encTodos = () => encConta() === ENCARGOS.length;
+/* os de `aparte` (Luca) van na súa sección do caderno e non contan para o título de Veciña */
+const ENC_VECINOS = ENCARGOS.filter(E => !E.aparte), encConta = () => ENC_VECINOS.filter(E => encFeito(E.id)).length, encTodos = () => encConta() === ENC_VECINOS.length;
+/* queda algo do encargo no fondo da auga: lixo.js non apaga as burbullas */
+const encFondo = () => ENC.items.some(g => g.parent && g.userData.fondo);
 /* encargos e retos: só coa historia rematada e sen ningunha escena en marcha */
 const actLibre = () => G.started && segPistas() && !XA.mission;
 const actPausa = () => !!(G.dialog || G.cine || ESC.on || CINE.on || EPI.on);
@@ -161,12 +179,13 @@ function encForma(k) {
   if (k === 'saba') { const g = new THREE.PlaneGeometry(1.9, 1.5, 12, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(x * 4.2) * 0.13 + Math.sin(y * 3 + x) * 0.09); } g.computeVertexNormals(); const b = xform(boxGeo(1.9, 0.09, 0.02), 0, -0.6, 0.02); L = [[g, '#f7f4ea'], [b, '#7fb2c9']]; }
   else if (k === 'placa') L = [[C(0.5, 0.5, 0.07, 0, 0, 0, Math.PI / 2), '#b8862f'], [xform(new THREE.TorusGeometry(0.47, 0.05, 7, 26), 0, 0, 0), '#e0b354'], [K(0.62, 0.1, 0.03, 0, 0.06, 0.045), '#f0d08a'], [K(0.42, 0.07, 0.03, 0, -0.12, 0.045), '#f0d08a']];
   else if (k === 'cesta') { L = [[C(0.42, 0.32, 0.3, 0, 0.15, 0), '#a8763c'], [xform(new THREE.TorusGeometry(0.42, 0.04, 7, 22), 0, 0.3, 0, 0, Math.PI / 2), '#c4924e'], [xform(new THREE.TorusGeometry(0.4, 0.03, 7, 20, Math.PI), 0, 0.3, 0), '#8a5c2c']]; for (let i = 0; i < 12; i++) { const a = i * 2.4, R0 = i < 4 ? 0.12 : 0.28; L.push([xform(new THREE.SphereGeometry(1, 9, 7), Math.cos(a) * R0, i < 4 ? 0.38 : 0.33, Math.sin(a) * R0, a, 0.5, 0, 0.075, 0.1, 0.075), i % 3 ? '#e9c9a4' : '#f6ecdc']); } }
+  else if (k === 'balon') return ENC.xeo[k] = balonXeo(BALON_R);
   else L = [[K(0.56, 0.26, 0.4, 0, 0.13, 0), '#7a3f26'], [K(0.6, 0.04, 0.44, 0, 0.02, 0), '#c9a24a'], [xform(boxGeo(0.56, 0.05, 0.4), 0, 0.42, -0.2, 0, -1.15), '#8a4a2c'], [C(0.06, 0.06, 0.4, 0, 0.28, 0, 0, Math.PI / 2), '#d8b45a'], [C(0.015, 0.015, 0.16, 0.34, 0.16, 0, 0, Math.PI / 2), '#c9a24a']];
   return ENC.xeo[k] = mergeGeos(L.map(([g, c]) => colorize(g.index ? g.toNonIndexed() : g, c)));
 }
 function encPeza(k, [x, y, z], fondo) {
   if (!ENC.mat) ENC.mat = std({ vertexColors: true, roughness: 0.55, metalness: 0.1, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.1 });
-  const g = new THREE.Group(), m = new THREE.Mesh(encForma(k), ENC.mat), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: 0xffd98a, transparent: true, opacity: k === 'caixa' || k === 'cesta' ? 0.25 : 0.55, blending: THREE.AdditiveBlending, depthWrite: false })); h.scale.setScalar(k === 'caixa' ? 1.4 : 3);
+  const g = new THREE.Group(), m = new THREE.Mesh(encForma(k), ENC.mat), h = new THREE.Sprite(new THREE.SpriteMaterial({ map: world.smoke.tex, color: 0xffd98a, transparent: true, opacity: k === 'caixa' || k === 'cesta' ? 0.25 : 0.55, blending: THREE.AdditiveBlending, depthWrite: false })); h.scale.setScalar(k === 'caixa' ? 1.4 : k === 'balon' ? 1.9 : 3);
   m.castShadow = true; g.add(m, h); g.position.set(x, y, z); g.userData = { y, fondo: !!fondo }; G.scene.add(g); return g;
 }
 /* ameneiro novo: a mesma especie das ribeiras, en pequeno, co seu titor; medra un pouco cada día do xogo */
@@ -209,15 +228,16 @@ function encPon(id, comezo) {   // colle un encargo (ou retoma o que quedou a me
 }
 function encEmpeza(quente) {
   const S = encPaso(); encLimpa(); ENC.avisa = 0;
-  if (S.t === 'colle') ENC.items = S.pts().map((q, i) => ENC.m & 1 << i ? null : Object.assign(encPeza(S.forma, q, S.fondo), { i })).filter(Boolean);
+  if (S.t === 'colle') { const P = S.pts(); ENC.n = P.length; ENC.items = P.map((q, i) => { if (ENC.m & 1 << i) return null; const g = Object.assign(encPeza(S.forma, q, S.fondo || q[3] === 'fondo'), { i }); g.userData.quedo = !!S.pistas && q[3] !== 'aboia'; return g; }).filter(Boolean); }
   if (S.t === 'busca') { const q = S.p(); ENC.items = [encPeza(S.forma, [q.x, q.y, q.z])]; }
   if (S.t === 'quente') { ENC.t = quente ? S.s : 0; if (!quente) ENC.m = 0; }     // sen reloxo en marcha, hai que ir pedir outra
 }
 function encSegue() {
   const E = ENC.E; G.sfx.ding(); if (ENC.s + 1 < E.pasos.length) { ENC.s++; ENC.m = 0; encApunta(); encEmpeza(true); return; }
   encLimpa(); encApunta({ f: 1, s: 0, m: 0 }); ENC.E = null; G.curTarget = null; actHud(null); xamFesta(2);
-  SEG.cola.push({ t: 6, k: `${trad('Encargo feito')} · ${encConta()}/${ENCARGOS.length}`, n: E.n[0], x: `${nomeDe(encDe(E))}: «${trad(E.fin[0])}»`, premio: true });
-  if (encTodos()) SEG.cola.push({ t: 9, k: trad('Todos os encargos feitos'), n: 'Veciña de Monforte', x: 'Xa non es a que durmía baixo a ponte: es a do lado. O título queda no Caderno e na túa postal.', premio: true });
+  SEG.cola.push({ t: 6, k: E.aparte ? trad('Encargo feito') : `${trad('Encargo feito')} · ${encConta()}/${ENC_VECINOS.length}`, n: E.n[0], x: `${nomeDe(encDe(E))}: «${trad(E.fin[0])}»`, premio: true });
+  if (E.aparte) SEG.cola.push({ t: 8, k: trad('Ficha do equipo'), n: 'Dorsal quince', x: 'Xa es do equipo dos Escolapios. Os catro balóns quedan á beira do campo, xunto a Luca.', premio: true });
+  else if (encTodos()) SEG.cola.push({ t: 9, k: trad('Todos os encargos feitos'), n: 'Veciña de Monforte', x: 'Xa non es a que durmía baixo a ponte: es a do lado. O título queda no Caderno e na túa postal.', premio: true });
 }
 function encDeixa(cala) { if (!ENC.E) return; if (!cala) toast('Deixaches o encargo. Agarda onde quedou.', 3.5); encLimpa(); ENC.E = null; G.curTarget = null; save.encargo = null; persist(); actHud(null); }
 const encLinas = L => L.map(([w, t, , e]) => [ELENCO[w] ? ELENCO[w].nome : w, t, e]);
@@ -282,14 +302,16 @@ function encPasa(dt) {
     if (Math.random() < dt * 9) world.smoke.emit(p.x, p.y + 1.2, p.z, (Math.random() - 0.5) * 0.3, 0.8, (Math.random() - 0.5) * 0.3, 0.16, 0.9, 0xffffff, 0.35 * ENC.t / S.s + 0.1);
     if (xunto(q.id)) { feito(q.i); G.sfx.ding(); encFala(q.id, q.di, () => { if (L.length === 1) encSegue(); }); }
   } else if (S.t === 'colle') {
-    const L = ENC.items.filter(g => g.parent); if (!L.length) { encSegue(); return ''; } const n = S.fondo ? 2 : 3;
+    const L = ENC.items.filter(g => g.parent); if (!L.length) { encSegue(); return ''; } const n = ENC.n;
     for (const g of L) {
-      g.children[0].rotation.y = Math.sin(XA.t * 0.9 + g.i) * 0.9; if (!S.fondo) g.position.y = g.userData.y + 0.5 + Math.sin(XA.t * 2 + g.i * 2) * 0.12;
-      if (dist(g.position.x, g.position.z) < 2.6 && (S.fondo ? p.y - g.userData.y < 2 : Math.abs(p.y + 0.8 - g.position.y) < 2.8)) { G.scene.remove(g); feito(g.i); G.sfx.voz('achado', p, 1); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; world.smoke.emit(p.x, p.y + 0.9, p.z, Math.cos(a) * 2.4, 1 + Math.random() * 2, Math.sin(a) * 2.4, 0.2, 0.9, 0xffe2a0, 0.8); } }
+      const fondo = g.userData.fondo; if (S.pistas) { if (!g.userData.quedo) { g.position.y = g.userData.y + Math.sin(XA.t * 1.7) * 0.05; g.children[0].rotation.set(Math.sin(XA.t * 1.1) * 0.25, XA.t * 0.2, 0); } } else g.children[0].rotation.y = Math.sin(XA.t * 0.9 + g.i) * 0.9; if (!fondo && !S.pistas) g.position.y = g.userData.y + 0.5 + Math.sin(XA.t * 2 + g.i * 2) * 0.12;
+      if (dist(g.position.x, g.position.z) < 2.6 && (fondo ? p.y - g.userData.y < 2 : Math.abs(p.y + 0.8 - g.position.y) < 2.8)) { G.scene.remove(g); feito(g.i); G.sfx.voz('achado', p, 1); if (S.feito) toast(`${trad(S.feito[0])} · ${n - ENC.items.filter(q => q.parent).length}/${n}`, 2.6); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; world.smoke.emit(p.x, p.y + 0.9, p.z, Math.cos(a) * 2.4, 1 + Math.random() * 2, Math.sin(a) * 2.4, 0.2, 0.9, 0xffe2a0, 0.8); } }
     }
     const R = L.filter(g => g.parent), g = R.sort((a, b) => dist(a.position.x, a.position.z) - dist(b.position.x, b.position.z))[0]; if (!g) return ''; const d = dist(g.position.x, g.position.z);
-    if (S.fondo) { lixoBurbullas(d < 80 ? g : null); G.curTarget = d > 60 ? { x: g.position.x, y: XA_AUGA, z: g.position.z } : null; } else marca(g.position.x, g.userData.y + 3, g.position.z);
-    hud(`${trad(S.l[0])} · ${n - R.length}/${n}`, S.fondo && d < 60 ? trad('Busca burbullas e auga turbia') : actDist(g.position.x, g.userData.y, g.position.z));
+    const fondo = g.userData.fondo, preto = S.pistas && d < 30;      // cos balóns, a marca leva ata a zona; o resto é buscar
+    if (fondo) { lixoBurbullas(d < 80 ? g : null); G.curTarget = d > 60 ? { x: g.position.x, y: XA_AUGA, z: g.position.z } : null; } else if (preto) G.curTarget = null; else marca(g.position.x, g.userData.y + 3, g.position.z);
+    const dis = actDist(g.position.x, g.userData.y, g.position.z), onde = fondo && d < 60 ? trad(S.pistas ? 'Busca as burbullas' : 'Busca burbullas e auga turbia') : preto ? trad('Busca por aquí') + (g.userData.y - p.y > 3 ? ' ↑' : '') : dis;
+    hud(`${trad(S.l[0])} · ${n - R.length}/${n}`, S.pistas ? `${trad(S.pistas[g.i][0])} · ${onde}` : onde);
   } else if (S.t === 'sitios') {
     const L = S.pts.map((q, i) => ({ q, i, p: q.p() })).filter(o => !(ENC.m & 1 << o.i)).sort((a, b) => dist(a.p[0], a.p[1]) - dist(b.p[0], b.p[1])), o = L[0]; if (!o) { encSegue(); return ''; }
     const [x, z] = o.p, y = o.p[2] === undefined ? groundH(x, z) : o.p[2]; marca(x, y + 2.6, z); hud(`${trad(S.l[0])} · ${S.pts.length - L.length}/${S.pts.length}`, `${trad(o.q.n[0])} · ${actDist(x, y, z)}`);
@@ -325,14 +347,18 @@ function encPasa(dt) {
 
 /* ---------- caderno: encargos e título ---------- */
 function encCaderno(e, c) {
-  const s = e('section'), h = e('h3', '', trad('Encargos dos veciños')), u = e('ul'), f = encTodos(); h.append(e('b', '', `${encConta()}/${ENCARGOS.length}`)); s.append(h, e('p', 'cad-premio' + (f ? ' si' : ''), `${f ? '✓' : trad('Recompensa:')} ${trad('Título de Veciña de Monforte, no Caderno e na túa postal')}`), u);
-  for (const E of ENCARGOS) {
+  encSeccion(e, c, ENC_VECINOS, 'Encargos dos veciños', 'Título de Veciña de Monforte, no Caderno e na túa postal', 'Os encargos e os seus obxectos son inventados. É tradición de verdade levarlles ovos ás clarisas de Santa Clara para pedir bo tempo, sobre todo antes dunha voda.');
+  encSeccion(e, c, ENCARGOS.filter(E => E.aparte), 'O equipo dos Escolapios', 'Ficha do equipo, co dorsal quince');
+}
+function encSeccion(e, c, L, titulo, premio, nota) {
+  const s = e('section'), h = e('h3', '', trad(titulo)), u = e('ul'), k = L.filter(E => encFeito(E.id)).length, f = k === L.length; h.append(e('b', '', `${k}/${L.length}`)); s.append(h, e('p', 'cad-premio' + (f ? ' si' : ''), `${f ? '✓' : trad('Recompensa:')} ${trad(premio)}`), u);
+  for (const E of L) {
     const g = encGarda(E.id), feito = g && g.f, quen = encDe(E), pecho = E.tras && !encFeito(E.tras), li = e('li', feito ? 'si' : ''), marcha = ENC.E === E; li.append(e('strong', '', g || marcha ? trad(E.n[0]) : nomeDe(quen)), e('span', '', feito ? `${nomeDe(quen)}: «${trad(E.fin[0])}»` : marcha ? trad('En marcha · {0}', nomeDe(quen)) : pecho ? trad('Despois de «{0}»', trad(ENCARGOS.find(q => q.id === E.tras).n[0])) : trad('Falar con {0}', nomeDe(quen))));
     if (!feito && !pecho) { const B = e('div', 'cad-bots'), bot = (t, fn) => { const b = e('button', '', t); b.type = 'button'; b.onclick = () => { pechaCaderno(); togglePause(false); fn(); }; B.append(b); };
       if (marcha) bot(trad('Deixar o encargo'), () => encDeixa()); else { if (g) bot(trad('Seguir este encargo'), () => { retDeixa(true); encPon(E.id); }); bot(trad('Ir onde {0}', nomeDe(quen)), () => actVai(xhNPC(quen), nomeDe(quen), 5.5)); } li.append(B); }
     u.append(li);
   }
-  s.append(e('p', 'cad-nota', trad('Os encargos e os seus obxectos son inventados. É tradición de verdade levarlles ovos ás clarisas de Santa Clara para pedir bo tempo, sobre todo antes dunha voda.'))); c.append(s);
+  if (nota) s.append(e('p', 'cad-nota', trad(nota))); c.append(s);
 }
 /* viaxe rápida a uns pasos dun sitio, mirando cara a el */
 function actVai(t, n, r) { retDeixa(true); let q = null; for (let k = 0; k < 12 && !q; k++) { const a = (t.yaw || 0) + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.52, x = t.x + Math.sin(a) * r, z = t.z + Math.cos(a) * r; if (vLibre(x, z, t.y) && riverDist(x, z) > RIVER_HW && Math.abs(groundH(x, z) - t.y) < 1.5) q = { x, z }; } q = q || segChan(t.x, t.z); viaxar({ n, x: q.x, z: q.z, yaw: Math.atan2(t.x - q.x, t.z - q.z) }); }
