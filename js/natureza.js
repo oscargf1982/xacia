@@ -84,7 +84,7 @@ function updateHerba() {
   const c = H.c, i0 = Math.floor(me.x / c), j0 = Math.floor(me.z / c), n = Math.ceil(H.R / c), A = H.m.instanceMatrix.array, K = H.cor.array; let w = 0;
   for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
     if (Math.hypot(i, j) > n) continue;
-    for (const [x, y, z, s, a, f] of herbaCela(i0 + i, j0 + j)) { if (w >= K.length) break; const o = w * 16, co = Math.cos(a) * s, si = Math.sin(a) * s; A[o] = co; A[o + 1] = 0; A[o + 2] = -si; A[o + 3] = 0; A[o + 4] = 0; A[o + 5] = s * 1.1; A[o + 6] = 0; A[o + 7] = 0; A[o + 8] = si; A[o + 9] = 0; A[o + 10] = co; A[o + 11] = 0; A[o + 12] = x; A[o + 13] = y; A[o + 14] = z; A[o + 15] = 1; K[w++] = f; }
+    for (const [x, y, z, s, a, f] of herbaCela(i0 + i, j0 + j)) { if (w >= K.length) break; const o = w * 16, co = Math.cos(a) * s, si = Math.sin(a) * s; A[o] = co; A[o + 1] = 0; A[o + 2] = -si; A[o + 3] = 0; A[o + 4] = 0; A[o + 5] = s * 1.1; A[o + 6] = 0; A[o + 7] = 0; A[o + 8] = si; A[o + 9] = 0; A[o + 10] = co; A[o + 11] = 0; A[o + 12] = x; A[o + 13] = y; A[o + 14] = z; A[o + 15] = 1; if (RELEVO.cpu) ergueCopia(A, o); K[w++] = f; }
   }
   H.m.count = w; H.m.instanceMatrix.needsUpdate = true; H.cor.needsUpdate = true;
 }
