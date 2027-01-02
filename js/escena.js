@@ -29,13 +29,13 @@ const ESC_CAP = [
       ['h', 'O Parque dos Condes, de 1995, ocupa unha antiga horta de frades. A muiñeira é un baile tradicional galego, ligado polo nome aos muíños.', 'El Parque dos Condes, de 1995, ocupa una antigua huerta de frailes. La muiñeira es un baile tradicional gallego, ligado por el nombre a los molinos.'],
       ['n', 'A auga que corre leva osíxeno. Sen el, moitos peixes e insectos do río non poden vivir.', 'El agua que corre lleva oxígeno. Sin él, muchos peces e insectos del río no pueden vivir.'],
       ['i', 'Sofía, Uxío e a proba da carreira.', 'Sofía, Uxío y la prueba de la carrera.']] },
-  { npc: 'nuno', r: ['Nunha placa de David aparecía ela, durmida baixo a ponte. Media vila sabíao e calou. Noutra, un ferreiro tiña o anaco do Ferro.', 'En una placa de David aparecía ella, dormida bajo el puente. Media villa lo sabía y calló. En otra, un herrero tenía el fragmento del Hierro.'],
+  { npc: 'nuno', r: ['David retrataba o río e os seus animais no Club Fluvial. Nunha placa do seu avó aparecía ela, durmida baixo a ponte. Media vila sabíao e calou. Noutra, un ferreiro tiña o anaco do Ferro.', 'David retrataba el río y sus animales en el Club Fluvial. En una placa de su abuelo aparecía ella, dormida bajo el puente. Media villa lo sabía y calló. En otra, un herrero tenía el fragmento del Hierro.'],
     v: [
       ['h', 'Un treito do Cabe vai entre muros de formigón. Nos últimos anos plantouse de novo vexetación de ribeira.', 'Un tramo del Cabe va entre muros de hormigón. En los últimos años se ha vuelto a plantar vegetación de ribera.'],
       ['h', 'Na vila vella viviu unha importante comunidade xudía, dedicada ao comercio de sedas e panos e á prataría.', 'En la villa vieja vivió una importante comunidad judía, dedicada al comercio de sedas y paños y a la platería.'],
       ['n', 'Ameneiros, salgueiros e freixos suxeitan a beira coas raíces, refrescan a auga coa sombra e dan abeiro aos animais.', 'Alisos, sauces y fresnos sujetan la orilla con las raíces, refrescan el agua con la sombra y dan refugio a los animales.'],
       ['i', 'David, o seu avó e as súas placas.', 'David, su abuelo y sus placas.']] },
-  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Brais contoulle unha lenda dun libro da parroquia de Vilar de Ortelle, sen saber que era a dela. Dona Teresiña recoñeceu nunha pinga a voz da súa nai, co nome da quinta acea. O anaco do Ferro gardábao Pablo dende que marcharon os talleres, e deullo ao saber de onde viña.', 'Brais le contó una leyenda de un libro de la parroquia de Vilar de Ortelle, sin saber que era la suya. Doña Teresiña reconoció en una gota la voz de su madre, con el nombre de la quinta aceña. El fragmento del Hierro lo guardaba Pablo desde que se fueron los talleres, y se lo dio al saber de dónde venía.'],
+  { d: 7, anaco: ['Anaco do Ferro', 2], r: ['Diante da biblioteca, Carmiña contoulle unha lenda dun libro da parroquia de Vilar de Ortelle, sen saber que era a dela. Dona Teresiña recoñeceu nunha pinga a voz da súa nai, co nome da quinta acea. O anaco do Ferro gardábao Pablo dende que marcharon os talleres, e deullo ao saber de onde viña.', 'Delante de la biblioteca, Carmiña le contó una leyenda de un libro de la parroquia de Vilar de Ortelle, sin saber que era la suya. Doña Teresiña reconoció en una gota la voz de su madre, con el nombre de la quinta aceña. El fragmento del Hierro lo guardaba Pablo desde que se fueron los talleres, y se lo dio al saber de dónde venía.'],
     v: [
       ['h', 'O tren uniu Monforte coa Meseta en 1883, e en 1885 a vila recibiu o título de cidade. Tivo talleres, que logo marcharon a León.', 'El tren unió Monforte con la Meseta en 1883, y en 1885 la villa recibió el título de ciudad. Tuvo talleres, que luego se fueron a León.'],
       ['h', 'En 1316 xa había na vila unha rúa dos Ferreiros. Ao Cabe chamáronlle Chalibe, e a súa auga tiña sona para temperar espadas.', 'En 1316 ya había en la villa una calle de los Herreros. Al Cabe lo llamaron Chalibe, y su agua tenía fama para templar espadas.'],
@@ -45,8 +45,8 @@ const ESC_CAP = [
     v: [
       ['h', 'O cardeal Rodrigo de Castro fundou o Colexio, que se empezou en 1593. En 1913 vendeuse un cadro de Hugo van der Goes para poder rematar as obras.', 'El cardenal Rodrigo de Castro fundó el Colegio, que se empezó en 1593. En 1913 se vendió un cuadro de Hugo van der Goes para poder terminar las obras.'],
       ['h', 'A Ponte Vella que vemos refíxoa o mestre Pedro Rodríguez Remberde a finais do século XVI. A tradición di que antes houbo alí unha ponte romana.', 'La Ponte Vella que vemos la rehízo el maestro Pedro Rodríguez Remberde a finales del siglo XVI. La tradición dice que antes hubo allí un puente romano.'],
-      ['n', 'As follas que caen, ao apodreceren, devólvenlle alimento ao chan.', 'Las hojas que caen, al pudrirse, devuelven alimento al suelo.'],
-      ['i', 'Pedro, os seus canteiros e o berro da ponte.', 'Pedro, sus canteros y el grito del puente.']] },
+      ['n', 'O granito, a pedra de tantos canteiros galegos, está feito sobre todo de cuarzo, feldespato e mica.', 'El granito, la piedra de tantos canteros gallegos, está hecho sobre todo de cuarzo, feldespato y mica.'],
+      ['i', 'Pedro, o seu avó canteiro e o berro da ponte.', 'Pedro, su abuelo cantero y el grito del puente.']] },
   { d: 2, r: ['A Xacia chamou polo seu nome as cinco aceas do Cabe, e os cinco ollos do Secaño apagáronse.', 'La Xacia llamó por su nombre a las cinco aceñas del Cabe, y los cinco ojos del Secaño se apagaron.'],
     v: [
       ['h', 'En 1753 moían no Cabe cinco aceas: Caneiro, a Pena, Carude, San Lázaro e Covas. Consta no Catastro de Ensenada.', 'En 1753 molían en el Cabe cinco aceñas: Caneiro, A Pena, Carude, San Lázaro y Covas. Consta en el Catastro de Ensenada.'],
@@ -61,7 +61,7 @@ const ESC_CAP = [
 for (const c of ESC_CAP) { CASTELAN[c.r[0]] = c.r[1]; for (const [, g, e] of c.v) CASTELAN[g] = e; }
 const ESC_VERDADE = { h: 'Historia', l: 'Lenda', n: 'Natureza', i: 'Inventado' };
 function escLugar(i) {
-  const c = ESC_CAP[i], n = c.npc && npcDe(c.npc), d = c.d !== undefined ? FT_DESTS[c.d] : null; if (n) return { x: n.p.x, z: n.p.z, n: 'Praza de España' };
+  const c = ESC_CAP[i], n = c.npc && npcDe(c.npc), d = c.d !== undefined ? FT_DESTS[c.d] : null; if (n) return { x: n.p.x, z: n.p.z, n: 'Club Fluvial' };
   if (i === 6) return { x: LM.vella.x, z: LM.vella.z, n: d.n };
   return i === 0 ? { x: G.torre.x, z: G.torre.z, y: G.torre.top || 40, n: d.n } : { x: d.x, z: d.z, n: d.n };
 }
@@ -175,7 +175,7 @@ function escCamara(dt) {
 }
 
 /* ---------- cada fotograma: escenas, caras, xestos e voces ---------- */
-const ESC_TOM = { 'O Secaño': 0.45, 'Anxo O dos Contos': 0.78, 'A Xacia': 1.25, sabela: 1.12, breixo: 1.2, iago: 1.06, nuno: 0.8, brais: 0.74, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
+const ESC_TOM = { 'O Secaño': 0.45, 'Anxo O dos Contos': 0.78, 'A Xacia': 1.25, sabela: 1.12, breixo: 1.2, iago: 1.06, nuno: 0.8, brais: 1.16, pablo: 0.68, herminia: 1.2, ramiro: 0.72, contos: 0.78 };
 function updateEscena(dt) {
   escMantenPaso(dt);
   const W = ESC.espera; if (W && (W.t -= dt) <= 0) { ESC.espera = null; W.f(); }

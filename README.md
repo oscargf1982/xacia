@@ -156,6 +156,14 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ## Registro de cambios
 
+### Enero de 2027 · Pedro albañil, Carmiña y David en el río
+
+- **Pedro** ya no es barrendero: es albañil, nieto de cantero y quien tira los cohetes en las fiestas. Lleva paleta, guantes, boina y pañuelo, y a su lado están el caldero de masa y la caja de cohetes.
+- **Carmiña la Recolectora** (en gallego, a Recolledora) sustituye a Brais. Recoge cuentos delante de la biblioteca, en la entrada de la Casa da Cultura de la Praza de España, con su cuaderno, una pizarra y la grabadora.
+- **David** está en el Club Fluvial, junto a las nutrias y los patos del Cabe. Retrata el río y enseña cuatro marcos colgados en la pared de los vestuarios: A Ponte Vella, la Torre da Homenaxe, el Colexio do Cardeal y San Vicente do Pino. Las cuatro fotos (`img/marcos.jpg`) son capturas del propio juego.
+- Cambian con ellos los diálogos en los dos idiomas, los capítulos 3 a 6, las cinemáticas del capítulo 4, los encargos y el final. El plazo de la empanada de Uxío sube de 4 a 5 minutos, porque ahora David queda más lejos.
+- Los identificadores `ramiro`, `brais` y `nuno` y el número de capítulos y pasos no cambian: las partidas guardadas siguen valiendo.
+
 ### Enero de 2027 · Los balones embarcados
 
 - **Una misión nueva tras el final.** Luca, uno de los jugadores que entrenan en el campo de tierra de los Escolapios, pide que la Xacia recupere cuatro balones: el del tejado del colegio, el hundido en el Cabe, el que flota en la laguna del Parque dos Condes y el que va en el techo del bus urbano.

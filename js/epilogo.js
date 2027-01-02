@@ -20,10 +20,10 @@ const EPI_DITO = {
   breixo: ['Cos fogos perdo o compás, pero hoxe ninguén mo vai botar na cara.', 'Con los fuegos pierdo el compás, pero hoy nadie me lo va a echar en cara.'],
   iago: ['Subín en bici. Todo dereito, sen unha soa volta.', 'Subí en bici. Todo recto, sin una sola vuelta.'],
   nuno: ['Trouxen doce placas. Vanme faltar.', 'Traje doce placas. Me van a faltar.'],
-  brais: ['Mañá sigo camiño. Vaia conto levo na mochila!', 'Mañana sigo camino. ¡Vaya cuento llevo en la mochila!'],
+  brais: ['Vaia conto levo no caderno! Aínda me quedan follas para o seguinte.', '¡Vaya cuento llevo en el cuaderno! Aún me quedan hojas para el siguiente.'],
   pablo: ['Dende aquí vense chegar os trens. E marchar as penas.', 'Desde aquí se ven llegar los trenes. Y marcharse las penas.'],
   herminia: ['Hoxe pechei o quiosco. Puxen un letreiro: «Volvo cunha historia».', 'Hoy cerré el quiosco. Puse un letrero: «Vuelvo con una historia».'],
-  ramiro: ['O meu bisavó dicía que dende aquí se vía o anaco brillar. Agora vexo por que o puxo alí.', 'Mi bisabuelo decía que desde aquí se veía brillar el fragmento. Ahora veo por qué lo puso allí.'],
+  ramiro: ['Os foguetes xa están listos no Parque dos Condes. O meu avó era canteiro: el deixou pedra, eu deixo fume.', 'Los cohetes ya están listos en el Parque dos Condes. Mi abuelo era cantero: él dejó piedra, yo dejo humo.'],
 };
 for (const k in EPI_DITO) CASTELAN[EPI_DITO[k][0]] = EPI_DITO[k][1];
 function epiXunta() {

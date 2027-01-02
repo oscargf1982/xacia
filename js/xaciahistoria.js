@@ -103,17 +103,19 @@ function xaMissions() {
           X('Gardándomo? Non mo roubárades?', 'sorpresa'),
           iago('Se cho roubásemos, xa o teriamos vendido. Pregunta pola vila, que hai máis xente coma nós.', 'riso')] },
       ],
-      outro: [X('O anaco da Auga. A cuncha volve cantar, e o Cabe respóndelle baixiño. E mira ti: abre aros no aire, cara á Praza de España.', 'riso'),
+      outro: [X('O anaco da Auga. A cuncha volve cantar, e o Cabe respóndelle baixiño. E mira ti: abre aros no aire, río arriba, cara ao Club Fluvial.', 'riso'),
         secano('Gardáronchos, si. Pregúntalles por que fixo falta gardalos.'),
         X('Quen falou?', 'sorpresa')] },
 
     { name: 'O río nas placas', hour: 19,
       intro: [X('Estes aros ábreos a cuncha, agora que ten o seu primeiro anaco: sinálanme o camiño. Levan onda un retratista que garda a vila enteira en placas de vidro. Se alguén viu os outros anacos, está nunha desas caixas.'),
-        X('Pingotas, outra volta comigo! Cada aro esperta unha de vós. Coas cinco acesas, facede o sinal enriba da Praza de España.', 'riso')],
+        X('Pingotas, outra volta comigo! Cada aro esperta unha de vós. Coas cinco acesas, facede o sinal enriba do Club Fluvial.', 'riso')],
       steps: [
         { t: 'rings', forzas: 1, senMapa: 1, label: trad('Cruza a vila ata {0}', nomeDe('nuno')), rings: () => xhPath('nuno', 5) },
-        { t: 'talk', npc: 'nuno', forzas: 1, senMapa: 1, aviso: 'As cinco pingotas acesas! Segue a luz da cuncha ata a Praza de España', dest: () => { const t = xhNPC('nuno'); return t && [t.x, t.z, (t.y || 0) + 2, 20]; }, musica: 'misterio', label: trad('Fala con {0}', nomeDe('nuno')), lines: [
-          nuno('Achégate amodo, que isto é vidro. Mira esta, do meu avó: as lavandeiras, baixo a Ponte Vella. Que ves?'),
+        { t: 'talk', npc: 'nuno', forzas: 1, senMapa: 1, aviso: 'As cinco pingotas acesas! Segue a luz da cuncha ata o Club Fluvial', dest: () => { const t = xhNPC('nuno'); return t && [t.x, t.z, (t.y || 0) + 2, 20]; }, musica: 'misterio', label: trad('Fala con {0}', nomeDe('nuno')), lines: [
+          nuno('Amodo, que me espantas a lontra! Levo toda a tarde retratando o río e quen vive nel: lontras, parrulos, unha garza...', 'riso'),
+          nuno('Os marcos da parede son os monumentos da vila. Eses saen sempre ben: non se moven. Pero ti non vés por iso.'),
+          nuno('Nesta caixa vai o que xa non se pode retratar. Mira esta placa, do meu avó: as lavandeiras, baixo a Ponte Vella. Que ves?'),
           X('Roupa branca. Nenos. Ameneiros ata a auga... Agora hai treitos nos que só queda muro.', 'pena'),
           nuno('A raíz do ameneiro suxeita a beira, e a sombra garda os peixes. O muro suxeita a beira e nada máis. Agora volven plantar. Vai amodo, coma as fotos boas.'),
           nuno('Pero mira debaixo do arco. No fondo da poza.', 'serio'),
@@ -126,10 +128,11 @@ function xaMissions() {
 
     { name: 'O río de ferro', hour: 20,
       intro: [N('O tren chegou a Monforte en 1883. Dous anos despois, a vila xa era cidade.'),
-        X('E eu durmindo. Tanto ferro e tanto asubío, e nin me decatei. Ou non me quixen decatar.')],
+        X('E eu durmindo. Tanto ferro e tanto asubío, e nin me decatei. Ou non me quixen decatar.'),
+        X('Antes de ir á estación quero saber que se conta de min. Diante da biblioteca da Praza de España hai unha muller que recolle contos.')],
       steps: [
-        { t: 'talk', npc: 'brais', musica: 'emocion', label: trad('Pregunta a {0} na estación', nomeDe('brais')), lines: [
-          brais('Senta, que o tren vén con retraso e eu veño con contos. Ando recolléndoos pola ribeira: gravadora, botas e tres pares de calcetíns.', 'riso'),
+        { t: 'talk', npc: 'brais', musica: 'emocion', label: trad('Pregunta a {0} diante da biblioteca', nomeDe('brais')), lines: [
+          brais('Achégate, que a biblioteca pecha, pero os contos non. Ando recolléndoos pola ribeira: gravadora, botas e tres pares de calcetíns.', 'riso'),
           brais('Escoita este, que o recolleu nun libro un cura da parroquia de Vilar de Ortelle, á beira do Miño. Un home casou cunha xacia. Tiveron fillos, e os rapaces non saían da auga.'),
           brais('Un día, anoxado, berroulles: «Marchade de aquí, fillos dunha xacia!». Ela volveu ao río, e non a viron máis.', 'pena'),
           X('E os fillos?', 'pena'),
@@ -161,9 +164,9 @@ function xaMissions() {
         X('Máis de tres séculos para acabar unha casa. E resulta que a que durmiu moito fun eu.', 'riso')],
       steps: [
         { t: 'talk', npc: 'ramiro', musica: 'emocion', label: trad('Fala con {0} na Compañía', nomeDe('ramiro')), lines: [
-          ramiro('Boas noites. Non me pises o montón, que mañá vai para o pé das árbores: a folla que cae dálle de comer á que vén.'),
+          ramiro('Boas noites. Non me pises a masa, que está fresca. Son albanel e, nas festas, tiro os foguetes. Pero as xuntas desta casa repásoas de noite, con calma.'),
           X('Busco o anaco da Pedra. Supoño que ti tamén mo gardas.', 'riso'),
-          ramiro('Está no máis alto. Subiuno o meu bisavó, que era canteiro, cando remataron a obra. Na miña casa pasaba de pais a fillos, xunto cun recado para ti.', 'riso'),
+          ramiro('Está no máis alto. Subiuno o meu avó, que era canteiro, cando remataron a obra. Ata aquel día, na miña casa pasara de pais a fillos, xunto cun recado para ti.', 'riso'),
           X('Para min?', 'sorpresa'),
           ramiro('Hai douscentos anos, un dos nosos berrouche algo dende a Ponte Vella. Tres palabras. Arrepentiuse antes de que chegasen á auga, e pasou a vida querendo pedirche perdón.', 'pena'),
           X('Que palabras?', 'serio'),
@@ -202,7 +205,7 @@ function xaMissions() {
           breixo('Cinco aceas, cinco nomes. Hoxe toqueina enteira tres veces.', 'riso'),
           pablo('No meu farol vai a derradeira máquina de vapor que vin marchar.'),
           herminia('E no meu, a voz da miña nai. Volvín aprender a letra enteira.', 'riso'),
-          brais('No meu, o conto do libro da parroquia de Vilar de Ortelle, que xa ten final. O tren saíu hai unha hora. Que vaia.', 'riso'),
+          brais('No meu, o conto do libro da parroquia de Vilar de Ortelle, que xa ten final. Mañá mesmo o levo á biblioteca.', 'riso'),
           iago('O meu vai subir máis rápido ca ningún! E sen dar voltas.', 'riso'),
           ramiro('E no meu vai un perdón que chega con douscentos anos de retraso.', 'pena'),
           X('Chegou, Pedro. E eu rachei o que era de todos, así que quedamos en paz.', 'riso'),

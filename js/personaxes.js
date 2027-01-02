@@ -30,11 +30,11 @@ const ELENCO = {
     cores: { skin: '#e9bb95', hair: '#2e221a', shirt: '#9c8258', pants: '#4b4f3a', shoe: '#5a3a22', sleeve: false },
     retrato: { skin: '#e9bb95', skinD: '#c8936c', hair: '#2e221a', shirt: '#9c8258', lapel: '#7d6641', fat: true, glasses: '#2a2a2a', moustache: '#2e221a', flat: '#6a4a34', bg: '#2a2f3a', bg2: '#66738a' },
   },
-  brais: {
-    nome: 'Brais o Recolledor', dito: 'Un conto que non se conta dúas veces xa vai camiño de perderse.',
-    corpo: { scale: 1.12, fat: 1.05 }, look: { smile: 1, brow: 1.1 },
-    cores: { skin: '#f1c9a5', hair: '#b5562a', shirt: '#35507a', pants: '#77705f', shoe: '#4a3426', sleeve: false },
-    retrato: { skin: '#f1c9a5', skinD: '#d09f7c', hair: '#b5562a', shirt: '#35507a', beard: '#b5562a', beanie: '#4f7a3f', smile: true, bg: '#3a3440', bg2: '#7d7288' },
+  brais: {    // Carmiña; o id é o antigo para que valgan as partidas gardadas
+    nome: 'Carmiña a Recolledora', dito: 'Un conto que non se conta dúas veces xa vai camiño de perderse.',
+    corpo: { scale: 0.97, fat: 0.95 }, look: { female: 1, smile: 1 },
+    cores: { skin: '#f1c9a5', hair: '#4a2a1e', shirt: '#2f6f73', pants: '#6a4a3a', shoe: '#4a3426', sleeve: false },
+    retrato: { skin: '#f1c9a5', skinD: '#d09f7c', hair: '#4a2a1e', shirt: '#2f6f73', collar: '#f3ead6', smile: true, bg: '#3a3440', bg2: '#7d7288' },
   },
   pablo: {
     nome: 'Pablo O Ferroviario', dito: 'As vías lembran todos os trens que pasaron.',
@@ -49,12 +49,14 @@ const ELENCO = {
     retrato: { skin: '#eec3a2', skinD: '#cf9a78', hair: '#a8482c', hairStyle: 'curly', shirt: '#b8437a', collar: '#f4e6ec', glasses: '#1fa6a0', fat: true, smile: true, bg: '#4a2440', bg2: '#a0608a' },
   },
   ramiro: {
-    nome: 'Pedro', dito: 'De noite varro as follas. De día volven caer.',
+    nome: 'Pedro', dito: 'De día poño pedras. Nas festas, tiro os foguetes.',
     corpo: { scale: 1.09, fat: 0.86 }, look: { smile: 1, old: 1 },
-    cores: { skin: '#7a4b31', hair: '#9a9a96', shirt: '#2f5a3c', pants: '#2a3a30', shoe: '#1d1d1d', sleeve: false },
-    retrato: { skin: '#7a4b31', skinD: '#5a3522', hair: '#9a9a96', shirt: '#2f5a3c', stripe: '#d8dcc8', beret: '#1f3a2a', brow: '#9a9a96', smile: true, bg: '#2a2a40', bg2: '#5a5a86' },
+    cores: { skin: '#7a4b31', hair: '#9a9a96', shirt: '#a88f63', pants: '#46566b', shoe: '#5a4330', sleeve: false },
+    retrato: { skin: '#7a4b31', skinD: '#5a3522', hair: '#9a9a96', shirt: '#a88f63', collar: '#2f6f8f', beret: '#1f3a2a', brow: '#9a9a96', smile: true, bg: '#2a2a40', bg2: '#5a5a86' },
   },
 };
+/* as fotos enmarcadas de David, penduradas na parede dos vestiarios que mira ao río. x: centro da fila, no marco da piscina olímpica */
+const MARCOS = { F: () => FLUV.piscina, x: -7.5, z: 26.63, w: 1.56, h: 1.17, paso: 2.05, img: 'img/marcos.jpg' };      // img: catro fotos do propio xogo, 2 × 2
 const NPCS = [];
 const nomeDe = id => trad(ELENCO[id] ? ELENCO[id].nome : id);
 const npcDe = id => NPCS.find(n => n.id === id);
@@ -74,8 +76,8 @@ function lugarDe(id) {
     case 'sabela': { const p = maleconAt(M.path.len * 0.35, 6); return [p.x, p.z, Math.atan2(-p.nx, -p.nz)]; }
     case 'breixo': { const [x, z] = LM.claro ? LM.claro.pt(0, 9) : [LM.parkC.x + 16, LM.parkC.z]; return [x, z, Math.atan2(LM.parkC.x - x, LM.parkC.z - z)]; }
     case 'iago': return [LM.parkC.x + RONDA.r, LM.parkC.z, 0];
-    case 'nuno': return [28, 267, -Math.PI / 2];
-    case 'brais': { const [x, z] = LM.stationOld(229.5, -222); return [x, z, S.yaw(-Math.PI / 2)]; }
+    case 'nuno': { const [x, z] = MARCOS.F().pt(MARCOS.x + 0.9, 30); return [x, z, MARCOS.F().yaw(0)]; }
+    case 'brais': { const [[ax, az], [bx, bz]] = [CULTURA.a, CULTURA.b], l = Math.hypot(bx - ax, bz - az), n = [(az - bz) / l, (bx - ax) / l], k = 0.42; return [lerp(ax, bx, k) + n[0] * 3.6, lerp(az, bz, k) + n[1] * 3.6, Math.atan2(...n)]; }      // diante das portas da biblioteca, na Casa da Cultura
     case 'pablo': { const [x, z] = S.pt(313, -9); return [x, z, S.yaw(-Math.PI / 2)]; }
     case 'herminia': { const q = G.quiosco; return [q.x + Math.sin(q.yaw) * 1.25 + Math.cos(q.yaw) * 3.4, q.z + Math.cos(q.yaw) * 1.25 - Math.sin(q.yaw) * 3.4, q.yaw]; }
     case 'ramiro': { const [x, z] = LM.compOld(18, 104); return [x, z, LM.comp.yaw(Math.PI)]; }
@@ -135,17 +137,44 @@ const AO_LADO = {
       m(cil(0.034, 0.038, 0.06, 18), '#c9a24a', X, Y, Z + 0.165, Math.PI / 2); m(aro(0.036, 0.006), '#e8c878', X, Y, Z + 0.196); m(new THREE.SphereGeometry(0.03, 14, 8).scale(1, 1, 0.4), '#1c2c3c', X, Y, Z + 0.19); for (const s of [-1, 1]) m(cil(0.013, 0.013, 0.014, 10), '#c9a24a', X + s * 0.106, Y - 0.07, Z + 0.09, 0, 0, Math.PI / 2);
       m(new THREE.BoxGeometry(0.23, 0.02, 0.13), '#1c1c22', X, Y + 0.115, Z - 0.1); m(new THREE.BoxGeometry(0.235, 0.26, 0.016), '#1c1c22', X, Y + 0.0, Z - 0.165, 0.12);
     });
+    marcosPon();
+  },
+  brais(n) { // a lousa da biblioteca, unha banqueta con libros e a gravadora dos contos
+    const X = -1.15, Z = 0.1, A = 0.2;
+    solto(n, m => {
+      for (const s of [-1, 1]) { for (const q of [-0.3, 0.3]) m(new THREE.BoxGeometry(0.035, 1.06, 0.03), '#8a5a30', X + q, 0.52, Z + s * 0.105, -s * A); for (const y of [0.22, 0.99]) m(new THREE.BoxGeometry(0.6, 0.04, 0.026), '#8a5a30', X, y, Z + s * (0.21 - y * 0.2), -s * A); m(new THREE.BoxGeometry(0.57, 0.74, 0.012), '#20302b', X, 0.605, Z + s * 0.088, -s * A); }
+      const U = 0.82, V = 0.12; m(cil(0.19, 0.19, 0.035, 22), '#a8743c', U, 0.46, V); for (let k = 0; k < 3; k++) { const a = k * 2.094 + 0.4; m(cil(0.013, 0.016, 0.46, 8), '#8a5a30', U + Math.sin(a) * 0.14, 0.23, V + Math.cos(a) * 0.14, -Math.cos(a) * 0.14, 0, Math.sin(a) * 0.14); }
+      let y = 0.478; for (const [c, h, r, w] of [['#8a2f3a', 0.04, 0.1, 0.24], ['#2f5f7a', 0.032, -0.15, 0.22], ['#c9952f', 0.028, 0.25, 0.2]]) { m(new THREE.BoxGeometry(w, h, w * 0.7), c, U - 0.02, y + h / 2, V, 0, r); m(new THREE.BoxGeometry(w * 0.97, h * 0.7, w * 0.71), '#f0e8d2', U - 0.016, y + h / 2, V + 0.003, 0, r); y += h; }
+      m(new THREE.BoxGeometry(0.15, 0.035, 0.095), '#2a2c31', U, y + 0.018, V, 0, 0.3); m(new THREE.BoxGeometry(0.09, 0.004, 0.05), '#9aa0a6', U - 0.005, y + 0.037, V, 0, 0.3); for (const q of [-1, 1]) m(cil(0.012, 0.012, 0.006, 10), '#e8e2d2', U - 0.005 + q * 0.022, y + 0.04, V - q * 0.007); m(cil(0.004, 0.004, 0.006, 8), '#d8433a', U + 0.06, y + 0.037, V - 0.02);
+    });
+    const c = cnv(256, 332), x = c.getContext('2d'); x.fillStyle = '#20302b'; x.fillRect(0, 0, 256, 332); x.strokeStyle = 'rgba(240,235,220,.55)'; x.lineWidth = 3; x.strokeRect(12, 12, 232, 308); x.fillStyle = '#f4efe0'; x.textAlign = 'center'; x.font = '700 37px Georgia, serif'; x.fillText('BIBLIOTECA', 128, 76, 214); x.font = 'italic 29px Georgia, serif'; x.fillStyle = '#ffd98a'; ['Aquí tamén', 'se gardan', 'contos falados'].forEach((l, i) => x.fillText(l, 128, 142 + i * 38, 214)); x.strokeStyle = '#8fd0d8'; x.lineWidth = 4; x.beginPath(); for (let u = 0; u <= 150; u += 5) x.lineTo(53 + u, 284 + Math.sin(u / 11) * 7); x.stroke();
+    const g = new THREE.PlaneGeometry(0.55, 0.71); g.rotateX(-A); g.translate(X, 0.606, Z + 0.096); const l = new THREE.Mesh(g, std({ map: toTex(c), roughness: 0.9 })); l.position.set(n.p.x, n.p.y, n.p.z); l.rotation.y = n.p.yaw; G.scene.add(l);
   },
   pablo(n) { // farol de ferroviario, sempre aceso
     solto(n, m => { const X = 0.52, Z = 0.16; m(cil(0.085, 0.095, 0.045, 18), '#23262c', X, 0.024, Z); m(cil(0.07, 0.08, 0.02, 18), '#b8322e', X, 0.055, Z); for (let k = 0; k < 4; k++) { const a = k * 1.5708 + 0.785; m(cil(0.005, 0.005, 0.17, 6), '#23262c', X + Math.sin(a) * 0.066, 0.145, Z + Math.cos(a) * 0.066); } for (const y of [0.1, 0.19]) m(aro(0.066, 0.004), '#23262c', X, y, Z, Math.PI / 2); m(cil(0.072, 0.07, 0.018, 18), '#23262c', X, 0.235, Z); m(new THREE.ConeGeometry(0.08, 0.06, 18), '#23262c', X, 0.272, Z); m(cil(0.024, 0.03, 0.035, 12), '#23262c', X, 0.31, Z); m(aro(0.07, 0.006, Math.PI), '#8a8f96', X, 0.31, Z); });
     const l = new THREE.Mesh(xform(cil(0.052, 0.052, 0.15, 14), 0.52, 0.145, 0.16), std({ color: '#ffcf7a', roughness: 0.4, emissive: 0xffa040, emissiveIntensity: 0.9 })); l.position.set(n.p.x, n.p.y, n.p.z); l.rotation.y = n.p.yaw; G.scene.add(l);
   },
-  ramiro(n) { // o capacho das follas (a vasoira lévaa na man: traxes.js)
+  ramiro(n) { // o caldeiro da masa e a caixa cos foguetes da festa (a paleta lévaa na man: traxes.js)
     solto(n, m => {
-      const d = dado(9), U = -0.62, V = 0.1; m(cil(0.2, 0.15, 0.3, 18, true), '#6a4a2a', U, 0.16, V); m(aro(0.2, 0.012), '#8a6238', U, 0.31, V, Math.PI / 2); for (const s of [-1, 1]) m(aro(0.045, 0.009, Math.PI), '#8a6238', U + s * 0.195, 0.31, V, 0, Math.PI / 2); for (let i = 0; i < 40; i++) { const a = i * 2.4, r = Math.sqrt(i / 40) * 0.185; m(new THREE.SphereGeometry(0.042, 6, 4).scale(1, 0.16, 0.6), ['#c8842a', '#a8542a', '#d9a83a', '#8a6a2a'][i % 4], U + Math.cos(a) * r, 0.3 + (0.19 - r) * 0.35 + d() * 0.02, V + Math.sin(a) * r, d() - 0.5, a, d() - 0.5); }
+      const d = dado(9), U = -0.52, V = 0.22, W = -0.86, Z = -0.05;
+      m(cil(0.145, 0.11, 0.25, 20, true), '#2b2d31', U, 0.135, V); m(aro(0.146, 0.008), '#3a3d42', U, 0.26, V, Math.PI / 2); m(cil(0.134, 0.134, 0.02, 20), '#a9a59b', U, 0.215, V); m(new THREE.SphereGeometry(0.1, 12, 6).scale(1, 0.34, 0.8), '#b7b3a8', U + 0.01, 0.222, V - 0.01); m(aro(0.147, 0.005, Math.PI), '#9aa0a6', U, 0.255, V, 0.5);
+      for (const s of [-1, 1]) { m(new THREE.BoxGeometry(0.34, 0.34, 0.016), '#9a6f3e', W, 0.18, Z + s * 0.1); m(new THREE.BoxGeometry(0.016, 0.34, 0.2), '#8a6236', W + s * 0.162, 0.18, Z); m(new THREE.BoxGeometry(0.36, 0.035, 0.022), '#7a5430', W, 0.31, Z + s * 0.103); } m(new THREE.BoxGeometry(0.32, 0.016, 0.2), '#7a5430', W, 0.02, Z);
+      // foguetes de vara: cana longa, canudo de papel e mecha
+      for (let k = 0; k < 9; k++) { const x = W - 0.115 + (k % 5) * 0.057 + (k > 4 ? 0.028 : 0), z = Z + (k > 4 ? 0.045 : -0.04), h = 1.12 + d() * 0.14, a = (d() - 0.5) * 0.12, b = (d() - 0.5) * 0.12, e = y => [x - Math.sin(b) * y, 0.03 + y, z + Math.sin(a) * y];
+        m(cil(0.0045, 0.0055, h, 6), '#c9a86a', ...e(h / 2), a, 0, b); m(cil(0.019, 0.019, 0.17, 12), ['#b8322e', '#e6dcc4', '#2f6f8f'][k % 3], ...e(h - 0.03), a, 0, b); m(cil(0.0195, 0.0195, 0.022, 12), '#d9a83a', ...e(h + 0.02), a, 0, b); m(new THREE.ConeGeometry(0.019, 0.035, 12), '#e6dcc4', ...e(h + 0.072), a, 0, b); }
     });
   },
 };
+
+/* a folla coas fotos non se baixa ata que alguén as ten á vista e preto, ou ata o capítulo 4 */
+function marcosPon() {
+  const M = MARCOS, F = M.F(), yaw = F.yaw(0), [cx, cz] = F.pt(M.x, M.z), y = groundH(cx, cz) + 1.72, L = [];
+  for (let i = 0; i < 4; i++) { const g = new THREE.PlaneGeometry(M.w, M.h), u = g.attributes.uv; for (let k = 0; k < 4; k++) u.setXY(k, (i % 2 + u.getX(k)) / 2, (1 - (i >> 1) + u.getY(k)) / 2); g.translate((i - 1.5) * M.paso, 0, 0.035); L.push(g); }
+  const mat = std({ color: 0xcfc6b2, roughness: 0.55 }), f = new THREE.Mesh(mergeGeos(L), mat), m = pezaSolta(p => { for (let i = 0; i < 4; i++) { const x = (i - 1.5) * M.paso, w = M.w / 2 + 0.035, h = M.h / 2 + 0.035; for (const s of [-1, 1]) { p(new THREE.BoxGeometry(M.w + 0.15, 0.075, 0.07), '#5a3820', x, s * h, 0.035); p(new THREE.BoxGeometry(0.075, M.h + 0.15, 0.07), '#5a3820', x + s * w, 0, 0.035); } } });
+  for (const q of [f, m]) { q.position.set(cx, y, cz); q.rotation.y = yaw; } G.scene.add(f);
+  M.carga = () => { M.carga = null; new THREE.TextureLoader().load(M.img, q => { q.encoding = THREE.sRGBEncoding; q.anisotropy = 4; mat.map = q; mat.color.set(0xffffff); mat.needsUpdate = true; }); };
+  f.onBeforeRender = () => { if (M.carga && Math.hypot(camera.position.x - cx, camera.position.z - cz) < 120) M.carga(); };
+}
 
 /* ---------- Uxío dando voltas en bicicleta arredor da fonte ---------- */
 const RONDA = { r: 14.4 };     // polo paseo da fonte, entre o vaso e os bancos
@@ -188,6 +217,7 @@ function updateBreixo(n) { // Sofía toca: os brazos na gaita e a cabeza levando
   if (n.festa) return; const p = n.p, toca = !p.talking; p.armUp = toca ? 0 : 0.12; p.nod = toca ? Math.sin(G.t * 4.6) * 0.06 : 0;
 }
 function updatePersonaxes(dt) {
+  if (MARCOS.carga && XA.mission && XA.mission.i === 3) MARCOS.carga();   // o capítulo 4 ábrese xa diante deles
   updateDialog(dt); updateEscena(dt); updateAnxo(dt);
   const me = G.player.ped, X = XA.mission, conta = !G.dialog && !G.cine && !ESC.on && !(X && !X.started);
   for (const n of NPCS) {
