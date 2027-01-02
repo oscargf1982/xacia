@@ -50,7 +50,7 @@ function ergueEsfera(g) {
 const ergueOrixe = e => e[0] === 1 && e[5] === 1 && e[10] === 1 && e[12] === 0 && e[13] === 0 && e[14] === 0, _erD = new THREE.Vector3();
 /* pódese sumar nos vértices? Si o que está feito xa no seu sitio e o que é tan grande que unha soa altura non lle abonda */
 function ergueFixa(o) {
-  const g = o.geometry, p = g && g.attributes.position; if (!p || p.usage === THREE.DynamicDrawUsage || o.isSkinnedMesh || o.isInstancedMesh || o.isSprite) return false; if (p.relevo) { if (g.boundingSphere && !g.userData.erguida && p.array.length) { ergueEsfera(g); g.userData.erguida = true; } return true; }
+  const g = o.geometry, p = g && g.attributes.position; if (!p) return false; if (p.relevo && p.usage === THREE.DynamicDrawUsage) return true; if (p.usage === THREE.DynamicDrawUsage || o.isSkinnedMesh || o.isInstancedMesh || o.isSprite) return false; if (p.relevo) { if (g.boundingSphere && !g.userData.erguida && p.array.length) { ergueEsfera(g); g.userData.erguida = true; } return true; }
   if (o.userData.movel) return false;
   const e = o.matrixWorld.elements; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere, r = s.radius * o.matrixWorld.getMaxScaleOnAxis(), orixe = ergueOrixe(e);
   if (!(r > 40) && !(orixe && !o.userData.vivo && Math.hypot(s.center.x, s.center.z) > 5) && !(r > 7 && !o.userData.vivo && ergueQuieto(o))) { o.userData.movel = true; return false; }

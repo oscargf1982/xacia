@@ -87,9 +87,11 @@ function xaHMde(b, x, z) {
 }
 // un punto do catastro que queda por baixo do que se ve dun monumento non é un tellado onde pousarse
 function xaTapado(x, z, h) { return (XA.monum || []).some(m => x > m.hx0 && x < m.hx1 && z > m.hz0 && z < m.hz1 && xaHM(m, x, z) > h + 1); }
+// co relevo, a casa é ríxida e debúxase á altura dun só punto, pero a Xacia á do sitio que pisa: réstase a diferenza, para que non afunda no tellado nin flote
+const xaTeito = (b, x, z) => b._top + (b.rx === undefined ? 0 : relW(b.rx, b.rz) - relW(x, z));
 // altura á que remata unha fachada, mirando cara a dentro desde o punto de contacto
 function xaTop(b, hx, hz, nx, nz) {
-  if (!b.hm) return b._top;
+  if (!b.hm) return xaTeito(b, hx, hz);
   let h = -1e9; for (const d of [0.6, 1.3, 2.2]) h = Math.max(h, xaHM(b, hx - nx * d, hz - nz * d));
   return h;
 }
@@ -120,7 +122,7 @@ function xaWallHit(x0, z0, x1, z1, y, salvo) {
   let best = null, bt = 2;
   for (const b of xaNear((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2 + 2)) {
     const bb = b._bb; if (b === salvo || bb.x1 < mx || bb.x0 > Mx || bb.z1 < mz || bb.z0 > Mz) continue;
-    if (!(y < b._top - 0.3) || y + 1.8 < (b.y0 || 0) - 2) continue;
+    if (!(y < xaTeito(b, x0, z0) - 0.3) || y + 1.8 < (b.y0 || 0) - 2) continue;
     const P = b.poly;
     for (let i = 0; i < P.length; i++) {
       const a = P[i], c = P[(i + 1) % P.length], ex = c[0] - a[0], ez = c[1] - a[1];
@@ -146,7 +148,7 @@ function xaEnterWall(p, w) {
   if (G.sfx && G.sfx.whoosh) G.sfx.whoosh();
 }
 function xaVault(p, b, x, z) {
-  let top = b._top; if (b.hm) { top = xaHM(b, x, z); if (top < -1e8) top = p.y; }
+  let top = xaTeito(b, x, z); if (b.hm) { top = xaHM(b, x, z); if (top < -1e8) top = p.y; }
   p.x = x; p.z = z; p.y = top; XA.st = 'ground'; XA.wall = null; XA.vy = 0; XA.vx *= 0.3; XA.vz *= 0.3; XA.sube = 0.35; XA.colaGasta = false;
 }
 // tellado a catro augas (o mesmo cálculo que hipRoofPoly en city.js): altura sobre a cornixa no punto x,z
@@ -192,12 +194,12 @@ function xaAuga(x, z, y) {
 function xaDentro(x, z, y, salvo) {
   for (const b of xaNear(x, z, 0.5)) {
     const bb = b._bb; if (b === salvo || b.hm || x < bb.x0 || x > bb.x1 || z < bb.z0 || z > bb.z1) continue;
-    if (y < b._top - 1 && y + 1.8 > (b.y0 || 0) - 1 && inPoly(x, z, b.poly) && !xaTapado(x, z, b._top)) return b;
+    if (y < xaTeito(b, x, z) - 1 && y + 1.8 > (b.y0 || 0) - 1 && inPoly(x, z, b.poly) && !xaTapado(x, z, b._top)) return b;
   }
   return null;
 }
 function xaSaca(p, b) {   // ao punto da fachada máis próximo, por fóra; se o tellado está á man, ao tellado
-  if (b._top - p.y < 2.5) { p.y = b._top + xaRoofH(b, p.x, p.z); return; }
+  if (xaTeito(b, p.x, p.z) - p.y < 2.5) { p.y = xaTeito(b, p.x, p.z) + xaRoofH(b, p.x, p.z); return; }
   let bd = 1e9, bx = p.x, bz = p.z; const P = b.poly;
   for (let i = 0; i < P.length; i++) {
     const a = P[i], c = P[(i + 1) % P.length], ex = c[0] - a[0], ez = c[1] - a[1], L2 = ex * ex + ez * ez || 1;
@@ -205,14 +207,14 @@ function xaSaca(p, b) {   // ao punto da fachada máis próximo, por fóra; se o
     const ox = qx + (qx - p.x) / d * XA_WALLD, oz = qz + (qz - p.z) / d * XA_WALLD;
     if (d < bd && !xaDentro(ox, oz, p.y)) { bd = d; bx = ox; bz = oz; }
   }
-  if (bd < 1e8) { p.x = bx; p.z = bz; } else p.y = b._top + xaRoofH(b, p.x, p.z);
+  if (bd < 1e8) { p.x = bx; p.z = bz; } else p.y = xaTeito(b, p.x, p.z) + xaRoofH(b, p.x, p.z);
 }
 function xaFloor(x, z, y) {
   let f = xaAuga(x, z, y) ? nivelRio(x, z) : Math.max(groundH(x, z), zamChan(x, z));   // a xacia vai pola superficie da auga
   for (const b of xaNear(x, z, 1)) {
     const bb = b._bb; if (x < bb.x0 || x > bb.x1 || z < bb.z0 || z > bb.z1) continue;
     if (b.hm) { const h = xaHM(b, x, z); if (h > f && y >= h - 0.9) f = h; continue; }
-    if (b._top > f && y >= b._top - 0.9 && inPoly(x, z, b.poly)) { const h = b._top + xaRoofH(b, x, z); if (!xaTapado(x, z, h)) f = Math.max(f, h); }
+    const t = xaTeito(b, x, z); if (t > f && y >= t - 0.9 && inPoly(x, z, b.poly)) { const h = t + xaRoofH(b, x, z); if (!xaTapado(x, z, h)) f = Math.max(f, h); }
   }
   for (const t of TEITOS) if (teitoEn(t, x, z)) { const h = t.y1 + teitoDy(t, x, z); if (h > f && y >= h - 0.6) f = h; }
   return f;

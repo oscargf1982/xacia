@@ -63,8 +63,8 @@ function camLibre(ax, ay, az, bx, by, bz, aire) {
     const t = i / n, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, z = az + (bz - az) * t;
     for (const b of _cbi) {
       const q = b._bb; if (x < q.x0 - 0.35 || x > q.x1 + 0.35 || z < q.z0 - 0.35 || z > q.z1 + 0.35 || y < (b.y0 || 0) - 1) continue;
-      if (b.hm ? y < xaHM(b, x, z) + 0.15 && !(XA.monta && !inPoly(x, z, b.poly)) : y < b._top + (b.rise || 0) + 0.2 && inPoly(x, z, b.poly) && y < b._top + xaRoofH(b, x, z) + 0.2 && !xaTapado(x, z, b._top)) return Math.max(0, L * (i - 1) / n - 0.3);
-      if (aire && !b.hm && y < b._top && camFachada(b.poly, x, z).d < Math.min(aire, L * t * 0.2)) return Math.max(0, L * (i - 1) / n - 0.3);
+      if (b.hm ? y < xaHM(b, x, z) + 0.15 && !(XA.monta && !inPoly(x, z, b.poly)) : y < xaTeito(b, x, z) + (b.rise || 0) + 0.2 && inPoly(x, z, b.poly) && y < xaTeito(b, x, z) + xaRoofH(b, x, z) + 0.2 && !xaTapado(x, z, b._top)) return Math.max(0, L * (i - 1) / n - 0.3);
+      if (aire && !b.hm && y < xaTeito(b, x, z) && camFachada(b.poly, x, z).d < Math.min(aire, L * t * 0.2)) return Math.max(0, L * (i - 1) / n - 0.3);
     }
     for (const o of _cqi) {
       if (y > o.base + o.h || y < o.base) continue;
