@@ -91,19 +91,19 @@ const TRAXES = {
       H.disco('cadros', 'pucha', 0.066, [[0.1, -0.018, 0.6], [0.117, -0.014, 0.8], [0.13, 0.006], [0.136, 0.026], [0.122, 0.045], [0.07, 0.058], [0.0001, 0.061]], { inclina: 0.1, fondo: 1.16, plano: 14, mod: (a, r) => 0.0012 * Math.sin(a * 8) + (Math.cos(a) > 0 ? -0.02 * Math.cos(a) * (r > 0.1 ? 1 : r * 9) : 0) }); GORRO.viseira(B, H, 'cadros', 'pucha', 0.052, 0.108, 0.05, 0.35, 1.05); B.bola('tea', ...H.pon(0, 0.127, 0.0), 0.007, 0.005, 0.007, H.T1, 'pucha', { seg: 8 });
     },
   },
-  /* ---- Brais o Recolledor: camiñante. Gorro de la, barba, camisa de cadros e mochilón ---- */
+  /* ---- Carmiña a Recolledora: trenza longa, cazadora, blusa, pano, bolso de libros, e o caderno onde apunta os contos ---- */
   brais: {
-    cores: { iris: '#3f7a6a', gorro: '#4f7a3f', chaleco: '#5a4632' }, repouso: [0.15, 0.3, 2.3, 0.15, -0.3, 2.3],
-    garra: tr => [-1, 1].map(s => ({ p: tr(s * 0.84, 1.265, 0.072), d: [-s * 0.6, 0.12, 0.8], n: [-s * 0.8, 0, -0.6], r: 0.011, cobado: [s * 0.7, -1, -0.1], man: 'correa' })),      // as mans nas correas do mochilón
-    brazo: 1.1, teaManga: 'cadros', tea: 'cadros', bordo: 0.9, perna: 1.04, cara: { ancho: 1.05, queixada: 0.8, queixo: 1.1, nariz: 1.25, narizA: 1.2, meixela: 1.15, riso: 0.8, cellaG: 1.45, ollo: 0.95 },
-    pelo: { grosor: 0.016, lina: 'curto' }, barba: { grosor: 0.019, longa: 0.055 }, bigote: { g: 1.35 }, bota: 0.19, sola: '#2a2a2a', cinto: '#3a2a20',
+    cores: { iris: '#3f7a6a', blusa: '#f3ead6', pano: '#c9732c' }, repouso: [-0.16, 0.12, 1.35, -0.3, -0.42, 1.1],
+    // o caderno aberto nunha man e o lapis na outra
+    garra: () => [{ p: [-0.055, 1.185, 0.33], d: [0.72, -0.1, 0.6], n: [0.35, -0.9, 0.1], r: 0.006, cobado: [-1, -0.7, -0.3], man: 'collida' }, { p: [0.085, 1.07, 0.33], d: [-0.75, 0.05, 0.6], n: [0, 1, -0.15], r: 0.008, cobado: [1, -0.8, -0.3], man: 'lamina', fixa: 1 }],
+    leva: { man: 1, peza(m) { for (const s of [-1, 1]) { m(new THREE.BoxGeometry(0.135, 0.008, 0.19), '#8a2f3a', 0.03 + s * 0.067, 1.132, 0.365, 0.28, 0, s * 0.1); m(new THREE.BoxGeometry(0.126, 0.011, 0.178), '#f6f0de', 0.03 + s * 0.066, 1.14, 0.365, 0.28, 0, s * 0.1); for (let k = 0; k < 6; k++) if (s < 0 || k < 3) m(new THREE.BoxGeometry(0.095, 0.0012, 0.004), '#6a6f86', 0.03 + s * 0.066, 1.1463 + (k - 2.5) * 0.0068, 0.365 - (k - 2.5) * 0.0235, 0.28, 0, s * 0.1); } } },
+    muller: 1, peito: 1, corCella: 'pelo', corA: 'blusa', tea: 'tea', teaManga: 'tea', corManga: 'roupa', corPuno: 'roupa', metida: 1, cinto: '#3a2a20', folgada: 1.08, perna: 1.03, cara: { ancho: 0.99, queixada: 0.42, queixo: 0.85, nariz: 0.88, narizA: 1.05, meixela: 1.35, riso: 0.95, beizo: 1.1, ollo: 1.12 },
+    pelo: { lina: 'muller', grosor: 0.016, raia: 0.5, trenza: 1 }, pendentes: '#4fa6a0', bota: 0.22, sola: '#2a2a2a',
     extra(B, H, U) {
-      PRENDA.camisa(U, 'cadros', 'roupa'); PRENDA.chaqueta(U, 'tea', 'chaleco', { aberta: 0.62, baixo: 0.92, off: 0.019, lapela: 0, petos: 1, petosA: 1.02 });
-      GORRO.la(B, H, 'gorro', '#efe8d8', '#efe8d8'); PRENDA.mochila(U, '#a8482c', '#3a2a20', 0.36, 0.56, 0.2, 1.27);
-      // manta enrolada, cazo e o caderno de contos no peto
-      const W = [[OSO.torso, 1]], zm = U.tr(Math.PI, 1.3)[2] - 0.12; B.tubo('punto', [[-0.215, 1.625, zm, 0.066, 0.066], [0.215, 1.625, zm, 0.066, 0.066]], W, '#5a7a9c', { seg: 20, sub: 2, tapa: 3, ref: [0, 1, 0] }); for (const s of [-1, 1]) { B.tubo('tea', [[s * 0.12 - 0.012, 1.625, zm, 0.069, 0.069], [s * 0.12 + 0.012, 1.625, zm, 0.069, 0.069]], W, '#3a2a20', { seg: 18, sub: 1, ref: [0, 1, 0] }); B.rella('punto', 20, 5, (u, v) => { const a = u * PI2, r = 0.06 * v; return [s * 0.2165, 1.625 + Math.sin(a) * r, zm + Math.cos(a) * r * s, W, '#5a7a9c', Math.round(v * 5) % 2 ? 0.6 : 1]; }); }
-      B.tubo('lis', [[0.225, 1.12, zm, 0.045, 0.045], [0.235, 1.05, zm, 0.043, 0.043]], W, '#c9ced2', { seg: 16, sub: 2, tapa: 3 }); B.xeo('lis', xform(new THREE.TorusGeometry(0.024, 0.0045, 6, 14), 0.285, 1.085, zm), W, '#c9ced2');
-      const p = U.tr(0.62, 1.36, 0.034); B.xeo('tea', xform(new THREE.BoxGeometry(0.066, 0.085, 0.016), p[0], p[1], p[2], 0.62), W, '#7a2f2a'); B.xeo('tea', xform(new THREE.BoxGeometry(0.06, 0.079, 0.018), p[0] + 0.003, p[1] + 0.003, p[2], 0.62), W, '#f2ead4');
+      PRENDA.camisa(U, 'tea', 'blusa'); PRENDA.chaqueta(U, 'tea', 'roupa', { aberta: 0.5, baixo: 0.9, off: 0.02, petos: 1, petosA: 0.98, botons: 3, corBoton: '#d9b45a' });
+      PRENDA.bufanda(U, 'tea', 'pano', { cabos: 0 }); bolso(U, '#8a4a2a');
+      // os libros que asoman do bolso
+      for (const [x, z, h, c] of [[0.235, -0.035, 0.1, '#2f5f7a'], [0.232, 0.012, 0.13, '#c9952f'], [0.236, 0.055, 0.085, '#8a2f3a']]) { B.xeo('tea', xform(new THREE.BoxGeometry(0.05, h, 0.034), x, 0.95 + h / 2, z), [[OSO.cadeira, 1]], c); B.xeo('tea', xform(new THREE.BoxGeometry(0.046, h, 0.027), x, 0.954 + h / 2, z), [[OSO.cadeira, 1]], '#f0e8d2'); }
     },
   },
   /* ---- Pablo O Ferroviario: pucha de visera, pano ao pescozo, buzo de peto e reloxo ---- */
@@ -145,21 +145,22 @@ const TRAXES = {
       B.tubo('lis', [[-0.06, 0.175, -0.01, 0.0045, 0.0045], [0.1, 0.12, -0.05, 0.0045, 0.0045]].map(q => [...H.pon(q[0], q[1], q[2]), q[3], q[4]]), H.T1, '#e8a22a', { seg: 6, sub: 1, tapa: 3 }); B.bola('lis', ...H.pon(-0.064, 0.176, -0.009), 0.006, 0.006, 0.006, H.T1, '#d86a7a', { seg: 8 });
     },
   },
-  /* ---- Pedro: varredor de noite. Boina, bufanda, chaquetón con banda reflectora e luvas ---- */
+  /* ---- Pedro: albanel e tirador de foguetes. Boina, pano ao pescozo, cazadora de lona, mandil de coiro e luvas ---- */
   ramiro: {
-    cores: { iris: '#2f1c12', bufanda: '#b07a2e', xersei: '#c9bfa6' }, repouso: [-0.1, 0.06, 0.3, -0.72, 0.12, 0.75],
-    // vasoira de xesta, collida polo pau
-    garra: () => [null, { p: [0.324, 1.14, 0.3], d: [-0.3, 0.2, 1], n: [-1, 0, -0.3], r: 0.0145, cobado: [0.7, -1, -0.4], man: 'pau', fixa: 1 }],
+    cores: { iris: '#2f1c12', pano: '#2f6f8f', xersei: '#e6ddc8' }, repouso: [-0.1, 0.06, 0.3, -0.72, 0.12, 0.75],
+    // a paleta, collida polo mango e apuntando cara a diante
+    garra: () => [null, { p: [0.29, 1.03, 0.25], d: [-0.05, -0.75, 0.65], n: [-1, 0, 0], r: 0.0145, cobado: [0.6, -1, -0.5], man: 'pau', fixa: 1 }],
     leva: { man: 1, peza(m) {
-      const X = 0.32, Z = 0.3, d = dado(9); m(new THREE.CylinderGeometry(0.0135, 0.0155, 1.36, 10), '#a87c42', X, 0.98, Z, 0, 0, -0.03); for (let k = 0; k < 46; k++) { const a = k * 2.4, r = Math.sqrt(k / 46), s = 0.09 * r; m(new THREE.CylinderGeometry(0.004, 0.0065, 0.36 + d() * 0.06, 5), ['#a8843c', '#8f6c2c', '#c09a4c'][k % 3], X + 0.02 + Math.cos(a) * s, 0.19, Z + Math.sin(a) * s * 0.75, Math.sin(a) * -r * 0.27, 0, Math.cos(a) * r * 0.36); } for (const y of [0.32, 0.36, 0.4]) m(new THREE.TorusGeometry(0.034, 0.0055, 7, 24), '#7a2f2a', X + 0.019, y, Z, Math.PI / 2);
+      const A = 0.86, P = (g, cor, y, z = 0) => m(g.translate(0, y, z), cor, 0.274, 1.03, 0.25, A), f = new THREE.Shape();
+      P(new THREE.CylinderGeometry(0.0145, 0.0125, 0.125, 12), '#a8743c', 0); P(new THREE.SphereGeometry(0.0155, 10, 8), '#8a5a2c', -0.064); P(new THREE.CylinderGeometry(0.011, 0.014, 0.02, 12), '#8f959b', 0.07); P(new THREE.CylinderGeometry(0.0055, 0.0055, 0.06, 8), '#8f959b', 0.105);
+      f.moveTo(-0.02, 0); f.quadraticCurveTo(-0.062, 0.01, -0.058, 0.045); f.lineTo(-0.008, 0.19); f.quadraticCurveTo(0, 0.2, 0.008, 0.19); f.lineTo(0.058, 0.045); f.quadraticCurveTo(0.062, 0.01, 0.02, 0); P(new THREE.ExtrudeGeometry(f, { depth: 0.003, bevelEnabled: false, curveSegments: 6 }), '#b4babf', 0.125);
+      P(new THREE.SphereGeometry(0.036, 12, 6).scale(1, 1.25, 0.32), '#b7b3a8', 0.19, 0.008);
     } },
-    idade: 0.7, luvas: '#b98a4a', corA: 'xersei', tea: 'punto', teaManga: 'tea', corManga: 'roupa', corPuno: 'roupa', folgada: 1.15, brazo: 1.08, coloAlto: 0.03, perna: 1.06, cara: { ancho: 0.93, queixada: 0.62, queixo: 1.25, nariz: 1.15, narizA: 1.4, meixela: 1.2, riso: 0.65, idade: 0.8, beizo: 1.35, cellaG: 1.25 },
-    pelo: { grosor: 0.01, rizo: 0.006, lina: 'curto' }, bigote: { g: 1.0 }, barbeado: 0.3, bota: 0.2, sola: '#101010',
+    idade: 0.7, luvas: '#b98a4a', corA: 'xersei', tea: 'tea', teaManga: 'tea', corManga: 'roupa', corPuno: 'roupa', folgada: 1.12, brazo: 1.08, coloAlto: 0.03, perna: 1.06, cara: { ancho: 0.93, queixada: 0.62, queixo: 1.25, nariz: 1.15, narizA: 1.4, meixela: 1.2, riso: 0.65, idade: 0.8, beizo: 1.35, cellaG: 1.25 },
+    pelo: { grosor: 0.01, rizo: 0.006, lina: 'curto' }, bigote: { g: 1.0 }, barbeado: 0.3, bota: 0.2, sola: '#2a1f18',
     extra(B, H, U) {
-      PRENDA.chaqueta(U, 'tea', 'roupa', { aberta: 0.34, baixo: 0.82, off: 0.026, petos: 1, petosA: 0.92, botons: 4, corBoton: '#d9b45a' }); PRENDA.bufanda(U, 'punto', 'bufanda', { cabos: 0.24 });
-      const ab = 0.4; U.pano('lis', '#dfe4d0', ab, PI2 - ab, 1.085, 1.125, 0.041, { nu: 44, nv: 3 }); U.pano('lis', '#e2a53a', ab, PI2 - ab, 1.128, 1.138, 0.041, { nu: 44, nv: 1 }); U.pano('lis', '#e2a53a', ab, PI2 - ab, 1.072, 1.082, 0.041, { nu: 44, nv: 1 });
-      for (const s of [-1, 1]) B.tubo('lis', [[s * 0.2135, 1.36, 0, 0.0625, 0.0655], [s * 0.2145, 1.32, 0, 0.0625, 0.0645]], pesoBrazo, '#dfe4d0', { seg: 18, sub: 1 });
-      GORRO.boina(H, '#1f3f30', 1);
+      PRENDA.chaqueta(U, 'tea', 'roupa', { aberta: 0.5, baixo: 0.86, off: 0.026, petos: 1, petosA: 0.94, botons: 4, corBoton: '#5a4330' }); PRENDA.bufanda(U, 'tea', 'pano', { cabos: 0 });
+      GORRO.boina(H, '#3a3f4a', 1);
     },
   },
 };

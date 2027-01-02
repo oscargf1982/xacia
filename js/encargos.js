@@ -46,10 +46,10 @@ const ENCARGOS = [
     fin: ['O domingo tocamos baixo a ponte. O eco xa ten ensaiado.', 'El domingo tocamos bajo el puente. El eco ya ha ensayado.'] },
 
   { id: 'iago', n: ['Empanada quente', 'Empanada caliente'],
-    di: [['iago', 'A avoa fixo empanada para media vila! Eu levo a da outra beira do río e ti a desta: Pedro, David e ela mesma, que quedou sen probala.', '¡La abuela ha hecho empanada para media villa! Yo llevo la de la otra orilla del río y tú la de esta: Pedro, David y ella misma, que se ha quedado sin probarla.', 'riso'],
+    di: [['iago', 'A avoa fixo empanada para media vila! Eu levo a do centro e ti a de quen queda máis lonxe: Pedro, na Compañía; David, no Club Fluvial; e ela mesma, que quedou sen probala.', '¡La abuela ha hecho empanada para media villa! Yo llevo la del centro y tú la de quien queda más lejos: Pedro, en la Compañía; David, en el Club Fluvial; y ella misma, que se ha quedado sin probarla.', 'riso'],
       [EU, 'E a que vén tanta présa?', '¿Y a qué viene tanta prisa?'], ['iago', 'É que fría non é empanada: é un castigo. Dálle, que xa está fumegando menos!', 'Es que fría no es empanada: es un castigo. ¡Dale, que ya echa menos humo!', 'sorpresa']],
     pasos: [
-      { t: 'quente', s: 240, l: ['Reparte a empanada antes de que arrefríe', 'Reparte la empanada antes de que se enfríe'], outra: [['iago', 'Arrefriou? Toma outra. A avoa conta sempre co que se perde polo camiño.', '¿Se ha enfriado? Toma otra. La abuela cuenta siempre con lo que se pierde por el camino.', 'riso']], casas: [
+      { t: 'quente', s: 300, l: ['Reparte a empanada antes de que arrefríe', 'Reparte la empanada antes de que se enfríe'], outra: [['iago', 'Arrefriou? Toma outra. A avoa conta sempre co que se perde polo camiño.', '¿Se ha enfriado? Toma otra. La abuela cuenta siempre con lo que se pierde por el camino.', 'riso']], casas: [
         ['ramiro', [['ramiro', 'Aínda queima! Déixoa aquí un minuto... Non, que arrefría.', '¡Aún quema! La dejo aquí un minuto... No, que se enfría.', 'riso']]],
         ['nuno', [['nuno', 'Non a toques: primeiro a foto. Xa está. Agora, o coitelo.', 'No la toques: primero la foto. Ya está. Ahora, el cuchillo.', 'riso']]],
         ['sabela', [['sabela', 'A miña propia empanada, e tráesma ti. Ese rapaz lístoo é un anaco.', 'Mi propia empanada, y me la traes tú. Ese chico es listo un rato.', 'riso']]]] },
@@ -59,7 +59,7 @@ const ENCARGOS = [
   { id: 'nuno', n: ['Tres placas novas', 'Tres placas nuevas'],
     di: [['nuno', 'Quedáronme tres placas de vidro do meu avó sen usar. Quero darlles boa vida, pero eu non subo onde subes ti.', 'Me quedaron tres placas de cristal de mi abuelo sin usar. Quiero darles buena vida, pero yo no subo adonde subes tú.'],
       [EU, 'E se as rompo?', '¿Y si las rompo?', 'sorpresa'], ['nuno', 'Terei tres placas rachadas por unha xacia. Tamén valen.', 'Tendré tres placas rotas por una xacia. También valen.', 'riso'],
-      ['nuno', 'Quero a Ponte Vella, a Torre da Homenaxe e o Colexio. Enteiros, e sen nada diante.', 'Quiero la Ponte Vella, la Torre del Homenaje y el Colegio. Enteros, y sin nada delante.']],
+      ['nuno', 'Quero a Ponte Vella, a Torre da Homenaxe e o Colexio. Enteiros, e sen nada diante: van para marcos novos.', 'Quiero la Ponte Vella, la Torre del Homenaje y el Colegio. Enteros, y sin nada delante: van para marcos nuevos.']],
     pasos: [
       { t: 'foto', l: ['Fai as tres fotos', 'Haz las tres fotos'], b: ['Facer a foto', 'Hacer la foto'], pts: [
         { p: () => [LM.vella.x, 2, LM.vella.z], d: [30, 110], n: ['a Ponte Vella', 'la Ponte Vella'] },
@@ -99,12 +99,12 @@ const ENCARGOS = [
     fin: ['As placas xa brillan. Por onde as tocan os nenos, máis.', 'Las placas ya brillan. Por donde las tocan los niños, más.'] },
 
   { id: 'ramiro', n: ['Cinco ameneiros', 'Cinco alisos'],
-    di: [['ramiro', 'Di David que á beira lle faltan ameneiros, e ten razón. Teño cinco, criados en latas de tomate.', 'Dice David que a la orilla le faltan alisos, y tiene razón. Tengo cinco, criados en latas de tomate.'],
-      [EU, 'E para que me queres a min?', '¿Y para qué me quieres a mí?'], ['ramiro', 'Para plantalos onde diga o río. Eu sei de follas. De raíces molladas sabes ti.', 'Para plantarlos donde diga el río. Yo sé de hojas. De raíces mojadas sabes tú.', 'riso']],
+    di: [['ramiro', 'Di David que á beira lle faltan ameneiros, e ten razón. Teño cinco, criados en caldeiros da obra.', 'Dice David que a la orilla le faltan alisos, y tiene razón. Tengo cinco, criados en cubos de la obra.'],
+      [EU, 'E para que me queres a min?', '¿Y para qué me quieres a mí?'], ['ramiro', 'Para plantalos onde diga o río. Eu sei de muros. De raíces molladas sabes ti.', 'Para plantarlos donde diga el río. Yo sé de muros. De raíces mojadas sabes tú.', 'riso']],
     pasos: [
       { t: 'sitios', arbores: 1, l: ['Planta os cinco ameneiros', 'Planta los cinco alisos'], b: ['Plantar', 'Plantar'], r: 3.5, pts: [0, 1, 2, 3, 4].map(i => ({ p: () => ENC.beira[i], n: ['na beira do Cabe', 'en la orilla del Cabe'] })) },
-      { t: 'fala', npc: 'ramiro', di: [['ramiro', 'Cinco! No outono botarán follas a mancheas.', '¡Cinco! En otoño echarán hojas a puñados.', 'riso'], [EU, 'E quen as vai varrer?', '¿Y quién las va a barrer?'], ['ramiro', 'Eu, claro. Por que pensas que os quería plantar?', 'Yo, claro. ¿Por qué crees que los quería plantar?', 'riso']] }],
-    fin: ['Os ameneiros xa agarran. Vou velos cada mañá, coma quen vai á escola.', 'Los alisos ya agarran. Voy a verlos cada mañana, como quien va a la escuela.'] },
+      { t: 'fala', npc: 'ramiro', di: [['ramiro', 'Cinco! Cando collan raíz, suxeitarán a beira mellor ca un muro meu.', '¡Cinco! Cuando echen raíz, sujetarán la orilla mejor que un muro mío.', 'riso'], [EU, 'E dilo ti, que es albanel?', '¿Y lo dices tú, que eres albañil?', 'sorpresa'], ['ramiro', 'Por iso o digo: aos muros teño que volver eu. Aos ameneiros, non.', 'Por eso lo digo: a los muros tengo que volver yo. A los alisos, no.', 'riso']] }],
+    fin: ['Os ameneiros xa agarran. Vou velos cada mañá, antes de ir á obra.', 'Los alisos ya agarran. Voy a verlos cada mañana, antes de ir a la obra.'] },
 
   { id: 'ovos', de: 'breixo', tras: 'breixo', ceo: 'nubrado', n: ['Ovos para Santa Clara', 'Huevos para Santa Clara'],
     di: [['breixo', 'O domingo tocamos baixo a ponte, e o ceo non me gusta nada. A avoa di que hai que levarlles ovos ás clarisas.', 'El domingo tocamos bajo el puente, y el cielo no me gusta nada. La abuela dice que hay que llevarles huevos a las clarisas.', 'pena'],
