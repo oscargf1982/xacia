@@ -12,7 +12,7 @@
    remate da rúa de Sober que hai no mapa, a uns 140 m da súa porta.
    ========================================================== */
 const BUS_PARADAS = {
-  norte: ['', 1036.8, -2110, '', 1], oeste: ['', -1141, -160, '', 1],
+  norte: ['', 1180.1, -3330, '', 1], oeste: ['', -1141, -160, '', 1],
   m203: ['Morín nº 203', 810, -1533, ''], m163: ['Morín nº 163', 755, -1378, ''], m121: ['Morín nº 121', 683, -1187, 'Morín'], m63: ['Morín nº 63', 583, -931, 'Morín'], m43: ['Morín nº 43', 555, -854, 'Morín'],
   m38: ['Morín nº 38', 551, -801, 'Morín'], m72: ['Morín nº 72', 593, -919, 'Morín'], m152: ['Morín nº 152', 711, -1207, 'Morín'], m194: ['Morín nº 194', 768, -1378, ''], m228: ['Morín nº 228', 822, -1525, ''],
   ca24: ['Concepción Arenal nº 24', 590.9, -618.8, 'Concepción Arenal'], ca19: ['Concepción Arenal nº 19', 587, -637.8, 'Concepción Arenal'],

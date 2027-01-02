@@ -701,7 +701,7 @@ class Train {
     this.P = P; this.cum = cum; this.L = cum[cum.length - 1];
     const st = G.stationStop || { x: P[0][0], z: P[0][1] }; let bs = 0, bd = 1e9;
     for (let s = 0; s < this.L; s += 1) { const q = this.at(s), d = Math.hypot(q.x - st.x, q.z - st.z); if (d < bd) { bd = d; bs = s; } }
-    this.stopS = bs; this.lonxe = { '1': Math.min(bs - 20, NORTE ? 1850 : 700), '-1': 1120 };   // de onde vén segundo o sentido: polo norte, de máis alá da rotonda; polo sur, de máis alá do paso a nivel da Florida
+    this.stopS = bs; this.lonxe = { get '1'() { return Math.min(bs - 20, G.player && G.player.ped && G.player.ped.z < -1300 ? 3000 : 1850); }, '-1': 1120 };   // de onde vén segundo o sentido: polo norte, de máis alá da rotonda; polo sur, de máis alá do paso a nivel da Florida
     this.s = bs - Math.max(900, this.lonxe[1]); this.v = 0; this.state = 'away'; this.timer = 25; this.dir = 1; this.place();
     this.nextDeparture = null;
   }

@@ -128,7 +128,7 @@ function* buildWorld(scene, Q) {
   buildRailsOSM(B, scene, (x, z) => { const [lx, lz] = LM.station.inv(x, z); return lx > 330 && lx < 432 && Math.abs(lz) < 176; });
   buildPasoFlorida(B, scene);
   yield 'vías'; yield* buildMuseo(B, scene, Q);   // js/museo.js
-  lap('monuments'); yield 'museo';
+  lap('monuments'); yield 'museo'; yield* buildRibas(B, scene);   // js/ribasaltas.js
   buildParkOSM(B, scene); yield 'parque';
   yield* buildCardealOSM(B, F, scene); yield 'cardeal';
   yield* buildDetails(B, scene); lap('details'); yield 'detalles';

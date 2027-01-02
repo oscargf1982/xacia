@@ -104,7 +104,7 @@ function vPatos(dt, me, v) {
   const P = VIDA.pato, preto = riverDist(me.x, me.z) < 85; P.b.m.visible = P.b2.m.visible = preto; if (!preto) return;
   const s0 = rioS(me.x, me.z), fin = RIO.cum[RIO.cum.length - 1];
   VIDA.familias.forEach((F, k) => {
-    if (F.base === null || Math.abs(F.base - s0) > 100) { F.base = clamp(s0 + (k + 0.5 - VIDA.familias.length / 2) * 34 + 9, 5, fin - 5); { const d = F.base - PRESA.s; if (Math.abs(d) < 19) F.base = PRESA.s + (d < 0 ? -19 : 19); } F.s = F.base; F.novo = true; }
+    if (F.base === null || Math.abs(F.base - s0) > 100) { F.base = clamp(s0 + (k + 0.5 - VIDA.familias.length / 2) * 34 + 9, RIO.cum[0] + 5, fin - 5); { const d = F.base - PRESA.s; if (Math.abs(d) < 19) F.base = PRESA.s + (d < 0 ? -19 : 19); } F.s = F.base; F.novo = true; }
     F.s += F.dir * dt * 0.45; if (Math.abs(F.s - F.base) > 11) F.dir = Math.sign(F.base - F.s); F.q = rioPunto(F.s); const w = Math.max(1, F.q.w - 4.5); F.x = F.q.x - F.q.tz * F.lat * w; F.z = F.q.z + F.q.tx * F.lat * w; F.medo = Math.max(0, (F.medo || 0) - dt);
   });
   const auga = (x, z) => riverDist(x, z) < RIVER_HW - 2.2 && !bridgeAt(x, z) && presaY(x, z, 1) === null;
@@ -115,7 +115,7 @@ function vPatos(dt, me, v) {
     if (p.st === 'boia') {
       if (l < 3 && dy < 1.5 && v < 4 && XA.agua) segCriatura('pato');
       if (!p.cria && l < 2 + v * 0.35 && dy < 5 && v > 4.5) {   // sobresalto: voo curto a ras de auga
-        const sg = Math.sign(dx * q.tx + dz * q.tz) || 1, r = rioPunto(clamp(rioS(p.x, p.z) + sg * vRnd(13, 22), 2, fin - 2)), k = vRnd(-0.5, 0.5) * (r.w - 5); let X = r.x - r.tz * k, Z = r.z + r.tx * k; if (!auga(X, Z)) { X = F.x; Z = F.z; }
+        const sg = Math.sign(dx * q.tx + dz * q.tz) || 1, r = rioPunto(clamp(rioS(p.x, p.z) + sg * vRnd(13, 22), RIO.cum[0] + 2, fin - 2)), k = vRnd(-0.5, 0.5) * (r.w - 5); let X = r.x - r.tz * k, Z = r.z + r.tx * k; if (!auga(X, Z)) { X = F.x; Z = F.z; }
         Object.assign(p, { st: 'voa', x0: p.x, z0: p.z, tx: X, tz: Z, u: 0, dur: vRnd(1.9, 2.6) }); F.medo = 6; if (!(VIDA.cT > G.t)) { VIDA.cT = G.t + 0.7; vVoz('cua', p, 1); } xaSplash({ x: p.x, z: p.z }, 4); return;
       }
       let ax = (tx - p.x) * 0.5, az = (tz - p.z) * 0.5; const la = Math.hypot(ax, az), mx = F.medo > 0 ? 1.4 : 0.8; if (la > mx) { ax *= mx / la; az *= mx / la; }

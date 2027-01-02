@@ -43,7 +43,18 @@ function relevoNorte(D, q) {
     if (j < cj && i >= ci) r = lerp(v, n[j * N.nx + i - ci], Math.min(sstep(0, 10, i - ci), sstep(0, i < D.nx ? 4 : 14, cj - j)));
     o[j * nx + i] = Math.round(r);
   }
-  D.nx = nx; D.nz = nz; D.z0 = N.z0; D.norte = true; return o;
+  D.nx = nx; D.nz = nz; D.z0 = N.z0; D.norte = true; return relevoRibas(D, o);
+}
+/* e máis arriba, o río e Ribas Altas (js/ribas.js), medido a 16 m: onde xa había medidas de 8 m quedan esas, mesturadas no bordo */
+function relevoRibas(D, v) {
+  const N = RELEVO_RIBAS, V = RELEVO_NORTE, st = D.step, bin = atob(N.b64), n = (i, j) => { const k = (clamp(j, 0, N.nz - 1) * N.nx + clamp(i, 0, N.nx - 1)) * 2, u = bin.charCodeAt(k) | bin.charCodeAt(k + 1) << 8; return u > 32767 ? u - 65536 : u; };
+  const cj = (D.z0 - N.z0) / st, nx = Math.max(D.nx, (N.x0 + (N.nx - 1) * N.st - D.x0) / st + 1), nz = D.nz + cj, o = new Int16Array(nx * nz), z1 = V.z0 + V.nz * st, x1 = V.x0 + (V.nx - 1) * st;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = D.x0 + i * st, z = N.z0 + j * st, a = v[Math.max(0, j - cj) * D.nx + Math.min(i, D.nx - 1)]; if (z >= z1) { o[j * nx + i] = a; continue; }
+    const u = (x - N.x0) / N.st, w = (z - N.z0) / N.st, p = Math.floor(u), q = Math.floor(w), f = u - p, g = w - q, b = lerp(lerp(n(p, q), n(p + 1, q), f), lerp(n(p, q + 1), n(p + 1, q + 1), f), g);
+    o[j * nx + i] = Math.round(lerp(b, a, Math.max(sstep(112, 0, z1 - z), Math.min(sstep(0, 80, x - V.x0), sstep(0, 80, x1 - x), sstep(0, 48, z - V.z0)))));
+  }
+  D.nx = nx; D.nz = nz; D.z0 = N.z0; return o;
 }
 function relevoPrep() {
   if (RELEVO.w || typeof RELEVO_DATA === 'undefined') return;
@@ -114,6 +125,22 @@ function agruparCaras(scene) {
     n.setIndex(I); o.geometry = n; o.material = u;
   });
 }
+/* o chan do norte é grande e case nunca se ve: vai en cachos que comparten os vértices do resto, para debuxar só os que tocan */
+function chanCachos() {
+  const M = G.groundMesh, N = G.chanNorte; if (!M || !N || !G.scene) return; const g = M.geometry, I = g.index.array, P = g.attributes.position.array, L = new Map(), T = 500;
+  for (let i = N.ix; i < I.length; i += 3) { const a = I[i] * 3, k = Math.floor(P[a] / T) + ',' + Math.floor(P[a + 2] / T); let l = L.get(k); if (!l) L.set(k, l = []); l.push(I[i], I[i + 1], I[i + 2]); }
+  const c = new THREE.Box3(), v = new THREE.Vector3();
+  for (const l of L.values()) {
+    const q = new THREE.BufferGeometry(); for (const k in g.attributes) q.setAttribute(k, g.attributes[k]); q.setIndex(new THREE.BufferAttribute(new Uint32Array(l), 1)); q.userData = { ...g.userData, relTess: true, noTess: true };
+    c.makeEmpty(); for (const i of l) c.expandByPoint(v.fromArray(P, i * 3)); q.boundingBox = c.clone(); q.boundingSphere = c.getBoundingSphere(new THREE.Sphere());
+    const m = new THREE.Mesh(q, M.material); m.receiveShadow = true; m.userData.chan = true; G.scene.add(m);
+  }
+  // vistos dende Ribas Altas, os montes do norte da vila acababan no aire (a malla remata alí): péchanse por ese lado cunha saia ata o chan
+  { const n = G.groundGrid.n, A = g.attributes, W = { position: [], normal: [], uv: [], color: [], altura: [] }, ix = [];
+    for (let i = 0; i < n; i++) for (const b of [0, 1]) { const y = A.position.getY(i); W.position.push(A.position.getX(i), b ? Math.min(y, -4) : y, A.position.getZ(i)); W.normal.push(0, 0.5, -0.86); W.uv.push(A.uv.getX(i), A.uv.getY(i) + (b ? (y + 4) / 14 : 0)); W.color.push(A.color.getX(i), A.color.getY(i), A.color.getZ(i)); W.altura.push(1); if (i && b) { const k = i * 2; ix.push(k, k + 1, k - 2, k - 2, k + 1, k - 1); } }
+    const q = new THREE.BufferGeometry(); for (const k in W) q.setAttribute(k, new THREE.Float32BufferAttribute(W[k], k === 'uv' ? 2 : k === 'altura' ? 1 : 3)); q.setIndex(ix); q.userData = { relTess: true, noTess: true }; const m = new THREE.Mesh(q, M.material); m.userData.chan = true; G.scene.add(m); }
+  g.setIndex(new THREE.BufferAttribute(I.slice(0, N.ix), 1)); G.chanNorte.cachos = L.size;
+}
 function relevoInit() {
   if (G.scene) agruparCaras(G.scene);
   if (typeof RELEVO_DATA === 'undefined' || RELEVO.on) return;
@@ -137,6 +164,7 @@ function relevoInit() {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), c = hillH(x, z); if (!inStreet(x, z, G.groundGrid.c)) continue; let k = 0; for (const [dx, dz] of [[sp, 0], [0, sp], [sp * .7, sp * .7], [sp * .7, -sp * .7]]) k = Math.max(k, (hillH(x + dx, z + dz) + hillH(x - dx, z - dz)) / 2 - c); if (k > 0.005) p.setY(i, p.getY(i) - k * 1.2 - 0.03); }
     p.needsUpdate = true; g.computeVertexNormals();
   }
+  chanCachos();
   // mallas instanciadas estáticas (árbores, travesas, arbustos, postes...): por zonas, cada unha coa súa esfera, para que se descarten as que non se ven
   if (G.scene) { const ims = []; G.scene.traverse(o => { if (o.isInstancedMesh && o.parent === G.scene) ims.push(o); });
     const m4 = new THREE.Matrix4(), v = new THREE.Vector3();
@@ -264,7 +292,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     if (RELEVO.on && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
     // os obxectos pequenos deixan de debuxarse cando xa só ocupan uns 10 píxeles no móbil (aforra moitas chamadas de debuxo)
     // nada máis aló da néboa (QS.lonxe metros, segundo a calidade): o que queda tan lonxe xa non se distingue
-    if (RELEVO.cam) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > (o.material === MAT.verdeLonxe ? QS.lonxe * 1.4 : MINIMA.on && o.material.fog === false ? 680 : QS.lonxe)) return false; }     // as árbores do horizonte aínda se adiviñan na néboa
+    if (RELEVO.cam && (!o.userData.chan || MINIMA.on)) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > (o.material === MAT.verdeLonxe ? QS.lonxe * 1.4 : MINIMA.on && o.material.fog === false ? 680 : QS.lonxe)) return false; }     // as árbores do horizonte aínda se adiviñan na néboa
     if (sp.radius < 14 && !o.isInstancedMesh && RELEVO.cam) { const c = RELEVO.cam, dx = sp.center.x - c.x, dz = sp.center.z - c.z, lim = MINIMA.on && o.material.fog !== false ? minimaLonxe(sp.radius) : Math.max(170 + sp.radius * 14, 130 + sp.radius * 45); if (dx * dx + dz * dz > lim * lim) return false; }
     return this.intersectsSphere(sp);
   };
@@ -278,6 +306,7 @@ gl_Position = projectionMatrix * mvPosition;`);
 const _relSaved = [];
 let _relLights = [], _relLightT = -1;
 function relevoBegin(scene, camera) {
+  ribasMontes(camera.position);
   // sombras: se o equipo vai xusto (fotogramas de máis de 20 ms), o mapa de sombras recalcúlase un fotograma si e outro non
   if (typeof renderer !== 'undefined' && renderer.shadowMap.enabled) { const now = performance.now(), ft = now - (RELEVO.lastT || now); RELEVO.lastT = now; RELEVO.ft = lerp(RELEVO.ft || 16, ft, 0.1); RELEVO.fr = (RELEVO.fr || 0) + 1;
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = RELEVO.ft < 20 || RELEVO.fr % 2 === 0; }
