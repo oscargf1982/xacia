@@ -92,9 +92,9 @@ function pvConstrue(A, scene) {
   });
   rixido(B, scene, W, ...polyCentroid(o.casa), L => pvCasa(L));
   rixido(B, scene, W, ...polyCentroid(o.garaxe), L => { const P = o.garaxe, H = 2.9; malePlanta(L, 'cal', P, -1, H, '#c3c2ba'); L.vcol.add(colorize(obraPlanta(P.map(([x, z]) => { const c = polyCentroid(P); return [x + (x - c[0]) * 0.05, z + (z - c[1]) * 0.05]; }), H, H + 0.12), '#6d6c66'));
-    P.forEach((a, i) => { const K = obraCara(a, P[(i + 1) % 4]), c = prCx(L, K); for (let k = 0; k < 9; k++) c('vcol', 0.12 + cenHash(k, 1877, i) * 0.5, 0.2 + cenHash(k, 1878, i) * 0.35, 0.012, 0.4 + cenHash(k, 1879, i) * (K.L - 0.8), 0.16, 0.002, '#9d9c90'); if (i === 1) { c('vcol', 2.5, 2.2, 0.06, K.L / 2, 1.1, 0, '#6b4630'); for (const x of [-0.02, -1.24, 1.24]) c('vcol', 0.04, 2.2, 0.08, K.L / 2 + x, 1.1, 0.01, '#4b2f20'); } }); rdCol(P, H); });
+    P.forEach((a, i) => { const K = obraCara(a, P[(i + 1) % 4]), c = prCx(L, K); for (let k = 0; k < 9; k++) c('vcol', 0.12 + cenHash(k, 1877, i) * 0.5, 0.2 + cenHash(k, 1878, i) * 0.35, 0.012, 0.4 + cenHash(k, 1879, i) * (K.L - 0.8), 0.16, 0.002, '#9d9c90'); if (i === 1) { c('vcol', 2.5, 2.2, 0.06, K.L / 2, 1.1, 0, '#6b4630'); for (const x of [-0.02, -1.24, 1.24]) c('vcol', 0.04, 2.2, 0.08, K.L / 2 + x, 1.1, 0.01, '#4b2f20'); } }); vxCol(P, H, 1); });
   o.vellas.forEach((P, i) => rixido(B, scene, W, ...polyCentroid(P), L => pvVella(L, P, i)));
-  G.namedZones.push({ n: 'Ponte da Virxe', p: [pt(-1, 9.5), pt(12.6, 9.5), pt(12.6, -9.5), pt(-1, -9.5)] }); pvRua(B); rdRemata(M, scene);
+  G.namedZones.push({ n: 'Ponte da Virxe', p: [pt(-1, 9.5), pt(12.6, 9.5), pt(12.6, -9.5), pt(-1, -9.5)] }); pvRua(B); virxeConstrue(B, scene, M); rdRemata(M, scene);
 }
 /* pilar de granito con remate a dúas augas e nicho en relevo cara á beirarrúa */
 function pvPilar(L, K, c, x) {
@@ -128,7 +128,7 @@ function pvCasa(L) {
     for (const x of [0.12, 8.5, K.L - 0.12]) pvCano(L, K, x, H - 0.05); for (let i = 0; i < 26; i++) { const x = cenHash(i, 1883, 1) * K.L, h = 0.5 + cenHash(i, 1883, 2) * 1.4; c('vcol', 0.05 + cenHash(i, 1883, 3) * 0.1, h, 0.006, x, (i % 3 ? H - 0.15 : 3.9) - h / 2, 0.002, '#b7a783'); }
     c('vcol', 0.7, 1.5, 0.06, -0.12, 0.85, -0.02, '#23272a'); }
   { const K = obraCara(P[2], P[3]); for (const y of [1.7, 4.7]) for (const x of [2, 5.4]) rdFies(L, K, x, y, 1.1, 1.25, 2, '#e0e0da'); }
-  const K = obraCara(P[1], P[2]), c = prCx(L, K); c('vcol', 0.5, 1.3, 0.5, 11.2, H + 0.75, -1.5, '#d8d6cc'); c('vcol', 0.66, 0.09, 0.66, 11.2, H + 1.45, -1.5, '#c5c2b6'); rdCol(P, H);
+  const K = obraCara(P[1], P[2]), c = prCx(L, K); c('vcol', 0.5, 1.3, 0.5, 11.2, H + 0.75, -1.5, '#d8d6cc'); c('vcol', 0.66, 0.09, 0.66, 11.2, H + 1.45, -1.5, '#c5c2b6'); vxCol(P, H, 1);
 }
 /* as casas vellas de enfronte: cal gastada, fiestras altas e estreitas e tella con musgo */
 function pvVella(L, P, i) {
@@ -139,7 +139,7 @@ function pvVella(L, P, i) {
   if (tenda) { c('vcol', l - 0.6, 2.9, 0.06, l / 2, 1.5, 0.03, '#b9b8b2'); for (const [x, w, q] of [[1.7, 1.9, '#33434b'], [3.9, 1.0, '#42484b'], [6.2, 2.0, '#33434b']]) c('vidro', w, 2.1, 0.08, x, 1.4, 0.03, q); c('vcol', l - 0.6, 0.45, 0.12, l / 2, 2.85, 0.05, '#3b4650'); }
   if (tenda) { const E = obraCara([497.38, -640.35], [497.29, -637.1]), m = prCx(L, E); m('vcol', 1.1, 1.72, 0.03, 1.65, 4.9, 0.03, '#e3dece'); m('vcol', 0.86, 1.5, 0.05, 1.65, 4.9, 0.03, '#5b6569'); m('vidro', 1.9, 2.1, 0.08, 1.65, 1.4, 0.03, '#33434b'); m('vcol', 3.2, 0.45, 0.12, 1.65, 2.85, 0.03, '#3b4650'); }
   else { const N = obraCara(P[3], P[0]), m = prCx(L, N); for (const x of [3.2, 7.2]) { m('vcol', 1.1, 1.75, 0.04, x, 3.7, 0.01, '#6d6250'); m('vcol', 0.86, 1.5, 0.05, x, 3.7, 0.02, '#4a463d'); } for (let k = 0; k < 18; k++) { const h = 0.5 + cenHash(k, 1889, 2) * 1.6; m('vcol', 0.1 + cenHash(k, 1889, 3) * 0.2, h, 0.006, cenHash(k, 1889, 1) * N.L, H - 0.1 - h / 2, 0.002, '#a89874'); } }
-  const q = goypPunto(K, l / 2, 0, -4.6); addOBB(q.x, q.z, l / 2, 4.6, K.ry, H + 5, 'edif');      // á rúa, a ras da fachada: entre ela e o farol hai que poder pasar
+  const q = goypPunto(K, l / 2, 0, -4.6); addOBB(q.x, q.z, l / 2, 4.6, K.ry, H + 5, 'edif'); G.buildingsList.push({ cx: q.x, cz: q.z, poly: P, H, y0: 0, use: 1 });      // á rúa, a ras da fachada: entre ela e o farol hai que poder pasar
 }
 /* cebreados das dúas beiras, beirarrúa vermella do cruce e sinal de resalto */
 function pvRua(M) {
