@@ -128,10 +128,20 @@ function busPensa() {
     }
   }
 }
+/* co balón de Luca no teito (balons.js) o bus vén a calquera hora: se ningún servizo do cartel toca xa, sae un fóra de
+   horario polo percorrido máis próximo, tamén dende fóra da vista. Sen o encargo, manda sempre o cartel. */
+function busExtra() {
+  const me = G.player.ped; let b = null, bd = 190;
+  for (const l of BUS.liñas) for (let i = 12; i < l.L.length - 40; i += 4) { const d = Math.hypot(l.L[i][0] - me.x, l.L[i][1] - me.z); if (d < bd - 0.5) { bd = d; b = { l, i }; } }
+  if (!b) return; const { l, i: piv } = b, D = i => Math.hypot(l.L[i][0] - me.x, l.L[i][1] - me.z);
+  let i0 = piv; while (i0 > 6 && piv - i0 < 400 && (D(i0) < 120 || D(i0) < BUS_LONXE - 30 && busNaVista(l.L[i0][0], groundH(...l.L[i0]), l.L[i0][1]))) i0--;
+  if (D(i0) < 60) return;      // comeza aí mesmo: outro intento cando ela se mova
+  BUS.r = { l, i: i0, v: 6, piv, T: 0, M: null, prox: l.par.filter(p => p.i < i0).length, para: 0, feita: -1, ignora: 0, quieto: 0 };
+}
 function updateBus(dt) {
   const B = BUS.v; if (!B) return;
   if (!G.started) { B.garda(); return; }
-  if (!BUS.r) { B.garda(); BUS.plan -= dt; if (BUS.plan <= 0) { BUS.plan = 0.4; busPensa(); } if (!BUS.r) return; }
+  if (!BUS.r) { B.garda(); BUS.plan -= dt; if (BUS.plan <= 0) { BUS.plan = 0.4; busPensa(); if (!BUS.r && baloNoBus()) busExtra(); } if (!BUS.r) return; }
   const r = BUS.r, me = G.player.ped, agora = G.hour * 60, enriba = !!XA.monta && XA.monta.v === B;
   if (enriba && !(r.para > 0)) { const q = r.l.par, u = BUS_PARADAS[q[q.length - 1].k][0] ? q[q.length - 1] : q[q.length - 2]; if (r.feita >= u.i && r.i < u.i + 6) busEnlaza(r, u.k, 1.2); }
   if (r.i > r.l.L.length - 7 && Math.hypot(B.x - me.x, B.z - me.z) < 40) busEnlaza(r, r.l.par[r.l.par.length - 1].k, 4);

@@ -157,7 +157,8 @@ Las opciones de escenas y de tamaño de letra usan `xaciacabe_escenas` y `xaciac
 
 ### Enero de 2027 · Los balones embarcados
 
-- **Una misión nueva tras el final.** Luca, uno de los jugadores que entrenan en el campo de tierra de los Escolapios, pide que la Xacia recupere cuatro balones: el del tejado del colegio, el hundido en el Cabe, el que flota en la laguna del Parque dos Condes y el que se llevó un autobús hasta la estación.
+- **Una misión nueva tras el final.** Luca, uno de los jugadores que entrenan en el campo de tierra de los Escolapios, pide que la Xacia recupere cuatro balones: el del tejado del colegio, el hundido en el Cabe, el que flota en la laguna del Parque dos Condes y el que va en el techo del bus urbano.
+- El del bus solo se coge aterrizando encima con el bus en marcha. Mientras falte ese balón, el bus pasa a cualquier hora, también de noche; el resto del tiempo sigue el horario del cartel.
 - Una marca lleva hasta cada zona y desaparece al llegar: el último tramo hay que buscarlo. Lo recuperado se guarda aunque se deje a medias.
 - Luca espera junto al campo a cualquier hora y con cualquier tiempo, aunque el equipo no esté entrenando. El premio es la ficha del equipo, con el dorsal quince, y los cuatro balones quedan a su lado.
 - Va en su propio apartado del Cuaderno y no cuenta para el título de Vecina de Monforte. Luca y la misión son inventados.

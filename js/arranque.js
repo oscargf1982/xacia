@@ -81,7 +81,7 @@ async function progAgarda(nota) {
 }
 /* as texturas do que se vai ver desde a cámara, unha a unha: se non, súbense todas no primeiro debuxo */
 function vistaTexturas() {
-  camera.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), T = new Set(), L = [];
+  const dy = RELEVO.cpu ? relH(camera.position.x, camera.position.z) : 0; camera.position.y += dy; camera.updateMatrixWorld(); camera.position.y -= dy; const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), T = new Set(), L = [];
   const mira = o => { if (!o.visible) return; if (o.material && o.geometry && (!o.frustumCulled || f.intersectsObject(o))) L.push(...[].concat(o.material)); for (const c of o.children) mira(c); };
   scene.updateMatrixWorld(); mira(scene);
   for (const m of L) for (const k in m) { const t = m[k]; if (t && t.isTexture && t.image && t.version > 0 && !t.isRenderTargetTexture) T.add(t); }
