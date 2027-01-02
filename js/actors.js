@@ -465,6 +465,7 @@ class Crowd {
     // base: posición, xiro, caída
     M.makeRotationY(S.yaw); M.setPosition(p.x, p.y, p.z);
     if (lie > 0) { A.makeTranslation(0, 0.18 * lie, 0); M.multiply(A); A.makeRotationX(-Math.PI / 2 * lie * (p.fallDir || 1)); M.multiply(A); }
+    if (p.ladea) { A.makeTranslation(0, 0.12 * Math.abs(p.ladea), 0); M.multiply(A); A.makeRotationZ(p.ladea); M.multiply(A); }      // o porteiro que se tira (adestramento.js)
     A.makeScale(sc * (p.fat || 1), sc, sc * (p.fat || 1) * 0.92 + sc * 0.08); M.multiply(A);
     const kneel = S.kn, hipY = 0.93 - sit * 0.45 - kneel * 0.43 + bob, lean = run * 0.18 * w + sit * -0.05 + (p.inclina || 0) + (X ? X.inclina * kx : 0);
     // pelve
@@ -498,7 +499,7 @@ class Crowd {
     for (const s of [0, 1]) {
       const sg = s ? 1 : -1, swing = (s ? -sw : sw) * amp;
       T.copy(M); A.makeTranslation(sg * 0.1, hipY, 0); T.multiply(A);
-      const thighA = swing + sit * 1.5; // sentado: coxa cara adiante e perna cara abaixo
+      const thighA = swing + sit * 1.5 + (s && p.chuta || 0); // sentado: coxa cara adiante e perna cara abaixo
       A.makeRotationX(-thighA); T.multiply(A); A.makeRotationZ(sg * 0.02); T.multiply(A);
       mm.thigh.setMatrixAt(i * 2 + s, T);
       const knee = Math.max(0, -Math.cos(ph + (s ? Math.PI : 0))) * (0.5 + run * 0.9) * w + sit * 1.5 + kneel * 1.57;

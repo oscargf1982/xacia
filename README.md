@@ -254,6 +254,7 @@ Según 33 fotos de Oscar, sobre las plantas del Catastro. Las fotos son solo ref
 
 - **Un pueblo con horario** (`js/pobo.js`). Por la mañana se va al colegio y a la compra, a mediodía se llenan las terrazas, por la tarde se pasea por el Malecón y de noche quedan cuatro. Con lluvia sale menos gente.
 - **Los vecinos ven a la Xacia.** La saludan, se giran o comentan algo en un globo pequeño. Antes del final nadie dice quién es.
+- **Entrenamiento en el campo de tierra** (`js/adestramento.js`): un equipo de niños y niñas inventados (de rojo y azul marino, el portero de verde) y dos entrenadores hacen eslalon, rondo y tiros a puerta, de 10 a 13:36 y de 16 a 21 h, si no llueve.
 - **Escenas en sitios fijos** (`js/estampas.js`): partida de cartas en el parque, pesca en el Malecón, pandereta en la Praza de España y quien riega las jardineras.
 - **Días especiales.** Uno de cada tres días hay mercado en el Campo da Compañía por la mañana, y otro, fiesta en el Campo de San Antonio al caer la tarde.
 - **Detalles que se mueven** (`js/lar.js`): ropa tendida, humo en las chimeneas, persianas que suben y bajan y ventanas que se encienden a distintas horas.
