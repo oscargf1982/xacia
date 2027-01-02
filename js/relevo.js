@@ -112,6 +112,7 @@ function relevoCheck() {
   // compróbase cunha proba diminuta; se falla, o xogo segue co terreo de sempre (sen relevo) en vez de verse negro
   // móbil: sempre sen relevo. A proba pode saír ben e aínda así algunhas GPU len mal a textura en cadros soltos: os vértices saen
   // disparados e tapan a pantalla en branco ou en negro. Para comparar: ?relevo=on ou ?relevo=off na ligazón
+  if (ERGUE.pide && !MINIMA.on) { LUCES.Y0 = -16; LUCES.YK = 150; return RELEVO.gpu = RELEVO.cpu = true; }     // as alturas súmaas o procesador: js/ergue.js
   const pide = (/[?&]relevo=(on|off)\b/.exec(location.search) || [])[1], ok = pide !== 'off' && (pide === 'on' || !appMode()) && relevoGPUtest();
   RELEVO.gpu = ok; if (!ok && RELEVO.test) { console.warn('relevo desactivado', JSON.stringify(RELEVO.test)); if (window.__diag && RELEVO.test.bad) window.__diag('Aviso: esta GPU non le ben o relevo (' + RELEVO.test.got.join(' ') + '); xógase co terreo sen relevo. Toca para pechar.'); }
   return ok;
@@ -141,6 +142,11 @@ function chanCachos() {
     const q = new THREE.BufferGeometry(); for (const k in W) q.setAttribute(k, new THREE.Float32BufferAttribute(W[k], k === 'uv' ? 2 : k === 'altura' ? 1 : 3)); q.setIndex(ix); q.userData = { relTess: true, noTess: true }; const m = new THREE.Mesh(q, M.material); m.userData.chan = true; G.scene.add(m); }
   g.setIndex(new THREE.BufferAttribute(I.slice(0, N.ix), 1)); G.chanNorte.cachos = L.size;
 }
+function relevoHerba(g) {
+  const q = g.attributes.position, n = g.attributes.normal; if (!n || !q.array.length) return;
+  for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), y = n.getY(i) || 1, a = n.getX(i) / y + (relW(x - 4, z) - relW(x + 4, z)) / 8, b = n.getZ(i) / y + (relW(x, z - 4) - relW(x, z + 4)) / 8, l = Math.hypot(a, 1, b); n.setXYZ(i, a / l, 1 / l, b / l); }
+  n.needsUpdate = true;
+}
 function relevoInit() {
   if (G.scene) agruparCaras(G.scene);
   if (typeof RELEVO_DATA === 'undefined' || RELEVO.on) return;
@@ -152,13 +158,10 @@ function relevoInit() {
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), c = relH(x, z); let k = 0;
       for (const [dx, dz] of [[sp, 0], [0, sp], [sp * .7, sp * .7], [sp * .7, -sp * .7], [sp * 1.6, 0], [0, sp * 1.6]]) k = Math.max(k, (relH(x + dx, z + dz) + relH(x - dx, z - dz)) / 2 - c);
       p.setY(i, p.getY(i) + c - k * 1.2 - 0.05); }
-    p.needsUpdate = true; g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
+    p.needsUpdate = p.relevo = true; g.computeVertexNormals(); g.computeBoundingSphere(); g.computeBoundingBox();
     G.groundMesh.material.userData.noRelief = true;
     // a herba dos parques érguea a tarxeta gráfica, pero coa normal de chan chairo: ao solpor a aba en sombra brillaba coma un areal. Dáselle a pendente real
-    if (G.scene) G.scene.traverse(o => { if (!o.isMesh || o.material !== MAT.parkGrass) return;
-      const q = o.geometry.attributes.position, n = o.geometry.attributes.normal; if (!n) return;
-      for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), y = n.getY(i) || 1, a = n.getX(i) / y + (relH(x - 4, z) - relH(x + 4, z)) / 8, b = n.getZ(i) / y + (relH(x, z - 4) - relH(x, z + 4)) / 8, l = Math.hypot(a, 1, b); n.setXYZ(i, a / l, 1 / l, b / l); }
-      n.needsUpdate = true; });
+    if (G.scene) G.scene.traverse(o => { if (o.isMesh && o.material === MAT.parkGrass) relevoHerba(o.geometry); });
   } else if (G.groundMesh) { // sen relevo: nas ladeiras do monte a malla grosa tapaba as rúas; báixase só ao pé delas
     const g = G.groundMesh.geometry, p = g.attributes.position, sp = G.groundGrid.c * 0.6;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), c = hillH(x, z); if (!inStreet(x, z, G.groundGrid.c)) continue; let k = 0; for (const [dx, dz] of [[sp, 0], [0, sp], [sp * .7, sp * .7], [sp * .7, -sp * .7]]) k = Math.max(k, (hillH(x + dx, z + dz) + hillH(x - dx, z - dz)) / 2 - c); if (k > 0.005) p.setY(i, p.getY(i) - k * 1.2 - 0.03); }
@@ -190,7 +193,7 @@ function relevoInit() {
     }
   }
   if (RELEVO.on && G.scene) G.scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o === G.groundMesh || !o.geometry || o.geometry.userData.relTess) return;
+    if (!o.isMesh || o.isInstancedMesh || o === G.groundMesh || !o.geometry || o.geometry.userData.relTess || (o.geometry.attributes.position && !o.geometry.attributes.position.array.length)) return;
     o.updateMatrix(); const g2 = o.geometry.clone(); g2.applyMatrix4(o.matrix);
     const ng = relevoTess(g2, 5);
     if (ng !== g2) { ng.applyMatrix4(new THREE.Matrix4().copy(o.matrix).invert()); ng.userData.relTess = true; o.geometry = ng; } else g2.dispose();
@@ -258,10 +261,10 @@ float relieveH(vec2 p){ vec2 g = (p - relO) / relStep; vec2 i = floor(g); vec2 f
 `;
 /* o mapa de sombras só cobre un cadrado arredor da Xacia: cara ao bordo as sombras esvaécense, en vez de cortarse */
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replace('return shadow;', 'vec2 bordo = abs( shadowCoord.xy - 0.5 ) * 2.0; shadow = mix( shadow, 1.0, smoothstep( 0.74, 0.98, max( bordo.x, bordo.y ) ) ); return shadow;');
-THREE.Material.prototype.customProgramCacheKey = function () { return ((this.userData && this.userData.noRelief) ? 'flat' : RELEVO.on ? 'relevo' : 'plain') + (this.userData && this.userData.molla ? 'molla' : ''); };
+THREE.Material.prototype.customProgramCacheKey = function () { return ((this.userData && this.userData.noRelief) ? 'flat' : RELEVO.on && !RELEVO.cpu ? 'relevo' : 'plain') + (this.userData && this.userData.molla ? 'molla' : ''); };
 THREE.Material.prototype.onBeforeCompile = function (sh) {
   if (this.isShaderMaterial) return; if (typeof lucesMaterial === 'function') lucesMaterial(this, sh);
-  if (!RELEVO.on || (this.userData && this.userData.noRelief)) return;
+  if (!RELEVO.on || RELEVO.cpu || (this.userData && this.userData.noRelief)) return;
   Object.assign(sh.uniforms, RELEVO.U);
   if (this.isSpriteMaterial || this.isPointsMaterial || this.isLineBasicMaterial || this.isMeshDepthMaterial || this.isMeshDistanceMaterial) this.skinning = true;   // three só lles manda a viewMatrix se levan esta marca; sen ela, fume, halos e sombras quedaban sen debuxar
   let v = sh.vertexShader;
@@ -289,7 +292,7 @@ gl_Position = projectionMatrix * mvPosition;`);
     if (o.isSkinnedMesh && MINIMA.on) { sp.center.setFromMatrixPosition(o.skeleton.bones[1].matrixWorld); sp.radius = 2.5; return this.intersectsSphere(sp); }     // a xente: está onde están os seus ósos (só na calidade Mínima)
     const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere();
     sp.copy(g.boundingSphere); if (!o.quieto) sp.applyMatrix4(o.matrixWorld);     // js/quieto.js: xa está no seu sitio
-    if (RELEVO.on && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
+    if (RELEVO.on && (!RELEVO.cpu || o.isInstancedMesh) && !(o.material && o.material.userData && o.material.userData.noRelief)) { sp.center.y += relH(sp.center.x, sp.center.z); if (sp.radius > 40) sp.radius += 40; }
     // os obxectos pequenos deixan de debuxarse cando xa só ocupan uns 10 píxeles no móbil (aforra moitas chamadas de debuxo)
     // nada máis aló da néboa (QS.lonxe metros, segundo a calidade): o que queda tan lonxe xa non se distingue
     if (RELEVO.cam && (!o.userData.chan || MINIMA.on)) { const c = RELEVO.cam, dd = Math.hypot(sp.center.x - c.x, sp.center.z - c.z) - sp.radius; if (dd > (o.material === MAT.verdeLonxe ? QS.lonxe * 1.4 : MINIMA.on && o.material.fog === false ? 680 : QS.lonxe)) return false; }     // as árbores do horizonte aínda se adiviñan na néboa
@@ -298,7 +301,7 @@ gl_Position = projectionMatrix * mvPosition;`);
   };
   THREE.Frustum.prototype.intersectsSprite = function (s) {
     sp.center.set(0, 0, 0); sp.radius = 0.7071067811865476; sp.applyMatrix4(s.matrixWorld);
-    if (RELEVO.on) sp.center.y += relH(sp.center.x, sp.center.z);
+    if (RELEVO.on && !RELEVO.cpu) sp.center.y += relH(sp.center.x, sp.center.z);
     return this.intersectsSphere(sp);
   };
 })();
@@ -322,8 +325,10 @@ function relevoBegin(scene, camera) {
     if (l.isDirectionalLight) { const t = l.target.position, dy = relH(t.x, t.z); lift(l, dy); lift(l.target, dy); }
     else { l.getWorldPosition(wp); lift(l, relH(wp.x, wp.z)); }
   }
+  if (RELEVO.cpu) ergueComeza(scene);
 }
 function relevoEnd() {
+  if (RELEVO.cpu) ergueRemata(scene);
   for (let k = _relSaved.length - 2; k >= 0; k -= 2) { const o = _relSaved[k]; o.position.y = _relSaved[k + 1]; o.updateMatrixWorld(); }
   _relSaved.length = 0;
 }

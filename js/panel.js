@@ -86,6 +86,7 @@ function panelTexto() {
   { const v = panelProba(), b = PANEL.bat; PANEL.proba0 = PANEL.proba0 || v; L.push(`${trad('Proba fixa')}: ${n(v, 1)} ms (${trad('ao abrir')} ${n(PANEL.proba0, 1)})${b ? ` · ${trad('batería')} ${n(b.level * 100)} %${b.charging ? ' ' + trad('cargando') : ''}` : ''}`); }
   if (PANEL.erro) L.push(`${trad('Último erro')}: ${PANEL.erro}`);
   L.push(`${trad('Pedra dos monumentos')}: ${trad(pbrOn() ? 'con relevo' : 'sinxela')}`);
+  if (RELEVO.cpu) L.push(trad('relevo real en probas'));
   L.push(`v${(document.querySelector('script[src*="game.js"]').src.match(/v=(\d+)/) || [])[1] || '?'} · ${trad('toca para encoller')}`);
   return L.join('\n');
 }

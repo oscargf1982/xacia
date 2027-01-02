@@ -188,7 +188,7 @@ function arbRepartir(cam) {
     const m = ARB.hi[k], L = ARB.L[k], C = m.instanceColor, r = R > 0 ? R + 8 : 0; let n = 0; const S = [];
     for (const t of L) { const dx = t[0] - cam.x, dz = t[2] - cam.z; if (dx * dx + dz * dz >= r * r) continue; t.d = dx * dx + dz * dz; S.push(t); }
     S.sort((a, b) => a.d - b.d);   // de preto a lonxe: o que queda tapado non se pinta
-    for (const t of S) { arbMatriz(t).toArray(m.instanceMatrix.array, n * 16); C.array[n * 3] = t[5]; C.array[n * 3 + 1] = t[6]; C.array[n * 3 + 2] = t[7]; n++; }
+    for (const t of S) { arbMatriz(t).toArray(m.instanceMatrix.array, n * 16); if (RELEVO.cpu) ergueCopia(m.instanceMatrix.array, n * 16); C.array[n * 3] = t[5]; C.array[n * 3 + 1] = t[6]; C.array[n * 3 + 2] = t[7]; n++; }
     m.count = n; m.visible = n > 0; m.instanceMatrix.updateRange.count = n * 16; C.updateRange.count = n * 3; m.instanceMatrix.needsUpdate = C.needsUpdate = true;
   }
 }

@@ -122,11 +122,12 @@ const ENCARGOS = [
     di: [['luca', 'Xacia! Temos catro balóns embarcados, e o míster di que así non hai partido.', '¡Xacia! Tenemos cuatro balones embarcados, y el míster dice que así no hay partido.', 'pena'],
       [EU, 'Embarcados? En que barco?', '¿Embarcados? ¿En qué barco?', 'sorpresa'],
       ['luca', 'En ningún! Embarcar un balón é botalo onde ninguén o pode coller. Un quedou no tellado do colexio. Outro foi dar ao Cabe, e como está picado, afundiu.', '¡En ninguno! Embarcar un balón es mandarlo adonde nadie lo puede coger. Uno se quedó en el tejado del colegio. Otro fue a parar al Cabe y, como está pinchado, se hundió.', 'riso'],
-      ['luca', 'O terceiro saltou por riba do parque e anda aboiando na lagoa. E o cuarto caeu enriba dun autobús, e o autobús marchou para a estación.', 'El tercero saltó por encima del parque y anda flotando en la laguna. Y el cuarto cayó encima de un autobús, y el autobús se fue a la estación.'],
+      ['luca', 'O terceiro saltou por riba do parque e anda aboiando na lagoa. E o cuarto caeu enriba do bus urbano, e alí segue, dando voltas pola vila.', 'El tercero saltó por encima del parque y anda flotando en la laguna. Y el cuarto cayó encima del bus urbano, y ahí sigue, dando vueltas por la villa.'],
+      [EU, 'E nas paradas ninguén o colle?', '¿Y en las paradas nadie lo coge?'], ['luca', 'É que o bus para moi pouco, e ninguén chega tan alto. Ti si: cáelle enriba en marcha e xa está.', 'Es que el bus para muy poco, y nadie llega tan alto. Tú sí: cáele encima en marcha y ya está.', 'riso'],
       [EU, 'E quen chuta así de ben?', '¿Y quién chuta así de bien?'], ['luca', 'Así de mal, quererás dicir. Os catro son meus.', 'Así de mal, querrás decir. Los cuatro son míos.', 'riso']],
     pasos: [
       { t: 'colle', forma: 'balon', l: ['Recupera os balóns embarcados', 'Recupera los balones embarcados'], pts: () => balonsSitios(), feito: ['Balón recuperado', 'Balón recuperado'],
-        pistas: [['No tellado dos Escolapios', 'En el tejado de los Escolapios'], ['No fondo do Cabe', 'En el fondo del Cabe'], ['Na lagoa do Parque dos Condes', 'En la laguna del Parque dos Condes'], ['Na estación de autobuses', 'En la estación de autobuses']] },
+        pistas: [['No tellado dos Escolapios', 'En el tejado de los Escolapios'], ['No fondo do Cabe', 'En el fondo del Cabe'], ['Na lagoa do Parque dos Condes', 'En la laguna del Parque dos Condes'], ['No teito do bus urbano', 'En el techo del bus urbano']] },
       { t: 'fala', npc: 'luca', di: [['luca', 'Os catro! E o do río aínda bota auga polo burato.', '¡Los cuatro! Y el del río aún echa agua por el agujero.', 'sorpresa'], [EU, 'No do tellado xa estaba facendo o niño un merlo.', 'En el del tejado ya estaba haciendo el nido un mirlo.', 'riso'],
         ['luca', 'Falamos co míster: dende hoxe tes ficha no equipo, co dorsal quince.', 'Hemos hablado con el míster: desde hoy tienes ficha en el equipo, con el dorsal quince.', 'riso'], [EU, 'E de que xogo?', '¿Y de qué juego?'], ['luca', 'De porteira. Balón que vaia para o río, é teu.', 'De portera. Balón que vaya al río, es tuyo.', 'riso']] }],
     fin: ['Agora chuto máis baixo. Case sempre.', 'Ahora chuto más bajo. Casi siempre.'] },
@@ -228,7 +229,7 @@ function encPon(id, comezo) {   // colle un encargo (ou retoma o que quedou a me
 }
 function encEmpeza(quente) {
   const S = encPaso(); encLimpa(); ENC.avisa = 0;
-  if (S.t === 'colle') { const P = S.pts(); ENC.n = P.length; ENC.items = P.map((q, i) => { if (ENC.m & 1 << i) return null; const g = Object.assign(encPeza(S.forma, q, S.fondo || q[3] === 'fondo'), { i }); g.userData.quedo = !!S.pistas && q[3] !== 'aboia'; return g; }).filter(Boolean); }
+  if (S.t === 'colle') { const P = S.pts(); ENC.n = P.length; ENC.items = P.map((q, i) => { if (ENC.m & 1 << i) return null; const g = Object.assign(encPeza(S.forma, q, S.fondo || q[3] === 'fondo'), { i }); g.userData.quedo = !!S.pistas && q[3] !== 'aboia'; g.userData.bus = q[3] === 'bus'; return g; }).filter(Boolean); }
   if (S.t === 'busca') { const q = S.p(); ENC.items = [encPeza(S.forma, [q.x, q.y, q.z])]; }
   if (S.t === 'quente') { ENC.t = quente ? S.s : 0; if (!quente) ENC.m = 0; }     // sen reloxo en marcha, hai que ir pedir outra
 }
@@ -268,7 +269,7 @@ function updateEncargos(dt) {
   const libre = actLibre(), pausa = actPausa(); ENC.preme = null;
   if (libre && !pausa && !ENC.lista) { ENC.lista = true; encPlantados(); if (save.encargo && !encFeito(save.encargo) && ENCARGOS.some(E => E.id === save.encargo)) encPon(save.encargo); }
   if (!libre && ENC.lista) { ENC.lista = false; if (ENC.E) { encLimpa(); ENC.E = null; actHud(null); } }
-  for (const g of ENC.items) g.visible = !CINE.on;
+  for (const g of ENC.items) g.visible = !CINE.on; balonBus();
   for (const n of NPCS) {   // as pingas douradas
     const s = ENC.marca[n.id], p = n.p, pide = encAgarda(n.id), d = Math.hypot(camera.position.x - p.x, camera.position.z - p.z);
     s.visible = libre && !pausa && !RET.on && d < 110 && (pide || encTen(n.id) && encTen(n.id) !== ENC.E); if (!s.visible) continue;
@@ -305,12 +306,12 @@ function encPasa(dt) {
     const L = ENC.items.filter(g => g.parent); if (!L.length) { encSegue(); return ''; } const n = ENC.n;
     for (const g of L) {
       const fondo = g.userData.fondo; if (S.pistas) { if (!g.userData.quedo) { g.position.y = g.userData.y + Math.sin(XA.t * 1.7) * 0.05; g.children[0].rotation.set(Math.sin(XA.t * 1.1) * 0.25, XA.t * 0.2, 0); } } else g.children[0].rotation.y = Math.sin(XA.t * 0.9 + g.i) * 0.9; if (!fondo && !S.pistas) g.position.y = g.userData.y + 0.5 + Math.sin(XA.t * 2 + g.i * 2) * 0.12;
-      if (dist(g.position.x, g.position.z) < 2.6 && (fondo ? p.y - g.userData.y < 2 : Math.abs(p.y + 0.8 - g.position.y) < 2.8)) { G.scene.remove(g); feito(g.i); G.sfx.voz('achado', p, 1); if (S.feito) toast(`${trad(S.feito[0])} · ${n - ENC.items.filter(q => q.parent).length}/${n}`, 2.6); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; world.smoke.emit(p.x, p.y + 0.9, p.z, Math.cos(a) * 2.4, 1 + Math.random() * 2, Math.sin(a) * 2.4, 0.2, 0.9, 0xffe2a0, 0.8); } }
+      if (g.userData.bus ? balonBusColle(g, p) : dist(g.position.x, g.position.z) < 2.6 && (fondo ? p.y - g.userData.y < 2 : Math.abs(p.y + 0.8 - g.position.y) < 2.8)) { G.scene.remove(g); feito(g.i); G.sfx.voz('achado', p, 1); if (S.feito) toast(`${trad(S.feito[0])} · ${n - ENC.items.filter(q => q.parent).length}/${n}`, 2.6); for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283; world.smoke.emit(p.x, p.y + 0.9, p.z, Math.cos(a) * 2.4, 1 + Math.random() * 2, Math.sin(a) * 2.4, 0.2, 0.9, 0xffe2a0, 0.8); } }
     }
     const R = L.filter(g => g.parent), g = R.sort((a, b) => dist(a.position.x, a.position.z) - dist(b.position.x, b.position.z))[0]; if (!g) return ''; const d = dist(g.position.x, g.position.z);
-    const fondo = g.userData.fondo, preto = S.pistas && d < 30;      // cos balóns, a marca leva ata a zona; o resto é buscar
+    const fondo = g.userData.fondo, bus = g.userData.bus, preto = S.pistas && d < 30 && !bus;      // cos balóns, a marca leva ata a zona; o resto é buscar
     if (fondo) { lixoBurbullas(d < 80 ? g : null); G.curTarget = d > 60 ? { x: g.position.x, y: XA_AUGA, z: g.position.z } : null; } else if (preto) G.curTarget = null; else marca(g.position.x, g.userData.y + 3, g.position.z);
-    const dis = actDist(g.position.x, g.userData.y, g.position.z), onde = fondo && d < 60 ? trad(S.pistas ? 'Busca as burbullas' : 'Busca burbullas e auga turbia') : preto ? trad('Busca por aquí') + (g.userData.y - p.y > 3 ? ' ↑' : '') : dis;
+    const dis = actDist(g.position.x, g.userData.y, g.position.z), onde = fondo && d < 60 ? trad(S.pistas ? 'Busca as burbullas' : 'Busca burbullas e auga turbia') : bus ? balonBusPista(dis) : preto ? trad('Busca por aquí') + (g.userData.y - p.y > 3 ? ' ↑' : '') : dis;
     hud(`${trad(S.l[0])} · ${n - R.length}/${n}`, S.pistas ? `${trad(S.pistas[g.i][0])} · ${onde}` : onde);
   } else if (S.t === 'sitios') {
     const L = S.pts.map((q, i) => ({ q, i, p: q.p() })).filter(o => !(ENC.m & 1 << o.i)).sort((a, b) => dist(a.p[0], a.p[1]) - dist(b.p[0], b.p[1])), o = L[0]; if (!o) { encSegue(); return ''; }

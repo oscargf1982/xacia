@@ -183,6 +183,7 @@ function rioInst(scene, geo, mat, L, sombra, ata = 170) {      // por treitos, p
   for (const l of m.values()) {
     const g = geo.clone(), im = new THREE.InstancedMesh(g, mat, l.length); let cx = 0, cz = 0; for (const q of l) { cx += q.x / l.length; cz += q.z / l.length; }
     let r = 0; l.forEach((q, i) => { o.position.set(q.x, q.y, q.z); o.rotation.set(q.rx || 0, q.ry || 0, 0); o.scale.set(q.sx, q.sy, q.sz || q.sx); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setHSL(...q.cor)); r = Math.max(r, Math.hypot(q.x - cx, q.z - cz) + r0 * Math.max(q.sx, q.sy)); });
+    if (RELEVO.cpu) g.setAttribute('aErgue', new THREE.InstancedBufferAttribute(Float32Array.from(l, q => relW(q.x, q.z)), 1));      // para saber que pedras quedan fóra da auga
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(cx, -3, cz), r + 3); im.receiveShadow = true; im.castShadow = !!sombra; scene.add(im);
     (RIO.trozos = RIO.trozos || []).push({ m: im, x: cx, z: cz, r, ata });
   }
@@ -309,7 +310,7 @@ function rioVida(scene, Q) {
     }
   } }
   rioInst(scene, penedoXeo(Q === 'low' ? 1 : 2), RIO.pedra = parcheMaterial(std({ roughness: 0.92, color: 0xffffff }), 'penedo', sh => {      // pedra con betas e brión por riba, coa luz que baila
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe; varying float vPeN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPe = (instanceMatrix * vec4(position, 1.)).xyz; vPeN = normalize(mat3(instanceMatrix) * normal).y;');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vPe; varying float vPeN;${RELEVO.cpu ? ' attribute float aErgue;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvPe = (instanceMatrix * vec4(position, 1.)).xyz;${RELEVO.cpu ? ' vPe.y -= aErgue;' : ''} vPeN = normalize(mat3(instanceMatrix) * normal).y;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe; varying float vPeN; uniform sampler2D uTrama; uniform float uT, uNoite, uChuvia;').replace('#include <color_fragment>', `#include <color_fragment>
 { vec3 pedraSeca = diffuseColor.rgb; float a = texture2D(uTrama, vPe.xz * .3 + vPe.y * vec2(.37, .21)).b, b = texture2D(uTrama, vPe.zx * .9 + vPe.y * vec2(.8, 1.1)).g, l = min(texture2D(uTrama, vPe.xz * .16 + vec2(uT * .021, uT * .012)).r, texture2D(uTrama, vPe.xz * .18 + vec2(-uT * .017, uT * .019) + .37).r);
   diffuseColor.rgb *= .55 + .7 * a + .3 * b; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.05, .085, .022) * (.6 + b), smoothstep(.25, .8, vPeN + (a - .5) * 1.2) * .8);
