@@ -204,8 +204,26 @@ const VOO = (() => {
   $v('btnEntra').textContent = 'Toca para entrar'; frase(); reloxo = setInterval(frase, 7500);
 
   const espera = (q, ms) => new Promise(ok => { const f = () => { clearTimeout(r); ag[q] = null; ok(); }, r = setTimeout(f, ms); ag[q] = f; });     // se o debuxo non contesta, séguese igual
+  /* mentres se baixa o código do xogo aínda non corre game.js: a barra lévase desde aquí, contando os ficheiros que van chegando.
+     Se pasa medio minuto sen que chegue ningún, a páxina vólvese cargar unha soa vez (o que xa chegou non se baixa de novo); á segunda, ofrécese un botón */
+  const BAIXA = 0.2, total = +caixa.dataset.ficheiros || 140; let tiña = -1, quedo = 0, xogo = false;
+  const di = t => { $v('loadMsg').textContent = t; };
+  const barra = f => { $v('loadBar').style.transform = `scaleX(${f})`; manda({ avance: f }); };
+  const conta = setInterval(() => {
+    if (xogo) return clearInterval(conta);
+    const c = performance.getEntriesByType('resource').filter(e => /\/(js|vendor)\/[^/]+\.js/.test(e.name) && e.responseEnd).length;
+    if (c !== tiña) { tiña = c; quedo = 0; barra(BAIXA * Math.min(1, c / total)); if (performance.now() > 2500) di((es ? 'Trayendo el juego al teléfono… ' : 'Traendo o xogo ao teléfono… ') + Math.min(100, Math.round(c / total * 100)) + ' %'); }
+    else if (c < total && ++quedo === 40) di(es ? 'La conexión va despacio. Seguimos intentándolo…' : 'A conexión vai amodo. Seguimos probando…');
+    else if (c < total && quedo === 120) {
+      let xa = true; try { xa = !!sessionStorage.xaciacabe_parada; sessionStorage.xaciacabe_parada = 1; } catch (e) { }
+      if (!xa) return location.reload();
+      const b = $v('btnCarga'); b.textContent = es ? 'Intentarlo de nuevo' : 'Tentar de novo'; b.onclick = () => location.reload(); b.hidden = false;
+    }
+  }, 250);
+
   return {
-    avance: f => manda({ avance: f }),
+    /* o xogo xa está aquí: o que queda de barra é erguer a vila. Devolve por onde vai a barra enteira */
+    avance(f) { if (!xogo) { xogo = true; $v('btnCarga').hidden = true; try { delete sessionStorage.xaciacabe_parada; } catch (e) { } } f = BAIXA + (1 - BAIXA) * f; barra(f); return f; },
     /* a vila está lista: agárdase a que o xogador queira entrar */
     listo: () => new Promise(ok => { const b = $v('btnEntra'); caixa.classList.add('lista'); b.hidden = false; b.onclick = () => { b.onclick = null; ok(); }; if (window.__test) b.click(); else if (!caixa.classList.contains('guiada')) b.focus({ preventScroll: true }); }),
     /* péchase a néboa, arrinca() pon o xogo en marcha detrás e a néboa ábrese */
