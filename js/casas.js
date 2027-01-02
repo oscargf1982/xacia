@@ -274,6 +274,17 @@ function casaCorredor(X, D, L, y, fh) {
   for (const h of [0.2, 0.5, 0.82]) { T(a, b, y + h, y + h + 0.17, q - 0.08, q - 0.03); for (const u of [a, b]) { X.pano('liso', u, 0, u, q, y + h, y + h + 0.17, c); X.pano('liso', u, q, u, 0, y + h, y + h + 0.17, c); } }
 }
 
+/* onde apoia a casa nunha costa (js/relevo.js érguea enteira o que marca un punto). Nunca baixa do centro: sobe ata o chan da porta ou, se non ten, ata que por detrás case non quede soterrada; e sen deixar por embaixo un muro cego de máis de catro metros.
+   Devolve o centro, se xa cadra, ou o punto do bordo que queda a esa altura */
+function casaApoio(P, cx, cz, doors, A2) {
+  const w = relW(cx, cz), en = (i, t) => { const a = P[i], c = P[(i + 1) % P.length]; return relW(lerp(a[0], c[0], t), lerp(a[1], c[1], t)); }; let m = -1e9, n = 1e9; for (const q of P) { const h = relW(...q); m = Math.max(m, h); n = Math.min(n, h); }
+  if (m - n < 0.5) return [cx, cz];
+  let p = 0, k = 0; for (const [i, l] of doors) for (const { t } of l) { p += en(i, A2 > 0 ? 1 - t : t); k++; }
+  const quere = Math.max(w, Math.min(n + 4, k ? Math.max(p / k, Math.min(m - 0.9, p / k + 0.5)) : m - 0.9)); if (Math.abs(quere - w) < 0.3) return [cx, cz];
+  let r = [cx, cz], d = Math.abs(quere - w); for (let i = 0; i < P.length; i++) for (let t = 0; t < 1; t += 0.05) { const e = Math.abs(en(i, t) - quere); if (e < d) { const a = P[i], c = P[(i + 1) % P.length]; d = e; r = [lerp(a[0], c[0], t), lerp(a[1], c[1], t)]; } }
+  return r;
+}
+
 /* unha parede enteira. o: { fronte, portas: [{t, n}], tenda, poi, vello, yb } ; devolve onde van as placas de número */
 function casaParede(X, D, L, H, o) {
   const { y0 } = X, { fronte } = o, A = CASAS.A, B = CASAS.B, h = (a, k = 0) => cenHash(X.ax * 0.731 + a * 3.17, X.az * 0.577 + k * 5.31, 90), placas = [];
@@ -289,7 +300,7 @@ function casaParede(X, D, L, H, o) {
   const portaEn = new Map(); for (const p of o.portas) { const k = clamp(Math.floor(p.t * nb), 0, nb - 1); if (!portaEn.has(k)) portaEn.set(k, p); }
   if (o.tenda && nb > 2 && n && !portaEn.size) portaEn.set(h(1) < 0.5 ? 0 : nb - 1, { n: null });
   const ytop = Math.min(H, B), vtop = Math.max(2.95, ytop);   // as casas baixas recortan a peza por arriba en vez de esmagala
-  const pecha = o.tenda && !o.poi && h(2) < 0.07;
+  const pecha = o.tenda && !o.poi && h(2) < 0.07, soterra = (k, y) => !!o.terra && y0 + o.terra((k + 0.5) * sp) > y + 0.7;      // nas costas, onde o chan chega á fiestra a parede vai cega
   for (let k = 0; k < nb; k++) {
     let c = cego(mb), ac = D.acPorta, luz = 0, cor = cb; const p = portaEn.get(k), tenda = o.tenda && !(p && nb > 1);
     if (estreita) { /* só parede */ }
@@ -299,6 +310,7 @@ function casaParede(X, D, L, H, o) {
     else if (p) { const novo = ['bloque', 'ladrillo', 'moderna'].includes(D.fam) && mb !== 'cachote', dobre = CASAS.uv[mb + '.porta.1'] && (D.fam === 'eclectica' || D.fam === 'soar') && D.h(50) < 0.6; c = novo ? mb + '.portal' : mb + (dobre ? '.porta.1' : '.porta.0'); luz = acesa(k, 0, 0.5); }
     else { const s = h(k, 6), moi = D.fam === 'sesenta' || D.fam === 'bloque' || D.fam === 'ladrillo'; const gar = mb === 'cal' || mb === 'ladrillo' ? '.garaxe' : '.portalon';
       c = fronte ? (s < (moi ? 0.36 : 0.16) && sp > 2.4 ? mb + gar : s < 0.86 ? mb + (moi && CASAS.uv[mb + '.fiestra'] ? '.fiestra' : '.reixa') : cego(mb)) : s < 0.5 ? mb + '.reixa' : cego(mb); if (c.endsWith('garaxe')) ac = [4, 5, 0, 1][Math.floor(D.h(51) * 4)]; luz = acesa(k, 0); }
+    if (!p && !tenda && soterra(k, y0)) { c = cego(mb); luz = 0; }
     X.pano(c, k * sp, 0, (k + 1) * sp, 0, y0, y0 + ytop, cor, rec(B, 0, vtop), luz, ac);
     if (p && p.n && !tenda) placas.push([(k + 0.5) * sp, p.n]);
     if (D.zocalo && fronte && !p && !tenda && !c.endsWith('garaxe') && !c.endsWith('portalon')) X.pano('liso', k * sp, 0.03, (k + 1) * sp, 0.03, y0 - 0.4, y0 + 0.92, D.zocalo);
@@ -316,8 +328,8 @@ function casaParede(X, D, L, H, o) {
       for (const [a, qa, d, qd] of [[0.1, 0, 0.1, q], [L - 0.1, q, L - 0.1, 0]]) X.pano(c, a, qa, d, qd, y, y + fh - 0.12, D.cor, [0, 0, 0.75, CASAS.U], 0, D.acento); X.caixa(0.04, L - 0.04, y - 0.12, y + 0.02, q + 0.07, D.mar); X.caixa(0.04, L - 0.04, y + fh - 0.13, y + fh, q + 0.1, D.mar); continue; }
     for (let k = 0; k < nb; k++) {
       const u0 = k * sp, u1 = u0 + sp, c = (u0 + u1) / 2; let t = t0, cor = D.cor, v = 0;
-      const S = rel && D.saca && sacado(k) && sp > 1.9 ? D.saca : null; if (S && D.segunda) cor = m2;
-      if (estreita) t = 'cego'; else if (!fronte) { const s = h(k, 20 + f); t = nave ? 'cego' : s < 0.3 ? 'cego' : D.fam === 'soar' || D.fam === 'encalada' || D.fam === 'cachote' || D.fam === 'eclectica' ? (s < 0.8 ? 'fiestra' : 'pequena') : D.fam === 'moderna' ? 'banda' : s < 0.84 ? 'persiana' : 'pequena'; }
+      const sot = soterra(k, y), S = rel && D.saca && sacado(k) && sp > 1.9 && !sot ? D.saca : null; if (S && D.segunda) cor = m2;
+      if (estreita || sot) t = 'cego'; else if (!fronte) { const s = h(k, 20 + f); t = nave ? 'cego' : s < 0.3 ? 'cego' : D.fam === 'soar' || D.fam === 'encalada' || D.fam === 'cachote' || D.fam === 'eclectica' ? (s < 0.8 ? 'fiestra' : 'pequena') : D.fam === 'moderna' ? 'banda' : s < 0.84 ? 'persiana' : 'pequena'; }
       else if (S === 'miradoiro') { const w = Math.min(sp - 0.3, 2.9), q = 0.7, gl = 'galeria.' + (D.galeria || 0), a = c - w / 2, d = c + w / 2; X.pano(D.muro + '.cego.0', u0, 0, u1, 0, y, y + fh, cor, rec(CASAS.U)); const lz = acesa(k, f + 1);
         X.pano(gl, a, q, d, q, y + 0.02, y + fh - 0.02, cor, null, lz, D.acento); X.pano(gl, a, 0, a, q, y + 0.02, y + fh - 0.02, cor, [0, 0, 0.75, CASAS.U], lz, D.acento); X.pano(gl, d, q, d, 0, y + 0.02, y + fh - 0.02, cor, [0, 0, 0.75, CASAS.U], lz, D.acento);
         if (!f) X.caixa(a - 0.06, d + 0.06, y - 0.16, y + 0.04, q + 0.07, D.mar); if (f === n - 1) X.caixa(a - 0.06, d + 0.06, y + fh - 0.16, y + fh, q + 0.07, D.mar); continue; }

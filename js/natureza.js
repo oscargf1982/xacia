@@ -98,7 +98,7 @@ function buildChemineas(scene) {
     for (let k = 0, t = 0; k < n && t < 8; t++) {
       const x = lerp(bb.x0, bb.x1, 0.2 + rnd() * 0.6), z = lerp(bb.z0, bb.z1, 0.2 + rnd() * 0.6);
       if (![[0.8, 0], [-0.8, 0], [0, 0.8], [0, -0.8]].every(([a, c]) => inPoly(x + a, z + c, b.poly))) continue;
-      const y = b.y0 + b.H + xaRoofH(b, x, z) + relW(b.cx, b.cz) - relW(x, z), r = minRect(b.poly), an = -r.ang; if (G.colGrid.query(x, z, 1, []).some(o => o.tag !== 'edif' && o.base + o.h > y)) continue;
+      const y = b.y0 + b.H + xaRoofH(b, x, z) + relW(b.rx ?? b.cx, b.rz ?? b.cz) - relW(x, z), r = minRect(b.poly), an = -r.ang; if (G.colGrid.query(x, z, 1, []).some(o => o.tag !== 'edif' && o.base + o.h > y)) continue;
       L.push({ x, y, z, an, s: 0.85 + rnd() * 0.4, k: rnd() }); addOBB(x, z, 0.36, 0.28, an, 1.75, 'cheminea', y - 0.4); k++;
     }
   }
