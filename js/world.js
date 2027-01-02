@@ -103,7 +103,7 @@ function* buildWorld(scene, Q) {
   computeLandmarks(); lap('landmarks'); yield 'marcos';
   yield* buildGround(scene, Q); lap('ground'); yield 'chan';
   buildRiverOSM(scene); buildPresa(scene); yield 'rio';
-  buildLagoa(B, scene); yield 'lagoa';
+  buildLagoa(B, scene); yield 'lagoa'; regatoAuga(scene); yield 'regato';
   yield* buildRoadsOSM(B); lap('roads'); yield 'rúas';
   buildBridgesOSM(B, scene); if (typeof fixBridgeRails === 'function') fixBridgeRails(); yield 'pontes';
   yield* castelo(B, scene, Q); lap('castle'); yield 'castelo';
