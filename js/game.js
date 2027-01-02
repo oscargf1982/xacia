@@ -88,7 +88,7 @@ async function arrinca() {
   $('menuMain').hidden = false; memCargou();
   if (!MEM.ios) await anacos(progAgochados());
 }
-function pintaBarra(f) { $('loadBar').style.transform = `scaleX(${f})`; if (typeof VOO !== 'undefined') VOO.avance(f); }
+function pintaBarra(f) { if (typeof VOO !== 'undefined' && VOO) VOO.avance(f); else $('loadBar').style.transform = `scaleX(${f})`; }      // a primeira parte da barra é a descarga (js/voo.js)
 function setLoad(f, msg) { memFase(msg); pintaBarra(f); $('loadMsg').textContent = trad(msg); }
 /* sen a Xacia non hai xogo: a pantalla de carga queda ata que chega o seu modelo; se non chega, dise e ofrécese volver probar */
 function agardaXacia(fin) {
