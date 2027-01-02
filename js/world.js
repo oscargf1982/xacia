@@ -137,7 +137,7 @@ function* buildWorld(scene, Q) {
   buildFrontage(B, F, Q); lap('frontage ' + G.nFrontage); yield 'frontes';
   buildStreetProps(B, scene, Q); yield 'mobiliario';
   buildTrees(scene, Q); lap('trees ' + G.nTrees); yield 'árbores';
-  yield* buildRueiro(B, scene); yield 'rueiro';
+  yield* buildRueiro(B, scene); yield 'rueiro'; yield* buildVilanova(B, scene);
   buildChemineas(scene);
   buildGlows(scene); yield 'chemineas';
   for (const k in B) { B[k].build(scene); yield 'lote ' + k; }

@@ -549,6 +549,7 @@ function initPlaces() {
     F('Estación de Monforte', 'Praza e andéns', stationView, yawTo(stationView, stationDoor)),
     F('Museo do Ferrocarril', 'Naves, xardín e tren pequeno', MUSEO.chegada, yawTo(MUSEO.chegada, MUSEO.porta)),
     F('Rotonda das Locomotoras', 'Ponte xiratoria do museo', MUSEO.miradoiro, yawTo(MUSEO.miradoiro, MUSEO.rotonda)),
+    F('Camiño de Vilanova', 'Paseo a carón do río', VILA.chegada, VILA.chegada.yaw),
     F('Área recreativa de Ribasaltas', 'Mesas, sombra e o Cabe', RIBAS.chegada, yawTo(RIBAS.chegada, RIBAS.medio)),
   );
 }
