@@ -166,7 +166,7 @@ function busPostes(scene) {
   const feitas = new Set();
   for (const l of BUS.liñas) for (const p of l.par) {
     if (!BUS_PARADAS[p.k][0] || feitas.has(p.k)) continue; feitas.add(p.k);
-    let sitio = null; for (const s of [0, 3, -3, 6, -6, 9, -9]) { for (const o of [0.55, 0.9, 1.3, 0.3]) { const t = BUS.paradas.get(p.k), c = laneOffset(t.e.road), d = p.hw + o - c, px = p.x - p.uz * d + p.ux * (s + 4.2), pz = p.z + p.ux * d + p.uz * (s + 4.2); if (!inRoad(px, pz, 0.1) && vLibre(px, pz, groundH(px, pz)) && !inRiver(px, pz)) { sitio = [px, pz]; break; } } if (sitio) break; }
+    let sitio = null; for (const s of [0, 3, -3, 6, -6, 9, -9]) { for (const o of p.k === 'lugo' ? [6.3, 6.8] : [0.55, 0.9, 1.3, 0.3]) { const t = BUS.paradas.get(p.k), c = laneOffset(t.e.road), d = p.hw + o - c, px = p.x - p.uz * d + p.ux * (s + 4.2), pz = p.z + p.ux * d + p.uz * (s + 4.2); if (!inRoad(px, pz, 0.1) && vLibre(px, pz, groundH(px, pz)) && !inRiver(px, pz)) { sitio = [px, pz]; break; } } if (sitio) break; }
     if (sitio) BUSP.L.push({ k: p.k, x: sitio[0], z: sitio[1], y: groundH(...sitio), yaw: Math.atan2(p.ux, p.uz), H: busHoras(p.k) });
   }
   const g = mergeGeos([colorize(xform(new THREE.CylinderGeometry(0.035, 0.035, 2.75, 8), 0, 1.375, 0), '#6d7378'), colorize(xform(boxGeo(0.5, 0.42, 0.05), 0.24, 2.5, 0), BUS_ROXO), colorize(xform(boxGeo(0.5, 0.78, 0.04), 0.24, 1.6, 0), '#5b2a72')]);

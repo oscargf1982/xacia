@@ -163,8 +163,8 @@ function terraParasol(L, x, z, ry, lado, i) {      // parasol cadrado aberto, de
   const y = groundH(x, z), p = ruPon(L, x, y, z, ry), c = TERRA_PECHOS[i % 2], g = new THREE.ConeGeometry(lado * 0.7071, 0.62, 4, 1, true); g.rotateY(Math.PI / 4); p(g, c, 0, 2.86); { const d = g.clone(); d.scale(0.995, 0.97, 0.995); d.index.array.reverse(); d.computeVertexNormals(); p(d, '#4f101b', 0, 0); }
   for (const s of [-1, 1]) { p(boxGeo(lado, 0.24, 0.02), c, 0, 2.44, s * lado / 2); p(boxGeo(0.02, 0.24, lado), c, s * lado / 2, 2.44, 0); } p(new THREE.CylinderGeometry(0.035, 0.035, 3.1, 7), '#a9acaa', 0, 1.55); p(new THREE.SphereGeometry(0.06, 7, 5), '#a9acaa', 0, 3.2); p(boxGeo(0.7, 0.09, 0.7), '#77777a', 0, 0.05);
 }
-function terraPechado(L, x, z, i) {      // parasol recollido, atado á altura do van
-  const p = ruPon(L, x, groundH(x, z), z, i), c = TERRA_PECHOS[i % 2], cil = (a, b, h, y, n = 8, q = c) => p(new THREE.CylinderGeometry(a, b, h, n), q, 0, y); cil(0.035, 0.035, 3, 1.5, 6, '#a9acaa'); cil(0.05, 0.19, 1.1, 2.4); cil(0.19, 0.12, 0.34, 1.68); cil(0.13, 0.13, 0.08, 1.48, 8, '#3f0c16'); cil(0.13, 0.27, 0.62, 1.14, 6); p(boxGeo(0.6, 0.09, 0.6), '#77777a', 0, 0.05); addCircCol0(x, z, 0.2, 2.9, 'parasol', 0);
+function terraPechado(L, x, z, i, cor) {      // parasol recollido, atado á altura do van
+  const p = ruPon(L, x, groundH(x, z), z, i), c = cor || TERRA_PECHOS[i % 2], cil = (a, b, h, y, n = 8, q = c) => p(new THREE.CylinderGeometry(a, b, h, n), q, 0, y); cil(0.035, 0.035, 3, 1.5, 6, '#a9acaa'); cil(0.05, 0.19, 1.1, 2.4); cil(0.19, 0.12, 0.34, 1.68); cil(0.13, 0.13, 0.08, 1.48, 8, cor ? '#8d8c86' : '#3f0c16'); cil(0.13, 0.27, 0.62, 1.14, 6); p(boxGeo(0.6, 0.09, 0.6), '#77777a', 0, 0.05); addCircCol0(x, z, 0.2, 2.9, 'parasol', 0);
 }
 /* mesa con cadeiras de aluminio ou de plástico; n cadeiras */
 function terraMesa(L, x, z, ry, n, tipo, cuberto) {

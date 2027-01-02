@@ -609,7 +609,7 @@ function buildStreetProps(B, scene, Q) {
       const side = k % 2 ? 1 : -1, off = r.hw + (r.sw > 0 ? Math.min(0.6, r.sw * 0.3) : 0.6); let p, nx, nz, x, z;
       for (const c of [0, 3, -3, 6, -6]) { p = roadPoint(r, s + c); nx = -p.uz * side; nz = p.ux * side; x = p.x + nx * off; z = p.z + nz * off; if (!viaPreto(x, z, 3.4)) break; }
       if (Math.hypot(x - PASO.illa[0], z - PASO.illa[1]) < 6) continue;   // alí están as farolas altas da Florida   // ningunha no medio da vía
-      if (inRoad(x, z, -0.2) || r.glorieta || r.norte && SUAREZ.dentro(x, z) || r.name === 'Campo da Compañía' && TERRA.dentro(x, z)) continue;
+      if (inRoad(x, z, -0.2) || r.glorieta || r.norte && SUAREZ.dentro(x, z) || r.name === 'Campo da Compañía' && TERRA.dentro(x, z) || CRUCE.dentro(x, z)) continue;
       const yaw = Math.atan2(-nx, -nz), y = terrainH(x, z) + (r.sw > 0 ? 0.16 : 0);
       poles.push([x, y, z, yaw]); G.lamps.push({ x: x + Math.sin(yaw) * 1.7, y: y + 7.4, z: z + Math.cos(yaw) * 1.7 });
       addCircCol(x, z, 0.2, 7, 'farola');
